@@ -208,3 +208,22 @@ The uploaded conversation contains estimates (including 60 GB example storage an
 - Cloudflare Pages production deployment `200f8b5b-e191-4d53-b16b-76adb6569c1b` completed all stages successfully for that exact commit; canonical alias `https://hellosadiqabad.com` is attached.
 - GitHub combined commit status lookup returned no status entries for that commit. Do not describe GitHub Actions CI as passed; the Cloudflare Pages production build/deploy itself succeeded.
 - Clarification: the account-level standalone Worker Scripts list returned zero scripts. The existing Pages project is present and uses Pages Functions; its generated Pages Worker is not evidence of a separately managed `media-api` Worker.
+
+
+## Phase B — infrastructure setup checkpoint (30 November 2026)
+
+Owner explicitly approved the separate public/private R2 bucket layout and instructed the assistant to perform all technical dashboard/API work where connected access permits.
+
+- [x] Created `sadiqabad-media-public` (Standard storage class, APAC location hint, default jurisdiction) through the Cloudflare R2 API.
+- [x] Created `sadiqabad-media-private` (Standard storage class, APAC location hint, default jurisdiction) through the Cloudflare R2 API.
+- [x] Verified both buckets exist through a fresh R2 bucket-list API call.
+- [x] Attached `media.hellosadiqabad.com` to `sadiqabad-media-public` with public access enabled and minimum TLS 1.2. Cloudflare generated a managed, proxied CNAME DNS record targeting `public.r2.dev`; do not edit or delete this managed record manually.
+- [x] Verified `r2.dev` managed public access remains disabled on both buckets.
+- [x] Verified `sadiqabad-media-private` has no custom domain.
+- [ ] Custom domain activation is still pending: Cloudflare API reports both `ownership=pending` and `ssl=pending`. Do not use the media hostname in production until both become active and HTTPS is verified.
+- [ ] Configure only the bindings and CORS actually required by the chosen Pages Functions upload design. The preferred implementation uses the existing Pages Functions runtime with R2 bucket bindings, so browser-facing uploads pass through the authenticated Function rather than exposing S3 credentials or relying on browser-to-R2 presigned PUTs. Do not create S3 credentials unless implementation proves they are required.
+- [ ] Owner manual check of bucket names and custom-domain status remains pending.
+
+### Architecture implementation decision
+
+The repository already deploys Cloudflare Pages with Functions. To avoid an unnecessary second standalone Worker and separate deployment lifecycle, implement the `media-api` endpoints as Pages Functions in the existing production Pages project, bound to the two R2 buckets. This still runs on Cloudflare Workers infrastructure and keeps the existing site deployment model. The Pages production/preview R2 bindings are not configured yet.
