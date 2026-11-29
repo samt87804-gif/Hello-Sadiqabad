@@ -1,0 +1,202 @@
+# Hello Sadiqabad — Cloudflare R2 Media Migration Plan
+
+**Status date:** 30 November 2026  
+**Repository:** `samt87804-gif/Hello-Sadiqabad`  
+**Branch:** `main` only  
+**Production:** https://hellosadiqabad.com  
+**Active Supabase project:** `efwohfzqitevkuybnyif` (Hello Sadiqabad)  
+**Target media host:** `media.hellosadiqabad.com`
+
+## 1. Approved direction and non-negotiable boundaries
+
+The target architecture is hybrid:
+
+- **Supabase Auth:** keep user registration, login, sessions and JWT issuance.
+- **Supabase PostgreSQL:** keep all application records, relationships, existing RLS policies and database workflows.
+- **Cloudflare R2:** store media objects.
+- **Cloudflare Worker (`media-api`):** authorize upload, private preview/download and deletion operations; R2 credentials must never reach the browser.
+- **Public media delivery:** use the custom domain `media.hellosadiqabad.com` and Cloudflare caching.
+- **Private media:** pending submissions and moderation assets must remain private until the existing approval workflow explicitly publishes them.
+
+Do not migrate the application database to D1 or replace Supabase Auth. Do not weaken or bypass Supabase RLS, current Edge Function authorization, moderation, business ownership, plan limits, rate limits or validation.
+
+### Important security adjustment: separate public and private objects
+
+The current application has a **public** bucket (`Hello Sadiqabad`) and a **private** bucket (`hs-pending-business-media`). A public R2 custom domain exposes objects in its bucket to public reads. Therefore, do not put pending/unapproved media in the same bucket that is attached to the public custom domain.
+
+Recommended R2 layout (names are proposals until owner approval):
+
+1. `sadiqabad-media-public` — approved public media only; attach `media.hellosadiqabad.com`.
+2. `sadiqabad-media-private` — pending submissions, Owner change requests and private moderation previews; no public custom domain. Access only through authenticated Worker operations or short-lived signed URLs.
+
+This is a deliberate safeguard beyond the single-bucket example in the source conversation. Confirm the two-bucket layout before bucket creation.
+
+## 2. Step A — source and access audit
+
+### 2.1 Application stack confirmed from GitHub `main`
+
+- React 19
+- Vite 8
+- TypeScript 7
+- Tailwind CSS 4 with the Vite plugin
+- React Router 7
+- `@supabase/supabase-js` 2.x
+- Existing Cloudflare Pages deployment workflow
+- Existing Supabase Edge Functions for privileged media authorization/review/cleanup
+
+The current project is not a blank media uploader. It already has distinct public/private media lifecycles and server-side authorization. The R2 work must preserve those workflows rather than replace them with a generic `userId/folder` upload rule.
+
+### 2.2 Supabase Storage buckets — live read-only inspection
+
+| Bucket | Access | Objects | Stored bytes | Current purpose |
+|---|---:|---:|---:|---|
+| `Hello Sadiqabad` | Public | 1,202 | 67,869,051 | Approved/public images and site media |
+| `hs-pending-business-media` | Private | 11 | 814,216 | Pending submissions, Owner changes and private SDK Jobs posters |
+| **Total** | | **1,213** | **68,683,267** | |
+
+Counts and sizes are a point-in-time read-only snapshot, not a migration manifest. Before copying, reconcile each object with its database references and classify it as public, private, legacy, orphaned or externally hosted.
+
+### 2.3 Direct Storage upload/read/delete usage found
+
+Line numbers below refer to the files inspected on GitHub `main` during this audit.
+
+**Public bucket — `Hello Sadiqabad`**
+
+- `src/lib/adminMedia.ts:11-38` — shared Admin image uploader; WebP conversion, resizing and upload under `site-media/{adminUserId}/{purpose}/...`.
+- `src/components/admin/AdminImageUpload.tsx:8-62` — permission-gated Admin upload UI used by Admin settings/taxonomy screens.
+- `src/lib/businessMedia.ts:29-66` — Admin business logo/cover upload, public URL generation, deletion and Supabase URL-to-object-path parsing.
+- `src/components/admin/BusinessAndModeration.tsx:392-417,587` — business logo/cover upload and deferred cleanup.
+- `src/lib/api.ts:977-987` — Authority profile photo upload.
+- `src/components/admin/GovernmentJobsManager.tsx:85-99` — Government Jobs poster upload.
+- `src/components/admin/GovernmentSchemesManager.tsx:58-71` — Government Schemes poster upload.
+- `src/components/owner/ListingEditor.tsx:397-464,1173-1178` — Owner image-change/gallery workflow; approved gallery previews currently derive public Supabase URLs.
+- `supabase/functions/review-business-media/index.ts:7-8,147-233` — copies approved private business media into the public bucket, updates public URLs and performs guarded cleanup.
+- `supabase/functions/review-sdk-job-poster/index.ts:8-9,37-145` — promotes only approved SDK Jobs posters to public media and cleans pending objects.
+
+**Private bucket — `hs-pending-business-media`**
+
+- `src/pages/AddBusiness.tsx:346-379,411-434` — compresses logo/cover, obtains a server-authorized signed upload path, uploads privately and invokes guarded cleanup on failure.
+- `supabase/functions/create-business-media-upload/index.ts:57,117-223` — validates the caller, media type/size, upload session, ownership/plan rules and rate limits before issuing a signed upload.
+- `supabase/functions/submit-suggestion/index.ts:334-387` — verifies the uploaded object and metadata before recording a new-business media asset; removes uncommitted pending media on failure.
+- `supabase/functions/cleanup-business-media-upload/index.ts:7,95-179` — narrowly scoped, rate-limited cleanup of eligible pending uploads.
+- `src/components/admin/BusinessFieldReviewQueue.tsx:219-258` — generates short-lived signed previews for private media in Admin review.
+- `src/pages/owner/OwnerSdkJobs.tsx:175-199` — compressed Owner poster upload to private storage.
+- `supabase/functions/create-sdk-job-poster-upload/index.ts:7,49-80` — server-side Owner/job eligibility, type/size/rate-limit checks and signed upload creation.
+- `src/components/admin/SdkJobsManager.tsx:72-85,143-149` — private poster preview and Admin approval/rejection UI.
+- `supabase/functions/delete-business-submission/index.ts:92-97` — removes pending objects only after the protected submission-deletion RPC succeeds.
+- `supabase/functions/review-business-media/index.ts` and `supabase/functions/review-sdk-job-poster/index.ts` — private-object listing/download/removal and public promotion, as noted above.
+
+### 2.4 Other media references that must be included in migration planning
+
+- `public/sw.js:4-6,99-138` — offline media cache is explicitly allow-listed to the current Supabase public bucket host/path. It must support the new public media host while retaining legacy Supabase URLs during transition; do not discard existing offline media cache unexpectedly.
+- `src/pages/Home.tsx:267,804` — homepage banner/media references include the current public Storage host.
+- `src/components/admin/SystemAndTaxonomy.tsx:1473-1556` — directory image and hero banner URLs are managed through Admin settings; some values can be externally hosted URLs, not uploaded objects.
+- Business, product, offer, article, ad, directory and other records may store plain HTTPS image URLs. Do not assume every URL is a Supabase object or rewrite third-party URLs.
+- The canonical PWA logo/favicon assets are already served from the website domain; do not move unrelated static build assets into R2 without a reason.
+
+### 2.5 Live security and database baseline
+
+- Existing Supabase project status: `ACTIVE_HEALTHY`; PostgreSQL 17.
+- Live migration ledger was read. It is an incremental history and must not be replayed from the consolidated baseline.
+- Existing Storage RLS policies include distinct Admin-only public-bucket upload/delete paths and Admin-only private-bucket reads. Owner upload authorization is enforced by the existing signed-upload Edge Functions and database workflows.
+- Existing business media assets, pending submissions, approval states, gallery entitlements and SDK Jobs poster privacy must remain intact.
+- No database schema, migration, RLS policy, Storage object, business record or Auth setting was changed during Step A.
+
+### 2.6 Cloudflare access check
+
+- Cloudflare connection authenticated successfully for the account recorded in the Master Project Instructions.
+- `hellosadiqabad.com` zone is active in that account.
+- R2 bucket-list API call succeeded and returned **zero existing R2 buckets**.
+- Worker-script list API call succeeded and returned **zero scripts** in the account through this connection.
+- Read access to the R2/Worker listing APIs is confirmed. No bucket or Worker was created in Step A. Write/deploy capability will be verified only when the approved setup step is performed; no test resource will be created just to probe permissions.
+
+## 3. Implementation phases and progress checklist
+
+### Phase A — audit and plan
+- [x] Read the Master Project Instructions, Cloudflare R2 source conversation and canonical repository rules.
+- [x] Read current handoff, roadmap and relevant media plans.
+- [x] Confirm application stack from current `package.json`.
+- [x] Inventory direct Supabase Storage upload/read/delete paths and related media workflows.
+- [x] Read live Supabase bucket configuration, object counts/bytes, Storage policies and migration ledger.
+- [x] Check Cloudflare account, zone, R2 bucket-list access and Worker-script-list access.
+- [x] Record this active plan in the repository.
+- [ ] Owner confirms the proposed public/private two-bucket security layout.
+
+### Phase B — R2 bucket and public-domain setup (owner dashboard step)
+- [ ] Create the approved public R2 bucket.
+- [ ] Create the approved private R2 bucket.
+- [ ] Attach `media.hellosadiqabad.com` only to the public bucket.
+- [ ] Confirm custom-domain status is Active and HTTPS works.
+- [ ] Keep `r2.dev` disabled for production delivery.
+- [ ] Configure CORS for only the production origins and required methods/headers; add local development origin only to a development environment if needed.
+- [ ] Create bucket-scoped S3 credentials with only required object read/write permissions, if the selected signed-URL design requires them. Never send credentials in chat or commit them.
+- [ ] Owner verifies the dashboard state before Phase C.
+
+### Phase C — Worker media API
+- [ ] Inspect the repository's existing Cloudflare Pages/Functions setup and choose the compatible Worker deployment/configuration approach; do not introduce Wrangler configuration blindly.
+- [ ] Implement `media-api` endpoints for health, upload authorization, private preview/download and deletion.
+- [ ] Verify Supabase JWTs using the project's actual signing-key configuration; do not assume JWKS is valid for every signing algorithm.
+- [ ] Preserve existing server-side authorization: Admin/staff permissions, Owner-to-business linkage, published status, plan limits, submission-session rules, media moderation status and rate limits.
+- [ ] Do not rely only on a user-ID prefix check for all media types; existing Admin, public-form and Owner workflows have different authorization rules.
+- [ ] Validate actual file bytes/signature, MIME type, size, allowed extension and object key server-side. Never trust browser-supplied metadata.
+- [ ] Keep R2 credentials in Worker secrets/bindings only; never expose them to the browser.
+- [ ] Add clean JSON errors, request-size limits, origin allow-list, rate limits, audit-safe logging and abuse/cost guardrails.
+- [ ] Verify public objects cannot be written to the private bucket and pending objects cannot be read anonymously.
+
+### Phase D — application integration
+- [ ] Build one shared media client/helper with progress, retry and clear error handling.
+- [ ] Replace each direct Supabase Storage upload/read/delete path without changing its existing user journey or approval rules.
+- [ ] Keep image processing mandatory: resize, re-encode and compress before upload; block if the processed output is not smaller than the original.
+- [ ] Keep the existing image quality, dimensions, type and size constraints unless separately reviewed and approved.
+- [ ] Preserve public URLs and old Supabase URL fallback during rollout.
+- [ ] Update Admin, public Add Business, Owner logo/cover/gallery, SDK Jobs, Government Jobs/Schemes and Authority profile media paths.
+- [ ] Update Admin private previews, approval promotion, rejection, removal and cleanup to use private/public R2 storage safely.
+- [ ] Update the PWA Service Worker media allow-list/cache behavior for both new R2 and legacy Supabase public URLs.
+- [ ] Keep externally hosted image URLs and current database source-of-truth behavior unchanged.
+
+### Phase E — legacy object migration (copy first; no deletion)
+- [ ] Build an idempotent dry-run migration tool with an object manifest and database-reference mapping.
+- [ ] Back up the object inventory and relevant media URL/path references before copying.
+- [ ] Classify objects as approved public, private pending, legacy, orphaned or unreferenced; do not publish private/pending content.
+- [ ] Copy objects to the matching public/private R2 bucket, preserving required content type, cache metadata and stable object identity where safe.
+- [ ] Verify object count, byte size, checksum/ETag where applicable, MIME type, access level and successful HTTP retrieval.
+- [ ] Update database references only after the corresponding R2 object is verified; preserve a reversible mapping to the old Supabase URL/path.
+- [ ] Test rollback by switching references back to the retained Supabase URLs.
+- [ ] Keep all original Supabase objects and database references until the Owner separately approves a deletion plan.
+- [ ] Never delete old Supabase Storage files, database rows, buckets or Workers without a fresh explicit confirmation and backup/recovery explanation.
+
+### Phase F — caching and performance
+- [ ] Use immutable long-lived cache headers only for versioned/randomized object keys that will never be overwritten.
+- [ ] Configure and verify Cloudflare caching for the public custom media domain.
+- [ ] Do not cache private media, signed URLs, authenticated responses or Owner/Admin data publicly.
+- [ ] Review Tiered Cache and other paid/optional features only after checking current pricing and measured benefit.
+- [ ] Consider public-data caching separately; never cache private or user-specific Supabase responses.
+- [ ] Preserve responsive image rendering, lazy loading, alt text and offline behavior.
+
+### Phase G — security, regression and release
+- [ ] Test unauthenticated upload denial, invalid JWT, expired token and disallowed origin.
+- [ ] Test wrong MIME/signature, oversized file, malformed key and rate-limit behavior.
+- [ ] Test cross-owner/cross-business access denial and Admin/staff permission boundaries.
+- [ ] Test pending media remains private and is not indexed or publicly retrievable.
+- [ ] Test approval, rejection, removal, cleanup, retry and rollback flows.
+- [ ] Test public media delivery, cache headers, cache hits and legacy URL fallback.
+- [ ] Test image compression rule on every changed upload path.
+- [ ] Run TypeScript, automated tests, production build, Edge Function checks and GitHub CI.
+- [ ] Verify the exact Cloudflare deployment and production behavior for the same commit.
+- [ ] Provide the Owner numbered manual acceptance steps; leave manual acceptance unchecked until the Owner confirms.
+
+## 4. Data-model and migration guardrails
+
+The source conversation proposed adding `media_url`, `r2_key`, `media_type`, `size_bytes` columns and a possible `business_images` table. These are **not approved as automatic schema changes**. The current application already has business URL fields, `business_media_assets`, `business_image_change_requests`, SDK Jobs poster fields and media review RPCs. Inspect their live definitions and actual callers before deciding whether any additive column/table is genuinely needed.
+
+Do not change Supabase Auth, database ownership, RLS or existing migration history for the sake of R2. Any necessary DB change must be additive, narrowly scoped, backed up, verified against the live migration ledger and have a rollback plan.
+
+## 5. Pricing and usage discipline
+
+The uploaded conversation contains estimates (including 60 GB example storage and a projected monthly cost). Those are illustrative assumptions, not verified Hello Sadiqabad usage or a current quote. Current live bucket inventory is about 65.5 MiB across 1,213 objects. Before enabling any paid feature or making a cost promise, verify current official Cloudflare pricing, request/storage-class operations, actual growth and expected traffic. Do not purchase a paid plan or enable a paid add-on without owner approval.
+
+## 6. Current checkpoint and next action
+
+**Completed:** Phase A audit and this plan. No code, database, RLS, Auth, Storage objects, R2 buckets, DNS records, custom domains or Workers were changed.
+
+**Next:** Owner review/approval of the proposed separate public/private R2 buckets. After confirmation, provide the exact manual dashboard steps for Phase B and wait for the Owner to verify the bucket/domain state before moving to Worker implementation.
