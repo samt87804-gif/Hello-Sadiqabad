@@ -24,7 +24,7 @@ Do not migrate the application database to D1 or replace Supabase Auth. Do not w
 
 The current application has a **public** bucket (`Hello Sadiqabad`) and a **private** bucket (`hs-pending-business-media`). A public R2 custom domain exposes objects in its bucket to public reads. Therefore, do not put pending/unapproved media in the same bucket that is attached to the public custom domain.
 
-Recommended R2 layout (names are proposals until owner approval):
+R2 layout (owner-approved 30 November 2026):
 
 1. `sadiqabad-media-public` — approved public media only; attach `media.hellosadiqabad.com`.
 2. `sadiqabad-media-private` — pending submissions, Owner change requests and private moderation previews; no public custom domain. Access only through authenticated Worker operations or short-lived signed URLs.
@@ -120,17 +120,17 @@ Line numbers below refer to the files inspected on GitHub `main` during this aud
 - [x] Read live Supabase bucket configuration, object counts/bytes, Storage policies and migration ledger.
 - [x] Check Cloudflare account, zone, R2 bucket-list access and Worker-script-list access.
 - [x] Record this active plan in the repository.
-- [ ] Owner confirms the proposed public/private two-bucket security layout.
+- [x] Owner confirmed the proposed public/private two-bucket security layout (30 November 2026).
 
-### Phase B — R2 bucket and public-domain setup (owner dashboard step)
-- [ ] Create the approved public R2 bucket.
-- [ ] Create the approved private R2 bucket.
-- [ ] Attach `media.hellosadiqabad.com` only to the public bucket.
-- [ ] Confirm custom-domain status is Active and HTTPS works.
-- [ ] Keep `r2.dev` disabled for production delivery.
-- [ ] Configure CORS for only the production origins and required methods/headers; add local development origin only to a development environment if needed.
-- [ ] Create bucket-scoped S3 credentials with only required object read/write permissions, if the selected signed-URL design requires them. Never send credentials in chat or commit them.
-- [ ] Owner verifies the dashboard state before Phase C.
+### Phase B — R2 bucket and public-domain setup (assistant-managed Cloudflare setup)
+- [x] Create the approved public R2 bucket (`sadiqabad-media-public`, Standard, APAC location hint).
+- [x] Create the approved private R2 bucket (`sadiqabad-media-private`, Standard, APAC location hint).
+- [x] Attach `media.hellosadiqabad.com` only to the public bucket (enabled, minimum TLS 1.2); Cloudflare created the managed proxied CNAME.
+- [ ] Confirm custom-domain status is Active and HTTPS works; Cloudflare currently reports ownership and SSL as pending.
+- [x] Keep `r2.dev` disabled for production delivery on both buckets.
+- [ ] Configure CORS only if the final upload/read design requires browser cross-origin object requests; current preferred design proxies uploads through Pages Functions and uses the R2 binding.
+- [x] No S3 credentials created; Pages Functions R2 bindings avoid long-lived S3 keys and browser exposure.
+- [ ] Owner manually verifies the bucket names and custom-domain state.
 
 ### Phase C — Worker media API
 - [ ] Inspect the repository's existing Cloudflare Pages/Functions setup and choose the compatible Worker deployment/configuration approach; do not introduce Wrangler configuration blindly.
