@@ -574,3 +574,6 @@ See `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md` for the new plan/payment a
 - Security requirement: use separate public-approved and private-pending R2 buckets; never expose pending media via the public custom domain. This proposed layout awaits Owner confirmation before Phase B.
 - No code, DB schema, RLS, Auth, Supabase Storage objects or existing business/media records were changed in Step A. Never delete old Supabase media during migration without a separate explicit approval and verified backup/rollback.
 - Next action: obtain Owner confirmation of the two-bucket layout; then give manual Cloudflare dashboard steps and wait for the Owner to verify Phase B before implementing the Worker.
+
+- Documentation commit `66201adfef810a568a3d5b3b8e5d9c3273292a20` is deployed successfully by Cloudflare Pages deployment `200f8b5b-e191-4d53-b16b-76adb6569c1b` with canonical alias `https://hellosadiqabad.com`. GitHub combined status returned no CI entries; do not claim GitHub Actions CI passed.
+- Cloudflare account-level standalone Worker Scripts list is empty, but the existing `hello-sadiqabad` Pages project and its generated Pages Functions Worker exist. Inspect that setup before choosing standalone Worker vs Pages Function for `media-api`.
