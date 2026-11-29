@@ -1495,6 +1495,9 @@ No database migration, RLS/grant change or existing production data mutation was
 
 
 - [x] Owner approved the separate R2 public/private buckets and assistant-managed technical setup. Created `sadiqabad-media-public` and `sadiqabad-media-private` via Cloudflare API (Standard class, APAC hint). Verified both exist; `r2.dev` remains disabled on both.
-- [x] Attached `media.hellosadiqabad.com` to the public bucket with TLS 1.2 minimum. Cloudflare generated the managed proxied CNAME. [ ] Cloudflare reports domain ownership and SSL provisioning pending; do not use production URLs until Active/HTTPS verification.
-- [ ] Next: implement media API inside existing Cloudflare Pages Functions (with R2 bindings) rather than a separate standalone Worker; inspect existing Functions patterns and configure production/preview bindings. This preserves the existing Pages deployment model.
+- [x] Attached `media.hellosadiqabad.com` to the public bucket with TLS 1.2 minimum. Cloudflare API now reports ownership and SSL Active; HTTPS browser verification remains pending because the assistant runtime could not resolve the hostname.
+- [x] Owner manually confirmed both bucket names are visible in Cloudflare Dashboard.
+- [x] Inspected existing Pages Functions and configured production R2 bindings `MEDIA_PUBLIC` and `MEDIA_PRIVATE`, preserving production env vars and AI binding. Preview deliberately has no R2 bindings.
+- [x] Added read-only `/api/media/health` endpoint and Node tests for configured/missing binding behavior.
+- [ ] Implement secure media upload/private preview/delete operations while preserving existing Supabase Edge Function authorization.
 - [ ] No Supabase files/records, DB schema, RLS, Auth, existing Supabase Storage objects or DNS records unrelated to the managed R2 CNAME were changed. No R2 S3 API credentials created; Worker binding design should avoid long-lived S3 keys.

@@ -133,6 +133,10 @@ Line numbers below refer to the files inspected on GitHub `main` during this aud
 - [ ] Owner manually verifies the bucket names and custom-domain state.
 
 ### Phase C — Worker media API
+- [x] Inspected the existing Pages Functions routes/runtime and confirmed the current `hello-sadiqabad` Pages project can host the media API without a separate Worker or a new Wrangler config.
+- [x] Configured production R2 bindings `MEDIA_PUBLIC` and `MEDIA_PRIVATE`; preserved existing production environment variables and AI binding. Preview has no production R2 bindings.
+- [x] Added read-only `/api/media/health` readiness endpoint and Node tests for missing/present bindings.
+- [ ] Implement authenticated upload authorization, private preview/download and deletion endpoints; preserve existing Supabase Edge Function authorization workflows.
 - [ ] Inspect the repository's existing Cloudflare Pages/Functions setup and choose the compatible Worker deployment/configuration approach; do not introduce Wrangler configuration blindly.
 - [ ] Implement `media-api` endpoints for health, upload authorization, private preview/download and deletion.
 - [ ] Verify Supabase JWTs using the project's actual signing-key configuration; do not assume JWKS is valid for every signing algorithm.
@@ -197,9 +201,9 @@ The uploaded conversation contains estimates (including 60 GB example storage an
 
 ## 6. Current checkpoint and next action
 
-**Completed:** Phase A audit and this plan. No code, database, RLS, Auth, Storage objects, R2 buckets, DNS records, custom domains or Workers were changed.
+**Completed:** Phase A audit; Phase B buckets and custom-domain setup; production Pages R2 bindings; read-only media health endpoint and its unit tests. No Supabase database, RLS, Auth, or existing Storage objects were changed. No R2 objects have been uploaded or migrated.
 
-**Next:** Owner review/approval of the proposed separate public/private R2 buckets. After confirmation, provide the exact manual dashboard steps for Phase B and wait for the Owner to verify the bucket/domain state before moving to Worker implementation.
+**Next:** Implement the secure authorization bridge and object operations. Existing Supabase Edge Functions remain responsible for their business-specific authorization, ownership, plan, session, moderation and rate-limit checks. Do not expose generic object-key authorization as a substitute.
 
 
 ## Step A documentation release verification
@@ -220,10 +224,12 @@ Owner explicitly approved the separate public/private R2 bucket layout and instr
 - [x] Attached `media.hellosadiqabad.com` to `sadiqabad-media-public` with public access enabled and minimum TLS 1.2. Cloudflare generated a managed, proxied CNAME DNS record targeting `public.r2.dev`; do not edit or delete this managed record manually.
 - [x] Verified `r2.dev` managed public access remains disabled on both buckets.
 - [x] Verified `sadiqabad-media-private` has no custom domain.
-- [ ] Custom domain activation is still pending: Cloudflare API reports both `ownership=pending` and `ssl=pending`. Do not use the media hostname in production until both become active and HTTPS is verified.
-- [ ] Configure only the bindings and CORS actually required by the chosen Pages Functions upload design. The preferred implementation uses the existing Pages Functions runtime with R2 bucket bindings, so browser-facing uploads pass through the authenticated Function rather than exposing S3 credentials or relying on browser-to-R2 presigned PUTs. Do not create S3 credentials unless implementation proves they are required.
-- [ ] Owner manual check of bucket names and custom-domain status remains pending.
+- [x] Cloudflare R2 API now reports `ownership=active` and `ssl=active` for `media.hellosadiqabad.com` (verified 30 November 2026). A direct HTTPS request could not be verified from the assistant runtime because DNS resolution was unavailable; verify browser HTTPS before switching any production media URL.
+- [x] Configured production Pages R2 bindings `MEDIA_PUBLIC` and `MEDIA_PRIVATE`; preserved existing production environment variables and AI binding. Preview intentionally has no R2 bindings to prevent preview deployments writing to production media buckets.
+- [x] No bucket CORS configured: current API is same-origin through Pages Functions, not direct browser-to-R2 access. Revisit only if the final design requires cross-origin object requests.
+- [x] Owner manually confirmed both bucket names are visible in Cloudflare Dashboard; custom-domain status was API-verified, not manually confirmed.
+
 
 ### Architecture implementation decision
 
-The repository already deploys Cloudflare Pages with Functions. To avoid an unnecessary second standalone Worker and separate deployment lifecycle, implement the `media-api` endpoints as Pages Functions in the existing production Pages project, bound to the two R2 buckets. This still runs on Cloudflare Workers infrastructure and keeps the existing site deployment model. The Pages production/preview R2 bindings are not configured yet.
+The repository already deploys Cloudflare Pages with Functions. To avoid an unnecessary second standalone Worker and separate deployment lifecycle, implement the `media-api` endpoints as Pages Functions in the existing production Pages project, bound to the two R2 buckets. This still runs on Cloudflare Workers infrastructure and keeps the existing site deployment model. Production bindings `MEDIA_PUBLIC` and `MEDIA_PRIVATE` are configured through the Pages project API. Preview intentionally has no R2 bindings; deployment must be triggered before production Functions can access the new bindings.

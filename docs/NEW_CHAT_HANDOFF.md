@@ -579,12 +579,13 @@ See `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md` for the new plan/payment a
 - Cloudflare account-level standalone Worker Scripts list is empty, but the existing `hello-sadiqabad` Pages project and its generated Pages Functions Worker exist. Inspect that setup before choosing standalone Worker vs Pages Function for `media-api`.
 
 
-## R2 infrastructure checkpoint — 30 November 2026
+## R2 infrastructure and Phase C checkpoint — 30 November 2026
 
 - Owner explicitly approved separate public/private buckets and assistant-managed technical work; Owner will perform practical manual acceptance only.
-- Created and verified R2 buckets: `sadiqabad-media-public` and `sadiqabad-media-private` (Standard class, APAC location hint, default jurisdiction).
-- Attached `media.hellosadiqabad.com` to the public bucket (enabled, minimum TLS 1.2). Cloudflare auto-created the managed proxied CNAME. Current API status: ownership pending, SSL pending. Do not use the media hostname in production until Active and HTTPS verified.
+- Created and verified R2 buckets: `sadiqabad-media-public` and `sadiqabad-media-private` (Standard class, APAC location hint, default jurisdiction). Owner confirmed both bucket names are visible in Cloudflare Dashboard.
+- Attached `media.hellosadiqabad.com` only to the public bucket (enabled, minimum TLS 1.2); Cloudflare generated the managed proxied CNAME. Latest R2 API reports ownership and SSL both Active. Direct HTTPS verification from the assistant runtime remains outstanding because DNS resolution was unavailable; browser HTTPS must be checked before production URL cutover.
 - Verified `r2.dev` public endpoint disabled on both buckets; private bucket has no custom domain.
-- No R2 S3 API keys created. Preferred design is existing Pages Functions + R2 bindings, with browser uploads proxied through the authenticated Function, avoiding browser credentials and unnecessary presigned S3 URL/CORS complexity.
-- Existing Pages project `hello-sadiqabad` has Functions enabled but currently has no R2 bindings in production or preview config. Configure bindings together with code implementation, not as an orphaned config change.
-- Next: inspect current Pages Functions and routes, then implement a secure media API preserving all existing Supabase authorization/approval logic. Supabase Auth, DB, RLS, existing Storage objects and business data remain unchanged. Manual acceptance remains pending.
+- Configured production Pages R2 bindings `MEDIA_PUBLIC` and `MEDIA_PRIVATE`, preserving existing production variables and AI binding. Preview deliberately has no R2 bindings to avoid access to production media from preview deployments.
+- Added read-only `/api/media/health` Pages Function and Node tests for both configured and missing-binding cases. This commit will trigger the deployment needed to activate the bindings.
+- No R2 S3 API keys created. No Supabase Auth, DB, RLS, existing Storage objects, business data or existing uploads changed.
+- Next: implement the secure bridge from existing Supabase Edge Functions to the Pages R2 API. Keep all existing business-specific authorization, ownership, plan, session, moderation and rate-limit checks; do not replace them with generic key-prefix checks. Manual acceptance remains pending.
