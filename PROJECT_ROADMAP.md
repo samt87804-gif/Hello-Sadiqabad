@@ -1488,7 +1488,7 @@ No database migration, RLS/grant change or existing production data mutation was
 - [x] Verified existing Supabase project is ACTIVE_HEALTHY; read live migration ledger and Storage RLS policies. No database, RLS, Auth, Storage object or migration changes made.
 - [x] Cloudflare connection and active `hellosadiqabad.com` zone verified; R2 bucket-list API returned zero buckets; Worker-script listing returned zero scripts through the connected account API.
 - [x] Plan records the hybrid architecture and a security-required split between public approved media and private pending media. A single publicly custom-domain-bound bucket must not contain pending assets.
-- [ ] Owner approval of the proposed public/private two-bucket layout and manual Phase B setup.
+- [x] Owner approved the public/private two-bucket layout and assistant-managed setup.
 - [ ] Worker, application integration, legacy object copy, caching and regression phases remain not started. No existing Supabase media is to be deleted without separate explicit approval.
 
 - [x] Documentation commit `66201adfef810a568a3d5b3b8e5d9c3273292a20` deployed successfully through Cloudflare Pages deployment `200f8b5b-e191-4d53-b16b-76adb6569c1b`; canonical domain alias verified. GitHub combined status lookup returned no CI status entries, so GitHub Actions CI is not claimed passed.
