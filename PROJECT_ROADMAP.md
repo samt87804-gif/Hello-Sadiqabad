@@ -1477,3 +1477,16 @@ No database migration, RLS/grant change or existing production data mutation was
 - Googlebot production rendering verified a no-description profile (Sakhawat Traders), a short-description profile (Doctor Commission Shop), and preservation of THE INSPIRE's owner-entered custom title/description. HTTP 200 and canonical URLs were confirmed.
 - Category/area duplicates and malformed area punctuation are normalized; no listing records or custom metadata were overwritten.
 - Owner manual acceptance and Google's subsequent recrawl/indexing remain pending. Do not claim ranking improvement from deployment alone.
+
+
+## Current workstream — Cloudflare R2 media migration (30 November 2026)
+
+- Active plan: [docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md](docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md).
+- [x] Step A read-only audit completed: confirmed React 19, Vite 8, TypeScript 7, Tailwind 4, React Router 7 and Supabase JS 2.x from current `main`.
+- [x] Live Supabase Storage inventory: public `Hello Sadiqabad` bucket — 1,202 objects / 67,869,051 bytes; private `hs-pending-business-media` — 11 objects / 814,216 bytes. Total 1,213 objects / 68,683,267 bytes at audit time.
+- [x] Mapped direct Storage usage across Admin media, business logo/cover, public Add Business submissions, Owner image/gallery changes, SDK Jobs posters, Government Jobs/Schemes, Authority profile photos, Admin moderation previews, cleanup/promotion Edge Functions and the PWA Service Worker.
+- [x] Verified existing Supabase project is ACTIVE_HEALTHY; read live migration ledger and Storage RLS policies. No database, RLS, Auth, Storage object or migration changes made.
+- [x] Cloudflare connection and active `hellosadiqabad.com` zone verified; R2 bucket-list API returned zero buckets; Worker-script listing returned zero scripts through the connected account API.
+- [x] Plan records the hybrid architecture and a security-required split between public approved media and private pending media. A single publicly custom-domain-bound bucket must not contain pending assets.
+- [ ] Owner approval of the proposed public/private two-bucket layout and manual Phase B setup.
+- [ ] Worker, application integration, legacy object copy, caching and regression phases remain not started. No existing Supabase media is to be deleted without separate explicit approval.
