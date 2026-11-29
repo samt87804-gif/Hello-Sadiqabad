@@ -1492,3 +1492,9 @@ No database migration, RLS/grant change or existing production data mutation was
 - [ ] Worker, application integration, legacy object copy, caching and regression phases remain not started. No existing Supabase media is to be deleted without separate explicit approval.
 
 - [x] Documentation commit `66201adfef810a568a3d5b3b8e5d9c3273292a20` deployed successfully through Cloudflare Pages deployment `200f8b5b-e191-4d53-b16b-76adb6569c1b`; canonical domain alias verified. GitHub combined status lookup returned no CI status entries, so GitHub Actions CI is not claimed passed.
+
+
+- [x] Owner approved the separate R2 public/private buckets and assistant-managed technical setup. Created `sadiqabad-media-public` and `sadiqabad-media-private` via Cloudflare API (Standard class, APAC hint). Verified both exist; `r2.dev` remains disabled on both.
+- [x] Attached `media.hellosadiqabad.com` to the public bucket with TLS 1.2 minimum. Cloudflare generated the managed proxied CNAME. [ ] Cloudflare reports domain ownership and SSL provisioning pending; do not use production URLs until Active/HTTPS verification.
+- [ ] Next: implement media API inside existing Cloudflare Pages Functions (with R2 bindings) rather than a separate standalone Worker; inspect existing Functions patterns and configure production/preview bindings. This preserves the existing Pages deployment model.
+- [ ] No Supabase files/records, DB schema, RLS, Auth, existing Supabase Storage objects or DNS records unrelated to the managed R2 CNAME were changed. No R2 S3 API credentials created; Worker binding design should avoid long-lived S3 keys.
