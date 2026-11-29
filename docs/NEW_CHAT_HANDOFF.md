@@ -562,3 +562,15 @@ See `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md` for the new plan/payment a
 - GitHub combined status lookup returned no check/status entries for the regression-test commit; CI is therefore unverified, not passed.
 - No database/business-row/schema/RLS changes. Google indexing/ranking is not claimed.
 - [x] Owner manual acceptance passed (28 November 2026): Owner confirmed the old URL opens the hospital profile and the browser address bar changes to canonical `-gn7`.
+
+
+## Current workstream — Cloudflare R2 media migration (30 November 2026)
+
+- Active plan: `docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md`; follow its phase checklist in order and read it before each phase.
+- Owner selected the hybrid direction: Supabase Auth + PostgreSQL remain; Cloudflare R2/Worker/CDN handle media delivery and storage. Do not migrate to D1 or replace Auth.
+- Step A read-only audit is complete. Live Supabase buckets: public `Hello Sadiqabad` (1,202 objects, 67,869,051 bytes) and private `hs-pending-business-media` (11 objects, 814,216 bytes). Total 1,213 objects / 68,683,267 bytes at audit time.
+- Direct Storage usage was mapped across Admin/site media, business logo/cover, Add Business pending media, Owner image/gallery, SDK Jobs posters, Government Jobs/Schemes, Authority profile photos, moderation/cleanup Edge Functions and Service Worker media caching. See the active plan for file/line inventory.
+- Cloudflare account connection and active `hellosadiqabad.com` zone are verified. R2 list API succeeds but returns no buckets; Worker script list API succeeds but returns no scripts through this connection. No R2 bucket, Worker, DNS or custom domain was created.
+- Security requirement: use separate public-approved and private-pending R2 buckets; never expose pending media via the public custom domain. This proposed layout awaits Owner confirmation before Phase B.
+- No code, DB schema, RLS, Auth, Supabase Storage objects or existing business/media records were changed in Step A. Never delete old Supabase media during migration without a separate explicit approval and verified backup/rollback.
+- Next action: obtain Owner confirmation of the two-bucket layout; then give manual Cloudflare dashboard steps and wait for the Owner to verify Phase B before implementing the Worker.
