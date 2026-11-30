@@ -891,3 +891,15 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 ### Documentation checkpoint
 - Documentation checkpoint commit `11ada1182ab48db5f88f77706b2f9b135842f89d` passed GitHub CI run `46479404480` (build + edge-functions) and its Pages deployment `b5a397f1-7e79-483a-b3c5-bc52ea1aa26b` is active.
 - This handoff update is committed after that checkpoint; always verify current main SHA and latest deployment on resume.
+
+
+## SDK Jobs public poster display follow-up — 1 December 2026
+
+- Owner reported that the SDK Jobs public page was not displaying its poster and explicitly authorized a fix.
+- Read-only production query found the current published job in public.sdk_jobs_public with its approved R2 poster URL. No job row, database schema, RLS policy, Auth record or media object was changed.
+- Cloudflare Browser Run inspected https://hellosadiqabad.com/sdk-jobs and the current published job detail page. In both routes the poster loaded successfully: HTTP 200, Content-Type image/webp, natural dimensions 1024 × 1024, no failed media requests. The reported failure was not reproducible in the clean production browser session.
+- Hardened src/pages/SdkJobs.tsx with a local SdkJobPoster component. Missing image URLs and image load failures now render an accessible placeholder rather than a broken-image icon. Both listing cards and detail pages use this component.
+- Added scripts/sdk-jobs-image-fallback.test.mjs and included it in npm test. App change commit: f0097b7520151606c49048c0ed99776e3d39cf78; test commit: 27d43677eba9691d30a39828878dca5df2cd100f; test-runner commit: caa6bd0bf019a4356b614eae8cc873e85a7612e8.
+- Documentation updates are recorded in the R2 migration plan, SDK Jobs recruitment plan and roadmap. GitHub CI and Cloudflare Pages deployment for the exact app commit still need verification; do not describe this fallback as released until both are checked.
+- Owner device/browser confirmation remains pending. After deployment, open /sdk-jobs in a fresh/incognito browser, confirm the job-card poster, open the detail page and confirm the poster there. If it still does not appear, send the exact job URL and screenshot so a device/cache-specific issue can be diagnosed.
+- Full Phase D2 SDK Jobs upload/private-preview/approval/rejection/publication acceptance remains pending. Phase D5 Admin Business Editor Logo/Cover manual acceptance is also still pending; do not begin the next R2 media workflow until D5 is confirmed, as required by the active R2 plan.
