@@ -178,6 +178,7 @@ export function OwnerSdkJobs() {
       return false;
     }
     setUploadingPosterJobId(jobId);
+    let cleanupCapability: string | null = null;
     try {
       const compressed = await compressImageFile(file, { maxDimension: 1600, quality: 0.82, maxInputBytes: 5 * 1024 * 1024, maxOutputBytes: 4 * 1024 * 1024 });
       const uploadFile = compressed.file;
@@ -187,20 +188,42 @@ export function OwnerSdkJobs() {
         body: { job_id: jobId, mime_type: uploadFile.type, file_size_bytes: uploadFile.size },
       });
       if (error) throw error;
-      if (!data?.ok || !data?.data?.path || !data?.data?.token) {
-        throw new Error(data?.error || 'Secure poster upload could not be prepared.');
+      const r2 = data?.data?.r2;
+      if (!data?.ok || !r2?.path || !r2?.capability || !r2?.cleanup_capability || r2.upload_url !== '/api/media/upload') {
+        throw new Error(data?.error || 'Secure R2 poster upload is not available. Please retry shortly.');
       }
-      const { error: uploadError } = await client.storage.from('hs-pending-business-media')
-        .uploadToSignedUrl(data.data.path, data.data.token, uploadFile, { contentType: uploadFile.type, upsert: false });
-      if (uploadError) throw uploadError;
+      cleanupCapability = r2.cleanup_capability;
+      const uploadResponse = await fetch(r2.upload_url, {
+        method: 'POST',
+        headers: { 'Content-Type': uploadFile.type, 'X-Media-Capability': r2.capability },
+        body: uploadFile,
+      });
+      const uploadResult = await uploadResponse.json().catch(() => null);
+      if (!uploadResponse.ok || !uploadResult?.ok || uploadResult?.data?.object_key !== r2.path) {
+        throw new Error(uploadResult?.error || 'Poster could not be uploaded to private media storage.');
+      }
       const { error: attachError } = await client.from('sdk_jobs')
-        .update({ pending_media_path: data.data.path }).eq('id', jobId).select('id').single();
+        .update({ pending_media_path: r2.path }).eq('id', jobId).select('id').single();
       if (attachError) throw attachError;
-      showToast('Poster private storage mein upload ho gaya. Ab Admin review karega.', 'success');
+      cleanupCapability = null;
+      showToast('Poster private R2 storage mein upload ho gaya. Ab Admin review karega.', 'success');
       await reload();
       return true;
     } catch (error) {
-      showToast(error instanceof Error ? error.message : 'Poster upload failed. You can retry from the job request below.', 'error');
+      let cleanupFailed = false;
+      if (cleanupCapability) {
+        try {
+          const cleanupResponse = await fetch('/api/media/ops', {
+            method: 'POST',
+            headers: { 'X-Media-Capability': cleanupCapability },
+          });
+          cleanupFailed = !cleanupResponse.ok;
+        } catch {
+          cleanupFailed = true;
+        }
+      }
+      const message = error instanceof Error ? error.message : 'Poster upload failed. You can retry from the job request below.';
+      showToast(cleanupFailed ? message + ' Temporary media cleanup could not be confirmed; please contact Admin.' : message, 'error');
       return false;
     } finally {
       setUploadingPosterJobId(null);

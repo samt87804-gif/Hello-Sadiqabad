@@ -67,22 +67,47 @@ export function SdkJobsManager() {
 
   useEffect(() => { void reload(); }, [reload]);
 
+  useEffect(() => {
+    if (!posterPreviewUrl?.startsWith('blob:')) return;
+    return () => URL.revokeObjectURL(posterPreviewUrl);
+  }, [posterPreviewUrl]);
+
   const loadDetail = async (job: AdminSdkJob) => {
     setSelected(job); setNote(''); setOwnerFeedback(job.owner_feedback || ''); setPosterPreviewUrl(null); setPrivacyReviewed(false); setEmployerDetails(null);
     const client = getSupabaseClient();
     if (!client) return;
-    const [employer, poster, historyResult, notesResult] = await Promise.all([
+    const [employer, historyResult, notesResult] = await Promise.all([
       client.functions.invoke('get-sdk-job-employer-details', { body: { job_id: job.id } }),
-      job.pending_media_path
-        ? client.storage.from('hs-pending-business-media').createSignedUrl(job.pending_media_path, 300)
-        : Promise.resolve({ data: null, error: null }),
       client.from('sdk_job_status_history').select('id,action,old_status,new_status,created_at').eq('job_id', job.id).order('created_at', { ascending: false }).limit(30),
       client.from('sdk_job_admin_notes').select('id,note,created_at').eq('job_id', job.id).order('created_at', { ascending: false }).limit(30),
     ]);
     if (employer.data?.ok) setEmployerDetails(employer.data as PrivateEmployerDetails);
     else if (employer.error) showToast('Private employer details could not be loaded.', 'error');
-    if (job.pending_media_path && poster.data?.signedUrl) setPosterPreviewUrl(poster.data.signedUrl);
-    else if (job.approved_image_url) setPosterPreviewUrl(job.approved_image_url);
+    if (job.pending_media_path?.startsWith('r2-sdk-jobs/pending/')) {
+      const { data: preview, error: previewError } = await client.functions.invoke('review-sdk-job-poster', {
+        body: { job_id: job.id, action: 'preview' },
+      });
+      if (previewError || !preview?.ok || !preview?.data?.preview_url || !preview?.data?.capability) {
+        showToast(preview?.error || 'Private R2 poster preview could not be authorized.', 'error');
+      } else {
+        try {
+          const privateResponse = await fetch(preview.data.preview_url, {
+            method: 'POST',
+            headers: { 'X-Media-Capability': preview.data.capability },
+          });
+          if (!privateResponse.ok) throw new Error('Private R2 poster preview could not be loaded.');
+          setPosterPreviewUrl(URL.createObjectURL(await privateResponse.blob()));
+        } catch (error) {
+          showToast(error instanceof Error ? error.message : 'Private R2 poster preview failed.', 'error');
+        }
+      }
+    } else if (job.pending_media_path) {
+      const { data: poster, error: posterError } = await client.storage.from('hs-pending-business-media').createSignedUrl(job.pending_media_path, 300);
+      if (posterError) showToast('Private poster preview could not be loaded.', 'error');
+      else if (poster?.signedUrl) setPosterPreviewUrl(poster.signedUrl);
+    } else if (job.approved_image_url) {
+      setPosterPreviewUrl(job.approved_image_url);
+    }
     if (historyResult.error) showToast('Status history could not be loaded.', 'error');
     else setHistory((historyResult.data ?? []) as JobHistory[]);
     if (notesResult.error) showToast('Admin notes could not be loaded.', 'error');
@@ -145,7 +170,7 @@ export function SdkJobsManager() {
       const { data, error } = await client.functions.invoke('review-sdk-job-poster', { body: { job_id: selected.id, action } });
       if (error) throw error;
       if (!data?.ok) throw new Error(data?.error || 'Poster review failed.');
-      showToast(action === 'approve' ? 'Poster approved and promoted to public media. Job is still awaiting publication.' : 'Poster rejected. Owner can upload another poster.', 'success');
+      showToast(data.cleanup_pending ? 'Poster review saved, but private-file cleanup is pending.' : action === 'approve' ? 'Poster approved and promoted to public media. Job is still awaiting publication.' : 'Poster rejected. Owner can upload another poster.', 'success');
       const next = { ...selected, pending_media_path: null, approved_image_url: action === 'approve' ? (data.image_url as string) : null };
       await reload();
       await loadDetail(next);

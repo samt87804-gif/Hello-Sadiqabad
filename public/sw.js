@@ -4,6 +4,7 @@ const CACHE_NAME = 'hs-sadiqabad-shell-v4';
 const MEDIA_CACHE_NAME = 'hs-sadiqabad-public-media-v1';
 const SUPABASE_MEDIA_HOST = 'efwohfzqitevkuybnyif.supabase.co';
 const SUPABASE_MEDIA_PREFIX = '/storage/v1/object/public/Hello%20Sadiqabad/';
+const R2_PUBLIC_MEDIA_HOST = 'media.hellosadiqabad.com';
 const APP_SHELL_URL = '/';
 const OFFLINE_URL = '/offline.html';
 const PRECACHE_MANIFEST_URL = '/offline-precache.json';
@@ -131,10 +132,11 @@ self.addEventListener('fetch', (event) => {
   const isPublicStorageImage = url.protocol === 'https:' &&
     url.hostname === SUPABASE_MEDIA_HOST &&
     url.pathname.startsWith(SUPABASE_MEDIA_PREFIX);
+  const isPublicR2Image = url.protocol === 'https:' && url.hostname === R2_PUBLIC_MEDIA_HOST;
   const isPublicImageProxy = url.origin === self.location.origin && url.pathname === '/image';
   const isPublicSameOriginImage = url.origin === self.location.origin &&
     /\.(?:avif|gif|jpe?g|png|svg|webp|ico)$/i.test(url.pathname);
-  if (isPublicStorageImage || isPublicImageProxy || isPublicSameOriginImage) {
+  if (isPublicStorageImage || isPublicR2Image || isPublicImageProxy || isPublicSameOriginImage) {
     event.respondWith(cachePublicMedia(request));
     return;
   }
