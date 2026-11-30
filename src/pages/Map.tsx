@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useRealtimeRefreshKey } from '../hooks/useRealtimeRefreshKey';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -19,6 +20,7 @@ import { useToast } from '../components/ui/Toast';
 const SADIQABAD_CENTER: [number, number] = [28.3062, 70.1308];
 
 export function Map() {
+  const realtimeRefreshKey = useRealtimeRefreshKey(["businesses","categories","areas"]);
   const { lang } = useI18n();
   const { showToast } = useToast();
   const [params] = useSearchParams();
@@ -69,7 +71,7 @@ export function Map() {
       if (active) setMetaError(true);
     });
     return () => { active = false; };
-  }, [retryKey]);
+  }, [retryKey, realtimeRefreshKey]);
 
   useEffect(() => {
     const areaParam = params.get('area') ?? '';
@@ -108,7 +110,7 @@ export function Map() {
       setLoadError(true);
     });
     return () => controller.abort();
-  }, [selectedCat, selectedArea, openOnly, retryKey]);
+  }, [selectedCat, selectedArea, openOnly, retryKey, realtimeRefreshKey]);
 
   const renderMarkers = (list: BusinessPublicView[]) => {
     const layer = markersLayerRef.current;

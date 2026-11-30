@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useRealtimeRefreshKey } from '../hooks/useRealtimeRefreshKey';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -105,6 +106,7 @@ function MiniBusinessMap({ lat, lng, name }: { lat: number; lng: number; name: s
 }
 
 export function BusinessProfile() {
+  const realtimeRefreshKey = useRealtimeRefreshKey(["businesses","business_products","offers","reviews","owner_public_profiles","owner_public_profile_businesses","plans"]);
   const { slug = '' } = useParams();
   const navigate = useNavigate();
   const { lang, urduHints, t } = useI18n();
@@ -187,7 +189,7 @@ export function BusinessProfile() {
 
   useEffect(() => {
     loadProfile();
-  }, [loadProfile]);
+  }, [loadProfile, realtimeRefreshKey]);
 
   const openCorrectionWith = (reason: string) => {
     setCorrectionReason(reason);

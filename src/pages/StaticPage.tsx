@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useRealtimeRefreshKey } from '../hooks/useRealtimeRefreshKey';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Mail, MessageCircle, Phone } from 'lucide-react';
 import { fetchPageBySlug, fetchPublicSiteSettings } from '../lib/api';
@@ -22,6 +23,7 @@ const INFO_TABS = [
 ];
 
 export function StaticPage({ slug }: { slug: string }) {
+  const realtimeRefreshKey = useRealtimeRefreshKey(["pages","site_settings"]);
   const { lang, urduHints } = useI18n();
   const [page, setPage] = useState<PageRow | null>(null);
   const [settings, setSettings] = useState<SiteSettingsMap>(DEFAULT_SITE_SETTINGS);
@@ -37,7 +39,7 @@ export function StaticPage({ slug }: { slug: string }) {
     fetchPublicSiteSettings()
       .then(setSettings)
       .catch(() => {});
-  }, []);
+  }, [realtimeRefreshKey]);
 
   useEffect(() => {
     setLoading(true);
@@ -53,7 +55,7 @@ export function StaticPage({ slug }: { slug: string }) {
         }
       })
       .finally(() => setLoading(false));
-  }, [slug]);
+  }, [slug, realtimeRefreshKey]);
 
   return (
     <AppShell>

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useRealtimeRefreshKey } from '../hooks/useRealtimeRefreshKey';
 import { Link } from 'react-router-dom';
 import { Bookmark, Trash2 } from 'lucide-react';
 import { fetchBusinessesByIds } from '../lib/api';
@@ -22,6 +23,7 @@ import { ImageWithFallback } from '../components/ui/ImageWithFallback';
 import { Container, SectionHeading } from '../components/ui/Surface';
 
 export function Favorites() {
+  const realtimeRefreshKey = useRealtimeRefreshKey(["businesses"]);
   const { lang } = useI18n();
   const [favIds, setFavIds] = useState<string[]>(() => getFavorites());
   const [savedBusinesses, setSavedBusinesses] = useState<BusinessPublicView[]>([]);
@@ -62,7 +64,7 @@ export function Favorites() {
         if (active) setLoading(false);
       });
     return () => { active = false; };
-  }, [favIds, retryKey]);
+  }, [favIds, retryKey, realtimeRefreshKey]);
 
   const savedCategories = useMemo(() => {
     const map = new Map<string, string>();
