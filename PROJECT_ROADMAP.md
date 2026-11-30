@@ -1641,3 +1641,15 @@ No database migration, RLS/grant change or existing production data mutation was
 - [ ] Diagnostic test regex in `f013dd9ed8f13387694fac2212cb5e2792398b57` was itself over-escaped; the follow-up corrects the test expression before interpreting the parser result.
 - [ ] Corrected the diagnostic test's own TypeScript parsing issue by asserting the exact decoded path string instead of a regex literal; next CI run will determine whether the helper still returns null.
 - [ ] Replaced the combined R2 key regex with explicit path-segment checks after direct diagnostic assertions showed the host and path were correct but the combined regex still rejected the fixture. Await CI.
+
+## Latest R2 migration checkpoint — D5 deployed, manual acceptance pending (30 November 2026)
+
+- [x] Phase D4 is fully Owner-accepted, including rejection privacy, approved Gallery removal, monthly Logo/Cover allowance, Gallery plan cap and legacy Supabase image visibility.
+- [x] Phase D5 implementation: Admin Business Editor Logo/Cover uploads now use compressed WebP files and capability-scoped public R2 uploads; exact-path deletion is capability-gated.
+- [x] Existing Supabase Storage images remain supported and deletable. External URLs and Owner-managed R2 namespaces outside `business-media/` are preserved. Admin Gallery upload workflow remains unchanged.
+- [x] Admin capability issuer checks active state and canonical `my_permissions()`; only Super Admin or staff with `business.create` / `business.publish` can issue upload/delete capabilities.
+- [x] GitHub CI run `46448721366` passed (build and edge-functions); 198 tests and 36 secondary tests passed; npm audit found 0 vulnerabilities.
+- [x] Cloudflare Pages deployment `f278b40c-6ce8-4b25-ab2e-6f8337d43cc7` succeeded for exact commit `3b30d5a5090e78806ed54b0be2ffab1758d4b041`; canonical production alias is `https://hellosadiqabad.com`.
+- [x] Supabase Edge Function `create-admin-business-media-upload` is ACTIVE version 1 with `verify_jwt=true`.
+- [ ] D5 production manual acceptance is pending Owner confirmation. Use only the designated test business; verify upload/compression, cancel cleanup, save/public display, replacement/deletion and legacy-image compatibility.
+- [ ] Next R2 workflow must not begin until D5 manual acceptance is confirmed, in keeping with the one-workflow-at-a-time rule.

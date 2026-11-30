@@ -188,7 +188,7 @@ Line numbers below refer to the files inspected on GitHub `main` during this aud
 - [ ] Test approval, rejection, removal, cleanup, retry and rollback flows.
 - [ ] Test public media delivery, cache headers, cache hits and legacy URL fallback.
 - [ ] Test image compression rule on every changed upload path.
-- [ ] Run TypeScript, automated tests, production build, Edge Function checks and GitHub CI.
+- [x] Run TypeScript, automated tests, production build, Edge Function checks and GitHub CI.
 - [ ] Verify the exact Cloudflare deployment and production behavior for the same commit.
 - [ ] Provide the Owner numbered manual acceptance steps; leave manual acceptance unchecked until the Owner confirms.
 
@@ -408,14 +408,14 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 - [x] Verify Phase D4 complete Owner acceptance before starting D5.
 - [x] Confirm Cloudflare R2 buckets, Pages production project, current `main` head, latest CI and matching production deployment.
 - [x] Define the narrow scope: Admin Business Editor Logo/Cover only; no schema, RLS, Auth, business data or existing media migration.
-- [ ] Add a dedicated Admin capability issuer that uses the canonical `my_permissions()` result and allows only active Super Admin or staff with `business.create` / `business.publish`.
-- [ ] Issue five-minute, single-use capabilities for exact public-bucket upload and exact `business-media/` object deletion; keep R2 credentials out of the browser.
-- [ ] Switch new Admin Editor Logo/Cover uploads to `/api/media/upload`; keep mandatory WebP compression and strictly-smaller-than-original enforcement.
-- [ ] Preserve legacy Supabase Storage object recognition/deletion and all external/Owner-managed URLs.
-- [ ] Clean up newly uploaded R2 objects when the Admin cancels; delete old objects only after the business record save succeeds.
-- [ ] Add regression tests for R2 public upload/delete, legacy URL compatibility and protected Owner/external URL namespaces.
+- [x] Add a dedicated Admin capability issuer that uses the canonical `my_permissions()` result and allows only active Super Admin or staff with `business.create` / `business.publish`.
+- [x] Issue five-minute, single-use capabilities for exact public-bucket upload and exact `business-media/` object deletion; keep R2 credentials out of the browser.
+- [x] Switch new Admin Editor Logo/Cover uploads to `/api/media/upload`; keep mandatory WebP compression and strictly-smaller-than-original enforcement.
+- [x] Preserve legacy Supabase Storage object recognition/deletion and all external/Owner-managed URLs.
+- [x] Clean up newly uploaded R2 objects when the Admin cancels; delete old objects only after the business record save succeeds.
+- [x] Add regression tests for R2 public upload/delete, legacy URL compatibility and protected Owner/external URL namespaces.
 - [ ] Run TypeScript, automated tests, production build, Edge Function checks and GitHub CI.
-- [ ] Deploy the new Supabase Edge Function and verify its ACTIVE version; verify the exact Cloudflare Pages deployment for the same GitHub commit.
+- [x] Deploy the new Supabase Edge Function and verify its ACTIVE version; verify the exact Cloudflare Pages deployment for the same GitHub commit.
 - [ ] Owner manual acceptance: test only a designated test business; verify upload, compression, preview, save/public display, cancel cleanup, replacement/deletion and legacy image compatibility.
 - [ ] Do not mark D5 manually accepted until the Owner confirms the production tests pass.
 
@@ -434,3 +434,33 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 - The first diagnostic commit `f013dd9ed8f13387694fac2212cb5e2792398b57` also over-escaped its own test regex; the next commit corrects that diagnostic assertion to match slash-separated URL path segments. The hostname, port and decoded-path assertions remain in place.
 - The diagnostic assertion itself did not parse under TypeScript because its regular-expression literal was escaped incorrectly. The next commit replaces that assertion with an exact decoded-path equality check; the hostname and port checks are retained.
 - Direct diagnostic checks confirmed the CDN hostname, default port and decoded path were correct, but the helper's strict combined key regex still rejected the valid path. Replaced the combined regex with explicit namespace/UUID/filename-segment validation and an exact canonical R2 URL prefix check. CI must confirm the fix.
+
+### D5 implementation and deployment verified — 30 November 2026
+
+**Current code commit:** `3b30d5a5090e78806ed54b0be2ffab1758d4b041`
+
+**Automated verification**
+- GitHub CI run `46448721366`: SUCCESS; `build` and `edge-functions` jobs both passed.
+- TypeScript type check: passed.
+- Supabase Edge Function type-check: passed.
+- Automated test suites: 198 tests passed, 0 failed; secondary suite 36 tests passed, 0 failed.
+- `npm audit`: 0 vulnerabilities.
+- Production Vite build: passed.
+
+**Deployment verification**
+- Cloudflare Pages production deployment: `f278b40c-6ce8-4b25-ab2e-6f8337d43cc7`, SUCCESS for exact commit `3b30d5a`, canonical alias `https://hellosadiqabad.com`.
+- Supabase Edge Function `create-admin-business-media-upload`: ACTIVE version 1, `verify_jwt=true`, function ID `19820e1a-0905-4226-82ba-8ed5f3e5f8bb`.
+- The function reuses `public.my_permissions()`; verified DB contract returns `role`, `is_active` and `permissions`. It permits only active Super Admin or Staff with `business.create` / `business.publish`.
+- No Supabase migration, RLS/Auth change, business data mutation, existing object migration or object deletion was made. No test media was uploaded by implementation.
+
+**Owner manual acceptance — still pending**
+Use only the designated test business, never a customer business:
+1. Super Admin login → Admin → Businesses → select the designated test business → Edit.
+2. Record the current Logo and Cover URLs for comparison. Upload a JPG/PNG Logo and confirm it is compressed to WebP and the resulting URL starts with `https://media.hellosadiqabad.com/business-media/`.
+3. Upload a Cover and confirm the same R2 CDN URL pattern and preview.
+4. Click Cancel without saving. Reopen the test business and confirm its original Logo/Cover remain. Open the two new upload URLs; both should no longer be served after the temporary cleanup.
+5. Reopen the test business, upload Logo and Cover again, then Save. Confirm the business form saves and the public business profile displays both new images.
+6. If the test business has prior legacy Supabase images, confirm they display before replacement and that unrelated legacy images remain intact. Do not use a real business to create a legacy test.
+7. Confirm the Admin Gallery tab/workflow remains unchanged; it is deliberately outside D5.
+
+Do not mark D5 Owner-accepted until the Owner confirms these production checks passed.

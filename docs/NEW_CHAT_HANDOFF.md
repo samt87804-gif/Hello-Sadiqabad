@@ -778,3 +778,36 @@ After D5 implementation and exact deployment verification, provide numbered prod
 - Diagnostic note: commit `f013dd9ed8f13387694fac2212cb5e2792398b57` added direct URL assertions, but the test's own regex was over-escaped. Correct that regex in the next commit; do not infer parser correctness from that diagnostic run.
 - Commit `39d739447c37a04f599035ce34a4dc41af2f0c46` corrected the test regex but TypeScript still rejected the regex literal. Next commit replaces that diagnostic with exact decoded-path equality; hostname and port checks remain.
 - Diagnostic assertions on commit `a01cbf061d60862efd1c2a7d0e36ef5659508853` passed for host, port and exact decoded path; only the combined key regex rejected the fixture. The next commit replaces it with explicit namespace/UUID/filename segment validation. Await CI before proceeding.
+
+## Latest handoff checkpoint — 30 November 2026 (D5 code deployed)
+
+### Current authoritative state
+- Latest code commit: `3b30d5a5090e78806ed54b0be2ffab1758d4b041` on `main`.
+- CI run `46448721366`: SUCCESS. Both `build` and `edge-functions` jobs passed.
+- TypeScript check passed; Edge Function type-check passed; 198 automated tests passed with 0 failures; secondary suite 36 passed with 0 failures; npm audit reported 0 vulnerabilities; production Vite build passed.
+- Cloudflare Pages deployment `f278b40c-6ce8-4b25-ab2e-6f8337d43cc7`: SUCCESS for exact commit `3b30d5a`, canonical alias `https://hellosadiqabad.com`.
+- Supabase Edge Function `create-admin-business-media-upload`: ACTIVE v1, `verify_jwt=true`, ID `19820e1a-0905-4226-82ba-8ed5f3e5f8bb`.
+- Read-only DB inspection confirmed `public.my_permissions()` returns `role`, `is_active`, `staff_types` and `permissions`. The deployed capability issuer uses the canonical RPC and allows active Super Admin or staff with `business.create` / `business.publish`.
+- No schema migration, RLS/Auth change, business data mutation, existing media migration, or object deletion was performed. No test media was uploaded during implementation.
+
+### Phase D5 implementation summary
+- Scope is only Admin → Businesses → Edit → Logo/Cover direct uploads.
+- New uploads are compressed to WebP in the browser; the compression utility rejects output that is not smaller than the original and enforces the existing 8 MB output ceiling.
+- Browser requests a five-minute single-use capability from `create-admin-business-media-upload`, uploads bytes through `POST /api/media/upload`, and stores public URLs under `https://media.hellosadiqabad.com/business-media/...`.
+- New uploads are cleaned up on Cancel. Old images are deleted only after the business record save succeeds.
+- R2 deletion is limited to exact Admin Editor Logo/Cover object keys. Legacy Supabase Storage URLs continue to be recognized and removed through Supabase Storage.
+- External HTTPS URLs and Owner-managed R2 namespaces outside `business-media/` are not treated as Admin Editor media.
+- Separate Admin Gallery workflow remains on its existing path and is outside D5.
+
+### Manual acceptance pending — next action
+Use only the designated test business, not a customer business:
+1. Log in as Super Admin at `https://hellosadiqabad.com`.
+2. Open Admin → Businesses → designated test business → Edit. Record existing Logo/Cover URLs.
+3. Upload a JPG/PNG Logo. Confirm WebP compression, preview and a URL beginning `https://media.hellosadiqabad.com/business-media/`.
+4. Upload a Cover and confirm the same.
+5. Click Cancel without saving. Reopen the business and verify old Logo/Cover remain; opening the two new temporary URLs should show they were cleaned up.
+6. Reopen, upload Logo and Cover again, Save, then confirm the public business profile displays both images.
+7. If the designated test business already has legacy Supabase images, confirm they still display before replacement and unrelated legacy media remains intact. Do not create or modify a customer business for this check.
+8. Confirm Admin Gallery remains unchanged.
+
+Wait for the Owner's explicit test confirmation before marking D5 manually accepted or beginning the next R2 workflow.
