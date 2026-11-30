@@ -656,3 +656,23 @@ See `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md` for the new plan/payment a
 - Cloudflare Pages production deployment `3178fb64-a678-44d4-b5bd-b5ec4802b0ab`: build/deploy success for the exact final commit; canonical domain alias attached.
 - Supabase migration `20261130073413` is present. Edge Functions are ACTIVE: upload v2, review v5, verify_jwt=true.
 - Owner manual end-to-end acceptance is the only outstanding checkpoint for this SDK Jobs R2 slice. Do not mark it accepted until Owner reports the tests passed.
+
+
+## Current workstream — Cloudflare R2 media migration / Public Add Business lifecycle (30 November 2026)
+
+- Active plan: `docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md`. Read it together with `docs/PROJECT_WORKING_RULES.md`, this handoff, and `PROJECT_ROADMAP.md` before continuing.
+- SDK Jobs feedback: Owner confirmed the approved poster direct URL opens and the same image now appears on the public SDK Jobs page. This is a targeted public-display pass only; full SDK Jobs upload, private preview, approval, rejection and job-publication acceptance remains pending.
+- Phase D3 implemented for Public Add Business logo/cover:
+  - Add Business compresses to WebP and blocks if processed output is not smaller than original.
+  - `create-business-media-upload` issues scoped private R2 upload/cleanup capabilities after existing upload-session and rate-limit checks; the public form uploads through `/api/media/upload`.
+  - `submit-suggestion` inspects the uploaded private R2 object and verifies exact size/content type before inserting the existing `business_media_assets` row with bucket ID `sadiqabad-media-private`.
+  - Admin Business Field Approval requests one-time private-read capabilities and loads R2 previews through `/api/media/private` as browser blob URLs. Legacy Supabase previews remain supported.
+  - `review-business-media` preserves current Admin/staff authorization, moderation and plan checks; R2 approval validates bytes/MIME/signature, promotes to the public bucket, rolls back failed publication and cleans private media after approval/rejection.
+  - Failed public submission and protected Admin deletion both have R2 private cleanup paths. Legacy Supabase paths remain supported.
+  - No database migration, schema/RLS/Auth change, old object migration or deletion was made. Owner-change/gallery uploads remain on Supabase Storage in this slice.
+- Active Supabase Edge Functions: `create-business-media-upload` v5, `submit-suggestion` v15, `cleanup-business-media-upload` v6, `review-business-media` v10, `delete-business-submission` v2. JWT settings preserved: false/true/false/false/true respectively; functions perform their existing manual authorization where JWT gateway verification is false.
+- Cloudflare Pages deployment `6d77a502-ad2b-42b2-b99c-aa0c40652b60` succeeded for app commit `01692263d8fd125e5b69ef8283451f943ae627df`, canonical alias `https://hellosadiqabad.com`.
+- GitHub combined commit-status lookup returned no status entries for that app commit; do not claim GitHub CI passed. Pages build/deploy succeeded and Edge Function deployments returned ACTIVE.
+- Owner manual acceptance remains pending. Only use a designated disposable test Owner/business submission. Never create test records or use real business data without explicit authorization.
+- Manual steps are in the active R2 plan under “Phase D3 manual acceptance”. If no designated test Owner exists, stop before creating records.
+- Next: wait for Phase D3 Owner manual acceptance; fix any reported failure before switching another workflow. After acceptance, inventory the next complete lifecycle (Owner logo/cover/gallery changes) before implementation. No bulk Supabase Storage migration/deletion is authorized.
