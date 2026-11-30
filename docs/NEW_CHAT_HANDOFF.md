@@ -595,7 +595,7 @@ See `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md` for the new plan/payment a
 
 - Owner confirmed both R2 buckets are visible and public media custom-domain HTTPS check passed.
 - Live Supabase migration ledger, relevant media schema/RLS and pgcrypto were rechecked. Additive migration 20261130000818_r2_media_capabilities is applied.
-- New r2_media_capabilities table is RLS-enabled with no anon/authenticated table grants. The public RPC only atomically consumes a random, short-lived, single-use capability; raw tokens are never stored.
+- New r2_media_capabilities table is RLS-enabled with no anon/authenticated table grants. A dedicated Supabase Edge Function uses the existing server-side service-role secret to atomically consume a random, short-lived, single-use capability; raw tokens are never stored and the public SECURITY DEFINER RPC has been dropped.
 - Added Pages Functions for upload, private media read and capability-gated object operations (copy private to public, inspect private, delete private/public). Existing R2 bindings and runtime Supabase publishable configuration are used; no R2 S3 or service-role credentials are exposed.
 - No Edge Function currently issues capabilities and no existing app flow uses these routes yet. Existing Supabase Storage remains the live source of truth; no legacy media or user data was moved or deleted.
 - Next: implement token issuance inside existing authorization-checked Edge Functions, then migrate one workflow at a time with regression tests. Owner manual verification of health and no-token private-read denial remains pending.
@@ -605,4 +605,15 @@ See `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md` for the new plan/payment a
 
 - Supabase Security Advisor identified an avoidable public SECURITY DEFINER RPC warning. The public RPC has been dropped in additive migration 20261130002209_r2_media_capability_consumer_edge_function; an index was also added for the created_by foreign key.
 - New consume-r2-media-capability Edge Function is the only capability consumer. It uses SUPABASE_SERVICE_ROLE_KEY internally, requires the project's publishable API key, and atomically consumes one short-lived 256-bit token. No privileged key is exposed to Cloudflare or the browser.
-- Pages Function now calls the Edge Function endpoint instead of a PostgREST SECURITY DEFINER RPC. Deployment/verification and Security Advisor recheck are pending.
+- Pages Function now calls the Edge Function endpoint instead of a PostgREST SECURITY DEFINER RPC. The Edge Function is deployed ACTIVE, Pages deployment and GitHub CI passed, and Security Advisor no longer reports an anon-executable SECURITY DEFINER for this feature. End-to-end capability consumption remains unverified until an authorized issuer is integrated.
+
+
+## R2 capability consumer release verification — 30 November 2026
+
+- Commit c935751bcdaf1135c4903278d45584cbe90fbd58 deployed successfully to Cloudflare Pages (deployment ae0caab0-7c44-4041-8885-e6eabfd34e31); GitHub CI run 46328554979 passed.
+- Supabase Edge Function consume-r2-media-capability is ACTIVE (verify_jwt=false) and uses SUPABASE_SERVICE_ROLE_KEY only server-side. Pages calls it with the project's publishable API key and a one-time random capability.
+- Migration 20261130002209_r2_media_capability_consumer_edge_function removed the public SECURITY DEFINER RPC and added the created_by FK index.
+- Security Advisor no longer reports an anon-executable SECURITY DEFINER for this feature; the RLS-enabled/no-policy INFO is intentional. Pre-existing authenticated SECURITY DEFINER warnings remain.
+- Performance Advisor no longer reports an unindexed FK on r2_media_capabilities.
+- The app has not yet issued capabilities or switched any media workflow to R2. No legacy objects or user media were changed.
+- Owner manual checks still required: open /api/media/health and /api/media/private (expect 401 on the latter). Runtime upload/read/promotion/deletion testing follows after existing Edge Functions issue scoped tokens.

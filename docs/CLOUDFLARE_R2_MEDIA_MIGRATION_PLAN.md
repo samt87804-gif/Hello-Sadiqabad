@@ -242,7 +242,7 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 
 - [x] Rechecked live Supabase migration ledger (latest before this step: 20261127194100), relevant media tables, RLS policies, active pgcrypto extension and current Owner/Staff permission helpers.
 - [x] Tested capability schema and RPC inside an explicit transaction and rolled the test back. Assertions verified anon cannot SELECT the capability table, anon can consume a random token, and the same token cannot be consumed twice.
-- [x] Applied additive migration 20261130000818_r2_media_capabilities. The table has RLS enabled and no anon/authenticated table privileges; its RPC has fixed empty search_path and returns only scoped metadata for one short-lived token.
+- [x] Applied additive migration 20261130000818_r2_media_capabilities. The table has RLS enabled and no anon/authenticated table privileges; a dedicated Supabase Edge Function uses the existing server-side service-role secret to atomically consume a token and return only scoped metadata.
 - [x] Added Pages Function endpoints: POST /api/media/upload, POST /api/media/private, POST /api/media/ops and the health route. They use existing Pages R2 bindings and the site's public Supabase publishable key at runtime; no service-role key or R2 S3 credentials are exposed.
 - [x] Upload endpoint enforces a 10 MB body cap, supported image MIME types, JPEG/PNG/WebP magic bytes, exact expected byte count, safe object keys and capability scope.
 - [x] Private read endpoint requires a one-time capability in a request header and returns private, no-store. Tokens are not placed in URLs.
@@ -257,3 +257,15 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 - [x] Applied migration 20261130002209_r2_media_capability_consumer_edge_function: dropped the public SECURITY DEFINER RPC and added an index for the capability created_by foreign key.
 - [x] The consumer Edge Function requires the project's publishable API key and a valid random 256-bit capability; it atomically consumes the matching unexpired token and returns only its scoped operation metadata. JWT verification is disabled only for this token-authenticated endpoint.
 - [ ] Deploy and verify the Edge Function, then recheck Supabase Security Advisor. RLS remains enabled with no direct anon/authenticated table policies or grants.
+
+
+## Phase C security hardening release verification — 30 November 2026
+
+- [x] Deployed consume-r2-media-capability Edge Function to the live Supabase project (status ACTIVE, version 1, verify_jwt=false). It requires the project publishable API key and a random 256-bit single-use capability; service-role access remains inside the function.
+- [x] Pages Functions now call the Edge Function endpoint rather than a PostgREST SECURITY DEFINER RPC.
+- [x] Applied migration 20261130002209_r2_media_capability_consumer_edge_function; dropped the public SECURITY DEFINER RPC and added the created_by foreign-key index.
+- [x] Supabase Security Advisor no longer reports an anon-executable SECURITY DEFINER function for this capability system. The table's RLS-enabled/no-policy INFO is intentional because no direct client table access is allowed. Existing authenticated SECURITY DEFINER warnings elsewhere remain outside this task.
+- [x] Supabase Performance Advisor no longer reports an unindexed foreign key for r2_media_capabilities.
+- [x] GitHub CI run 46328554979 passed; Cloudflare Pages production deployment ae0caab0-7c44-4041-8885-e6eabfd34e31 succeeded for commit c935751bcdaf1135c4903278d45584cbe90fbd58.
+- [ ] No real capability has been issued/consumed through the deployed API yet; do not switch any live upload or preview workflow until token issuance and end-to-end tests are complete.
+- [ ] Owner manual verification of health and no-token private-read denial remains pending.

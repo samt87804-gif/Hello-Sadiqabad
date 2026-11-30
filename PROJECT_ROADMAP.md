@@ -1506,7 +1506,7 @@ No database migration, RLS/grant change or existing production data mutation was
 ### R2 media API foundation — 30 November 2026
 - [x] Owner confirmed both buckets are visible and the custom media-domain HTTPS check passed.
 - [x] Live migration ledger/RLS/media schema rechecked; applied additive migration 20261130000818_r2_media_capabilities.
-- [x] Capability table is RLS-enabled and inaccessible to anon/authenticated. Its narrow public RPC atomically consumes one unexpired token and prevents reuse.
+- [x] Capability table is RLS-enabled and inaccessible to anon/authenticated. A dedicated Supabase Edge Function uses the existing server-side service-role key to atomically consume one unexpired token and prevent reuse; no SECURITY DEFINER RPC is exposed.
 - [x] Added Pages Function upload, private-read and object-operation routes with size/MIME/signature/key/scope checks and no-store private responses.
 - [ ] Add scoped token issuance to existing Edge Functions and integrate existing upload, moderation, preview, promotion and cleanup workflows. No existing media URL or Supabase Storage object has changed.
 - [ ] Owner manual acceptance of the deployed no-token denial and health endpoints remains pending.
@@ -1516,3 +1516,12 @@ No database migration, RLS/grant change or existing production data mutation was
 - [x] Removed the public SECURITY DEFINER RPC from the capability bridge; replaced it with a dedicated Supabase Edge Function that consumes one-time tokens using the existing server-side service-role secret.
 - [x] Added the capability creator foreign-key index. Migration 20261130002209_r2_media_capability_consumer_edge_function is applied.
 - [ ] Deploy/verify the Edge Function and rerun security advisors. Existing media workflows remain on Supabase Storage until individually migrated.
+
+
+### R2 capability consumer hardening — release verification (30 November 2026)
+- [x] Dedicated consume-r2-media-capability Supabase Edge Function deployed ACTIVE (verify_jwt=false; random single-use capability + publishable API key required).
+- [x] Removed public SECURITY DEFINER RPC; added created_by FK index in migration 20261130002209_r2_media_capability_consumer_edge_function.
+- [x] Security Advisor no longer reports an anon-executable SECURITY DEFINER function for this feature; RLS enabled/no-policy is intentional, and existing authenticated warnings are pre-existing.
+- [x] GitHub CI run 46328554979 passed; Pages deployment ae0caab0-7c44-4041-8885-e6eabfd34e31 succeeded for commit c935751bcdaf1135c4903278d45584cbe90fbd58.
+- [ ] Capability issuance and end-to-end real-object tests remain pending; existing app media workflows remain unchanged.
+- [ ] Owner manual health/private-read-denial checks remain pending.
