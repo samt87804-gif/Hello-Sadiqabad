@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { UploadCloud } from 'lucide-react';
-import { uploadAdminImage, type AdminImagePurpose } from '../../lib/adminMedia';
+import { cleanupAdminImageUpload, uploadAdminImage, type AdminImagePurpose } from '../../lib/adminMedia';
 import { usePermissions } from '../../lib/permissions';
 import { Button } from '../ui/Button';
 import { useToast } from '../ui/Toast';
@@ -36,13 +36,22 @@ export function AdminImageUpload({
     if (!file) return;
     setUploading(true);
     onUploadingChange?.(true);
+    let uploaded: Awaited<ReturnType<typeof uploadAdminImage>> | null = null;
     try {
-      const uploaded = await uploadAdminImage(file, purpose);
-      await onUploaded(uploaded.publicUrl);
+      uploaded = await uploadAdminImage(file, purpose);
+      try {
+        await onUploaded(uploaded.publicUrl);
+      } catch (callbackError) {
+        const cleaned = await cleanupAdminImageUpload(uploaded.cleanupCapability);
+        if (!cleaned) {
+          throw new Error('Image save nahi ho saki aur temporary R2 image cleanup confirm nahi hui.');
+        }
+        throw callbackError;
+      }
       const saved = uploaded.originalBytes > 0
         ? Math.max(0, Math.round((1 - uploaded.compressedBytes / uploaded.originalBytes) * 100))
         : 0;
-      showToast('Image WebP mein compress ho kar upload ho gayi (' + saved + '% size kam).', 'success');
+      showToast('Image WebP mein compress ho kar R2 par upload ho gayi (' + saved + '% size kam).', 'success');
     } catch (error) {
       showToast(error instanceof Error ? error.message : 'Image upload nahi ho saki.', 'error');
     } finally {
