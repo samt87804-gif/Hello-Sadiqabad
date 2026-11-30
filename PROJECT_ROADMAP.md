@@ -1525,3 +1525,11 @@ No database migration, RLS/grant change or existing production data mutation was
 - [x] GitHub CI run 46328554979 passed; Pages deployment ae0caab0-7c44-4041-8885-e6eabfd34e31 succeeded for commit c935751bcdaf1135c4903278d45584cbe90fbd58.
 - [ ] Capability issuance and end-to-end real-object tests remain pending; existing app media workflows remain unchanged.
 - [ ] Owner manual health/private-read-denial checks remain pending.
+
+## Cloudflare R2 media migration — 30 November 2026
+
+- [x] Phase C media API foundation deployed and production endpoints manually checked: health ready, unauthenticated private read denied, homepage normal.
+- [ ] Phase D: issue short-lived, single-use capabilities only after existing workflow authorization; integrate complete upload → validation → private preview → approval/promotion → cleanup lifecycle one workflow at a time.
+- [ ] Phase E: migrate remaining Owner/Admin/public media workflows and existing media objects after reconciliation; preserve legacy URLs during transition.
+- Existing Supabase Storage remains active; no production media object has been moved or deleted.
+

@@ -269,3 +269,16 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 - [x] GitHub CI run 46328554979 passed; Cloudflare Pages production deployment ae0caab0-7c44-4041-8885-e6eabfd34e31 succeeded for commit c935751bcdaf1135c4903278d45584cbe90fbd58.
 - [ ] No real capability has been issued/consumed through the deployed API yet; do not switch any live upload or preview workflow until token issuance and end-to-end tests are complete.
 - [ ] Owner manual verification of health and no-token private-read denial remains pending.
+
+## Phase C owner manual acceptance — 30 November 2026
+
+- [x] Owner confirmed all three production manual checks passed: `/api/media/health` readiness JSON, `/api/media/private` denies requests without a capability (401), and the homepage loads normally.
+- [x] Phase C health/private-denial manual acceptance is confirmed. This does **not** mean a real upload, private preview, promotion or deletion workflow has been migrated; all existing app uploads still use Supabase Storage.
+
+## Phase D1 — shared capability issuance primitive
+
+- [ ] Add a reusable Edge Function helper that issues 256-bit random, five-minute, single-use capabilities; persist only the SHA-256 hash and narrowly scoped metadata.
+- [ ] Validate operation/bucket pairing, safe object key, image MIME type, exact upload size and metadata bounds before insertion.
+- [ ] Add automated tests for token entropy/format, hash-only persistence, expiry, anonymous submissions, invalid scopes/keys/sizes and database failures.
+- [ ] Keep all live upload clients and downstream Supabase Storage validation/review/cleanup workflows unchanged until one complete lifecycle is migrated.
+

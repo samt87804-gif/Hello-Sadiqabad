@@ -617,3 +617,11 @@ See `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md` for the new plan/payment a
 - Performance Advisor no longer reports an unindexed FK on r2_media_capabilities.
 - The app has not yet issued capabilities or switched any media workflow to R2. No legacy objects or user media were changed.
 - Owner manual checks still required: open /api/media/health and /api/media/private (expect 401 on the latter). Runtime upload/read/promotion/deletion testing follows after existing Edge Functions issue scoped tokens.
+
+## Current workstream — Cloudflare R2 media migration (30 November 2026)
+
+- Active plan: `docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md`.
+- Owner manually confirmed Phase C production checks passed: media health endpoint is ready, private media endpoint rejects access without a capability (401), and homepage loads normally.
+- Phase C manual acceptance is confirmed. No live app upload path has switched to R2; existing Supabase Storage objects and workflows remain unchanged.
+- Next: Phase D1 shared capability issuer with 256-bit random single-use tokens, five-minute expiry, SHA-256-only token storage, strict operation/bucket/key/type/size validation and regression tests. Then integrate a complete media lifecycle—not an isolated uploader—while preserving authorization, private previews, moderation promotion, cleanup and image compression.
+
