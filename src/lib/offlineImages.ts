@@ -2,6 +2,7 @@ export const OFFLINE_MEDIA_CACHE_NAME = 'hs-sadiqabad-public-media-v1';
 
 const SUPABASE_STORAGE_HOST = 'efwohfzqitevkuybnyif.supabase.co';
 const SUPABASE_PUBLIC_BUCKET_PREFIX = '/storage/v1/object/public/Hello%20Sadiqabad/';
+const R2_PUBLIC_MEDIA_HOST = 'media.hellosadiqabad.com';
 const GOOGLE_IMAGE_HOST = /(^|\.)googleusercontent\.com$/i;
 
 export function getOfflineImageCacheUrl(value: string, siteOrigin: string): string | null {
@@ -15,10 +16,11 @@ export function getOfflineImageCacheUrl(value: string, siteOrigin: string): stri
       /\.(?:avif|gif|jpe?g|png|svg|webp|ico)$/i.test(source.pathname)
     )) return source.toString();
 
-    if (
-      source.hostname === SUPABASE_STORAGE_HOST &&
-      source.pathname.startsWith(SUPABASE_PUBLIC_BUCKET_PREFIX)
-    ) {
+    const isSupabasePublicImage = source.hostname === SUPABASE_STORAGE_HOST &&
+      source.pathname.startsWith(SUPABASE_PUBLIC_BUCKET_PREFIX);
+    const isR2PublicImage = source.hostname === R2_PUBLIC_MEDIA_HOST &&
+      source.port === '' && source.pathname.startsWith('/');
+    if (isSupabasePublicImage || isR2PublicImage) {
       const proxy = new URL('/image', siteOrigin);
       proxy.searchParams.set('url', source.toString());
       return proxy.toString();
