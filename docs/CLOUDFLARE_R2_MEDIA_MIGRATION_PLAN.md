@@ -470,7 +470,7 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 ### Confirmed Free-plan cover entitlement
 - [x] Production plan inspection confirmed Free had `features.cover=false`, while Basic/Premium had cover enabled. This caused approved Free-plan Cover media to remain private in `approved_pending_promotion` even though the business/Owner activation could complete.
 - [x] Owner requirement: Cover Image is included in Free, Basic and Premium. Free Gallery remains excluded; existing gallery limits remain Free 0, Basic 5, Premium 15.
-- [x] Applied additive live migration `20261130190000_free_plan_cover_image_entitlement`; verified `plans.free.features.cover=true` and `features.gallery` remains false. Repository migration file records the same update. No existing business, Owner, Auth or media object was modified.
+- [x] Applied additive live migration `20261130174210_free_plan_cover_image_entitlement`; verified `plans.free.features.cover=true` and `features.gallery` remains false. Repository migration file records the same update. No existing business, Owner, Auth or media object was modified.
 
 ### Public Add Business media-review reliability
 - [x] Admin Select All now includes both `pending_review` and previously approved `approved_pending_promotion` assets, so deferred media can be retried without re-uploading.
@@ -484,8 +484,8 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 - [x] The standalone page reuses the same gallery manager as Edit Listing; it does not create a parallel upload or Admin approval queue.
 - [x] Shows public gallery photos, private/pending/rejected history, and Admin decision status; supports private R2 upload requests and Admin-approved removal requests.
 - [x] Keeps mandatory smaller-than-original WebP compression, 5 MB upload ceiling, short-lived single-use R2 capabilities, Owner/business authorization, existing gallery plan caps and legacy public image rendering.
-- [x] GitHub CI run `46477340295` passed both `build` and `edge-functions`; public-form smoke run `46477340296` passed.
-- [x] Cloudflare Pages deployment `42a780e8-e5c0-4754-aca5-4a409b420166` is active for code commit `d368ee00218369f999d72eb34ab8d70e6ed40341`; canonical production project/domain retained.
+- [x] GitHub CI run `46478755760` passed both `build` and `edge-functions`; public-form smoke run `46478755786` passed.
+- [x] Cloudflare Pages deployment `7f4ccf61-e929-4fc1-8dda-cd9cdb7d888b` is active for functional code commit `24370979176a773b83a61e1fdf69ac7b8c61ce5e`; the later migration-filename alignment commit `ddb8609097efe7cdd522efa2e53f1b0fe847da29` also has active deployment `369f1ca5-00de-4865-a72c-acd8621b06a7`.
 - [ ] Owner manual acceptance of the Free-plan Cover flow and dedicated Photo Gallery page remains pending. Do not mark this follow-up accepted until the Owner confirms the numbered production tests.
 
 ### R2 migration status after D5

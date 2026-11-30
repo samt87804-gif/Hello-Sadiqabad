@@ -1656,12 +1656,12 @@ No database migration, RLS/grant change or existing production data mutation was
 
 ## Public Add Business images and dedicated Owner Photo Gallery — 30 November 2026
 
-- [x] Enabled Cover Image for Free plan as explicitly requested; Basic and Premium remain enabled. Free Gallery remains unavailable; existing gallery limits are unchanged. Live migration `20261130190000_free_plan_cover_image_entitlement` is applied and verified.
+- [x] Enabled Cover Image for Free plan as explicitly requested; Basic and Premium remain enabled. Free Gallery remains unavailable; existing gallery limits are unchanged. Live migration `20261130174210_free_plan_cover_image_entitlement` is applied and verified.
 - [x] Fixed the Admin media-review retry path: Select All includes `approved_pending_promotion` media, and media deferred only for business publication is retried after Owner activation succeeds.
 - [x] Added dedicated Owner Portal → Photo Gallery (`/owner/gallery`) with navigation and Dashboard shortcut. The same manager remains available in Edit Listing → Preview; upload, Admin approval, rejection and removal continue through the existing private R2 lifecycle.
 - [x] Gallery page retains mandatory WebP compression/smaller-than-original checks, 5 MB limit, single-use R2 capabilities, Owner/business authorization, plan caps and legacy gallery URL compatibility.
-- [x] GitHub CI run `46477340295` passed `build` and `edge-functions`; public-form smoke run `46477340296` passed.
-- [x] Cloudflare Pages deployment `42a780e8-e5c0-4754-aca5-4a409b420166` is active for commit `d368ee00218369f999d72eb34ab8d70e6ed40341`.
+- [x] GitHub CI run `46478755760` passed `build` and `edge-functions`; public-form smoke run `46478755786` passed.
+- [x] Cloudflare Pages deployment `7f4ccf61-e929-4fc1-8dda-cd9cdb7d888b` is active for functional code commit `24370979176a773b83a61e1fdf69ac7b8c61ce5e`; migration-filename alignment commit `ddb8609097efe7cdd522efa2e53f1b0fe847da29` is also active as deployment `369f1ca5-00de-4865-a72c-acd8621b06a7`.
 - [x] Direct R2 Logo URL returned HTTP 200 with `image/webp`; a separate published R2-backed profile showed its R2 Logo in production Browser Rendering.
 - [ ] Owner manual acceptance: verify Free-plan Add Business Logo/Cover publication and visible rendering, then test the dedicated Photo Gallery page using the designated test Owner/business. Do not mark accepted before Owner confirmation.
 
@@ -1672,3 +1672,13 @@ No database migration, RLS/grant change or existing production data mutation was
 - [ ] Phase D2 SDK Jobs poster full end-to-end manual acceptance.
 - [ ] Phase D5 Admin Business Editor Logo/Cover manual acceptance.
 - [ ] After D5 acceptance, remaining new upload workflows: Admin Gallery/site-media, Government Jobs posters, Government Schemes posters and Authority profile images. Continue one workflow at a time.
+
+## Automatic data refresh / Supabase Realtime — 30 November 2026
+
+- [x] Added safe public invalidation broadcasts for directory/content tables. Payload contains only table name, operation and scope; no business row, owner data, submission fields or private notes are broadcast.
+- [x] Added RLS-protected Postgres Changes subscriptions for Admin/Owner portal tables. Sensitive `submissions` and private `owner_public_profiles` source tables remain excluded.
+- [x] Business invalidation excludes view/call/WhatsApp/search counters and timestamp-only changes to avoid unnecessary refresh loops.
+- [x] Public pages and relevant Owner/Admin screens refetch affected data after committed changes, tab visibility return and network reconnect. Covered public pages include Home, Search, Category/Area, Offers, News, Announcements, Government Jobs/Schemes, SDK Jobs, Emergency, Local Authorities, Map, Favorites, Static Pages, Owner Public Profile and Business Profile. Owner Dashboard/Analytics/Notifications/Listings/Gallery and Admin Business Field Review are also wired.
+- [x] Migration `20261130173051_realtime_data_refresh` is in the live ledger and source.
+- [x] Latest relevant CI passed; production deployment active.
+- [ ] Owner manual acceptance: keep a public page open in one tab, update/publish a business or content item in Admin in another session, and confirm the first tab updates without manual refresh. Also confirm Owner Gallery history updates after Admin approval without pressing Refresh.

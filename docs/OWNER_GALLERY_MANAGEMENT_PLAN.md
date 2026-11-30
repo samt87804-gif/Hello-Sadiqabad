@@ -66,5 +66,5 @@
 - [x] New upload requests continue through private R2, mandatory WebP compression (processed output must be smaller), 5 MB maximum, server-issued single-use capabilities, existing Owner/business authorization and the existing Admin Business Field Approval review lifecycle.
 - [x] Owner removal requests continue to leave the current public image visible until Admin approves removal.
 - [x] Existing legacy Supabase gallery URLs remain displayable. Free gallery limit remains 0; Basic 5; Premium 15.
-- [x] CI run `46477340295` passed build and Edge Function jobs; public-form smoke run `46477340296` passed. Pages deployment `42a780e8-e5c0-4754-aca5-4a409b420166` is active for `d368ee00218369f999d72eb34ab8d70e6ed40341`.
+- [x] CI run `46478755760` passed build and Edge Function jobs; public-form smoke run `46478755786` passed. Pages deployment `7f4ccf61-e929-4fc1-8dda-cd9cdb7d888b` is active for functional code commit `24370979176a773b83a61e1fdf69ac7b8c61ce5e`.
 - [ ] Owner manual acceptance of the standalone page and its upload/approval/status/removal experience remains pending.

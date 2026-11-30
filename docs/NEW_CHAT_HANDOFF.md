@@ -820,11 +820,11 @@ Wait for the Owner's explicit test confirmation before marking D5 manually accep
 - Manual acceptance remains separate from implementation/CI/deployment. Do not mark the current image/Gallery follow-up accepted until the Owner confirms the numbered production tests.
 
 ### Latest code and release evidence
-- Latest main commit: `d368ee00218369f999d72eb34ab8d70e6ed40341`.
-- GitHub CI run `46477340295`: SUCCESS; both `build` and `edge-functions` jobs passed.
-- Public Add Business smoke run `46477340296`: SUCCESS.
-- Cloudflare Pages production deployment `42a780e8-e5c0-4754-aca5-4a409b420166`: active for the exact latest commit; canonical project/domain retained.
-- Live Supabase migration `20261130190000_free_plan_cover_image_entitlement` is applied. Verified Free plan `features.cover=true`; Free `features.gallery` remains false. Basic/Premium cover entitlements and all Gallery caps are unchanged.
+- Latest verified functional code commit: `24370979176a773b83a61e1fdf69ac7b8c61ce5e` (Admin media retry / Owner Gallery count correctness). Latest main commit at this checkpoint: `ddb8609097efe7cdd522efa2e53f1b0fe847da29` (migration filename aligned to the live migration ledger).
+- GitHub CI run `46478755760`: SUCCESS; both `build` and `edge-functions` jobs passed. The migration-filename alignment commit CI run `46479164276` also passed both jobs.
+- Public Add Business smoke run `46478755786`: SUCCESS for functional code commit `24370979176a773b83a61e1fdf69ac7b8c61ce5e`.
+- Cloudflare Pages production deployment `7f4ccf61-e929-4fc1-8dda-cd9cdb7d888b`: active for functional code commit `24370979176a773b83a61e1fdf69ac7b8c61ce5e`. Latest main commit `ddb8609097efe7cdd522efa2e53f1b0fe847da29` has active Pages deployment `369f1ca5-00de-4865-a72c-acd8621b06a7`. Canonical project/domain retained.
+- Live Supabase migration version `20261130174210` is applied and repository file `supabase/migrations/20261130174210_free_plan_cover_image_entitlement.sql` now matches that ledger version. Verified Free plan `features.cover=true`; Free `features.gallery` remains false. Basic/Premium cover entitlements and all Gallery caps are unchanged.
 - Direct public R2 Logo URL for the designated published test business returned HTTP 200 and `Content-Type: image/webp`. Browser Rendering successfully displayed another published R2-backed business profile with its R2 Logo image. A Browser Rendering attempt for the designated test slug returned a generic app error page, so full-page rendering of that specific record is not claimed; Owner normal-browser confirmation remains required.
 
 ### Public Add Business image issue — confirmed cause and fix
@@ -863,3 +863,22 @@ Use the designated test Owner/business only; do not modify a customer listing ju
 9. Close/reopen the site/PWA and confirm Logo, Cover and Gallery images still render; if any image fails, report the business slug, field (Logo/Cover/Gallery) and exact step, not private credentials.
 
 Do not mark this follow-up manually accepted until the Owner confirms the results. After acceptance, next R2 workflow is Admin Gallery/site-media upload migration, subject to the one-workflow-at-a-time rule.
+
+### Existing approved Cover records needing one Admin retry
+- Production aggregation still shows two previously approved Cover assets in `approved_pending_promotion`, both linked to completed public submissions (one Free plan, one Basic plan). The migration does not automatically publish old private objects.
+- The Admin review UI now preselects these already-approved pending-promotion assets. Open each existing Business Field Approval submission and click Save Approval to retry promotion; do not upload duplicate images. Confirm the asset becomes `approved_published` and the business Cover URL is populated.
+
+### Automatic data refresh (requested earlier)
+- Implemented through `src/lib/realtimeDataSync.ts`, `src/lib/realtimeDataSyncConfig.ts`, `src/hooks/useRealtimeRefreshKey.ts` and live migration `20261130173051_realtime_data_refresh`.
+- Public broadcast contains only `table`, `operation`, `scope`; it never forwards row data. Public pages invalidate the business cache and refetch. Authenticated Admin/Owner screens use Postgres Changes with existing RLS. `submissions` and private `owner_public_profiles` source rows remain excluded.
+- Business triggers ignore view/call/WhatsApp/search counter-only changes and timestamp-only updates to prevent refresh loops.
+- Public pages covered: Home, Search, Category/Area, Categories, Offers, News, Announcements, Local Authorities, Authority Profiles, Government Schemes, Emergency, SDK Jobs, Government Jobs, Owner Public Profile, Map, Favorites, Static Pages and Business Profile.
+- Owner/Admin screens covered: Owner Businesses, Dashboard, Analytics, Notifications, Listing, Photo Gallery and Admin Business Field Review Queue.
+- Implementation, CI and deployment are verified. Owner manual acceptance of cross-tab auto-refresh remains pending.
+
+### Current production state and next safe action
+- Latest main head at this checkpoint: `ddb8609097efe7cdd522efa2e53f1b0fe847da29`. Latest functional code commit: `24370979176a773b83a61e1fdf69ac7b8c61ce5e`.
+- Latest CI: `46479164276` SUCCESS (build + edge-functions). Public Add Business smoke: `46478755786` SUCCESS.
+- Latest Pages deployment: `369f1ca5-00de-4865-a72c-acd8621b06a7` ACTIVE for the main head; functional code deployment: `7f4ccf61-e929-4fc1-8dda-cd9cdb7d888b` ACTIVE.
+- The current work is implemented/deployed, but Owner manual acceptance remains pending for Free Cover, the two already-approved deferred Covers, the standalone Photo Gallery page and realtime auto-refresh.
+- R2 progress: D3 and D4 fully Owner-accepted; D5 Admin Business Editor Logo/Cover implementation deployed but Owner acceptance pending; D2 SDK Jobs poster full lifecycle acceptance also pending. After D5 acceptance, four distinct upload workflows remain: Admin Gallery/site media, Government Jobs posters, Government Schemes posters and Authority profile images.
