@@ -1550,3 +1550,4 @@ No database migration, RLS/grant change or existing production data mutation was
 - [ ] Owner manual end-to-end acceptance pending; use designated test data only.
 - [ ] Continue with next complete media lifecycle only after Owner confirms this test stage.
 - Existing Supabase media objects and legacy poster workflows remain intact; no object was bulk-migrated or deleted.
+- [x] Added Owner retry upload control for pending-review SDK Jobs without a poster, preserving the same server-side Owner/job checks and mandatory compression. Manual acceptance remains pending.
