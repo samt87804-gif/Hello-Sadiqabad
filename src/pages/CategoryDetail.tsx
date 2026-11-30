@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useRealtimeRefreshKey } from '../hooks/useRealtimeRefreshKey';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ChevronRight, PhoneCall, Search, X } from 'lucide-react';
 import {
@@ -22,6 +23,7 @@ import { BusinessCardSkeleton, EmptyState } from '../components/ui/Feedback';
 import { Container } from '../components/ui/Surface';
 
 export function CategoryDetail() {
+  const realtimeRefreshKey = useRealtimeRefreshKey(["businesses","categories","areas","ads"]);
   const { slug = '' } = useParams();
   const { lang, urduHints } = useI18n();
   const [category, setCategory] = useState<CategoryRow | null>(null);
@@ -87,7 +89,7 @@ export function CategoryDetail() {
       setMetaLoaded(true);
     });
     return () => { active = false; };
-  }, [slug, metaRetryKey]);
+  }, [slug, metaRetryKey, realtimeRefreshKey]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -120,7 +122,7 @@ export function CategoryDetail() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [slug, selectedArea, openOnly, debouncedQuery, page, searchRetryKey]);
+  }, [slug, selectedArea, openOnly, debouncedQuery, page, searchRetryKey, realtimeRefreshKey]);
 
   const isMedical = /health|hospital|clinic|pharmac|doctor|medical/i.test(slug);
 

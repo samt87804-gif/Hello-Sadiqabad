@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useRealtimeRefreshKey } from '../hooks/useRealtimeRefreshKey';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AlertCircle, Crosshair, Map as MapIcon, RefreshCw, Search as SearchIcon, SlidersHorizontal, X } from 'lucide-react';
 import {
@@ -42,6 +43,7 @@ function readFiltersFromParams(params: URLSearchParams): SearchFiltersState {
 }
 
 export function Search() {
+  const realtimeRefreshKey = useRealtimeRefreshKey(["businesses","categories","areas","plans","offers","reviews","ads","news_articles","government_jobs","government_schemes","emergency_contacts","announcements"]);
   const { lang, t } = useI18n();
   const { showToast } = useToast();
   const [params, setParams] = useSearchParams();
@@ -113,7 +115,7 @@ export function Search() {
       setAreas(ar);
       setSidebarAds(ads);
     });
-  }, []);
+  }, [realtimeRefreshKey]);
 
   // Cross-directory matches include only public categories, areas, published news and active helplines.
   useEffect(() => {
@@ -132,7 +134,7 @@ export function Search() {
         if (!controller.signal.aborted && error?.name !== 'AbortError') setGlobalMatches([]);
       });
     return () => controller.abort();
-  }, [debouncedQ]);
+  }, [debouncedQ, realtimeRefreshKey]);
 
   // Nearest sorting location handler: falls back strictly to Sadiqabad city centre coordinates
   useEffect(() => {
@@ -339,6 +341,7 @@ export function Search() {
     page,
     userCoords,
     retryCount,
+    realtimeRefreshKey,
   ]);
 
   const handleRetry = () => {

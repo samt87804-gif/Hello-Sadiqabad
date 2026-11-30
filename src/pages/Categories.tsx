@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useRealtimeRefreshKey } from '../hooks/useRealtimeRefreshKey';
 import { Link } from 'react-router-dom';
 import { ChevronRight, Search, X } from 'lucide-react';
 import { fetchCategoriesWithCounts, fetchPublicSiteSettings } from '../lib/api';
@@ -15,6 +16,7 @@ import { EMPTY_DIRECTORY_IMAGE_URLS, type DirectoryImageUrls } from '../lib/site
 import { getOfflineImageDisplayUrl } from '../lib/offlineImages';
 
 export function Categories() {
+  const realtimeRefreshKey = useRealtimeRefreshKey(["categories","businesses","site_settings"]);
   const { lang, urduHints } = useI18n();
   const [categories, setCategories] = useState<CategoryWithChildren[]>([]);
   const [directoryImageUrls, setDirectoryImageUrls] = useState<DirectoryImageUrls>(EMPTY_DIRECTORY_IMAGE_URLS);
@@ -30,7 +32,7 @@ export function Categories() {
       setCategories(items);
       setDirectoryImageUrls(settings.directory_image_urls || EMPTY_DIRECTORY_IMAGE_URLS);
     });
-  }, []);
+  }, [realtimeRefreshKey]);
 
   const q = filterText.trim().toLowerCase();
   const filtered = q

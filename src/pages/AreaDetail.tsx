@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useRealtimeRefreshKey } from '../hooks/useRealtimeRefreshKey';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ChevronRight, Map as MapIcon, MapPin, PlusCircle } from 'lucide-react';
 import { fetchAllAreas, fetchAllCategories, fetchPublicSiteSettings, searchBusinesses } from '../lib/api';
@@ -17,6 +18,7 @@ import { ImageWithFallback } from '../components/ui/ImageWithFallback';
 import { EMPTY_DIRECTORY_IMAGE_URLS, type DirectoryImageUrls } from '../lib/siteSettings';
 
 export function AreaDetail() {
+  const realtimeRefreshKey = useRealtimeRefreshKey(["businesses","categories","areas","site_settings"]);
   const { slug = '' } = useParams();
   const { lang, urduHints } = useI18n();
   const [area, setArea] = useState<AreaRow | null>(null);
@@ -67,7 +69,7 @@ export function AreaDetail() {
       if (active) setMetaError(true);
     });
     return () => { active = false; };
-  }, [slug, metaRetryKey]);
+  }, [slug, metaRetryKey, realtimeRefreshKey]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -86,7 +88,7 @@ export function AreaDetail() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [slug, selectedCategory, searchRetryKey]);
+  }, [slug, selectedCategory, searchRetryKey, realtimeRefreshKey]);
 
   if (metaError) {
     return (

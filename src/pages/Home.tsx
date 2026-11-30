@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useRealtimeRefreshKey } from '../hooks/useRealtimeRefreshKey';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
@@ -67,6 +68,7 @@ const POPULAR_QUERIES = [
 ];
 
 export function Home() {
+  const realtimeRefreshKey = useRealtimeRefreshKey(["businesses","categories","areas","plans","offers","ads","site_settings"]);
   const { lang, urduHints, t } = useI18n();
   const navigate = useNavigate();
   const searchBoxRef = useRef<HTMLDivElement>(null);
@@ -158,7 +160,7 @@ export function Home() {
         setLoadError(true);
       })
       .finally(() => setLoading(false));
-  }, [retryKey]);
+  }, [retryKey, realtimeRefreshKey]);
 
   useEffect(() => {
     const onMouseDown = (e: MouseEvent) => {
