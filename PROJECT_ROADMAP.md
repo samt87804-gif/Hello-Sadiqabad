@@ -1558,3 +1558,17 @@ No database migration, RLS/grant change or existing production data mutation was
 - [x] GitHub CI `46375416147` passed; Pages production deployment `3178fb64-a678-44d4-b5bd-b5ec4802b0ab` succeeded for the exact commit.
 - [x] Supabase migration `20261130073413` and Edge Function versions (upload v2, review v5) verified active.
 - [ ] Owner end-to-end manual acceptance pending.
+
+
+## Cloudflare R2 media migration — Public Add Business lifecycle (30 November 2026)
+
+- [x] Phase D3 Public Add Business logo/cover upload switched to private R2 through scoped, short-lived single-use capabilities; mandatory compression and strict smaller-than-original rule enforced.
+- [x] Submission Edge Function verifies actual R2 object metadata and records the existing media asset row with the private R2 bucket ID; no schema/RLS/Auth migration.
+- [x] Admin Business Field Approval R2 private preview, approval promotion, signature/size/MIME revalidation, rollback, rejection cleanup and Admin deletion cleanup implemented; legacy Supabase media remains supported.
+- [x] Failed submission cleanup supports session-bound R2 object keys with one-time per-object delete capabilities.
+- [x] Supabase Edge Functions ACTIVE: create-business-media-upload v5, submit-suggestion v15, cleanup-business-media-upload v6, review-business-media v10, delete-business-submission v2.
+- [x] Cloudflare Pages deployment 6d77a502-ad2b-42b2-b99c-aa0c40652b60 succeeded for app commit 01692263d8fd125e5b69ef8283451f943ae627df.
+- [ ] GitHub Actions status was not available through the connected commit-status lookup; do not claim CI passed.
+- [ ] Owner manual acceptance pending. Use only designated disposable test Owner/submissions; do not use real business data.
+- [x] Owner confirmed the published SDK Jobs poster URL and public SDK Jobs card now display the same image. Full SDK Jobs lifecycle acceptance remains pending until all previously supplied scenarios are confirmed.
+- Existing Supabase Storage workflows/objects remain supported and untouched outside this slice. Owner-change/gallery uploads and other media workflows are still on the migration roadmap.
