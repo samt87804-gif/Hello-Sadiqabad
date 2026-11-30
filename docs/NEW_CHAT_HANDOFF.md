@@ -715,7 +715,7 @@ See `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md` for the new plan/payment a
 
 - Owner manually completed Owner upload, Admin private preview and approval steps for the designated test business, but public Logo/Cover/Gallery display failed.
 - Production read-only checks confirmed Owner Logo and Gallery public URLs match objects in the R2 public bucket; custom domain ownership/SSL are active.
-- Root cause: the Service Worker uses \`fetch()\` to retrieve R2 public images, but the CSP on the Service Worker script did not allow \`https://media.hellosadiqabad.com\` in \`connect-src\`. The existing \`img-src https:\` alone did not authorize the Service Worker's fetch.
-- Fix being released: add only the exact R2 public host to \`connect-src\`; correct Owner Gallery History so R2 assets use R2 URLs and legacy assets continue using Supabase public URLs. Automated tests cover both URL selection and the CSP allow-list.
-- Live test business cover asset remains \`approved_pending_promotion\` in private R2; no Owner cover-change request row is present. It must be retried through the existing Admin review workflow after the app fix, not modified directly.
+- Source-level cause: the Service Worker uses `fetch()` to retrieve R2 public images, but the CSP on the Service Worker script did not allow `https://media.hellosadiqabad.com` in `connect-src`. The existing `img-src https:` alone did not authorize the Service Worker's fetch.
+- Fix being released: add only the exact R2 public host to `connect-src`; correct Owner Gallery History so R2 assets use R2 URLs and legacy assets continue using Supabase public URLs. Automated tests cover both URL selection and the CSP allow-list.
+- Live test business cover asset remains `approved_pending_promotion` in private R2; no Owner cover-change request row is present. It must be retried through the existing Admin review workflow after the app fix, not modified directly.
 - D4 manual acceptance remains pending until Owner rechecks public Logo, Cover and Gallery display, plus the remaining rejection/removal/legacy/limits scenarios.
