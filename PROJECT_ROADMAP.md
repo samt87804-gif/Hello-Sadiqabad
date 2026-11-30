@@ -1620,3 +1620,14 @@ No database migration, RLS/grant change or existing production data mutation was
 - [x] Targeted public-image-display defect follow-up is Owner-accepted.
 - [ ] Full Phase D4 lifecycle acceptance still requires rejection privacy, approved-gallery removal approval, monthly/plan-limit enforcement and visibility of existing legacy Supabase images. Next R2 upload lifecycle remains gated until these checks are confirmed.
 - [ ] Next candidate identified by read-only inventory: Admin Business Editor Logo/Cover upload (currently Supabase Storage through `src/lib/businessMedia.ts`); Government Jobs/Schemes posters and authority-profile image are also remaining Supabase upload paths. No implementation started.
+
+
+## Latest verified Cloudflare R2 checkpoint — 30 November 2026
+
+- [x] Phase D4 Owner business image-change R2 lifecycle is fully Owner-accepted. Owner explicitly confirmed the remaining rejection-privacy, approved-gallery-removal, monthly Logo/Cover allowance, Gallery plan-cap and legacy Supabase image-visibility tests all passed.
+- [x] Phase D4 public image display follow-up is also Owner-accepted: Logo, Cover, Gallery and Owner Gallery History R2 rendering were retested successfully.
+- [x] Re-verified current GitHub `main` head `f8e0af5e2711c4f283ff80285af9120af2f56e22`, CI run `46442270376` (success), and Cloudflare Pages production deployment `707b1c4e-65a6-4556-9bfe-5dd318b2a05a` (success for the exact head; canonical alias `https://hellosadiqabad.com`).
+- [x] Re-verified Cloudflare account read access: both `sadiqabad-media-public` and `sadiqabad-media-private` exist; Pages project `hello-sadiqabad` deploys production from `main`.
+- [ ] Phase D5 — Admin Business Editor Logo/Cover upload lifecycle is the next active R2 workflow. Scope is limited to new Logo/Cover uploads from Admin → Businesses → Edit. Admin gallery, Government Jobs/Schemes, Authority profile and other media paths remain unchanged.
+- [ ] D5 must preserve mandatory WebP compression, exact Admin permission checks, public image behavior, cleanup on cancel, deletion only after business save, legacy Supabase URLs and external/Owner-managed media. No schema/RLS/Auth changes or bulk media migration.
+- [ ] No D5 code has been committed or deployed yet at this checkpoint.

@@ -729,3 +729,41 @@ See `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md` for the new plan/payment a
 - Full Phase D4 lifecycle acceptance is not yet complete: rejection privacy, approved-gallery removal approval, monthly/plan-limit enforcement and existing legacy Supabase image visibility still need confirmation.
 - Read-only inventory identified the next candidate after D4 acceptance: Admin Business Editor Logo/Cover uploads still use Supabase Storage via `src/lib/businessMedia.ts`. Government Jobs/Schemes posters and authority-profile image are other remaining Supabase upload paths. No next-workflow code changes have started.
 - Continue from the R2 plan; do not start another upload lifecycle until the remaining Phase D4 manual scenarios pass.
+
+
+## Latest handoff — Cloudflare R2 migration (30 November 2026)
+
+### Canonical current state
+- Read the Master Project Instructions, `docs/PROJECT_WORKING_RULES.md`, this handoff, `PROJECT_ROADMAP.md`, and `docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md` before continuing.
+- Work directly on GitHub `main` only. User explicitly approved continuing the R2 migration and requested continuous checklist, roadmap and handoff updates.
+- Latest verified `main` head before D5 work: `f8e0af5e2711c4f283ff80285af9120af2f56e22`.
+- Latest verified CI: run `46442270376`, conclusion `success`.
+- Latest verified Cloudflare Pages production deployment: `707b1c4e-65a6-4556-9bfe-5dd318b2a05a`, success for the exact `f8e0af5` commit; canonical alias `https://hellosadiqabad.com`.
+- Cloudflare account read access was rechecked: `sadiqabad-media-public` and `sadiqabad-media-private` both exist; Pages project `hello-sadiqabad` uses production branch `main`.
+- No separate standalone Worker is needed: existing Pages Functions and R2 bindings are the production media API architecture.
+
+### Phase D4 — fully Owner-accepted
+- Owner explicitly confirmed all remaining Phase D4 manual checks passed: rejected Gallery media remained private; approved Gallery removal passed Admin approval; combined Logo/Cover monthly limit and Gallery plan cap were enforced; pre-existing legacy Supabase images remained visible.
+- Owner had already confirmed the public Logo/Cover/Gallery display fix and Owner Gallery History thumbnail.
+- Therefore full Phase D4 lifecycle and its public image display follow-up are Owner-accepted. This removes the gate for the next complete media workflow.
+- Preserve all existing legacy Supabase media. No bulk object migration/deletion has been authorized.
+
+### Phase D5 — next active workflow: Admin Business Editor Logo/Cover
+- Scope: only Admin → Businesses → Edit → Logo/Cover direct uploads currently using `src/lib/businessMedia.ts` → Supabase Storage.
+- The separate Admin Gallery uploader (`AdminImageUpload` / `src/lib/adminMedia.ts`) is explicitly out of scope for D5.
+- Current source behavior: Admin Logo/Cover uploads are WebP-compressed in the browser; processed output must be smaller than original; max compressed output is 8 MB. Upload happens before saving the business form; cancel cleans new uploads; replaced/removed old images are deleted only after the business record save succeeds.
+- Preserve the exact Admin permission boundary: active Super Admin or staff with `business.create` / `business.publish`, matching the existing Storage upload/delete policy. Use the canonical `public.my_permissions()` permission calculation, not user-editable metadata or a duplicated staff-type permission map.
+- Target: issue five-minute single-use capability for the exact public R2 object key; browser sends the compressed image to `POST /api/media/upload`; public URL is `https://media.hellosadiqabad.com/business-media/...`.
+- Deletion must be capability-scoped to an exact `business-media/{uploaderUserId}/{uuid}-{logo|cover}.webp` key. Never let this Admin Editor cleanup path delete Owner-managed R2 assets in other namespaces.
+- Keep existing Supabase Storage URLs working and deletable. Preserve external HTTPS URLs and Owner-managed R2 namespaces. No database migration, RLS/Auth change, existing media migration, or bulk deletion is part of D5.
+- No D5 application code has been committed or deployed at the start of this checkpoint. Continue with the narrow implementation and tests, then update this handoff, the active plan and roadmap with exact commit/CI/deployment evidence.
+
+### Other un-migrated workflows (do not bundle into D5)
+- Admin gallery upload through `src/lib/adminMedia.ts` / `AdminImageUpload`.
+- Government Jobs poster uploads.
+- Government Schemes poster uploads.
+- Authority profile photo uploads.
+- Any other Supabase Storage workflow not explicitly named in the active phase.
+
+### Manual acceptance rule
+After D5 implementation and exact deployment verification, provide numbered production test steps using only the designated test business. Do not mark Owner acceptance until the user reports the tests passed.

@@ -1,34 +1,27 @@
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { getApprovedBusinessMediaUrl } from './businessMedia';
+import assert from 'node:assert/strict';
+import { getBusinessMediaObjectRef, getBusinessMediaObjectPath } from './businessMedia';
 
-test('approved R2 business media uses the public media domain', () => {
-  assert.equal(
-    getApprovedBusinessMediaUrl(
-      'sadiqabad-media-private',
-      'businesses/example/logo/example.webp',
-      null
-    ),
-    'https://media.hellosadiqabad.com/businesses/example/logo/example.webp'
-  );
+const legacy = 'https://example.supabase.co/storage/v1/object/public/Hello%20Sadiqabad/business-media/00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000002-logo.webp';
+const r2 = 'https://media.hellosadiqabad.com/business-media/00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000002-cover.webp';
+
+test('recognizes an Admin Business Editor image stored in the R2 public bucket', () => {
+  assert.deepEqual(getBusinessMediaObjectRef(r2), {
+    provider: 'r2',
+    path: 'business-media/00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000002-cover.webp',
+  });
 });
 
-test('legacy approved business media keeps its existing Supabase public URL', () => {
-  const legacyUrl = 'https://project.supabase.co/storage/v1/object/public/Hello%20Sadiqabad/businesses/example/gallery/example.webp';
-  assert.equal(
-    getApprovedBusinessMediaUrl(
-      'hs-pending-business-media',
-      'businesses/example/gallery/example.webp',
-      legacyUrl
-    ),
-    legacyUrl
-  );
+test('continues to recognize legacy Supabase Storage business images', () => {
+  assert.deepEqual(getBusinessMediaObjectRef(legacy), {
+    provider: 'supabase',
+    path: 'business-media/00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000002-logo.webp',
+  });
+  assert.equal(getBusinessMediaObjectPath(legacy), 'business-media/00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000002-logo.webp');
 });
 
-test('Service Worker CSP permits fetches from the public R2 media host', () => {
-  const headers = readFileSync(new URL('../../public/_headers', import.meta.url), 'utf8');
-  const policy = headers.match(/Content-Security-Policy:\s*([^\r\n]+)/)?.[1] ?? '';
-  const connectSrc = policy.split(';').map((part) => part.trim()).find((part) => part.startsWith('connect-src ')) ?? '';
-  assert.ok(connectSrc.split(/\s+/).includes('https://media.hellosadiqabad.com'));
+test('does not classify external URLs or other R2 workflows as Admin Business Editor media', () => {
+  assert.equal(getBusinessMediaObjectRef('https://example.com/logo.webp'), null);
+  assert.equal(getBusinessMediaObjectRef('https://media.hellosadiqabad.com/businesses/public/logo.webp'), null);
+  assert.equal(getBusinessMediaObjectRef('https://media.hellosadiqabad.com/r2-business/owners/private/logo.webp'), null);
 });

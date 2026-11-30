@@ -57,7 +57,7 @@ import { HoursEditor } from '../owner/HoursEditor';
 import { LocationPicker } from '../owner/LocationPicker';
 import { UrlListEditor } from '../owner/UrlListEditor';
 import { DemoModeNotice } from '../ui/DemoModeNotice';
-import { compressBusinessImage, deleteBusinessImages, getBusinessMediaObjectPath, uploadBusinessImage, type BusinessMediaKind } from '../../lib/businessMedia';
+import { compressBusinessImage, deleteBusinessImages, getBusinessMediaObjectRef, uploadBusinessImage, type BusinessMediaKind, type BusinessMediaObjectRef } from '../../lib/businessMedia';
 import { AdminImageUpload } from './AdminImageUpload';
 import { PlanAssignmentModal } from './PlanAssignmentModal';
 import { DEFAULT_PLAN_PAYMENT_SETTINGS, type PlanPaymentSettings } from '../../lib/siteSettings';
@@ -229,8 +229,8 @@ export function BusinessManager({
   const [logoSource, setLogoSource] = useState<'upload' | 'url' | null>(null);
   const [coverSource, setCoverSource] = useState<'upload' | 'url' | null>(null);
   const [uploadingMedia, setUploadingMedia] = useState<BusinessMediaKind | null>(null);
-  const [pendingMediaDeletes, setPendingMediaDeletes] = useState<string[]>([]);
-  const [newlyUploadedMediaPaths, setNewlyUploadedMediaPaths] = useState<string[]>([]);
+  const [pendingMediaDeletes, setPendingMediaDeletes] = useState<BusinessMediaObjectRef[]>([]);
+  const [newlyUploadedMediaPaths, setNewlyUploadedMediaPaths] = useState<BusinessMediaObjectRef[]>([]);
   const [showAddArea, setShowAddArea] = useState(false);
   const [newAreaEn, setNewAreaEn] = useState('');
   const [newAreaUr, setNewAreaUr] = useState('');
@@ -378,8 +378,8 @@ export function BusinessManager({
 
   const clearBusinessImage = (kind: BusinessMediaKind) => {
     const url = kind === 'logo' ? form.logo_url : form.cover_url;
-    const objectPath = getBusinessMediaObjectPath(url);
-    if (objectPath) setPendingMediaDeletes((current) => [...new Set([...current, objectPath])]);
+    const objectRef = getBusinessMediaObjectRef(url);
+    if (objectRef) setPendingMediaDeletes((current) => current.some((item) => item.provider === objectRef.provider && item.path === objectRef.path) ? current : [...current, objectRef]);
     if (kind === 'logo') {
       setForm((current) => ({ ...current, logo_url: '' }));
       setLogoSource(null);
@@ -395,9 +395,9 @@ export function BusinessManager({
       const compressed = await compressBusinessImage(source, kind);
       const uploaded = await uploadBusinessImage(compressed.file, kind);
       const currentUrl = kind === 'logo' ? form.logo_url : form.cover_url;
-      const oldPath = getBusinessMediaObjectPath(currentUrl);
-      if (oldPath) setPendingMediaDeletes((current) => [...new Set([...current, oldPath])]);
-      setNewlyUploadedMediaPaths((current) => [...current, uploaded.path]);
+      const oldRef = getBusinessMediaObjectRef(currentUrl);
+      if (oldRef) setPendingMediaDeletes((current) => current.some((item) => item.provider === oldRef.provider && item.path === oldRef.path) ? current : [...current, oldRef]);
+      setNewlyUploadedMediaPaths((current) => [...current, uploaded.ref]);
       if (kind === 'logo') {
         setForm((current) => ({ ...current, logo_url: uploaded.publicUrl }));
         setLogoSource('upload');
@@ -445,8 +445,8 @@ export function BusinessManager({
       setModalTab('core');
       setPendingMediaDeletes([]);
       setNewlyUploadedMediaPaths([]);
-      setLogoSource(b.logo_url ? (getBusinessMediaObjectPath(b.logo_url) ? 'upload' : 'url') : null);
-      setCoverSource(b.cover_url ? (getBusinessMediaObjectPath(b.cover_url) ? 'upload' : 'url') : null);
+      setLogoSource(b.logo_url ? (getBusinessMediaObjectRef(b.logo_url) ? 'upload' : 'url') : null);
+      setCoverSource(b.cover_url ? (getBusinessMediaObjectRef(b.cover_url) ? 'upload' : 'url') : null);
       setForm({
         name_en: b.name_en,
         name_ur: b.name_ur ?? '',
@@ -1279,7 +1279,7 @@ export function BusinessManager({
           {modalTab === 'media' && (
             <div className="space-y-5">
               <p className="text-xs text-on-surface-variant">
-                Logo aur banner ke liye upload ya HTTPS URL mein se aik tareeqa select karein. Upload par image browser mein WebP format mein compress ho kar Supabase Storage mein save hoti hai.
+                Logo aur banner ke liye upload ya HTTPS URL mein se aik tareeqa select karein. Upload par image browser mein WebP format mein compress ho kar Cloudflare R2 mein save hoti hai. Pehle se mojood Supabase Storage images bhi supported hain.
               </p>
               {([
                 { kind: 'logo' as const, title: 'Business Logo', url: form.logo_url, source: logoSource, busy: uploadingMedia === 'logo' },
@@ -1303,7 +1303,7 @@ export function BusinessManager({
                           ? 'w-20 h-20 object-contain rounded-xl border border-outline-variant bg-white p-1'
                           : 'w-full max-h-44 object-cover rounded-xl border border-outline-variant bg-white'}
                       />
-                      <span className="text-[11px] text-on-surface-variant break-all">{item.source === 'upload' ? 'Supabase Storage upload' : 'External HTTPS URL'}</span>
+                      <span className="text-[11px] text-on-surface-variant break-all">{item.source === 'upload' ? 'Uploaded image (Cloudflare R2 or legacy Supabase Storage)' : 'External HTTPS URL'}</span>
                     </div>
                   )}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

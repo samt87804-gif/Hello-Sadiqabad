@@ -360,7 +360,7 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 - [x] Issue separate five-minute single-use private upload and cleanup capabilities only after the existing server-side authorization checks. The browser receives no R2 credentials and must not fall back to Supabase Storage.
 - [x] Store the R2 bucket identifier and object key in the existing business_media_assets row only after the private upload succeeds and its consumed capability matches the authenticated Owner, business, field, MIME and exact byte count.
 - [x] Keep Admin private preview, approval promotion, rejection cleanup and Owner gallery-removal approval on the existing review lifecycle; preserve old Supabase-backed assets and legacy Owner clients.
-- [ ] Manual acceptance pending: test a designated Owner/test business only; confirm gallery, logo and cover upload; Admin private preview; approval and public URL; rejection privacy; removal approval; plan/monthly limits; legacy existing images remain visible.
+- [x] Owner confirmed all remaining Phase D4 manual scenarios passed: rejected Gallery media stayed private, approved Gallery removal completed through Admin approval, combined monthly Logo/Cover allowance and Gallery plan cap behaved correctly, and pre-existing legacy Supabase images remained visible. Full Phase D4 lifecycle is Owner-accepted (30 November 2026).
 
 - Implementation checkpoint (30 November 2026): GitHub main commit 06287fb11cc31d6b7b87281db832a1d6b892d814; CI run 46437598113 passed Edge Function typecheck, TypeScript, automated tests and production build. Cloudflare Pages deployment a2205aaf-46d9-4a74-896c-6ca2ff2c214b completed successfully on the canonical site. Supabase create-business-media-upload is ACTIVE v7 and cleanup-business-media-upload is ACTIVE v8 (verify_jwt=false as before).
 - Database migration is applied. Supabase migration ledger recorded two identical idempotent owner_business_media_r2 applications (versions 20261130141741 and 20261130141801) after the first tool batch returned an error despite its migration call succeeding; no business rows, Storage objects, R2 objects or user data were changed by either migration.
@@ -389,3 +389,35 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 - [x] Owner explicitly confirmed all six steps in the public-image-fix retest checklist passed. This closes the display-defect follow-up acceptance.
 - [ ] Full Phase D4 lifecycle acceptance remains open for the other scenarios in the original checklist: rejection privacy, approved-gallery removal approval, monthly/plan limits, and continued display of pre-existing legacy Supabase images. Do not start the next R2 upload lifecycle until these remaining scenarios are confirmed.
 - Next workflow inventory (read-only): Admin Business Editor logo/cover uploads still use `src/lib/businessMedia.ts` → Supabase Storage; Government Jobs and Government Schemes poster uploads and authority-profile image upload also remain on Supabase Storage. The first candidate after D4 acceptance is Admin Business Editor media because it is the remaining business-logo/cover management path; inspect its direct-save/delete semantics before implementation. No changes to these workflows are authorized by this inventory.
+
+
+## Phase D5 — Admin Business Editor Logo/Cover R2 lifecycle (30 November 2026)
+
+**Approved next workflow:** migrate only the Admin → Businesses → Edit → Logo/Cover direct-upload path. The separate Admin Gallery uploader and all other media workflows remain outside this slice.
+
+### Existing behavior and safeguards
+- Admin Business Editor uploads use `src/lib/businessMedia.ts` and the public Supabase Storage bucket `Hello Sadiqabad`.
+- Logo and Cover uploads are compressed to WebP before upload; the processed image must be smaller than the original. Keep existing dimensions, quality and 8 MB compressed-output limit.
+- Uploads are public immediately, matching the current Admin direct-edit behavior; the business URL is saved only when the Admin saves the business form.
+- Cancelled/unsaved new uploads are cleaned up. Replaced/removed old objects are deleted only after the business record save succeeds.
+- Existing Supabase URLs, externally hosted HTTPS URLs, and Owner-managed R2 URLs outside the `business-media/` namespace must remain untouched.
+- Existing Admin gallery uploads continue through their separate `AdminImageUpload` workflow and are not migrated in this phase.
+
+### D5 checklist
+- [x] Re-read canonical rules, current handoff, roadmap, active R2 plan and the Admin Business Editor/helper/permission/media API sources.
+- [x] Verify Phase D4 complete Owner acceptance before starting D5.
+- [x] Confirm Cloudflare R2 buckets, Pages production project, current `main` head, latest CI and matching production deployment.
+- [x] Define the narrow scope: Admin Business Editor Logo/Cover only; no schema, RLS, Auth, business data or existing media migration.
+- [ ] Add a dedicated Admin capability issuer that uses the canonical `my_permissions()` result and allows only active Super Admin or staff with `business.create` / `business.publish`.
+- [ ] Issue five-minute, single-use capabilities for exact public-bucket upload and exact `business-media/` object deletion; keep R2 credentials out of the browser.
+- [ ] Switch new Admin Editor Logo/Cover uploads to `/api/media/upload`; keep mandatory WebP compression and strictly-smaller-than-original enforcement.
+- [ ] Preserve legacy Supabase Storage object recognition/deletion and all external/Owner-managed URLs.
+- [ ] Clean up newly uploaded R2 objects when the Admin cancels; delete old objects only after the business record save succeeds.
+- [ ] Add regression tests for R2 public upload/delete, legacy URL compatibility and protected Owner/external URL namespaces.
+- [ ] Run TypeScript, automated tests, production build, Edge Function checks and GitHub CI.
+- [ ] Deploy the new Supabase Edge Function and verify its ACTIVE version; verify the exact Cloudflare Pages deployment for the same GitHub commit.
+- [ ] Owner manual acceptance: test only a designated test business; verify upload, compression, preview, save/public display, cancel cleanup, replacement/deletion and legacy image compatibility.
+- [ ] Do not mark D5 manually accepted until the Owner confirms the production tests pass.
+
+### D5 implementation checkpoint
+Implementation is being prepared on `main`. No D5 application code, Supabase migration, RLS change, existing object deletion or production data mutation has been made at this checkpoint.
