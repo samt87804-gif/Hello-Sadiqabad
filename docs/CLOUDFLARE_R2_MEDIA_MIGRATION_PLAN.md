@@ -345,7 +345,8 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 - [x] Production Supabase logs identified the failure: create-business-media-upload returned 503 after the upload capability insert succeeded. Cleanup-capability metadata referenced block-scoped sessionKey outside its scope, throwing a ReferenceError before the second capability could be issued.
 - [x] Corrected cleanup metadata to use the already-scoped submissionSessionHash; upload and cleanup capabilities now share the same hashed session binding.
 - [x] Rotated only the public business-media IP/session rate-limit key namespace (v2) so failed internal attempts from this bug do not consume the user's retry allowance. Original limits remain unchanged: 8 uploads/IP/hour and 4 uploads/session/hour. Owner-change rate limiting is untouched.
-- [ ] Regression test, TypeScript, full automated suite, production build and GitHub CI for the fix.
-- [ ] Deploy the exact fix commit and verify the live Edge Function version.
+- [x] Added a regression test for the out-of-scope cleanup-session reference and retained IP/session rate limits; GitHub Actions CI run 46433002049 passed both Edge Function typecheck and build/test jobs, including TypeScript, automated tests and production build.
+- [x] Committed directly to main as d1b934f5b16430ae206ff20452656b3df1ce93af. Cloudflare Pages production deployment 9feead88-e1a5-4e13-b5f2-9a2d30b69e36 completed build/deploy successfully for this exact commit; canonical alias is https://hellosadiqabad.com.
+- [x] Deployed create-business-media-upload Edge Function v6 (ACTIVE, verify_jwt=false) with the corrected capability metadata.
 - [ ] Owner retry/manual acceptance pending. User should reload /add-business to obtain a fresh upload session, then retry with a designated test submission only.
 - [ ] The failed requests did not create business submissions or uploaded R2 objects: logs show capability-row inserts and no /api/media/upload calls for this failed attempt. Existing data was not deleted or modified.

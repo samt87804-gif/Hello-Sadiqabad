@@ -1578,7 +1578,8 @@ No database migration, RLS/grant change or existing production data mutation was
 
 - [x] Read-only production logs identified the exact create-business-media-upload failure: cleanup capability metadata referenced a block-scoped variable after the upload capability had already been inserted.
 - [x] Fix source uses submissionSessionHash for both scoped capability metadata and rotates the public submission IP/session limiter namespace while preserving the same limits; Owner-change throttling is unchanged.
-- [ ] Automated regression test, TypeScript, full tests and production build.
-- [ ] Exact-commit GitHub CI and Cloudflare Pages deployment verification.
-- [ ] Supabase Edge Function deployment and production submission retry verification.
+- [x] Regression test added; GitHub Actions CI run 46433002049 passed Edge Function typecheck, TypeScript, automated tests and production build.
+- [x] Exact commit d1b934f5b16430ae206ff20452656b3df1ce93af deployed successfully to Cloudflare Pages as 9feead88-e1a5-4e13-b5f2-9a2d30b69e36.
+- [x] Supabase create-business-media-upload Edge Function deployed ACTIVE v6.
+- [ ] Owner production submission retry/manual acceptance.
 - [ ] Owner manual acceptance remains pending.

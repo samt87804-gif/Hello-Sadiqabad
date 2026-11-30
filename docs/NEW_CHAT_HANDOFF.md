@@ -683,7 +683,8 @@ See `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md` for the new plan/payment a
 - Owner reported form submission failure: “Edge Function returned a non-2xx status code”.
 - Read-only production logs pinpointed create-business-media-upload: repeated POST 503s, followed by 429 rate-limit responses. Capability-table REST logs showed one successful insert (HTTP 201) per 503 attempt, confirming upload capability insertion succeeded and failure occurred before cleanup capability issuance.
 - Root cause in supabase/functions/create-business-media-upload/index.ts: cleanup metadata referenced sessionKey, declared only inside the preceding else block. That out-of-scope reference threw after upload capability insertion.
-- Fix prepared: use submissionSessionHash for cleanup metadata. Public Add Business IP/session rate limits move to a v2 namespace with the same limits (8/IP/hour and 4/session/hour), clearing only counters consumed by the broken release. Owner-change limiter remains unchanged.
-- Regression test added at src/lib/r2BusinessMediaUpload.test.ts.
-- Do not ask the Owner to retry until automated checks, CI, Supabase Edge Function deployment and Pages deployment for the exact fix commit are verified.
+- Fix committed/deployed: cleanup metadata now uses submissionSessionHash. Public Add Business IP/session rate limits use a v2 namespace with the same limits (8/IP/hour and 4/session/hour), clearing only counters consumed by the broken release. Owner-change limiter remains unchanged.
+- Regression test added at src/lib/r2BusinessMediaUpload.test.ts; GitHub Actions CI run 46433002049 passed Edge Function typecheck, TypeScript, automated tests and production build.
+- Exact fix commit d1b934f5b16430ae206ff20452656b3df1ce93af is live in Cloudflare Pages deployment 9feead88-e1a5-4e13-b5f2-9a2d30b69e36. Supabase create-business-media-upload is ACTIVE v6.
+- Owner should now reload /add-business to obtain a fresh upload session and perform the manual test below; do not use a real business record.
 - Manual acceptance still pending; use only a designated test submission. No existing business, Auth account, media object or submission was deleted or modified during diagnosis.
