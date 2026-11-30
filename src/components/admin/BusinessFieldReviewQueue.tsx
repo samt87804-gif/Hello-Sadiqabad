@@ -27,6 +27,7 @@ interface BusinessMedia {
   business_id: string | null;
   media_field: 'logo' | 'cover' | 'gallery';
   storage_path: string;
+  bucket_id?: string;
   status: MediaStatus;
   created_at: string;
   admin_note: string | null;
@@ -224,7 +225,7 @@ export function BusinessFieldReviewQueue({
             .order('field_key')
           : Promise.resolve({ data: [], error: null }),
         client.from('business_media_assets')
-          .select('id,submission_id,business_id,media_field,storage_path,status,created_at,admin_note')
+          .select('id,submission_id,business_id,media_field,bucket_id,storage_path,status,created_at,admin_note')
           .in('status', ['pending_review', 'approved_pending_promotion', 'approved_published', 'removal_requested', 'unpublished'])
           .order('created_at', { ascending: false })
           .limit(200),
@@ -251,16 +252,37 @@ export function BusinessFieldReviewQueue({
       if (passwordRequestResult.error) optionalWarnings.push('Owner password-change requests could not be loaded.');
 
       const mediaAssets = mediaResult.error ? [] : (mediaResult.data ?? []) as BusinessMedia[];
-      const mediaPaths = mediaAssets.map((asset) => asset.storage_path);
+      const legacyAssets = mediaAssets.filter((asset) => asset.bucket_id !== 'sadiqabad-media-private');
+      const mediaPaths = legacyAssets.map((asset) => asset.storage_path);
       let signedRows: Array<{ path: string; signedUrl?: string | null }> = [];
       if (mediaPaths.length) {
         const { data, error } = await client.storage.from('hs-pending-business-media').createSignedUrls(mediaPaths, 900);
-        if (error) optionalWarnings.push('Private image previews could not be loaded; request cards remain available.');
+        if (error) optionalWarnings.push('Legacy private image previews could not be loaded; request cards remain available.');
         else signedRows = (data ?? []) as Array<{ path: string; signedUrl?: string | null }>;
       }
       const signedUrlByPath = new Map(
         (signedRows ?? []).flatMap((item) => item.signedUrl ? [[item.path, item.signedUrl] as const] : [])
       );
+      const r2PreviewById = new Map<string, string>();
+      const r2Assets = mediaAssets.filter((asset) => asset.bucket_id === 'sadiqabad-media-private');
+      for (const asset of r2Assets) {
+        try {
+          const { data: preview, error: previewError } = await client.functions.invoke('review-business-media', {
+            body: { asset_id: asset.id, action: 'preview' },
+          });
+          if (previewError || !preview?.ok || typeof preview.capability !== 'string' || typeof preview.preview_url !== 'string') {
+            throw new Error('Private preview permission could not be issued');
+          }
+          const response = await fetch(preview.preview_url, {
+            method: 'POST',
+            headers: { 'X-Media-Capability': preview.capability },
+          });
+          if (!response.ok) throw new Error('Private preview could not be loaded');
+          r2PreviewById.set(asset.id, URL.createObjectURL(await response.blob()));
+        } catch {
+          optionalWarnings.push('One or more private R2 image previews could not be loaded.');
+        }
+      }
 
       const privateNoteBySubmission = new Map(
         ((privateNotesResult.error ? [] : privateNotesResult.data ?? []) as Array<{ submission_id: string; admin_note: string | null }>)
@@ -292,7 +314,7 @@ export function BusinessFieldReviewQueue({
       setFields(fieldRows.filter((field) => activeIds.has(field.submission_id)));
       setMedia(mediaAssets.map((asset) => ({
         ...asset,
-        preview_url: signedUrlByPath.get(asset.storage_path) ?? undefined,
+        preview_url: asset.bucket_id === 'sadiqabad-media-private' ? r2PreviewById.get(asset.id) : signedUrlByPath.get(asset.storage_path) ?? undefined,
       })));
       setOwnerRequests(linkedOwnerRows.filter((item) => activeIds.has(item.submission_id)));
       setPasswordChangeRequests((passwordRequestResult.error ? [] : passwordRequestResult.data ?? []) as PasswordChangeRequest[]);
