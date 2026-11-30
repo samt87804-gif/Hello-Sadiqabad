@@ -928,7 +928,7 @@ export function BusinessFieldReviewQueue({
                 </p>
               </div>
               <div className="flex gap-2 flex-wrap">
-                <Button size="sm" variant="outline" disabled={activeSubmission.status === 'done'} onClick={selectAllRequest}>Select All</Button>
+                <Button size="sm" variant="outline" onClick={selectAllRequest}>Select All</Button>
                 <Button size="sm" variant="outline" onClick={clearAllFields}>Clear All</Button>
               </div>
             </div>
@@ -1059,7 +1059,7 @@ export function BusinessFieldReviewQueue({
                         )}
                         {rejected && <p className="text-[11px] text-error">This image will be rejected and removed from private pending storage.</p>}
                         {unpublishMediaIds.includes(asset.id) && <p className="text-[11px] text-error">This image will be removed from the public listing.</p>}
-                        {asset.media_field === 'cover' && <p className="text-[10px] text-on-surface-variant">Cover promotion requires a Basic or Premium plan.</p>}{asset.media_field === 'gallery' && <p className="text-[10px] text-on-surface-variant">Gallery photos count toward the business plan photo limit.</p>}
+                        {asset.media_field === 'cover' && <p className="text-[10px] text-on-surface-variant">Cover images are included in Free, Basic and Premium plans.</p>}{asset.media_field === 'gallery' && <p className="text-[10px] text-on-surface-variant">Gallery photos count toward the business plan photo limit.</p>}
                       </div>
                     );
                   })}

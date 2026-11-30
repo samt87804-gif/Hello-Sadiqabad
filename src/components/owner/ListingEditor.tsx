@@ -188,7 +188,6 @@ export function ListingEditor({
   const effPlanCode = effectivePlanCode(business.plan_code, business.plan_expires_at);
   const activePlan = plans.find((p) => p.code === effPlanCode) ?? plans[0];
   const maxVideos = activePlan?.limits.max_videos ?? 0;
-  const maxGallery = activePlan?.limits.gallery ?? 0;
   const maxSocialLinks = activePlan?.limits.social_links ?? 0;
   const canWhatsApp = activePlan?.features.whatsapp ?? false;
   const canSocial = maxSocialLinks > 0;
@@ -402,7 +401,7 @@ export function ListingEditor({
       return;
     }
     if (mediaField === 'cover' && !activePlan?.features.cover) {
-      showToast('A Basic or Premium plan is required to request a cover image.', 'error');
+      showToast('Cover images are included in every plan. Please refresh the page and try again.', 'error');
       return;
     }
 
@@ -1143,7 +1142,7 @@ export function ListingEditor({
                     <Button size="sm" fullWidth disabled={!coverChangeFile || imageChangeBusy !== ''} loading={imageChangeBusy === 'cover'} onClick={() => void requestImageChange('cover', coverChangeFile)}>Send cover for Admin review</Button>
                   </>
                 ) : (
-                  <p className="text-xs text-on-surface-variant">Cover images require an active Basic or Premium plan. <Link to="/owner/plan" className="font-bold text-primary underline">View plans</Link></p>
+                  <p className="text-xs text-on-surface-variant">Cover images are included in Free, Basic and Premium plans. <Link to="/owner/plan" className="font-bold text-primary underline">View plans</Link></p>
                 )}
               </Card>
             </div>
