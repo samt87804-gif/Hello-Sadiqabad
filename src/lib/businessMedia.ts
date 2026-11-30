@@ -30,7 +30,9 @@ export interface CompressedBusinessImage {
   height: number;
 }
 
-const BUSINESS_MEDIA_KEY_PATTERN = /^business-media\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{12}-(logo|cover)\.webp$/i;
+function isBusinessMediaUuid(value: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
 
 export function getBusinessMediaObjectRef(url: string | null | undefined): BusinessMediaObjectRef | null {
   if (!url) return null;
@@ -38,10 +40,15 @@ export function getBusinessMediaObjectRef(url: string | null | undefined): Busin
     const parsed = new URL(url);
     if (parsed.protocol !== 'https:') return null;
 
-    if (parsed.hostname.toLowerCase() === 'media.hellosadiqabad.com') {
-      if (parsed.port) return null;
+    if (url.startsWith(R2_PUBLIC_MEDIA_BASE_URL + '/')) {
+      if (parsed.hostname.toLowerCase() !== 'media.hellosadiqabad.com' || parsed.port) return null;
       const path = decodeURIComponent(parsed.pathname.slice(1));
-      return BUSINESS_MEDIA_KEY_PATTERN.test(path) ? { provider: 'r2', path } : null;
+      const parts = path.split('/');
+      if (parts.length !== 3 || parts[0] !== 'business-media' ||
+          !isBusinessMediaUuid(parts[1]) ||
+          !isBusinessMediaUuid(parts[2].slice(0, 36)) ||
+          (parts[2].slice(36) !== '-logo.webp' && parts[2].slice(36) !== '-cover.webp')) return null;
+      return { provider: 'r2', path };
     }
     const marker = `/storage/v1/object/public/${encodeURIComponent(BUSINESS_MEDIA_BUCKET)}/`;
     const decodedMarker = `/storage/v1/object/public/${BUSINESS_MEDIA_BUCKET}/`;
