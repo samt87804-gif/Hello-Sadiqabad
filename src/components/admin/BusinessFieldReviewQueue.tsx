@@ -525,6 +525,7 @@ export function BusinessFieldReviewQueue({
 
     setBusy(true);
     const partialErrors: string[] = [];
+    const deferredMediaMessages: string[] = [];
     let invitationWaiting = false;
     let ownerActivated = false;
     let mediaReviewFailed = false;
@@ -586,6 +587,17 @@ export function BusinessFieldReviewQueue({
           });
           if (mediaError) throw mediaError;
           if (!mediaResult?.ok) throw new Error(mediaResult?.error || 'Image review failed');
+          if (mediaAction.action === 'approved_published' &&
+            (mediaResult.status === 'approved_pending_promotion' || mediaResult.waiting_for_plan === true || mediaResult.waiting_for_business === true)) {
+            const reviewedAsset = activeMedia.find((asset) => asset.id === mediaAction.assetId);
+            const label = reviewedAsset?.media_field === 'cover' ? 'Cover image' : reviewedAsset?.media_field === 'logo' ? 'Logo image' : 'Gallery image';
+            const reason = mediaResult.waiting_for_plan === true
+              ? 'the current business plan does not include this image placement'
+              : mediaResult.waiting_for_business === true
+                ? 'the business must be public before this image can be promoted'
+                : 'the public promotion conditions are not yet met';
+            deferredMediaMessages.push(label + ' was approved but remains private because ' + reason + '.');
+          }
         } catch (error) {
           mediaReviewFailed = true;
           failedMediaIds.add(mediaAction.assetId);
@@ -659,7 +671,18 @@ export function BusinessFieldReviewQueue({
       if (partialErrors.length) {
         showToast(`${ownerActivated ? 'Business published and Owner activated/linked. ' : 'Field decisions saved. '}Some follow-up actions need attention: ${partialErrors.join(' · ')}`, 'error');
       } else if (invitationWaiting || (inviteChecked && result.invitation_status === 'waiting_for_business')) {
-        showToast('Field decisions saved. Owner invitation is queued until the minimum public business information is complete.', 'success');
+        showToast(
+          'Field decisions saved. Owner invitation is queued until the minimum public business information is complete.' +
+          (deferredMediaMessages.length ? ' ' + deferredMediaMessages.join(' ') : ''),
+          'success'
+        );
+        setActiveSubmissionId(null);
+      } else if (deferredMediaMessages.length) {
+        showToast(
+          (ownerActivated ? 'Business published and Owner activated. ' : 'Field decisions saved. ') +
+          deferredMediaMessages.join(' '),
+          'success'
+        );
         setActiveSubmissionId(null);
       } else {
         showToast(ownerActivated
