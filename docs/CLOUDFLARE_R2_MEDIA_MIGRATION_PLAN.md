@@ -416,8 +416,8 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 - [x] Add regression tests for R2 public upload/delete, legacy URL compatibility and protected Owner/external URL namespaces.
 - [x] Run TypeScript, automated tests, production build, Edge Function checks and GitHub CI; run `46448721366` passed both `build` and `edge-functions`.
 - [x] Deploy the new Supabase Edge Function and verify its ACTIVE version; verify the exact Cloudflare Pages deployment for the same GitHub commit.
-- [ ] Owner manual acceptance: test only a designated test business; verify upload, compression, preview, save/public display, cancel cleanup, replacement/deletion and legacy image compatibility.
-- [ ] Do not mark D5 manually accepted until the Owner confirms the production tests pass.
+- [x] Owner manual acceptance: Owner confirmed all requested D5 production checks passed. The temporary upload URLs were not recorded, so independent server-side inspection of the cancelled objects' deletion is not available; retain this as a separate verification limitation.
+- [x] D5 Owner manual acceptance was confirmed on 1 December 2026. Do not treat the missing temporary URLs as proof of server-side cleanup; no broad R2 listing or deletion was performed.
 
 ### D5 implementation checkpoint
 - Initial implementation commit `49dae79110a2bf794fe3fa7102daf64570cffd75` added the Admin capability issuer, R2 upload/delete client path, Admin Editor integration, regression tests and documentation.
@@ -510,3 +510,39 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 - [x] GitHub CI run 46494984183 passed both edge-functions and build jobs, including TypeScript, automated tests and production build. Cloudflare Pages deployment 36a2550b-02b7-43c5-8064-dd2279a3418b succeeded for exact main commit 9fba83c3136fb9cb35b15d66486391ebcb5181c0 and is active on https://hellosadiqabad.com.
 - [x] Owner manually confirmed the SDK Jobs public listing and detail-page poster checks passed on their device after deployment. This closes only the display-hardening recheck; full R2 D2 upload/private-preview/approval/rejection/publication acceptance remains separate and pending.
 - [ ] Full Phase D2 upload → private preview → approval → public promotion → rejection cleanup → publication manual acceptance remains pending; this display hardening does not close that lifecycle gate.
+
+
+## Phase D6 — Admin Gallery / shared Admin site-media R2 upload migration (1 December 2026)
+
+**Scope:** Replace the shared `AdminImageUpload` upload destination for the existing `site-media/{adminUserId}/{purpose}/...` workflow. This covers the existing Admin call sites for directory images, homepage banner, profile photos, News cover/additional images, sponsored campaign banners, business gallery images and payment-method icons. It does not migrate existing objects or change their database URLs.
+
+### Read-only audit findings
+- The existing shared uploader was `src/lib/adminMedia.ts` → public Supabase Storage bucket `Hello Sadiqabad`, with keys under `site-media/{adminUserId}/{purpose}/{uuid}.webp`.
+- Live read-only aggregate at the start of D6: 58 site-media objects, approximately 4,217,898 stored bytes. Purpose counts: directory 47, profile 5, payment 3, campaign 1, news 1 and gallery 1. These objects remain in Supabase Storage and were not copied, edited or deleted.
+- Existing browser compression accepts JPG/PNG/WebP/AVIF originals up to 15 MiB, resizes/re-encodes to WebP, requires the compressed result to be smaller than the original, and caps the compressed output at 8 MiB. These limits and purpose-specific dimensions/quality are preserved.
+- The existing `site_media_admin_insert` Storage policy is limited to authenticated Admin uploads in the caller's own UID folder. Its current permission union is `settings.manage`, `business.create`, `business.publish`, `ads.review` and `announcements.manage`, plus Super Admin. The new capability issuer checks active Super Admin or active Staff using the canonical `my_permissions()` result and preserves this same effective permission boundary. No Storage policy or RLS change was made.
+- The public bucket has public read; there is no dedicated `site-media` Storage DELETE policy. The old shared uploader did not have a generic delete lifecycle. D6 therefore does not bulk-delete old or replaced objects and does not claim automatic cleanup when a form is later cancelled. A short-lived exact-object cleanup capability is used only if the upload transport/response itself fails, before a URL is handed to the caller. Callback errors are not used as a deletion signal because a database save may have succeeded before a later refresh failed.
+- The Service Worker already recognizes the exact public R2 media host for normal public image caching. The offline-download helper and same-origin `/image` proxy previously did not accept R2 URLs; both now route exact public R2 URLs through the same-origin proxy while retaining legacy Supabase and Google image support.
+
+### Implementation
+- [x] Added shared Admin media purpose/key validation and regression tests.
+- [x] Added `create-admin-site-media-upload`, which checks the JWT, active Admin status, canonical permissions and rate limits; issues five-minute, single-use public upload and exact-object cleanup capabilities for `site-media/{adminUid}/{purpose}/{uuid}.webp`.
+- [x] Deployed `create-admin-site-media-upload` to the existing Supabase project. It is ACTIVE version 1 with `verify_jwt=true`.
+- [x] Switched `uploadAdminImage` to the existing same-origin `/api/media/upload` Pages Function and public R2 bucket. No R2 credentials or service-role key reach the browser.
+- [x] Preserved all existing AdminImageUpload call sites and callback signatures; external HTTPS URL entry and legacy Supabase URLs remain supported.
+- [x] Added exact-host R2 support to the same-origin image proxy and offline-download helper. Lookalike hosts, credential-bearing URLs and custom ports are rejected. Existing Service Worker R2 handling remains unchanged.
+- [x] No database migration, RLS/Storage policy change, Auth change, legacy object copy, existing object deletion or business/content record mutation was performed.
+- [ ] Final GitHub CI for the latest main commit `4def8415a40c62d1662db7fac7dc23fbd51aab14` is pending in run `46497639869`; earlier rapid-push runs were cancelled by the repository's concurrency rule. Recheck the final run before calling D6 automated checks passed.
+- [x] Cloudflare Pages functional code deployment `0b55b964-c245-438c-9ec7-008b209c9b75` succeeded for commit `d74fd6505af762f601f43054187b2dca1a2ae90a`, with canonical alias `https://hellosadiqabad.com`. A later test-only main commit is queued as deployment `7ea619d9-cb01-420b-9c6f-0e2082eb03c3`; verify its final status separately.
+- [ ] Owner manual acceptance: use only the designated test business for Admin Business Gallery upload, verify WebP/R2 URL, save and public display; confirm existing legacy Supabase images still display and the other Admin image settings remain usable. Do not use a customer business or replace a live homepage/payment/profile image with test media.
+
+### D6 manual test — pending
+1. Super Admin login at `https://hellosadiqabad.com`.
+2. Open **Admin → Businesses → designated test business → Edit** and find the Gallery images section.
+3. Upload a JPG/PNG gallery photo. Confirm the upload succeeds, preview appears, and the generated URL starts with `https://media.hellosadiqabad.com/site-media/` and contains the `/gallery/` purpose folder.
+4. Save the test business and open its public profile. Confirm the new Gallery image renders.
+5. Confirm existing legacy Supabase-hosted business/gallery images still render. Do not remove or replace legacy objects during this test.
+6. Open the other Admin image-upload screens and confirm their existing images/URL fields still load; do not upload a test image into live homepage, payment, authority or public campaign placements.
+7. Report any failure with the Admin screen and step number. Do not share credentials or tokens.
+
+**Next workflow after D6 acceptance:** Government Jobs poster uploads, then Government Schemes poster uploads, then Authority profile images—one complete workflow at a time. Full D2 SDK Jobs lifecycle acceptance remains a separate outstanding item.
