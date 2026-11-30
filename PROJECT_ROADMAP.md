@@ -1639,3 +1639,4 @@ No database migration, RLS/grant change or existing production data mutation was
 - [ ] Follow-up commit `4873fe70c9cf57eca6c246ae392bd2bfd9a2af81` is under validation; the CDN parser's leading-slash stripping is corrected with `pathname.slice(1)` in the next commit. Do not claim CI or manual acceptance until checks complete.
 - [ ] Commit `00717da0bc7b04d254cb22cf8c91bf34f3c67197` deployed successfully to Pages, but CI still has one failing R2 URL parser test. A focused diagnostic is being added before enabling the new upload function.
 - [ ] Diagnostic test regex in `f013dd9ed8f13387694fac2212cb5e2792398b57` was itself over-escaped; the follow-up corrects the test expression before interpreting the parser result.
+- [ ] Corrected the diagnostic test's own TypeScript parsing issue by asserting the exact decoded path string instead of a regex literal; next CI run will determine whether the helper still returns null.
