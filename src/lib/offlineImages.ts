@@ -19,7 +19,7 @@ export function getOfflineImageCacheUrl(value: string, siteOrigin: string): stri
     const isSupabasePublicImage = source.hostname === SUPABASE_STORAGE_HOST &&
       source.pathname.startsWith(SUPABASE_PUBLIC_BUCKET_PREFIX);
     const isR2PublicImage = source.hostname === R2_PUBLIC_MEDIA_HOST &&
-      source.port === '' && source.pathname.startsWith('/');
+      source.port === '' && !source.username && !source.password && source.pathname.startsWith('/');
     if (isSupabasePublicImage || isR2PublicImage) {
       const proxy = new URL('/image', siteOrigin);
       proxy.searchParams.set('url', source.toString());
