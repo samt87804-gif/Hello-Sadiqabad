@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRealtimeRefreshKey } from '../../hooks/useRealtimeRefreshKey';
 import { AlertCircle, CheckCircle2, Clock3, EyeOff, Mail, MapPin, RefreshCw, ShieldCheck, XCircle } from 'lucide-react';
 import { getSupabaseClient } from '../../lib/supabase';
 import { BUSINESS_APPROVAL_FIELD_GROUPS, buildBusinessFieldDecisions, canDeleteBusinessSubmission, countApprovedCoreFields, shouldActivateDirectOwner, shouldProcessOwnerInvitation } from '../../lib/businessApproval';
@@ -119,6 +120,16 @@ export function BusinessFieldReviewQueue({
   areas?: AreaRow[];
 }) {
   const { showToast } = useToast();
+  const realtimeRefreshKey = useRealtimeRefreshKey([
+    'business_field_reviews', 'business_media_assets', 'business_image_change_requests',
+    'businesses', 'owner_registration_requests', 'owner_password_change_requests', 'profiles',
+  ]);
+  const realtimeRefreshKeyRef = useRef(realtimeRefreshKey);
+  const lastHandledRealtimeKeyRef = useRef(0);
+  realtimeRefreshKeyRef.current = realtimeRefreshKey;
+  const markRealtimeChangesHandled = () => {
+    lastHandledRealtimeKeyRef.current = realtimeRefreshKeyRef.current;
+  };
   const [submissions, setSubmissions] = useState<BusinessSubmission[]>([]);
   const [fields, setFields] = useState<FieldReview[]>([]);
   const [media, setMedia] = useState<BusinessMedia[]>([]);
@@ -330,6 +341,13 @@ export function BusinessFieldReviewQueue({
 
   useEffect(() => { void reload(); }, [reload]);
 
+  useEffect(() => {
+    if (realtimeRefreshKey === 0 || realtimeRefreshKey <= lastHandledRealtimeKeyRef.current) return;
+    if (loading || busy || busyMediaId || hasUnsavedChanges) return;
+    lastHandledRealtimeKeyRef.current = realtimeRefreshKey;
+    void reload();
+  }, [realtimeRefreshKey, loading, busy, busyMediaId, hasUnsavedChanges, reload]);
+
   const openReview = (submission: BusinessSubmission) => {
     const ownerRequest = ownerRequestBySubmission.get(submission.id);
     setActiveSubmissionId(submission.id);
@@ -435,9 +453,11 @@ export function BusinessFieldReviewQueue({
         ? 'Password change approved. Owner has 30 minutes to set the new password.'
         : 'Password change request rejected.', 'success');
       await reload();
+      markRealtimeChangesHandled();
     } catch (error) {
       showToast(error instanceof Error ? error.message : 'Password-change review failed.', 'error');
       await reload();
+      markRealtimeChangesHandled();
     } finally {
       setBusy(false);
     }
@@ -457,9 +477,11 @@ export function BusinessFieldReviewQueue({
         ? 'Owner invitation is saved and will wait until the business is publishable.'
         : 'Owner invitation processed successfully.', 'success');
       await reload();
+      markRealtimeChangesHandled();
     } catch (error) {
       showToast(error instanceof Error ? error.message : 'Owner invitation failed.', 'error');
       await reload();
+      markRealtimeChangesHandled();
     } finally {
       setBusy(false);
     }
@@ -481,6 +503,7 @@ export function BusinessFieldReviewQueue({
       const warning = typeof data.cleanup_warning === 'string' ? data.cleanup_warning : '';
       setSubmissionToDelete(null);
       await reload();
+      markRealtimeChangesHandled();
       showToast(warning
         ? `Business request deleted. ${warning}`
         : 'Business request and its unapproved review data were deleted successfully.', warning ? 'error' : 'success');
@@ -631,6 +654,7 @@ export function BusinessFieldReviewQueue({
       setInitialInviteChecked(inviteChecked);
       setInitialAdminNote(adminNote);
       await reload();
+      markRealtimeChangesHandled();
 
       if (partialErrors.length) {
         showToast(`${ownerActivated ? 'Business published and Owner activated/linked. ' : 'Field decisions saved. '}Some follow-up actions need attention: ${partialErrors.join(' · ')}`, 'error');
@@ -664,6 +688,7 @@ export function BusinessFieldReviewQueue({
         ? 'Image approved; it will publish when the business is ready.'
         : 'Business image review saved.', 'success');
       await reload();
+      markRealtimeChangesHandled();
     } catch (error) {
       showToast(error instanceof Error ? error.message : 'Could not review business image.', 'error');
     } finally {

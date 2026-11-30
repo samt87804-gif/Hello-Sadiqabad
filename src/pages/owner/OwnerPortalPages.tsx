@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useRealtimeRefreshKey } from '../../hooks/useRealtimeRefreshKey';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   BarChart3,
@@ -357,6 +358,7 @@ function OwnerShell({
 }
 
 export function OwnerBusinesses() {
+  const realtimeRefreshKey = useRealtimeRefreshKey(['businesses', 'notifications']);
   const { user } = useAuth();
   const { showToast } = useToast();
   const [listings, setListings] = useState<BusinessPublicView[]>([]);
@@ -401,7 +403,7 @@ export function OwnerBusinesses() {
       if (active) setLoading(false);
     });
     return () => { active = false; };
-  }, [user?.id, retry, showToast]);
+  }, [user?.id, retry, showToast, realtimeRefreshKey]);
 
   const loadMoreRequests = useCallback(async () => {
     if (!user || !requestsHasMore || requestsLoadingMore) return;
@@ -566,12 +568,17 @@ export function OwnerBusinesses() {
 export function OwnerDashboard() {
   const { profile } = useAuth();
   const data = useOwnerPortalData(30, undefined, OWNER_DASHBOARD_DATA);
+  const realtimeRefreshKey = useRealtimeRefreshKey(['businesses', 'offers', 'reviews', 'inquiries', 'daily_business_stats', 'notifications', 'site_settings']);
   const biz = data.activeBusiness;
   const [siteSettings, setSiteSettings] = useState<SiteSettingsMap>(DEFAULT_SITE_SETTINGS);
 
   useEffect(() => {
     fetchPublicSiteSettings().then(setSiteSettings).catch(() => {});
-  }, []);
+  }, [realtimeRefreshKey]);
+
+  useEffect(() => {
+    if (realtimeRefreshKey > 0) void data.reload();
+  }, [realtimeRefreshKey, data.reload]);
 
   const newInquiriesCount = biz
     ? data.inquiries.filter((i) => i.business_id === biz.id && i.status === 'new').length
@@ -1189,6 +1196,10 @@ export function OwnerInquiries() {
 export function OwnerAnalyticsPage() {
   const [days, setDays] = useState<7 | 30 | 90>(30);
   const data = useOwnerPortalData(days, undefined, OWNER_ANALYTICS_DATA);
+  const realtimeRefreshKey = useRealtimeRefreshKey(['businesses', 'daily_business_stats']);
+  useEffect(() => {
+    if (realtimeRefreshKey > 0) void data.reload();
+  }, [realtimeRefreshKey, data.reload]);
   const biz = data.activeBusiness;
   return (
     <OwnerShell
@@ -1594,6 +1605,10 @@ export function OwnerPublicProfileSettings() {
 export function OwnerNotifications() {
   const { user } = useAuth();
   const data = useOwnerPortalData(30, undefined, OWNER_NOTIFICATIONS_DATA);
+  const realtimeRefreshKey = useRealtimeRefreshKey(['notifications']);
+  useEffect(() => {
+    if (realtimeRefreshKey > 0) void data.reload();
+  }, [realtimeRefreshKey, data.reload]);
   return (
     <OwnerShell
       unreadCount={data.unreadCount}
