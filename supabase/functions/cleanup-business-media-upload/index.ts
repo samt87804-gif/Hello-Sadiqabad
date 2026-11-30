@@ -151,18 +151,11 @@ Deno.serve(async (req: Request) => {
 
     const sessionHash = await hashRateKey(body.session_id);
     const legacyPattern = new RegExp(`^pending/${sessionHash}/[0-9a-f-]{36}/(logo|cover)[.](jpg|png|webp)import { createClient } from "npm:@supabase/supabase-js@2";
-import { issueR2MediaCapability } from "../_shared/r2MediaCapability.ts";
 
 const url = Deno.env.get("SUPABASE_URL");
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 if (!url || !serviceRoleKey) throw new Error("Missing Supabase service configuration");
 const db = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
-const MEDIA_API_BASE = "https://hellosadiqabad.com/api/media";
-async function deleteR2Private(path: string, metadata: Record<string, unknown> = {}) {
-  const capability = await issueR2MediaCapability(db, { operation: "delete_private", bucketScope: "private", objectKey: path, metadata });
-  const response = await fetch(`${MEDIA_API_BASE}/ops`, { method: "POST", headers: { "X-Media-Capability": capability.token } });
-  if (!response.ok) throw new Error("R2 cleanup failed");
-}
 const bucket = "hs-pending-business-media";
 const allowedOrigins = (Deno.env.get("ALLOWED_ORIGINS") ??
   "https://hello-sadiqabad-2bs.pages.dev,https://hellosadiqabad.com,https://www.hellosadiqabad.com,http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173")
@@ -310,18 +303,11 @@ Deno.serve(async (req: Request) => {
 
 , "i");
     const r2Pattern = new RegExp(`^r2-business/pending/${sessionHash}/[0-9a-f-]{36}/(logo|cover)[.](jpg|png|webp)import { createClient } from "npm:@supabase/supabase-js@2";
-import { issueR2MediaCapability } from "../_shared/r2MediaCapability.ts";
 
 const url = Deno.env.get("SUPABASE_URL");
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 if (!url || !serviceRoleKey) throw new Error("Missing Supabase service configuration");
 const db = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
-const MEDIA_API_BASE = "https://hellosadiqabad.com/api/media";
-async function deleteR2Private(path: string, metadata: Record<string, unknown> = {}) {
-  const capability = await issueR2MediaCapability(db, { operation: "delete_private", bucketScope: "private", objectKey: path, metadata });
-  const response = await fetch(`${MEDIA_API_BASE}/ops`, { method: "POST", headers: { "X-Media-Capability": capability.token } });
-  if (!response.ok) throw new Error("R2 cleanup failed");
-}
 const bucket = "hs-pending-business-media";
 const allowedOrigins = (Deno.env.get("ALLOWED_ORIGINS") ??
   "https://hello-sadiqabad-2bs.pages.dev,https://hellosadiqabad.com,https://www.hellosadiqabad.com,http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173")
@@ -497,7 +483,7 @@ Deno.serve(async (req: Request) => {
       : [];
     const legacyPaths = (paths as string[]).filter((path) => legacyPattern.test(path));
     const r2Paths = (paths as string[]).filter((path) => r2Pattern.test(path));
-    if (r2Paths.length && r2Capabilities.length !== r2Paths.length) {
+    if (r2Paths.length !== r2Capabilities.length) {
       return response(req, { ok: false, error: "Scoped R2 cleanup permissions are required" }, 403);
     }
     if (legacyPaths.length) {
