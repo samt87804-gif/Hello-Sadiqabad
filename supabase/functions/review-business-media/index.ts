@@ -32,6 +32,13 @@ function response(req: Request, data: unknown, status = 200) {
   }});
 }
 
+function imageSignatureMatches(bytes: Uint8Array, mime: string): boolean {
+  if (mime === "image/jpeg") return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  if (mime === "image/png") return bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 && bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a;
+  if (mime === "image/webp") return bytes.length >= 12 && String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" && String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
+  return false;
+}
+
 async function hasObject(bucket: string, path: string): Promise<boolean> {
   const slash = path.lastIndexOf("/");
   if (slash < 1) return false;
@@ -173,7 +180,7 @@ Deno.serve(async (req: Request) => {
         const bytes = new Uint8Array(await readResponse.arrayBuffer());
         const expectedMime = asset.mime_type;
         const actualMime = readResponse.headers.get("content-type")?.split(";")[0]?.trim();
-        if (!bytes.length || bytes.length > 5 * 1024 * 1024 || actualMime !== expectedMime) throw new Error("Private R2 image failed approval validation");
+        if (!bytes.length || bytes.length > 5 * 1024 * 1024 || actualMime !== expectedMime || !imageSignatureMatches(bytes, expectedMime)) throw new Error("Private R2 image failed approval validation");
         const copyCapability = await issueR2MediaCapability(db, {
           operation: "copy_private_public", bucketScope: "private", objectKey: asset.storage_path,
           createdBy: auth.user.id,
@@ -181,7 +188,9 @@ Deno.serve(async (req: Request) => {
         });
         const copyResponse = await fetch(`${MEDIA_API_BASE}/ops`, { method: "POST", headers: { "X-Media-Capability": copyCapability.token } });
         const copyResult = await copyResponse.json().catch(() => null);
-        if (!copyResponse.ok || copyResult?.ok !== true || copyResult?.data?.object_key !== publicPath || copyResult?.data?.already_exists === true) {
+        if (copyResult?.data?.already_exists === true) throw new Error("A public image key collision was detected; approval was not changed");
+        if (!copyResponse.ok || copyResult?.ok !== true || copyResult?.data?.object_key !== publicPath) {
+          await deleteR2("delete_public", "public", publicPath, auth.user.id, { workflow: "business_media_approval_copy_rollback", asset_id: asset.id }).catch(() => undefined);
           throw new Error("Approved image could not be promoted to public R2 media");
         }
         publicUrl = `https://media.hellosadiqabad.com/${publicPath}`;
