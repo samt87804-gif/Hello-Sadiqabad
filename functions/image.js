@@ -3,6 +3,7 @@ import { fetchWithTimeout } from './_shared/fetchWithTimeout.js';
 const ALLOWED_IMAGE_HOST = /(^|\.)googleusercontent\.com$/i;
 const SUPABASE_STORAGE_HOST = "efwohfzqitevkuybnyif.supabase.co";
 const SUPABASE_PUBLIC_BUCKET_PREFIX = "/storage/v1/object/public/Hello%20Sadiqabad/";
+const R2_PUBLIC_MEDIA_HOST = "media.hellosadiqabad.com";
 
 function imagePlaceholder() {
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="Image unavailable"><rect width="640" height="400" fill="#f1f5f9"/><g fill="none" stroke="#64748b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><rect x="220" y="105" width="200" height="150" rx="18"/><circle cx="275" cy="155" r="16"/><path d="m238 232 58-55 40 36 28-25 38 44"/></g><text x="320" y="315" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" fill="#475569">Image unavailable</text><text x="320" y="348" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#64748b">Hello Sadiqabad</text></svg>';
@@ -21,7 +22,8 @@ export async function onRequestGet({request}) {
   try { imageUrl = new URL(source); } catch { return new Response("Invalid image URL", { status: 400 }); }
   const isGoogleImage = ALLOWED_IMAGE_HOST.test(imageUrl.hostname);
   const isSupabasePublicImage = imageUrl.hostname === SUPABASE_STORAGE_HOST && imageUrl.pathname.startsWith(SUPABASE_PUBLIC_BUCKET_PREFIX);
-  if (imageUrl.protocol !== "https:" || (!isGoogleImage && !isSupabasePublicImage)) return new Response("Image host is not allowed", { status: 403 });
+  const isR2PublicImage = imageUrl.hostname === R2_PUBLIC_MEDIA_HOST && !imageUrl.port && imageUrl.pathname.startsWith("/");
+  if (imageUrl.protocol !== "https:" || (!isGoogleImage && !isSupabasePublicImage && !isR2PublicImage)) return new Response("Image host is not allowed", { status: 403 });
 
   const cacheKey = new Request(requestUrl.origin + requestUrl.pathname + "?url=" + encodeURIComponent(imageUrl.toString()));
   try {
