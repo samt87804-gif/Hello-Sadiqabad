@@ -962,3 +962,17 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 - D8 active scope: dedicated create-admin-government-scheme-poster-upload issuer; capability-scoped public R2 key government-schemes/{adminUid}/{uuid}.webp; mandatory smaller-than-original WebP; 5 MB original / 4 MB compressed limits; exact key/URL verification; exact upload-failure cleanup; tests. Do not include Authority images.
 - Manual checklist is in the D8 section of the R2 plan. Owner acceptance remains pending until confirmed.
 - After D8 acceptance, next workflow is Authority profile images. Full SDK Jobs D2 lifecycle acceptance remains separate.
+
+
+## D8 Government Schemes poster R2 release — 1 December 2026
+
+- D7 Government Jobs poster workflow: Owner explicitly confirmed all manual tests passed; D7 acceptance closed.
+- D8 app code and tests are on main at commit 30b34edd053866e84f633528344573f80a9da71f.
+- Final GitHub CI run 46510706608 passed build and edge-functions jobs, including TypeScript, automated tests, production build and Edge Function type-check. Earlier failed run 46510482870 was corrected; do not report it as passed.
+- Supabase Edge Function create-admin-government-scheme-poster-upload is ACTIVE version 1 with verify_jwt=true. It checks the active Admin and government_schemes.manage boundary, rate-limits, and issues five-minute single-use upload/cleanup capabilities.
+- Cloudflare Pages deployment ca994104-1b0b-4803-a3f9-73ecd72a1cb1 succeeded for the exact app commit and carries the canonical https://hellosadiqabad.com alias.
+- New Admin Government Schemes posters use public R2 keys government-schemes/{adminUid}/{uuid}.webp. The browser still enforces mandatory WebP compression (1800px max dimension, quality 0.82, original max 5 MB, compressed max 4 MB and strictly smaller than original).
+- Existing government_schemes.image_url, Admin Draft/save/publish behavior, publication validation, public pages, database schema, RLS and Storage policies remain unchanged. No existing scheme row or media object was modified. Live audit before implementation found five published rows, no poster URLs and zero legacy government-schemes/ objects in the Supabase bucket.
+- Successful uploaded poster objects are not automatically deleted if an Admin later cancels or clears the form; exact cleanup is limited to upload transport/response failure. No bulk cleanup or delete UI was added.
+- Owner manual acceptance is pending. Use only a clearly labelled non-public test Draft; do not edit any of the five existing published scheme records. After testing, archive the test draft rather than deleting it. Follow the checklist in docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md.
+- Next after D8 acceptance: Authority profile images. Full SDK Jobs D2 lifecycle acceptance remains separately pending.

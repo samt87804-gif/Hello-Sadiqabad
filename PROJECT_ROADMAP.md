@@ -1726,3 +1726,15 @@ No database migration, RLS/grant change or existing production data mutation was
 - [ ] D8 Owner manual acceptance: use a clearly labelled non-public test Draft only; never edit the five existing published schemes.
 - Next workflow after D8 acceptance: Authority profile images. Full SDK Jobs D2 lifecycle acceptance remains separately pending.
 - Active phase plan: docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md.
+
+
+## Cloudflare R2 media migration — D8 Government Schemes release (1 December 2026)
+
+- [x] D7 Government Jobs R2 workflow is Owner-accepted; user explicitly confirmed all manual tests passed.
+- [x] D8 Government Schemes Admin poster upload migrated to capability-scoped public R2. Existing image_url, Admin publication workflow, government_schemes.manage authorization and legacy URL support are preserved.
+- [x] D8 GitHub CI run 46510706608 passed TypeScript, automated tests, production build and Edge Function checks.
+- [x] Dedicated Supabase Edge Function is ACTIVE v1 with verify_jwt=true.
+- [x] Cloudflare Pages deployment ca994104-1b0b-4803-a3f9-73ecd72a1cb1 succeeded for exact app commit 30b34edd053866e84f633528344573f80a9da71f and canonical production alias.
+- [ ] D8 Owner manual acceptance: use a clearly labelled non-public test Draft only; never edit the five existing published schemes.
+- Next workflow after D8 acceptance: Authority profile images. Full SDK Jobs D2 lifecycle acceptance remains separately pending.
+- Active phase plan: docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md.

@@ -617,15 +617,15 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 - [x] Existing Pages /api/media/upload and /api/media/ops accept short-lived, single-use capability tokens and enforce WebP signature/size; public objects receive immutable one-year cache metadata. Reuse the shared R2 capability system.
 
 ### D8 implementation checklist
-- [ ] Add dedicated create-admin-government-scheme-poster-upload Edge Function. Verify Supabase JWT/user, active Admin status and canonical my_permissions() Super Admin/government_schemes.manage; rate-limit by IP/user; issue exact five-minute, single-use upload and exact-object cleanup capabilities.
-- [ ] Move only the Admin Government Schemes poster uploader to same-origin /api/media/upload; object key government-schemes/{adminUid}/{uuid}.webp.
-- [ ] Preserve 5 MB original / 4 MB compressed WebP limits, 1800px maximum dimension, quality 0.82 and strict smaller-than-original requirement.
-- [ ] Verify the exact Admin-scoped object key and canonical R2 public URL before setting the existing image_url form field.
-- [ ] Preserve the existing draft/save/publish and public display workflow; keep old Supabase URLs valid.
-- [ ] Add helper unit tests, static uploader regression test, and R2 media API test for object key and immutable cache metadata.
-- [ ] No schema migration, RLS/Storage policy change, existing scheme record mutation, old object copy/deletion, or Authority profile changes.
-- [ ] Run TypeScript, automated tests, production build, Edge Function checks and GitHub CI.
-- [ ] Deploy the dedicated Edge Function with verify_jwt=true; verify ACTIVE status and exact Pages deployment for the same app commit.
+- [x] Added and deployed dedicated create-admin-government-scheme-poster-upload Edge Function. It verifies Supabase JWT/user, active Admin status and canonical my_permissions() Super Admin/government_schemes.manage; rate-limits by IP/user; issues exact five-minute single-use upload and cleanup capabilities. Verify Supabase JWT/user, active Admin status and canonical my_permissions() Super Admin/government_schemes.manage; rate-limit by IP/user; issue exact five-minute, single-use upload and exact-object cleanup capabilities.
+- [x] Moved only the Admin Government Schemes poster uploader to same-origin /api/media/upload; object key is government-schemes/{adminUid}/{uuid}.webp.
+- [x] Preserved 5 MB original / 4 MB compressed WebP limits, 1800px maximum dimension, quality 0.82 and strict smaller-than-original requirement.
+- [x] Client verifies the exact Admin-scoped object key and canonical R2 public URL before setting the existing image_url form field.
+- [x] Preserved the existing draft/save/publish and public display workflow; old Supabase URLs remain valid.
+- [x] Added helper unit tests, static uploader regression test, and R2 media API test for object key and immutable cache metadata.
+- [x] No schema migration, RLS/Storage policy change, existing scheme record mutation, old object copy/deletion, or Authority profile changes.
+- [x] GitHub CI run 46510706608 passed TypeScript, automated tests, production build and Supabase Edge Function type-check: https://github.com/samt87804-gif/Hello-Sadiqabad/actions/runs/46510706608.
+- [x] Dedicated Edge Function is ACTIVE v1 with verify_jwt=true. Cloudflare Pages deployment ca994104-1b0b-4803-a3f9-73ecd72a1cb1 succeeded for exact app commit 30b34edd053866e84f633528344573f80a9da71f and has the canonical https://hellosadiqabad.com alias.
 - [ ] Owner manual acceptance remains pending until the production checklist below is confirmed.
 
 ### D8 owner manual acceptance checklist (after release)
@@ -642,3 +642,13 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 9. Change the test Draft to Archived and report the result. Do not delete it.
 
 **Next after D8 acceptance:** Authority profile images. Full SDK Jobs D2 lifecycle acceptance remains a separate outstanding item.
+
+
+### D8 release verification note (1 December 2026)
+- App commit: 30b34edd053866e84f633528344573f80a9da71f.
+- Initial CI run 46510482870 exposed two issues (missing helper import and key-validation test failure); both were corrected in the follow-up commit. Do not treat the initial failed run as a pass.
+- Final GitHub CI run 46510706608 — success; build and edge-functions jobs passed.
+- Supabase Edge Function create-admin-government-scheme-poster-upload — ACTIVE version 1, verify_jwt=true.
+- Cloudflare Pages deployment ca994104-1b0b-4803-a3f9-73ecd72a1cb1 — all stages successful; canonical production alias https://hellosadiqabad.com.
+- No scheme poster upload or existing scheme record/object mutation was performed by the deployment. Owner manual acceptance remains pending.
+- Existing successful uploads are not automatically deleted if the Admin later cancels a form or clears/replaces the image before saving. Exact-object cleanup is attempted only when the upload transport/response fails before the URL is handed to the caller; no bulk cleanup/delete UI was added.
