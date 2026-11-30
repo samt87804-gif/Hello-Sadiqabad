@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { issueR2MediaCapability } from "../_shared/r2MediaCapability.ts";
 function extractBearerToken(header: string | null): string | null {
   if (!header) return null;
   const value = header.trim();
@@ -61,6 +62,15 @@ const url = Deno.env.get("SUPABASE_URL");
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 if (!url || !serviceRoleKey) throw new Error("Missing Supabase service configuration");
 const db = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
+const MEDIA_API_BASE = "https://hellosadiqabad.com/api/media";
+async function callR2Ops(capability: string) {
+  return await fetch(`${MEDIA_API_BASE}/ops`, { method: "POST", headers: { "X-Media-Capability": capability } });
+}
+async function cleanupR2Private(path: string, metadata: Record<string, unknown> = {}) {
+  const cap = await issueR2MediaCapability(db, { operation: "delete_private", bucketScope: "private", objectKey: path, metadata });
+  const response = await callR2Ops(cap.token);
+  if (!response.ok) throw new Error("R2 private media cleanup failed");
+}
 const allowedOrigins = (Deno.env.get("ALLOWED_ORIGINS") ??
   "https://hello-sadiqabad-2bs.pages.dev,https://hellosadiqabad.com,https://www.hellosadiqabad.com,http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173")
   .split(",").map((value) => value.trim()).filter(Boolean);
@@ -336,9 +346,14 @@ Deno.serve(async (req: Request) => {
           const storagePath = item.storage_path;
           const mime = item.mime_type;
           const size = Number(item.file_size_bytes);
-          const pathMatch = typeof storagePath === "string"
+          const legacyMatch = typeof storagePath === "string"
             ? /^pending[/]([a-f0-9]{64})[/]([0-9a-f-]{36})[/](logo|cover)[.](jpg|png|webp)$/i.exec(storagePath)
             : null;
+          const r2Match = typeof storagePath === "string"
+            ? /^r2-business[/]pending[/]([a-f0-9]{64})[/]([0-9a-f-]{36})[/](logo|cover)[.](jpg|png|webp)$/i.exec(storagePath)
+            : null;
+          const isR2 = Boolean(r2Match);
+          const pathMatch = r2Match ?? legacyMatch;
           if (!(["logo", "cover"].includes(String(field)) &&
                 typeof storagePath === "string" &&
                 pathMatch && pathMatch[1] === mediaSessionHash && pathMatch[3] === field &&
@@ -346,20 +361,35 @@ Deno.serve(async (req: Request) => {
                 Number.isInteger(size) && size > 0 && size <= 5 * 1024 * 1024)) {
             throw new Error("Invalid business image upload");
           }
-          const parts = storagePath.split("/");
-          const { data: objects, error: objectError } = await db.storage
-            .from("hs-pending-business-media").list("pending/" + parts[1] + "/" + parts[2]);
-          const uploadedObject = objects?.find((object) => object.name === parts[3]);
-          const objectMetadata = uploadedObject?.metadata as Record<string, unknown> | null | undefined;
-          const actualSize = Number(objectMetadata?.size ?? objectMetadata?.contentLength);
-          const actualMime = objectMetadata?.mimetype;
-          if (objectError || !uploadedObject || actualSize !== size || actualMime !== mime) {
-            throw new Error("The uploaded business image does not match its declared file type or size");
+          if (isR2) {
+            const inspect = await issueR2MediaCapability(db, {
+              operation: "inspect_private", bucketScope: "private", objectKey: storagePath as string,
+              metadata: { workflow: "public_business_submission_verify", submission_id: inserted.id, session_hash: mediaSessionHash },
+            });
+            const inspectResponse = await callR2Ops(inspect.token);
+            const inspected = await inspectResponse.json().catch(() => null);
+            if (!inspectResponse.ok || inspected?.ok !== true ||
+                Number(inspected?.data?.size_bytes) !== size ||
+                inspected?.data?.content_type !== mime ||
+                inspected?.data?.object_key !== storagePath) {
+              throw new Error("The uploaded business image does not match its declared file type or size");
+            }
+          } else {
+            const parts = (storagePath as string).split("/");
+            const { data: objects, error: objectError } = await db.storage
+              .from("hs-pending-business-media").list("pending/" + parts[1] + "/" + parts[2]);
+            const uploadedObject = objects?.find((object) => object.name === parts[3]);
+            const objectMetadata = uploadedObject?.metadata as Record<string, unknown> | null | undefined;
+            const actualSize = Number(objectMetadata?.size ?? objectMetadata?.contentLength);
+            const actualMime = objectMetadata?.mimetype;
+            if (objectError || !uploadedObject || actualSize !== size || actualMime !== mime) {
+              throw new Error("The uploaded business image does not match its declared file type or size");
+            }
           }
           const { error: mediaError } = await db.from("business_media_assets").insert({
             submission_id: inserted.id,
             media_field: field,
-            bucket_id: "hs-pending-business-media",
+            bucket_id: isR2 ? "sadiqabad-media-private" : "hs-pending-business-media",
             storage_path: storagePath,
             mime_type: mime,
             file_size_bytes: size,
@@ -380,11 +410,13 @@ Deno.serve(async (req: Request) => {
         }
         await db.from("owner_registration_requests").delete().eq("submission_id", inserted.id);
         await db.from("submissions").delete().eq("id", inserted.id);
-        const pathPattern = new RegExp("^pending/" + mediaSessionHash + "/[0-9a-f-]{36}/(logo|cover)[.](jpg|png|webp)$", "i");
-        const paths = (mediaInput as Array<Record<string, unknown>>)
-          .map((item) => item.storage_path)
-          .filter((path): path is string => typeof path === "string" && pathPattern.test(path));
-        if (paths.length) await db.storage.from("hs-pending-business-media").remove(paths);
+        const legacyPattern = new RegExp("^pending/" + mediaSessionHash + "/[0-9a-f-]{36}/(logo|cover)[.](jpg|png|webp)$", "i");
+        const r2Pattern = new RegExp("^r2-business/pending/" + mediaSessionHash + "/[0-9a-f-]{36}/(logo|cover)[.](jpg|png|webp)$", "i");
+        const paths = (mediaInput as Array<Record<string, unknown>>).map((item) => item.storage_path);
+        const legacyPaths = paths.filter((path): path is string => typeof path === "string" && legacyPattern.test(path));
+        const r2Paths = paths.filter((path): path is string => typeof path === "string" && r2Pattern.test(path));
+        if (legacyPaths.length) await db.storage.from("hs-pending-business-media").remove(legacyPaths);
+        for (const path of r2Paths) await cleanupR2Private(path, { workflow: "public_business_submission_rollback", submission_id: inserted.id }).catch(() => undefined);
         return reply(req, { ok: false, error: workflowError instanceof Error ? workflowError.message : "Business submission could not be completed" }, 400);
       }
     }
