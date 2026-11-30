@@ -532,8 +532,8 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 - [x] Preserved all existing AdminImageUpload call sites and callback signatures; external HTTPS URL entry and legacy Supabase URLs remain supported.
 - [x] Added exact-host R2 support to the same-origin image proxy and offline-download helper. Lookalike hosts, credential-bearing URLs and custom ports are rejected. Existing Service Worker R2 handling remains unchanged.
 - [x] No database migration, RLS/Storage policy change, Auth change, legacy object copy, existing object deletion or business/content record mutation was performed.
-- [ ] Final GitHub CI for the latest main commit `4def8415a40c62d1662db7fac7dc23fbd51aab14` is pending in run `46497639869`; earlier rapid-push runs were cancelled by the repository's concurrency rule. Recheck the final run before calling D6 automated checks passed.
-- [x] Cloudflare Pages functional code deployment `0b55b964-c245-438c-9ec7-008b209c9b75` succeeded for commit `d74fd6505af762f601f43054187b2dca1a2ae90a`, with canonical alias `https://hellosadiqabad.com`. A later test-only main commit is queued as deployment `7ea619d9-cb01-420b-9c6f-0e2082eb03c3`; verify its final status separately.
+- [x] Final GitHub CI run `46498003976` passed for main commit `be13291001329fbe063fd74b0659cc486f927336`: TypeScript typecheck, all automated tests, production build and Supabase Edge Function typecheck succeeded.
+- [x] Cloudflare Pages deployment `baab5ee1-145a-4ff4-b289-8748d75ac9c3` succeeded for exact main commit `be13291001329fbe063fd74b0659cc486f927336`; canonical alias `https://hellosadiqabad.com` is active.
 - [ ] Owner manual acceptance: use only the designated test business for Admin Business Gallery upload, verify WebP/R2 URL, save and public display; confirm existing legacy Supabase images still display and the other Admin image settings remain usable. Do not use a customer business or replace a live homepage/payment/profile image with test media.
 
 ### D6 manual test — pending
