@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useRealtimeRefreshKey } from '../../hooks/useRealtimeRefreshKey';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
 const SdkJobsManager = React.lazy(() => import('../../components/admin/SdkJobsManager').then((m) => ({ default: m.SdkJobsManager })));
@@ -93,6 +94,15 @@ export function AdminPortal() {
   const { user } = useAuth();
   const { hasPermission, isSuperAdmin, permissions } = usePermissions();
   const { showToast } = useToast();
+  const realtimeRefreshKey = useRealtimeRefreshKey([
+    'businesses', 'categories', 'areas', 'plans', 'offers', 'reviews', 'ads',
+    'announcements', 'news_articles', 'government_jobs', 'government_schemes',
+    'local_authorities', 'authority_profiles', 'emergency_contacts', 'site_settings',
+    'sdk_jobs', 'daily_business_stats', 'leads', 'profiles', 'staff_members',
+    'import_batches', 'chatbot_knowledge_sync_runs', 'government_scheme_reports',
+    'government_scheme_revisions',
+  ], ['overview', 'analytics', 'audit'].includes(tab));
+  const lastRealtimeRefreshKeyRef = React.useRef(0);
 
   const [analyticsDays, setAnalyticsDays] = useState<7 | 30 | 90>(30);
   const [quickQuery, setQuickQuery] = useState('');
@@ -300,6 +310,12 @@ export function AdminPortal() {
   useEffect(() => {
     void reload(false);
   }, [reload]);
+
+  useEffect(() => {
+    if (realtimeRefreshKey === 0 || realtimeRefreshKey <= lastRealtimeRefreshKeyRef.current || loading) return;
+    lastRealtimeRefreshKeyRef.current = realtimeRefreshKey;
+    void reload(true);
+  }, [realtimeRefreshKey, loading, reload]);
 
   useEffect(() => {
     if (!canViewAnalytics || tab !== 'analytics') {
