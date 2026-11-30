@@ -1683,3 +1683,16 @@ No database migration, RLS/grant change or existing production data mutation was
 - [x] Migration `20261130173051_realtime_data_refresh` is in the live ledger and source.
 - [x] Latest relevant CI passed; production deployment active.
 - [ ] Owner manual acceptance: keep a public page open in one tab, update/publish a business or content item in Admin in another session, and confirm the first tab updates without manual refresh. Also confirm Owner Gallery history updates after Admin approval without pressing Refresh.
+
+
+## Latest R2 media checkpoint — 1 December 2026
+
+- [x] D5 Admin Business Editor Logo/Cover production tests: Owner confirmed all requested manual tests passed. Temporary URLs were not recorded, so independent server-side inspection of the cancelled R2 objects is unverified; no broad object listing/deletion was performed.
+- [x] D6 shared Admin site-media uploader switched to capability-scoped public R2 uploads for the existing AdminImageUpload purposes; compression, existing permission boundary, external URL entry and legacy Supabase URLs are preserved.
+- [x] New Supabase Edge Function `create-admin-site-media-upload` is ACTIVE version 1 with JWT verification enabled. It uses canonical `my_permissions()`, active Admin checks, rate limits and five-minute single-use exact-object capabilities.
+- [x] Public R2 media URLs are now supported by the same-origin image proxy and offline image download helper; the existing Service Worker already supported the exact R2 host.
+- [x] No Supabase schema/RLS/Storage policy changes, existing media copies/deletions or production record changes were made.
+- [x] Cloudflare Pages functional code deployment `0b55b964-c245-438c-9ec7-008b209c9b75` succeeded for commit `d74fd6505af762f601f43054187b2dca1a2ae90a` and canonical domain alias is active.
+- [ ] Final GitHub CI run `46497639869` for main commit `4def8415a40c62d1662db7fac7dc23fbd51aab14` remains pending; do not mark automated checks passed until the conclusion is SUCCESS.
+- [ ] Owner manual acceptance of D6 Admin Business Gallery upload, public display and legacy image compatibility remains pending.
+- [ ] Next after D6 acceptance: Government Jobs, Government Schemes and Authority profile image workflows, one at a time. Full SDK Jobs D2 lifecycle acceptance remains separate.
