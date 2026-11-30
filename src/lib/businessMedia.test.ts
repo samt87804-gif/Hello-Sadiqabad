@@ -10,7 +10,7 @@ test('recognizes an Admin Business Editor image stored in the R2 public bucket',
   const parsedPath = decodeURIComponent(parsed.pathname.slice(1));
   assert.equal(parsed.hostname, 'media.hellosadiqabad.com');
   assert.equal(parsed.port, '');
-  assert.match(parsedPath, /^business-media\\/[0-9a-f-]{36}\\/[0-9a-f-]{36}-(logo|cover)\\.webp$/i);
+  assert.match(parsedPath, /^business-media\/[0-9a-f-]{36}\/[0-9a-f-]{36}-(logo|cover)\.webp$/i);
   assert.deepEqual(getBusinessMediaObjectRef(r2), {
     provider: 'r2',
     path: 'business-media/00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000002-cover.webp',
