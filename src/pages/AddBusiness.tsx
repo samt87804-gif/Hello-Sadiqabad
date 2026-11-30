@@ -344,6 +344,7 @@ export function AddBusiness() {
 
     setSubmitting(true);
     const uploadedMediaPaths: string[] = [];
+    const r2CleanupCapabilities: string[] = [];
     try {
       const client = getSupabaseClient();
       const mediaAssets: Array<{ media_field: string; storage_path: string; mime_type: string; file_size_bytes: number }> = [];
@@ -368,14 +369,26 @@ export function AddBusiness() {
           },
         });
         if (authorizationError || !authorization?.ok ||
-            typeof authorization.data?.path !== 'string' || typeof authorization.data?.token !== 'string') {
-          throw new Error(authorization?.error || authorizationError?.message || 'A secure image upload could not be prepared.');
+            typeof authorization.data?.r2?.path !== 'string' ||
+            typeof authorization.data?.r2?.capability !== 'string' ||
+            typeof authorization.data?.r2?.cleanup_capability !== 'string') {
+          throw new Error(authorization?.error || authorizationError?.message || 'A secure R2 image upload could not be prepared.');
         }
-        const storagePath = authorization.data.path;
+        const storagePath = authorization.data.r2.path as string;
+        r2CleanupCapabilities.push(authorization.data.r2.cleanup_capability as string);
+        const uploadResponse = await fetch('/api/media/upload', {
+          method: 'POST',
+          headers: {
+            'Content-Type': uploadFile.type,
+            'X-Media-Capability': authorization.data.r2.capability as string,
+          },
+          body: uploadFile,
+        });
+        const uploadResult = await uploadResponse.json().catch(() => null);
+        if (!uploadResponse.ok || uploadResult?.ok !== true || uploadResult?.data?.object_key !== storagePath) {
+          throw new Error(uploadResult?.error || 'Business image could not be uploaded to private media storage.');
+        }
         uploadedMediaPaths.push(storagePath);
-        const { error: uploadError } = await client.storage.from('hs-pending-business-media')
-          .uploadToSignedUrl(storagePath, authorization.data.token, uploadFile, { contentType: uploadFile.type, upsert: false });
-        if (uploadError) throw uploadError;
         mediaAssets.push({ media_field: mediaField, storage_path: storagePath, mime_type: uploadFile.type, file_size_bytes: uploadFile.size });
       }
       const hoursPayload = buildAddBusinessOpeningHours(openingHours);
@@ -410,7 +423,7 @@ export function AddBusiness() {
       if (!res.ok) {
         if (uploadedMediaPaths.length && client) {
           await client.functions.invoke('cleanup-business-media-upload', {
-            body: { session_id: uploadSessionId.current, storage_paths: uploadedMediaPaths },
+            body: { session_id: uploadSessionId.current, storage_paths: uploadedMediaPaths, r2_cleanup_capabilities: r2CleanupCapabilities },
           });
         }
         showToast(
@@ -431,7 +444,7 @@ export function AddBusiness() {
       const cleanupClient = getSupabaseClient();
       if (uploadedMediaPaths.length && cleanupClient) {
         await cleanupClient.functions.invoke('cleanup-business-media-upload', {
-          body: { session_id: uploadSessionId.current, storage_paths: uploadedMediaPaths },
+          body: { session_id: uploadSessionId.current, storage_paths: uploadedMediaPaths, r2_cleanup_capabilities: r2CleanupCapabilities },
         }).catch(() => undefined);
       }
       showToast(
