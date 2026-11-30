@@ -1540,3 +1540,13 @@ No database migration, RLS/grant change or existing production data mutation was
 - [ ] Phase D2: integrate one complete upload → validation → private preview → approval/promotion → rejection/cleanup lifecycle; do not switch an isolated uploader.
 - [ ] Phase E: migrate remaining Owner/Admin/public media workflows and existing media objects after reconciliation; preserve legacy URLs during transition.
 - Existing Supabase Storage remains active; no production media object has been moved or deleted.
+
+## Cloudflare R2 media migration — SDK Jobs first lifecycle (30 November 2026)
+
+- [x] Phase C production health/private-denial checks manually confirmed by Owner.
+- [x] Phase D1 short-lived single-use capability issuer implemented and CI-verified.
+- [x] Phase D2 SDK Jobs poster path support added to live DB functions through additive migration `20261130073413`; legacy path/URL compatibility retained.
+- [x] Owner poster upload, Admin private preview, approval promotion, rejection cleanup and PWA public-media allow-list integrated with capability-gated R2 endpoints. Supabase Edge Functions active; GitHub CI `46374969482` and Pages deployment `8df5fd55-bb27-4271-8060-c3b506b7ad63` passed for app commit `bca881d57b76c21317a2ee9cf7282bf7c71b8941`.
+- [ ] Owner manual end-to-end acceptance pending; use designated test data only.
+- [ ] Continue with next complete media lifecycle only after Owner confirms this test stage.
+- Existing Supabase media objects and legacy poster workflows remain intact; no object was bulk-migrated or deleted.

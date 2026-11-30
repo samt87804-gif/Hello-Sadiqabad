@@ -633,3 +633,17 @@ See `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md` for the new plan/payment a
 - Pages deployment `589ed9d0-91b6-4994-adeb-b11beafee29d` succeeded for commit `b61e08f0f06a0b478a3e81a6f5da8368f6511bf5`.
 - Important: this is an unused shared primitive only. No Edge Function issues capabilities yet; no app upload/preview/review/cleanup flow has switched to R2. Existing Supabase Storage workflows and objects remain untouched.
 - Next: integrate a single complete media lifecycle with upload, server validation, private preview, Admin approval/promotion, rejection cleanup and rollback before activating any client switch.
+
+## Current workstream — Cloudflare R2 media migration / SDK Jobs first lifecycle (30 November 2026)
+
+- Active plan: `docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md`.
+- Owner confirmed Phase C manual checks passed (health ready, no-token private endpoint denied, homepage loads normally).
+- Phase D1 capability helper is in `supabase/functions/_shared/r2MediaCapability.ts`: 256-bit random URL-safe tokens, SHA-256-only persistence, five-minute expiry, strict scope/key/type/size/metadata validation.
+- Phase D2 SDK Jobs poster lifecycle implemented. Live migration `20261130073413` allows the new R2 pending key prefix and `media.hellosadiqabad.com/sdk-jobs/...` approval URL while retaining legacy Supabase paths/URLs. No table/RLS/Auth change; no existing objects deleted.
+- `create-sdk-job-poster-upload` is ACTIVE v2; `review-sdk-job-poster` is ACTIVE v5. Existing Owner/job/role/permission/rate-limit checks remain before issuing capabilities. Legacy signed upload and preview paths remain supported during rollout.
+- Owner client uploads only the compressed WebP (and only if smaller than the original) to `/api/media/upload`; Admin preview uses a one-time private-read capability and blob URL; approval validates bytes, promotes to the public R2 bucket, uses the existing authorization RPC and rolls back public copy if authorization/database update fails; rejection uses scoped private deletion.
+- Public media host added to PWA allow-list; legacy Supabase public media remains supported.
+- GitHub CI `46374969482` passed; Pages production deployment `8df5fd55-bb27-4271-8060-c3b506b7ad63` succeeded for commit `bca881d57b76c21317a2ee9cf7282bf7c71b8941`. A follow-up commit records Edge Function source, migration file and documentation; verify its CI/deployment separately.
+- Live SQL checks: RLS remains enabled on `r2_media_capabilities`; anon/authenticated cannot read it; only service_role can execute the Admin authorization RPC; the path and URL functions contain the new R2 rules. Security Advisor still reports the intentional RLS-enabled/no-policy capability table and pre-existing SECURITY DEFINER/Auth findings; no new client grants were added.
+- **Owner manual end-to-end tests are still pending.** Use only designated test Owner/business/job data. Do not use real jobs. Confirm the upload, private preview, approval/public delivery, rejection cleanup, and that approving the poster does not publish the job.
+- Next: wait for manual acceptance; then migrate another complete lifecycle. No bulk Supabase Storage object migration/deletion is authorized by this checkpoint.

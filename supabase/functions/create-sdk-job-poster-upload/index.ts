@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { issueR2MediaCapability } from "../_shared/r2MediaCapability.ts";
 
 const url = Deno.env.get("SUPABASE_URL");
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -72,10 +73,41 @@ Deno.serve(async (req: Request) => {
     }
 
     const extension = body.mime_type === "image/jpeg" ? "jpg" : body.mime_type === "image/png" ? "png" : "webp";
-    const path = `sdk-jobs/pending/${job.id}/${auth.user.id}/${crypto.randomUUID()}.${extension}`;
-    const { data, error } = await db.storage.from(bucket).createSignedUploadUrl(path, { upsert: false });
-    if (error || !data?.token) return response(req, { ok: false, error: "Secure poster upload could not be prepared" }, 503);
-    return response(req, { ok: true, data: { path, token: data.token } });
+    const legacyPath = `sdk-jobs/pending/${job.id}/${auth.user.id}/${crypto.randomUUID()}.${extension}`;
+    const { data: legacyUpload, error: legacyError } = await db.storage.from(bucket).createSignedUploadUrl(legacyPath, { upsert: false });
+    if (legacyError || !legacyUpload?.token) {
+      return response(req, { ok: false, error: "Secure poster upload could not be prepared" }, 503);
+    }
+
+    // Keep the old signed-upload response during rollout so an already-open
+    // pre-deployment browser tab can finish its existing Supabase upload.
+    let r2: Record<string, string> | null = null;
+    const r2Path = `r2-sdk-jobs/pending/${job.id}/${auth.user.id}/${crypto.randomUUID()}.${extension}`;
+    try {
+      const uploadCapability = await issueR2MediaCapability(db, {
+        operation: "upload", bucketScope: "private", objectKey: r2Path,
+        contentType: String(body.mime_type), expectedSizeBytes: Number(body.file_size_bytes),
+        createdBy: auth.user.id,
+        metadata: { workflow: "sdk_job_poster", job_id: job.id, owner_id: auth.user.id },
+      });
+      const cleanupCapability = await issueR2MediaCapability(db, {
+        operation: "delete_private", bucketScope: "private", objectKey: r2Path,
+        createdBy: auth.user.id,
+        metadata: { workflow: "sdk_job_poster_upload_cleanup", job_id: job.id, owner_id: auth.user.id },
+      });
+      r2 = {
+        path: r2Path,
+        capability: uploadCapability.token,
+        cleanup_capability: cleanupCapability.token,
+        upload_url: "/api/media/upload",
+      };
+    } catch {
+      // Legacy clients remain functional. The new client fails closed if no R2
+      // capability is available; it never silently falls back to Supabase.
+      r2 = null;
+    }
+
+    return response(req, { ok: true, data: { path: legacyPath, token: legacyUpload.token, r2 } });
   } catch {
     return response(req, { ok: false, error: "Could not prepare SDK Jobs poster upload" }, 500);
   }
