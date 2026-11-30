@@ -14,6 +14,17 @@ test('allows public images from the existing Supabase public bucket', () => {
   assert.equal(getOfflineImageDisplayUrl(url, origin), cached);
 });
 
+test('routes public R2 media URLs through the same-origin image proxy for offline downloads', () => {
+  const url = 'https://media.hellosadiqabad.com/site-media/00000000-0000-4000-8000-000000000001/gallery/00000000-0000-4000-8000-000000000002.webp';
+  const cached = getOfflineImageCacheUrl(url, origin);
+  assert.ok(cached);
+  const parsed = new URL(cached);
+  assert.equal(parsed.origin, origin);
+  assert.equal(parsed.pathname, '/image');
+  assert.equal(parsed.searchParams.get('url'), url);
+  assert.equal(getOfflineImageDisplayUrl(url, origin), cached);
+});
+
 test('rejects other Supabase buckets and hosts', () => {
   assert.equal(
     getOfflineImageCacheUrl('https://efwohfzqitevkuybnyif.supabase.co/storage/v1/object/public/private/file.webp', origin),
