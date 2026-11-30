@@ -39,6 +39,33 @@ function salary(job: SdkJobPublic) {
   return job.salary_min !== null ? `From PKR ${fmt(job.salary_min)}` : `Up to PKR ${fmt(job.salary_max as number)}`;
 }
 
+function SdkJobPoster({ src, alt, className }: { src: string | null; alt: string; className: string }) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  if (!src || failedSrc === src) {
+    return (
+      <div
+        role="img"
+        aria-label={alt + ' unavailable'}
+        className={'flex flex-col items-center justify-center gap-2 bg-surface-container-low text-on-surface-variant ' + className}
+      >
+        <BriefcaseBusiness className="w-8 h-8 opacity-60" aria-hidden="true" />
+        <span className="text-xs font-semibold">Poster unavailable</span>
+      </div>
+    );
+  }
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className={className}
+      loading="lazy"
+      decoding="async"
+      referrerPolicy="strict-origin-when-cross-origin"
+      onError={() => setFailedSrc(src)}
+    />
+  );
+}
+
 export function SdkJobs() {
   const realtimeRefreshKey = useRealtimeRefreshKey(["sdk_jobs"]);
   const { slug } = useParams();
@@ -130,7 +157,7 @@ export function SdkJobs() {
       : job ? <article className="max-w-3xl mx-auto space-y-5">
         <div className="flex flex-wrap gap-2"><Badge variant="primary">{job.job_category}</Badge><Badge variant="secondary">{jobType(job.job_type, lang)}</Badge><Badge variant="success">{statusFor(job, lang)}</Badge></div>
         <div className="space-y-3">
-          {job.image_url && <img src={job.image_url} alt={job.title_en + ' job poster'} className="w-full max-h-[560px] rounded-2xl border border-outline-variant/50 object-contain bg-surface" loading="lazy" />}
+          <SdkJobPoster src={job.image_url} alt={job.title_en + ' job poster'} className="w-full max-h-[560px] min-h-[220px] rounded-2xl border border-outline-variant/50 object-contain bg-surface" />
           <h1 className="text-2xl sm:text-3xl font-extrabold text-on-surface">{bilingualText(lang, job.title_en, job.title_ur)}</h1>
           {lang === 'en' && urduHints && job.title_ur && <p dir="rtl" className="font-urdu text-lg text-primary">{job.title_ur}</p>}
           <p className="text-sm text-on-surface-variant">{bilingualText(lang, job.summary_en, job.summary_ur)}</p>
@@ -162,7 +189,7 @@ export function SdkJobs() {
         </Card>
         {filtered.length === 0 ? <EmptyState icon={<BriefcaseBusiness className="w-6 h-6" />} title={jobs.length ? 'No jobs match these filters' : 'No current local vacancies'} description={jobs.length ? 'Try changing your search or filters.' : 'Approved local vacancies will appear here when available.'} action={jobs.length ? <Button variant="outline" onClick={() => { setQuery(''); setCategory('all'); setType('all'); setArea('all'); setDeadline('all'); }}>Clear filters</Button> : undefined} />
           : <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">{filtered.map((item) => <Link key={item.slug} to={'/sdk-jobs/' + item.slug} className="group"><Card className="h-full overflow-hidden hover:border-primary/50 transition-colors">
-            {item.image_url && <img src={item.image_url} alt="" className="w-full h-44 object-contain bg-surface-container-low" loading="lazy" />}
+            <SdkJobPoster src={item.image_url} alt={item.title_en + ' job poster'} className="w-full h-44 object-contain bg-surface-container-low" />
             <div className="p-4 space-y-2"><div className="flex flex-wrap gap-2"><Badge variant="primary">{item.job_category}</Badge><Badge variant="success">{statusFor(item, lang)}</Badge></div><h2 className="font-bold group-hover:text-primary">{bilingualText(lang, item.title_en, item.title_ur)}</h2><p className="text-xs text-on-surface-variant line-clamp-3">{bilingualText(lang, item.summary_en, item.summary_ur)}</p><div className="flex flex-wrap gap-3 text-xs text-on-surface-variant"><span>{jobType(item.job_type, lang)}</span><span>{item.area_name_en || item.work_location_en || 'Sadiqabad'}</span><span>{item.vacancy_count} vacancies</span></div><p className="text-xs font-semibold text-primary">{lang === 'ur' ? 'تفصیل دیکھیں' : 'View job details'} →</p></div>
           </Card></Link>)}</div>}
       </div>}
