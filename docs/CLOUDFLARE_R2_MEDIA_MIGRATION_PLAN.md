@@ -136,7 +136,7 @@ Line numbers below refer to the files inspected on GitHub `main` during this aud
 - [x] Inspected the existing Pages Functions routes/runtime and confirmed the current `hello-sadiqabad` Pages project can host the media API without a separate Worker or a new Wrangler config.
 - [x] Configured production R2 bindings `MEDIA_PUBLIC` and `MEDIA_PRIVATE`; preserved existing production environment variables and AI binding. Preview has no production R2 bindings.
 - [x] Added read-only `/api/media/health` readiness endpoint and Node tests for missing/present bindings.
-- [x] Added the additive r2_media_capabilities table and consume_r2_media_capability(text) RPC. Capability rows are service-role-only under RLS; public RPC execution consumes only a random, short-lived, single-use token and returns its narrowly scoped operation.
+- [x] Added the additive r2_media_capabilities table and consume-r2-media-capability Edge Function. Capability rows are service-role-only under RLS; public Edge Function execution consumes only a random, short-lived, single-use token and returns its narrowly scoped operation.
 - [x] Added Pages Function endpoints for capability-scoped image upload, private media reads, private-to-public promotion, private/public deletion and private object inspection. Upload validates exact byte count, MIME signature, key safety and capability scope; private responses are no-store.
 - [ ] Add Edge Function token issuance only after each workflow's existing authorization checks; no generic key-prefix authorization.
 - [ ] Integrate the new endpoints into existing Owner/Admin/public-form upload, preview, approval, cleanup and deletion flows.
@@ -249,3 +249,11 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 - [x] Operations endpoint supports private-to-public copy (without deleting the source), private/public delete and private object inspection; all require a matching capability.
 - [ ] Edge Functions do not issue capabilities yet; new endpoints are not integrated into current application flows. Existing Supabase Storage remains the live source of truth.
 - [ ] Owner manual verification of the deployed no-token private-read denial and health endpoint remains pending.
+
+
+## Security hardening — capability consumer Edge Function (30 November 2026)
+
+- [x] Supabase Security Advisor review identified that a public SECURITY DEFINER RPC was broader than necessary for this capability bridge. Replaced it with a dedicated consume-r2-media-capability Edge Function using the existing Supabase service-role secret server-side; no service-role key is exposed to Pages or browsers.
+- [x] Applied migration 20261130002209_r2_media_capability_consumer_edge_function: dropped the public SECURITY DEFINER RPC and added an index for the capability created_by foreign key.
+- [x] The consumer Edge Function requires the project's publishable API key and a valid random 256-bit capability; it atomically consumes the matching unexpired token and returns only its scoped operation metadata. JWT verification is disabled only for this token-authenticated endpoint.
+- [ ] Deploy and verify the Edge Function, then recheck Supabase Security Advisor. RLS remains enabled with no direct anon/authenticated table policies or grants.

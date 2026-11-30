@@ -50,3 +50,6 @@ verify_jwt = true
 
 [functions.send-business-owner-invitation]
 verify_jwt = true
+
+[functions.consume-r2-media-capability]
+verify_jwt = false

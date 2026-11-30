@@ -1510,3 +1510,9 @@ No database migration, RLS/grant change or existing production data mutation was
 - [x] Added Pages Function upload, private-read and object-operation routes with size/MIME/signature/key/scope checks and no-store private responses.
 - [ ] Add scoped token issuance to existing Edge Functions and integrate existing upload, moderation, preview, promotion and cleanup workflows. No existing media URL or Supabase Storage object has changed.
 - [ ] Owner manual acceptance of the deployed no-token denial and health endpoints remains pending.
+
+
+### R2 capability consumer security hardening — 30 November 2026
+- [x] Removed the public SECURITY DEFINER RPC from the capability bridge; replaced it with a dedicated Supabase Edge Function that consumes one-time tokens using the existing server-side service-role secret.
+- [x] Added the capability creator foreign-key index. Migration 20261130002209_r2_media_capability_consumer_edge_function is applied.
+- [ ] Deploy/verify the Edge Function and rerun security advisors. Existing media workflows remain on Supabase Storage until individually migrated.

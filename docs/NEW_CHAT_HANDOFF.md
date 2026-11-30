@@ -599,3 +599,10 @@ See `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md` for the new plan/payment a
 - Added Pages Functions for upload, private media read and capability-gated object operations (copy private to public, inspect private, delete private/public). Existing R2 bindings and runtime Supabase publishable configuration are used; no R2 S3 or service-role credentials are exposed.
 - No Edge Function currently issues capabilities and no existing app flow uses these routes yet. Existing Supabase Storage remains the live source of truth; no legacy media or user data was moved or deleted.
 - Next: implement token issuance inside existing authorization-checked Edge Functions, then migrate one workflow at a time with regression tests. Owner manual verification of health and no-token private-read denial remains pending.
+
+
+## R2 capability consumer security hardening — 30 November 2026
+
+- Supabase Security Advisor identified an avoidable public SECURITY DEFINER RPC warning. The public RPC has been dropped in additive migration 20261130002209_r2_media_capability_consumer_edge_function; an index was also added for the created_by foreign key.
+- New consume-r2-media-capability Edge Function is the only capability consumer. It uses SUPABASE_SERVICE_ROLE_KEY internally, requires the project's publishable API key, and atomically consumes one short-lived 256-bit token. No privileged key is exposed to Cloudflare or the browser.
+- Pages Function now calls the Edge Function endpoint instead of a PostgREST SECURITY DEFINER RPC. Deployment/verification and Security Advisor recheck are pending.
