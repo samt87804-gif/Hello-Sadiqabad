@@ -825,7 +825,7 @@ Wait for the Owner's explicit test confirmation before marking D5 manually accep
 - Public Add Business smoke run `46478755786`: SUCCESS for functional code commit `24370979176a773b83a61e1fdf69ac7b8c61ce5e`.
 - Cloudflare Pages production deployment `7f4ccf61-e929-4fc1-8dda-cd9cdb7d888b`: active for functional code commit `24370979176a773b83a61e1fdf69ac7b8c61ce5e`. Latest main commit `ddb8609097efe7cdd522efa2e53f1b0fe847da29` has active Pages deployment `369f1ca5-00de-4865-a72c-acd8621b06a7`. Canonical project/domain retained.
 - Live Supabase migration version `20261130174210` is applied and repository file `supabase/migrations/20261130174210_free_plan_cover_image_entitlement.sql` now matches that ledger version. Verified Free plan `features.cover=true`; Free `features.gallery` remains false. Basic/Premium cover entitlements and all Gallery caps are unchanged.
-- Direct public R2 Logo URL for the designated published test business returned HTTP 200 and `Content-Type: image/webp`. Browser Rendering successfully displayed another published R2-backed business profile with its R2 Logo image. A Browser Rendering attempt for the designated test slug returned a generic app error page, so full-page rendering of that specific record is not claimed; Owner normal-browser confirmation remains required.
+- Direct public R2 Logo URL for the designated published test business returned HTTP 200 and `Content-Type: image/webp`. Browser Rendering now successfully loads that same designated test profile and shows its Logo image. Its Cover URL is still null because the approved Cover asset awaits Admin promotion; Owner normal-browser confirmation remains required.
 
 ### Public Add Business image issue — confirmed cause and fix
 - Live plan data showed Free `features.cover=false`, while Basic/Premium were true. `review-business-media` correctly enforced that entitlement and left an approved Free Cover private as `approved_pending_promotion`; the Owner/business activation could still complete. This explains why a Cover was approved but never became public.
@@ -877,8 +877,17 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 - Implementation, CI and deployment are verified. Owner manual acceptance of cross-tab auto-refresh remains pending.
 
 ### Current production state and next safe action
-- Latest main head at this checkpoint: `ddb8609097efe7cdd522efa2e53f1b0fe847da29`. Latest functional code commit: `24370979176a773b83a61e1fdf69ac7b8c61ce5e`.
+- Latest verified functional code commit: `24370979176a773b83a61e1fdf69ac7b8c61ce5e`; migration-file alignment commit: `ddb8609097efe7cdd522efa2e53f1b0fe847da29`. Documentation checkpoint `11ada1182ab48db5f88f77706b2f9b135842f89d` passed CI and is deployed; this final handoff update follows it. Verify the exact current `main` SHA when resuming.
 - Latest CI: `46479164276` SUCCESS (build + edge-functions). Public Add Business smoke: `46478755786` SUCCESS.
 - Latest Pages deployment: `369f1ca5-00de-4865-a72c-acd8621b06a7` ACTIVE for the main head; functional code deployment: `7f4ccf61-e929-4fc1-8dda-cd9cdb7d888b` ACTIVE.
 - The current work is implemented/deployed, but Owner manual acceptance remains pending for Free Cover, the two already-approved deferred Covers, the standalone Photo Gallery page and realtime auto-refresh.
 - R2 progress: D3 and D4 fully Owner-accepted; D5 Admin Business Editor Logo/Cover implementation deployed but Owner acceptance pending; D2 SDK Jobs poster full lifecycle acceptance also pending. After D5 acceptance, four distinct upload workflows remain: Admin Gallery/site media, Government Jobs posters, Government Schemes posters and Authority profile images.
+
+### Latest test-business image status
+- The designated public submission business page now renders successfully in production Browser Rendering. Its Logo image is present in the rendered page, and its direct R2 object URL returns 200 `image/webp`.
+- That business's Cover URL is still null because its existing approved Cover asset remains `approved_pending_promotion`. A second pending Cover belongs to a Free-plan published business. Both are already approved and linked to public submissions; open each existing Admin Business Field Approval card and click Save Approval to retry. No duplicate uploads.
+- After Admin retries, re-open the public profiles and verify both Logo and Cover. Do not mark the image issue manually accepted until the Owner confirms.
+
+### Documentation checkpoint
+- Documentation checkpoint commit `11ada1182ab48db5f88f77706b2f9b135842f89d` passed GitHub CI run `46479404480` (build + edge-functions) and its Pages deployment `b5a397f1-7e79-483a-b3c5-bc52ea1aa26b` is active.
+- This handoff update is committed after that checkpoint; always verify current main SHA and latest deployment on resume.

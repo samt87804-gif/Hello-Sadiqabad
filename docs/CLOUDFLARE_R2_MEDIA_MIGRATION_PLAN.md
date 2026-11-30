@@ -476,8 +476,8 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 - [x] Admin Select All now includes both `pending_review` and previously approved `approved_pending_promotion` assets, so deferred media can be retried without re-uploading.
 - [x] If media promotion was deferred because the business was not yet public, the Admin review flow retries that already-approved media immediately after successful direct Owner activation/publication.
 - [x] Admin/Owner messages now describe Cover as included in all three plans.
-- [x] Existing published R2 Logo URL from the designated test business returned HTTP 200 with `Content-Type: image/webp`. Browser Rendering also showed a separate published R2-backed business profile and its R2 Logo image in the rendered page.
-- [ ] The designated Add Business test profile's full normal-browser rendering still requires Owner confirmation; the Browser Rendering check for that specific test slug returned a generic app error page, so no successful full-page result is claimed from that attempt.
+- [x] Existing published R2 Logo URL from the designated test business returned HTTP 200 with `Content-Type: image/webp`. Browser Rendering now confirms the designated test business profile loads and shows its Logo image; its Cover remains pending promotion.
+- [x] Browser Rendering of the designated Add Business test profile now loads successfully and shows its Logo image. Its Cover URL remains null because the already-approved Cover asset is still awaiting promotion; Owner normal-browser confirmation of the final Cover display remains pending.
 
 ### Dedicated Owner Photo Gallery page
 - [x] Added Owner Portal → Photo Gallery at `/owner/gallery`, with navigation and Dashboard shortcut.
@@ -495,3 +495,7 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 - Phase D4 Owner Logo/Cover/Gallery: fully Owner-accepted, including display, rejection, removal, limits and legacy images.
 - Phase D5 Admin Business Editor Logo/Cover: implemented, CI-passed and deployed; Owner manual acceptance remains pending.
 - After D5 acceptance, remaining distinct Supabase upload workflows to assess/migrate one at a time are Admin Gallery/site-media uploads, Government Jobs posters, Government Schemes posters and Authority profile images. Do not start the next workflow until D5 manual acceptance is confirmed.
+
+### Existing approved Cover promotion queue — verified 30 November
+- Production aggregation shows two approved Cover assets remain in `approved_pending_promotion`, both linked to published public submissions: one Free plan and one Basic plan.
+- The new Admin review flow preselects these assets when their existing submission is opened. Admin should click Save Approval to retry promotion; do not upload duplicates. Owner confirmation is still needed that both become public and their business Cover URLs are populated.
