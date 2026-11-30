@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useRealtimeRefreshKey } from '../hooks/useRealtimeRefreshKey';
 import { AlertTriangle, MapPin, MessageCircle, PhoneCall, Search, ShieldAlert, X } from 'lucide-react';
 import { fetchEmergencyContacts, fetchPublicSiteSettings } from '../lib/api';
 import { useI18n } from '../lib/i18n';
@@ -26,6 +27,7 @@ const CATEGORIES: Array<{ id: 'all' | EmergencyCategory; labelEn: string; labelU
 ];
 
 export function Emergency({ initialCategory = 'all' }: { initialCategory?: 'all' | EmergencyCategory }) {
+  const realtimeRefreshKey = useRealtimeRefreshKey(["emergency_contacts","site_settings"]);
   const { lang, urduHints } = useI18n();
   const [contacts, setContacts] = useState<EmergencyContactRow[]>([]);
   const [directoryImageUrls, setDirectoryImageUrls] = useState<DirectoryImageUrls>(EMPTY_DIRECTORY_IMAGE_URLS);
@@ -46,7 +48,7 @@ export function Emergency({ initialCategory = 'all' }: { initialCategory?: 'all'
       setFromCache(res.fromCache);
       setCachedAt(res.cachedAt);
     });
-  }, []);
+  }, [realtimeRefreshKey]);
 
   const priorityTop = initialCategory === 'government' ? [] : contacts.filter((c) => ['1122', '15', '16', '115'].includes(c.phone)).slice(0, 4);
   const visible = useMemo(() => {

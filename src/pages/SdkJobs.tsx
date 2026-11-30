@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useRealtimeRefreshKey } from '../hooks/useRealtimeRefreshKey';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, BriefcaseBusiness, CalendarDays, MapPin, Search, Users } from 'lucide-react';
 import { fetchPublishedSdkJobBySlug, fetchPublishedSdkJobs, type SdkJobPublic } from '../lib/sdkJobs';
@@ -39,6 +40,7 @@ function salary(job: SdkJobPublic) {
 }
 
 export function SdkJobs() {
+  const realtimeRefreshKey = useRealtimeRefreshKey(["sdk_jobs"]);
   const { slug } = useParams();
   const { lang, urduHints } = useI18n();
   const [jobs, setJobs] = useState<SdkJobPublic[]>([]);
@@ -97,7 +99,7 @@ export function SdkJobs() {
       }
     }).catch(() => { if (active) setFailed(true); }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [slug, retry]);
+  }, [slug, retry, realtimeRefreshKey]);
 
   const categories = useMemo(() => [...new Set(jobs.map((item) => item.job_category).filter(Boolean))].sort(), [jobs]);
   const types = useMemo(() => [...new Set(jobs.map((item) => item.job_type).filter(Boolean))].sort(), [jobs]);

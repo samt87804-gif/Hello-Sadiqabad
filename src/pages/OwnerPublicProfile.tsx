@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useRealtimeRefreshKey } from '../hooks/useRealtimeRefreshKey';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Mail, MapPin, Phone, ShieldCheck, Store } from 'lucide-react';
 import { fetchPublicOwnerProfile, fetchPublicOwnerProfileBusinesses } from '../lib/api';
@@ -10,6 +11,7 @@ import { ImageWithFallback } from '../components/ui/ImageWithFallback';
 import { Skeleton, ErrorState } from '../components/ui/Feedback';
 
 export function OwnerPublicProfile() {
+  const realtimeRefreshKey = useRealtimeRefreshKey(["owner_public_profiles","owner_public_profile_businesses","businesses"]);
   const { ownerId = '' } = useParams();
   const [profile, setProfile] = useState<OwnerPublicProfileView | null>(null);
   const [businesses, setBusinesses] = useState<BusinessPublicView[]>([]);
@@ -46,7 +48,7 @@ export function OwnerPublicProfile() {
     };
     void load();
     return () => { active = false; };
-  }, [ownerId]);
+  }, [ownerId, realtimeRefreshKey]);
 
   return (
     <AppShell>

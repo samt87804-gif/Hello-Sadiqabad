@@ -1,4 +1,5 @@
 import React,{useEffect,useMemo,useState} from 'react';
+import { useRealtimeRefreshKey } from '../hooks/useRealtimeRefreshKey';
 import {Link,useParams} from 'react-router-dom';
 import {ArrowLeft,BookOpenCheck,CalendarDays,ExternalLink,Search,ShieldAlert} from 'lucide-react';
 import {fetchPublishedGovernmentSchemes,fetchPublishedGovernmentSchemeBySlug,submitGovernmentSchemeReport} from '../lib/governmentSchemes';
@@ -32,6 +33,7 @@ function dateLabel(value:string|null,lang:string){
 }
 
 export function GovernmentSchemes(){
+  const realtimeRefreshKey = useRealtimeRefreshKey(["government_schemes"]);
  const {slug}=useParams();
  const {lang,urduHints}=useI18n();
  const {showToast}=useToast();
@@ -57,7 +59,7 @@ export function GovernmentSchemes(){
    else updatePageSeo({title:'Government Schemes in Sadiqabad',description:'Official-source information about Punjab and Federal government schemes, eligibility, benefits and application links.',canonicalPath:'/government-schemes',robots:result.schemes.length?'index,follow,max-image-preview:large':'noindex,follow'});
   }).catch(()=>{if(active)setFailed(true);}).finally(()=>{if(active)setLoading(false);});
   return ()=>{active=false;};
- },[slug,retry]);
+ },[slug,retry,realtimeRefreshKey]);
 
  const filtered=useMemo(()=>{
   const term=query.trim().toLocaleLowerCase();

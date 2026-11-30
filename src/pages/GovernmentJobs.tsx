@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useRealtimeRefreshKey } from '../hooks/useRealtimeRefreshKey';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, BriefcaseBusiness, CalendarDays, ExternalLink, MapPin, Search } from 'lucide-react';
 import { fetchPublishedGovernmentJobBySlug, fetchPublishedGovernmentJobs } from '../lib/api';
@@ -33,6 +34,7 @@ function jobTypeLabel(value:string,lang:string):string {
 }
 
 export function GovernmentJobs() {
+  const realtimeRefreshKey = useRealtimeRefreshKey(["government_jobs"]);
  const {slug}=useParams();
  const {lang,urduHints}=useI18n();
  const [jobs,setJobs]=useState<GovernmentJobRow[]>([]);
@@ -79,7 +81,7 @@ export function GovernmentJobs() {
    }
   }).catch(()=>{if(active)setFailed(true);}).finally(()=>{if(active)setLoading(false);});
   return ()=>{active=false;};
- },[slug,retry]);
+ },[slug,retry,realtimeRefreshKey]);
 
  const filteredJobs=useMemo(()=>{
   const term=query.trim().toLocaleLowerCase();
