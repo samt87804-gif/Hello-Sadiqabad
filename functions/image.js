@@ -22,7 +22,8 @@ export async function onRequestGet({request}) {
   try { imageUrl = new URL(source); } catch { return new Response("Invalid image URL", { status: 400 }); }
   const isGoogleImage = ALLOWED_IMAGE_HOST.test(imageUrl.hostname);
   const isSupabasePublicImage = imageUrl.hostname === SUPABASE_STORAGE_HOST && imageUrl.pathname.startsWith(SUPABASE_PUBLIC_BUCKET_PREFIX);
-  const isR2PublicImage = imageUrl.hostname === R2_PUBLIC_MEDIA_HOST && !imageUrl.port && imageUrl.pathname.startsWith("/");
+  const isR2PublicImage = imageUrl.hostname === R2_PUBLIC_MEDIA_HOST &&
+    !imageUrl.username && !imageUrl.password && !imageUrl.port && imageUrl.pathname.startsWith("/");
   if (imageUrl.protocol !== "https:" || (!isGoogleImage && !isSupabasePublicImage && !isR2PublicImage)) return new Response("Image host is not allowed", { status: 403 });
 
   const cacheKey = new Request(requestUrl.origin + requestUrl.pathname + "?url=" + encodeURIComponent(imageUrl.toString()));
