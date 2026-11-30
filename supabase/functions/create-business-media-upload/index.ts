@@ -138,6 +138,7 @@ Deno.serve(async (req: Request) => {
 
     const extension = mime === "image/jpeg" ? "jpg" : mime === "image/png" ? "png" : "webp";
     let storagePath: string;
+    let submissionSessionHash = "";
 
     if (mode === "owner_change") {
       if (!isValidUuid(body.business_id)) {
@@ -208,6 +209,7 @@ Deno.serve(async (req: Request) => {
         return response(req, { ok: false, error: "Invalid upload session" }, 400);
       }
       const sessionKey = await hashRateKey(sessionId);
+      submissionSessionHash = sessionKey;
       if (!await limited(`business-media:session:${sessionKey}`, 4, 3_600)) {
         return response(req, { ok: false, error: "Too many image uploads for this session. Please try again later." }, 429);
       }
@@ -224,12 +226,12 @@ Deno.serve(async (req: Request) => {
 
     let r2: Record<string, string> | null = null;
     if (mode === "submission") {
-      const r2Path = `r2-business/pending/${sessionKey}/${crypto.randomUUID()}/${field}.${extension}`;
+      const r2Path = `r2-business/pending/${submissionSessionHash}/${crypto.randomUUID()}/${field}.${extension}`;
       try {
         const upload = await issueR2MediaCapability(db, {
           operation: "upload", bucketScope: "private", objectKey: r2Path,
           contentType: String(mime), expectedSizeBytes: size,
-          metadata: { workflow: "public_business_submission", session_hash: sessionKey, media_field: String(field) },
+          metadata: { workflow: "public_business_submission", session_hash: submissionSessionHash, media_field: String(field) },
         });
         const cleanup = await issueR2MediaCapability(db, {
           operation: "delete_private", bucketScope: "private", objectKey: r2Path,
