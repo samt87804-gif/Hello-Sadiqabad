@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { UploadCloud } from 'lucide-react';
-import { cleanupAdminImageUpload, uploadAdminImage, type AdminImagePurpose } from '../../lib/adminMedia';
+import { uploadAdminImage, type AdminImagePurpose } from '../../lib/adminMedia';
 import { usePermissions } from '../../lib/permissions';
 import { Button } from '../ui/Button';
 import { useToast } from '../ui/Toast';
@@ -39,15 +39,7 @@ export function AdminImageUpload({
     let uploaded: Awaited<ReturnType<typeof uploadAdminImage>> | null = null;
     try {
       uploaded = await uploadAdminImage(file, purpose);
-      try {
-        await onUploaded(uploaded.publicUrl);
-      } catch (callbackError) {
-        const cleaned = await cleanupAdminImageUpload(uploaded.cleanupCapability);
-        if (!cleaned) {
-          throw new Error('Image save nahi ho saki aur temporary R2 image cleanup confirm nahi hui.');
-        }
-        throw callbackError;
-      }
+      await onUploaded(uploaded.publicUrl);
       const saved = uploaded.originalBytes > 0
         ? Math.max(0, Math.round((1 - uploaded.compressedBytes / uploaded.originalBytes) * 100))
         : 0;
