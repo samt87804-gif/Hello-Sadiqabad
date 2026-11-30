@@ -33,7 +33,7 @@ import type {
 import type { BusinessPublicView } from '../../types/directory';
 import { effectivePlanCode } from '../../lib/searchFilter';
 import { getSupabaseClient } from '../../lib/supabase';
-import { compressBusinessImage } from '../../lib/businessMedia';
+import { compressBusinessImage, getApprovedBusinessMediaUrl } from '../../lib/businessMedia';
 import { isValidHttpsUrl, normalizePkPhone } from '../../lib/phone';
 import { validateOpeningHoursRanges } from '../../lib/hours';
 import { Badge, Card } from '../ui/Surface';
@@ -129,7 +129,7 @@ export function ListingEditor({
   const [logoChangeFile, setLogoChangeFile] = useState<File | null>(null);
   const [coverChangeFile, setCoverChangeFile] = useState<File | null>(null);
   const [galleryChangeFile, setGalleryChangeFile] = useState<File | null>(null);
-  const [galleryRequests, setGalleryRequests] = useState<Array<{id:string;media_field:string;status:string;created_at:string;mime_type:string}>>([]);
+  const [galleryRequests, setGalleryRequests] = useState<Array<{id:string;media_field:string;status:string;created_at:string;mime_type:string;bucket_id:string}>>([]);
 
   const [form, setForm] = useState<Partial<BusinessRow>>(() => buildInitialForm(business));
   const [samePhone, setSamePhone] = useState(() => {
@@ -168,11 +168,11 @@ export function ListingEditor({
         .select('id,media_field,status,requested_at')
         .eq('business_id', business.id)
         .order('requested_at', { ascending: false })
-        .limit(12), client.from('business_media_assets') .select('id,media_field,status,created_at,mime_type').eq('business_id', business.id).eq('media_field', 'gallery').order('created_at', { ascending: false }).limit(20)]);
+        .limit(12), client.from('business_media_assets') .select('id,media_field,status,created_at,mime_type,bucket_id').eq('business_id', business.id).eq('media_field', 'gallery').order('created_at', { ascending: false }).limit(20)]);
       if (error) throw error;
       if (galleryError) throw galleryError;
       setImageRequests((data ?? []) as OwnerImageChangeRequest[]);
-      setGalleryRequests((galleryData ?? []) as Array<{id:string;media_field:string;status:string;created_at:string;mime_type:string}>);
+      setGalleryRequests((galleryData ?? []) as Array<{id:string;media_field:string;status:string;created_at:string;mime_type:string;bucket_id:string}>);
     } catch (error) {
       showToast(error instanceof Error ? error.message : 'Image-change requests could not be loaded.', 'error');
     } finally {
@@ -1187,7 +1187,8 @@ export function ListingEditor({
               {galleryRequests.length > 0 && <div className="space-y-2"><p className="text-xs font-semibold">Gallery photo history & removal</p>{galleryRequests.slice(0,10).map((item) => {
                 const extension = item.mime_type === 'image/jpeg' ? 'jpg' : item.mime_type === 'image/png' ? 'png' : 'webp';
                 const publicPath = `businesses/${business.id}/gallery/${item.id}.${extension}`;
-                const publicUrl = getSupabaseClient()?.storage.from('Hello Sadiqabad').getPublicUrl(publicPath).data.publicUrl;
+                const legacyPublicUrl = item.bucket_id === 'sadiqabad-media-private' ? null : getSupabaseClient()?.storage.from('Hello Sadiqabad').getPublicUrl(publicPath).data.publicUrl;
+                const publicUrl = getApprovedBusinessMediaUrl(item.bucket_id, publicPath, legacyPublicUrl);
                 return <div key={item.id} className="flex items-center gap-2 text-xs rounded-lg bg-surface-container-low p-2">
                   {item.status === 'approved_published' && publicUrl && <ImageWithFallback src={publicUrl} alt="Approved gallery photo" className="w-12 h-12 rounded object-cover" />}
                   <span className="flex-1">{new Date(item.created_at).toLocaleDateString()}</span>

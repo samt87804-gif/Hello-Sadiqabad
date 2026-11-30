@@ -365,3 +365,15 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 - Implementation checkpoint (30 November 2026): GitHub main commit 06287fb11cc31d6b7b87281db832a1d6b892d814; CI run 46437598113 passed Edge Function typecheck, TypeScript, automated tests and production build. Cloudflare Pages deployment a2205aaf-46d9-4a74-896c-6ca2ff2c214b completed successfully on the canonical site. Supabase create-business-media-upload is ACTIVE v7 and cleanup-business-media-upload is ACTIVE v8 (verify_jwt=false as before).
 - Database migration is applied. Supabase migration ledger recorded two identical idempotent owner_business_media_r2 applications (versions 20261130141741 and 20261130141801) after the first tool batch returned an error despite its migration call succeeding; no business rows, Storage objects, R2 objects or user data were changed by either migration.
 - Cleanup capabilities are checked server-side against their SHA-256 token hash, exact object key, operation, bucket scope, Owner/business or submission session, workflow, and unconsumed/expiry state before the R2 delete operation.
+
+
+## Phase D4 — public image display defect follow-up (30 November 2026)
+
+- Owner completed the initial upload, Admin private-preview and approval steps for the designated test business, but reported that the public Logo, Cover and Gallery images were not displaying.
+- Read-only production inspection confirmed that the approved Owner Logo and Gallery URLs in \`businesses\` exactly match objects present in \`sadiqabad-media-public\`; both objects have \`image/webp\` content type. The R2 custom domain reports ownership and SSL active.
+- Root cause found in the deployed source: \`public/sw.js\` fetches public R2 images inside the Service Worker, but the CSP served to the Service Worker omitted \`https://media.hellosadiqabad.com\` from \`connect-src\`. The \`img-src\` directive already allowed HTTPS images; the worker's own \`fetch()\` was the missing permission.
+- Fix: allow only the exact public media hostname in CSP \`connect-src\`; do not broaden it to all HTTPS hosts. Add regression coverage for this CSP requirement.
+- Fix: Owner Portal Gallery History previously generated a Supabase public URL for every approved gallery asset. It now selects \`bucket_id\` and uses the R2 public URL only for \`sadiqabad-media-private\`, retaining the existing Supabase URL for legacy assets.
+- Production record inspection found the business cover asset remains \`approved_pending_promotion\` and has no Owner image-change request row. Its private R2 object still exists; it is not yet a public cover. After the display fix is released, Admin should retry approval for this pending cover through the existing review workflow if the business is eligible. Do not change its status or object directly.
+- [ ] Automated checks, CI and production deployment for this follow-up.
+- [ ] Owner re-test of public Logo, Cover and Gallery display; Phase D4 manual acceptance remains pending.

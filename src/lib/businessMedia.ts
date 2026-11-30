@@ -2,6 +2,19 @@ import { getSupabaseClient } from './supabase';
 import { compressImageFile } from './imageCompression';
 
 export const BUSINESS_MEDIA_BUCKET = 'Hello Sadiqabad';
+
+export const R2_PUBLIC_MEDIA_BASE_URL = 'https://media.hellosadiqabad.com';
+
+export function getApprovedBusinessMediaUrl(
+  bucketId: string | null | undefined,
+  publicPath: string,
+  legacyPublicUrl: string | null | undefined
+): string | null {
+  if (bucketId === 'sadiqabad-media-private') {
+    return R2_PUBLIC_MEDIA_BASE_URL + '/' + publicPath.replace(/^\/+/, '');
+  }
+  return legacyPublicUrl ?? null;
+}
 export const MAX_RAW_BUSINESS_IMAGE_BYTES = 15 * 1024 * 1024;
 
 export type BusinessMediaKind = 'logo' | 'cover' | 'gallery';

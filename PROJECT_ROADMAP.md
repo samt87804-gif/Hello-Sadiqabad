@@ -1601,3 +1601,13 @@ No database migration, RLS/grant change or existing production data mutation was
 - [x] Add exact object-bound cleanup capability validation.
 - [x] CI passed (46437598113); Pages deployment succeeded (a2205aaf-46d9-4a74-896c-6ca2ff2c214b); Supabase upload authorization ACTIVE v7 and cleanup ACTIVE v8; migration applied.
 - [ ] Owner manual acceptance remains pending. Await the user's designated test Owner/business results before marking complete.
+
+
+### R2 Phase D4 — public image display fix (30 November 2026)
+- [x] Identified that the public Owner Logo and Gallery R2 objects exist and their stored public URLs match the public-bucket object keys.
+- [x] Identified the Service Worker CSP gap: its \`fetch()\` to \`media.hellosadiqabad.com\` was not permitted by the worker script's \`connect-src\` policy.
+- [x] Added the exact public R2 media host to CSP \`connect-src\` without widening other origins.
+- [x] Corrected Owner Gallery History to render R2-backed approved assets from the R2 public domain while preserving Supabase URLs for legacy assets.
+- [ ] Automated checks, CI and exact-commit Pages deployment verification.
+- [ ] Owner manual re-test of public Logo, Cover and Gallery; Phase D4 acceptance remains pending.
+- Note: the designated test business's existing cover asset is still \`approved_pending_promotion\`; its private object remains present and it has no Owner cover-change request row. Admin must retry the existing approval workflow after confirming eligibility; no direct data/object mutation is authorized.

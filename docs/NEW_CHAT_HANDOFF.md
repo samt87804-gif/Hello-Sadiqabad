@@ -709,3 +709,13 @@ See `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md` for the new plan/payment a
 - Verification: CI 46437598113 passed; Cloudflare Pages deployment a2205aaf-46d9-4a74-896c-6ca2ff2c214b succeeded; create-business-media-upload ACTIVE v7; cleanup-business-media-upload ACTIVE v8; database migration applied. Security advisor showed the existing intentional RLS-without-policy INFO for r2_media_capabilities and existing project warnings; no new public policy or client table access was added.
 - Migration ledger contains two identical idempotent owner_business_media_r2 entries (20261130141741 and 20261130141801) due a successful migration call returning an error in the initial batched tool response and an explicit retry. No data was created or deleted by these DDL-only applications.
 - Manual acceptance is still pending. Do not mark Phase D4 complete until the Owner runs the designated test-business checklist and confirms results.
+
+
+## Current workstream — R2 Phase D4 public image display fix (30 November 2026)
+
+- Owner manually completed Owner upload, Admin private preview and approval steps for the designated test business, but public Logo/Cover/Gallery display failed.
+- Production read-only checks confirmed Owner Logo and Gallery public URLs match objects in the R2 public bucket; custom domain ownership/SSL are active.
+- Root cause: the Service Worker uses \`fetch()\` to retrieve R2 public images, but the CSP on the Service Worker script did not allow \`https://media.hellosadiqabad.com\` in \`connect-src\`. The existing \`img-src https:\` alone did not authorize the Service Worker's fetch.
+- Fix being released: add only the exact R2 public host to \`connect-src\`; correct Owner Gallery History so R2 assets use R2 URLs and legacy assets continue using Supabase public URLs. Automated tests cover both URL selection and the CSP allow-list.
+- Live test business cover asset remains \`approved_pending_promotion\` in private R2; no Owner cover-change request row is present. It must be retried through the existing Admin review workflow after the app fix, not modified directly.
+- D4 manual acceptance remains pending until Owner rechecks public Logo, Cover and Gallery display, plus the remaining rejection/removal/legacy/limits scenarios.
