@@ -1714,3 +1714,5 @@ No database migration, RLS/grant change or existing production data mutation was
 - [x] TypeScript, automated tests, production build and Edge Function type-check passed in CI run 46508104546.
 - [x] Cloudflare Pages deployment e0e87e57-3d40-4ddf-b4e0-23de8df34bf8 succeeded for commit bbc66c473f6ea81a436b9905b8655608a3897efb with production alias.
 - [ ] Owner manual acceptance remains pending. Use only a designated test draft; do not replace an existing published job poster.
+
+- D7 limitation: successfully uploaded poster objects are not automatically removed if an Admin later cancels a form or clears/replaces the image before saving. Exact cleanup is limited to upload transport/response failure; no generic delete lifecycle was introduced.

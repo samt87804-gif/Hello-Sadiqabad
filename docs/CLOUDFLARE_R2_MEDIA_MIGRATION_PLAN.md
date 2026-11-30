@@ -595,3 +595,6 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 - No Government Jobs poster has been uploaded or changed as part of this deployment. Existing Government Jobs records and Supabase Storage objects remain unchanged.
 
 - Docs-only handoff commit: fcf67af3b6e806b5452d9ea1c7601ae346238a1c. Its GitHub CI run 46508402363 passed; Pages docs-only deployment 11855970-1515-4821-b442-a1ec5e3a1a97 succeeded and retained the canonical production alias.
+
+
+**D7 lifecycle limitation retained from the existing Admin uploader:** if an R2 upload succeeds but the Admin later cancels the form or clears/replaces the image URL before saving, the successfully uploaded public object is not automatically deleted. Exact-object cleanup is attempted only when the upload transport/response itself fails, before the URL is handed back. This avoids unsafe deletion after a later save/refresh callback error and does not claim a generic deferred-form cleanup lifecycle. No new delete UI or bulk cleanup was introduced.

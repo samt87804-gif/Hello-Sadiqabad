@@ -945,3 +945,5 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 - Next workflow after D7 acceptance: Government Schemes posters, then Authority profile images. Full SDK Jobs D2 lifecycle acceptance remains separately pending.
 
 - Docs-only handoff commit fcf67af3b6e806b5452d9ea1c7601ae346238a1c was also CI-passed (46508402363) and deployed to Pages (11855970-1515-4821-b442-a1ec5e3a1a97) with canonical alias.
+
+- D7 retained the prior Admin upload lifecycle: successful public R2 poster objects are not automatically deleted if the Admin later cancels or clears the form. Only an upload transport/response failure triggers exact-object cleanup. No bulk cleanup or delete UI was added.
