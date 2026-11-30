@@ -144,8 +144,24 @@ Deno.serve(async (req: Request) => {
         const cleanupCapabilities = Array.isArray(body.r2_cleanup_capabilities)
           ? body.r2_cleanup_capabilities.filter((value): value is string => typeof value === "string")
           : [];
-        if (cleanupCapabilities.length !== 1) {
+        if (cleanupCapabilities.length !== 1 || !/^[A-Za-z0-9_-]{43}$/.test(cleanupCapabilities[0])) {
           return response(req, { ok: false, error: "Scoped R2 cleanup permission is required" }, 403);
+        }
+        const cleanupTokenHash = await hashRateKey(cleanupCapabilities[0]);
+        const { data: cleanupCapability, error: cleanupCapabilityError } = await db.from("r2_media_capabilities")
+          .select("id")
+          .eq("token_hash", cleanupTokenHash)
+          .eq("operation", "delete_private")
+          .eq("bucket_scope", "private")
+          .eq("object_key", path)
+          .eq("created_by", auth.user.id)
+          .eq("metadata->>workflow", "owner_business_image_change_cleanup")
+          .eq("metadata->>business_id", business.id)
+          .is("consumed_at", null)
+          .gt("expires_at", new Date().toISOString())
+          .maybeSingle();
+        if (cleanupCapabilityError || !cleanupCapability) {
+          return response(req, { ok: false, error: "R2 cleanup permission does not match this upload" }, 403);
         }
         const cleanupResponse = await fetch("https://hellosadiqabad.com/api/media/ops", {
           method: "POST", headers: { "X-Media-Capability": cleanupCapabilities[0] },
@@ -202,7 +218,27 @@ Deno.serve(async (req: Request) => {
       if (error) return response(req, { ok: false, error: "Temporary legacy images could not be cleaned up" }, 503);
     }
     for (let index = 0; index < r2Paths.length; index++) {
-      const result = await fetch("https://hellosadiqabad.com/api/media/ops", { method: "POST", headers: { "X-Media-Capability": r2Capabilities[index] } });
+      const capabilityToken = r2Capabilities[index];
+      if (!/^[A-Za-z0-9_-]{43}$/.test(capabilityToken)) {
+        return response(req, { ok: false, error: "Invalid R2 cleanup permission" }, 403);
+      }
+      const capabilityHash = await hashRateKey(capabilityToken);
+      const { data: cleanupCapability, error: cleanupCapabilityError } = await db.from("r2_media_capabilities")
+        .select("id")
+        .eq("token_hash", capabilityHash)
+        .eq("operation", "delete_private")
+        .eq("bucket_scope", "private")
+        .eq("object_key", r2Paths[index])
+        .is("created_by", null)
+        .eq("metadata->>workflow", "public_business_submission_cleanup")
+        .eq("metadata->>session_hash", sessionHash)
+        .is("consumed_at", null)
+        .gt("expires_at", new Date().toISOString())
+        .maybeSingle();
+      if (cleanupCapabilityError || !cleanupCapability) {
+        return response(req, { ok: false, error: "R2 cleanup permission does not match this upload session" }, 403);
+      }
+      const result = await fetch("https://hellosadiqabad.com/api/media/ops", { method: "POST", headers: { "X-Media-Capability": capabilityToken } });
       if (!result.ok) return response(req, { ok: false, error: "One or more temporary R2 images could not be cleaned up" }, 503);
     }
     return response(req, { ok: true });

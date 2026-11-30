@@ -48,3 +48,12 @@ test("Owner temporary R2 cleanup remains owner- and business-scoped", () => {
   assert.match(cleanupSource, /business-media:cleanup:ip:/);
   assert.match(cleanupSource, /This image is already attached to an owner image-change request/);
 });
+
+test("R2 cleanup tokens are checked against the exact private object and workflow", () => {
+  assert.match(cleanupSource, /eq\("object_key", path\)/);
+  assert.match(cleanupSource, /eq\("metadata->>workflow", "owner_business_image_change_cleanup"\)/);
+  assert.match(cleanupSource, /eq\("metadata->>workflow", "public_business_submission_cleanup"\)/);
+  assert.match(cleanupSource, /eq\("token_hash", cleanupTokenHash\)/);
+  assert.match(cleanupSource, /eq\("token_hash", capabilityHash\)/);
+  assert.match(cleanupSource, /R2 cleanup permission does not match this upload/);
+});
