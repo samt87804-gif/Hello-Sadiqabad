@@ -378,6 +378,7 @@ export function AddBusiness() {
           throw new Error(authorization?.error || authorizationError?.message || 'A secure R2 image upload could not be prepared.');
         }
         const storagePath = authorization.data.r2.path as string;
+        uploadedMediaPaths.push(storagePath);
         r2CleanupCapabilities.push(authorization.data.r2.cleanup_capability as string);
         const uploadResponse = await fetch('/api/media/upload', {
           method: 'POST',
@@ -391,7 +392,6 @@ export function AddBusiness() {
         if (!uploadResponse.ok || uploadResult?.ok !== true || uploadResult?.data?.object_key !== storagePath) {
           throw new Error(uploadResult?.error || 'Business image could not be uploaded to private media storage.');
         }
-        uploadedMediaPaths.push(storagePath);
         mediaAssets.push({ media_field: mediaField, storage_path: storagePath, mime_type: uploadFile.type, file_size_bytes: uploadFile.size });
       }
       const hoursPayload = buildAddBusinessOpeningHours(openingHours);
