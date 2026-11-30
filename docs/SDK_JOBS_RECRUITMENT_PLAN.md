@@ -218,3 +218,13 @@ The owner confirmed all testing through Government Jobs and Government Schemes (
 ## Phase 5 design checkpoint — 26 November 2026
 
 Read-only design proposal: [`SDK_JOBS_PHASE5_PRIVACY_SECURITY_DESIGN.md`](SDK_JOBS_PHASE5_PRIVACY_SECURITY_DESIGN.md). No Phase 5 schema, UI, candidate data, CV upload or fee ledger has been created. Candidate collection is blocked pending owner approval of retention periods, bilingual consent wording/method, staff permissions, fee amount/payment policy and referral-letter/verification fields.
+
+
+## Public poster display reliability follow-up — 1 December 2026
+
+- [x] Read-only production query confirmed the current published job's approved poster URL is present in the public sdk_jobs_public projection; no job row or media object was changed.
+- [x] Production Browser Run verified the poster on both the SDK Jobs listing and detail route: HTTP 200, image/webp, 1024 × 1024, and no failed media requests. The reported issue was not reproducible in this clean browser session.
+- [x] Added the SdkJobPoster fallback in src/pages/SdkJobs.tsx. If the URL is absent or its image request fails, the page displays an accessible poster placeholder instead of a broken-image icon.
+- [x] Added a regression test and included it in npm test.
+- [ ] CI and Pages deployment for the exact app commit must pass.
+- [ ] Owner device/browser recheck remains required. Full R2 D2 lifecycle acceptance remains separate and pending.
