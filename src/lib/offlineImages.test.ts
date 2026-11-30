@@ -25,6 +25,11 @@ test('routes public R2 media URLs through the same-origin image proxy for offlin
   assert.equal(getOfflineImageDisplayUrl(url, origin), cached);
 });
 
+test('rejects credentialed or custom-port R2 media URLs', () => {
+  assert.equal(getOfflineImageCacheUrl('https://user@media.hellosadiqabad.com/site-media/test.webp', origin), null);
+  assert.equal(getOfflineImageCacheUrl('https://media.hellosadiqabad.com:8443/site-media/test.webp', origin), null);
+});
+
 test('rejects other Supabase buckets and hosts', () => {
   assert.equal(
     getOfflineImageCacheUrl('https://efwohfzqitevkuybnyif.supabase.co/storage/v1/object/public/private/file.webp', origin),
