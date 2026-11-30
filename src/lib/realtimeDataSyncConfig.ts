@@ -111,9 +111,10 @@ export function parsePublicDataChange(payload: unknown): Omit<RealtimeDataChange
     ? candidate.payload as Record<string, unknown>
     : candidate;
   const table = nested.table;
-  if (typeof table !== 'string' || !(table in PUBLIC_DATA_TABLE_SCOPES)) return null;
+  if (typeof table !== 'string' || !Object.prototype.hasOwnProperty.call(PUBLIC_DATA_TABLE_SCOPES, table)) return null;
   const scope = PUBLIC_DATA_TABLE_SCOPES[table as PublicDataTable];
   const operation = typeof nested.operation === 'string' ? nested.operation : 'UPDATE';
+  if (!['INSERT', 'UPDATE', 'DELETE'].includes(operation)) return null;
   return { table, operation, scope };
 }
 

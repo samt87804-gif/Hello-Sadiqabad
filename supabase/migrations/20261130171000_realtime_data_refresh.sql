@@ -2,7 +2,7 @@
 -- Postgres Changes for authenticated Admin/Owner portal screens.
 -- Never broadcast row contents, submission payloads, private notes or credentials.
 
-CREATE OR REPLACE FUNCTION public.broadcast_site_data_change()
+CREATE OR REPLACE FUNCTION private.broadcast_site_data_change()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -57,8 +57,8 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.broadcast_site_data_change() FROM PUBLIC, anon, authenticated;
-COMMENT ON FUNCTION public.broadcast_site_data_change() IS
+REVOKE ALL ON FUNCTION private.broadcast_site_data_change() FROM PUBLIC, anon, authenticated;
+COMMENT ON FUNCTION private.broadcast_site_data_change() IS
   'Broadcasts only table name, operation and public scope for cache invalidation; never sends row data.';
 
 DO $$
@@ -109,7 +109,7 @@ BEGIN
   FOREACH v_table IN ARRAY v_public_tables LOOP
     EXECUTE format('DROP TRIGGER IF EXISTS hs_site_data_change ON public.%I', v_table);
     EXECUTE format(
-      'CREATE TRIGGER hs_site_data_change AFTER INSERT OR UPDATE OR DELETE ON public.%I FOR EACH ROW EXECUTE FUNCTION public.broadcast_site_data_change()',
+      'CREATE TRIGGER hs_site_data_change AFTER INSERT OR UPDATE OR DELETE ON public.%I FOR EACH ROW EXECUTE FUNCTION private.broadcast_site_data_change()',
       v_table
     );
   END LOOP;
@@ -120,7 +120,7 @@ DROP TRIGGER IF EXISTS hs_site_data_change_insert_delete ON public.businesses;
 CREATE TRIGGER hs_site_data_change_insert_delete
   AFTER INSERT OR DELETE ON public.businesses
   FOR EACH ROW
-  EXECUTE FUNCTION public.broadcast_site_data_change();
+  EXECUTE FUNCTION private.broadcast_site_data_change();
 
 DROP TRIGGER IF EXISTS hs_site_data_change_update ON public.businesses;
 CREATE TRIGGER hs_site_data_change_update
@@ -131,7 +131,7 @@ CREATE TRIGGER hs_site_data_change_update
     IS DISTINCT FROM
     (to_jsonb(NEW) - ARRAY['view_count', 'call_count', 'whatsapp_count', 'search_count', 'updated_at', 'last_viewed_at'])
   )
-  EXECUTE FUNCTION public.broadcast_site_data_change();
+  EXECUTE FUNCTION private.broadcast_site_data_change();
 
 -- Private portal table subscriptions are enabled only for authenticated
 -- Admin/Owner routes. Existing table RLS decides which rows each user sees.
