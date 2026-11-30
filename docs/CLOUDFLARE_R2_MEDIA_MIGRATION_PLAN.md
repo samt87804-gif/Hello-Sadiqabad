@@ -277,8 +277,9 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 
 ## Phase D1 — shared capability issuance primitive
 
-- [ ] Add a reusable Edge Function helper that issues 256-bit random, five-minute, single-use capabilities; persist only the SHA-256 hash and narrowly scoped metadata.
-- [ ] Validate operation/bucket pairing, safe object key, image MIME type, exact upload size and metadata bounds before insertion.
-- [ ] Add automated tests for token entropy/format, hash-only persistence, expiry, anonymous submissions, invalid scopes/keys/sizes and database failures.
-- [ ] Keep all live upload clients and downstream Supabase Storage validation/review/cleanup workflows unchanged until one complete lifecycle is migrated.
+- [x] Added `supabase/functions/_shared/r2MediaCapability.ts`: 256-bit random URL-safe token, five-minute expiry, SHA-256-only persistence, scoped operation/bucket metadata and fail-closed database insertion.
+- [x] Validate operation/bucket pairing, safe object key, image MIME type, exact upload size (up to the API's 10 MiB hard cap) and metadata bounds before insertion.
+- [x] Added seven automated tests covering token format/hash-only persistence, expiry, anonymous submissions, invalid scopes/keys/sizes, upload-only fields and database failures.
+- [x] GitHub CI run `46329252015` passed (automated tests, TypeScript, production build and Supabase Edge Function typecheck); Pages production deployment `589ed9d0-91b6-4994-adeb-b11beafee29d` succeeded for commit `b61e08f0f06a0b478a3e81a6f5da8368f6511bf5`.
+- [ ] The helper is not yet called by any live Edge Function; all live upload clients and downstream Supabase Storage validation/review/cleanup workflows remain unchanged until one complete lifecycle is migrated.
 

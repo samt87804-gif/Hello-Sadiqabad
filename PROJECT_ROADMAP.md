@@ -1533,3 +1533,10 @@ No database migration, RLS/grant change or existing production data mutation was
 - [ ] Phase E: migrate remaining Owner/Admin/public media workflows and existing media objects after reconciliation; preserve legacy URLs during transition.
 - Existing Supabase Storage remains active; no production media object has been moved or deleted.
 
+## Cloudflare R2 media migration — 30 November 2026
+
+- [x] Phase C media API foundation deployed; Owner confirmed health readiness, no-token private-read denial (401) and normal homepage load.
+- [x] Phase D1 shared capability issuer primitive added and seven automated tests passed; GitHub CI run `46329252015` and Pages deployment `589ed9d0-91b6-4994-adeb-b11beafee29d` succeeded for commit `b61e08f0f06a0b478a3e81a6f5da8368f6511bf5`.
+- [ ] Phase D2: integrate one complete upload → validation → private preview → approval/promotion → rejection/cleanup lifecycle; do not switch an isolated uploader.
+- [ ] Phase E: migrate remaining Owner/Admin/public media workflows and existing media objects after reconciliation; preserve legacy URLs during transition.
+- Existing Supabase Storage remains active; no production media object has been moved or deleted.

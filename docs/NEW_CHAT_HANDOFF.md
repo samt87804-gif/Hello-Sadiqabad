@@ -625,3 +625,11 @@ See `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md` for the new plan/payment a
 - Phase C manual acceptance is confirmed. No live app upload path has switched to R2; existing Supabase Storage objects and workflows remain unchanged.
 - Next: Phase D1 shared capability issuer with 256-bit random single-use tokens, five-minute expiry, SHA-256-only token storage, strict operation/bucket/key/type/size validation and regression tests. Then integrate a complete media lifecycle—not an isolated uploader—while preserving authorization, private previews, moderation promotion, cleanup and image compression.
 
+## R2 migration — Phase D1 checkpoint (30 November 2026)
+
+- Owner confirmed Phase C manual checks passed: media health endpoint ready, private endpoint denies unauthenticated access (401), homepage loads normally.
+- Added shared capability issuance helper `supabase/functions/_shared/r2MediaCapability.ts`. It creates a 256-bit URL-safe random token, stores only SHA-256 hash, expires after five minutes, validates operation/bucket pairing, object key, image MIME/size and metadata, and fails closed if DB insertion fails.
+- Seven automated regression tests passed in GitHub CI run `46329252015`; Edge Function typecheck, TypeScript, automated tests and production build all passed.
+- Pages deployment `589ed9d0-91b6-4994-adeb-b11beafee29d` succeeded for commit `b61e08f0f06a0b478a3e81a6f5da8368f6511bf5`.
+- Important: this is an unused shared primitive only. No Edge Function issues capabilities yet; no app upload/preview/review/cleanup flow has switched to R2. Existing Supabase Storage workflows and objects remain untouched.
+- Next: integrate a single complete media lifecycle with upload, server validation, private preview, Admin approval/promotion, rejection cleanup and rollback before activating any client switch.
