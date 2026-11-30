@@ -33,7 +33,8 @@ export function OwnerPhotoGalleryManager({ business, plans }: { business: Busine
   const maxGallery = activePlan?.limits.gallery ?? 0;
   const galleryUrls = business.gallery_urls ?? [];
   const pendingCount = assets.filter((asset) => ['pending_review', 'approved_pending_promotion'].includes(asset.status)).length;
-  const atCapacity = galleryUrls.length + pendingCount >= maxGallery;
+  const galleryUsedCount = galleryUrls.length + pendingCount;
+  const atCapacity = galleryUsedCount >= maxGallery;
 
   const reload = useCallback(async () => {
     const client = getSupabaseClient();
@@ -172,7 +173,7 @@ export function OwnerPhotoGalleryManager({ business, plans }: { business: Busine
           <h2 className="text-base font-bold text-on-surface">Photo Gallery</h2>
           <p className="text-xs text-on-surface-variant mt-1">Upload photos for Admin review and see which photos are already public</p>
         </div>
-        <Badge variant="neutral">{galleryUrls.length} / {maxGallery} published or pending limit</Badge>
+        <Badge variant="neutral">{galleryUsedCount} / {maxGallery} published or pending limit</Badge>
       </div>
       {maxGallery > 0 ? (
         <div className="rounded-xl border border-outline-variant/40 p-3 space-y-3">
