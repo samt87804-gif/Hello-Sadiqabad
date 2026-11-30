@@ -756,7 +756,7 @@ See `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md` for the new plan/payment a
 - Target: issue five-minute single-use capability for the exact public R2 object key; browser sends the compressed image to `POST /api/media/upload`; public URL is `https://media.hellosadiqabad.com/business-media/...`.
 - Deletion must be capability-scoped to an exact `business-media/{uploaderUserId}/{uuid}-{logo|cover}.webp` key. Never let this Admin Editor cleanup path delete Owner-managed R2 assets in other namespaces.
 - Keep existing Supabase Storage URLs working and deletable. Preserve external HTTPS URLs and Owner-managed R2 namespaces. No database migration, RLS/Auth change, existing media migration, or bulk deletion is part of D5.
-- No D5 application code has been committed or deployed at the start of this checkpoint. Continue with the narrow implementation and tests, then update this handoff, the active plan and roadmap with exact commit/CI/deployment evidence.
+- Initial D5 implementation commit `49dae79110a2bf794fe3fa7102daf64570cffd75` is on `main`. Initial CI `46445957715` and Pages deployment `e85dfde1-7461-40f1-b079-a552cd96bb58` failed because the rewritten shared helper omitted the existing `getApprovedBusinessMediaUrl` export used by Owner Listing Editor. Restore that export before further checks. No production deployment occurred; the last successful production commit remains `f8e0af5e2711c4f283ff80285af9120af2f56e22`. No D5 manual acceptance.
 
 ### Other un-migrated workflows (do not bundle into D5)
 - Admin gallery upload through `src/lib/adminMedia.ts` / `AdminImageUpload`.

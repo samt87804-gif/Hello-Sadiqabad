@@ -5,6 +5,17 @@ export const BUSINESS_MEDIA_BUCKET = 'Hello Sadiqabad';
 export const R2_PUBLIC_MEDIA_BASE_URL = 'https://media.hellosadiqabad.com';
 export const MAX_RAW_BUSINESS_IMAGE_BYTES = 15 * 1024 * 1024;
 
+export function getApprovedBusinessMediaUrl(
+  bucketId: string | null | undefined,
+  publicPath: string,
+  legacyPublicUrl: string | null | undefined
+): string | null {
+  if (bucketId === 'sadiqabad-media-private') {
+    return R2_PUBLIC_MEDIA_BASE_URL + '/' + publicPath.replace(/^\/+/, '');
+  }
+  return legacyPublicUrl ?? null;
+}
+
 export type BusinessMediaKind = 'logo' | 'cover' | 'gallery';
 export interface BusinessMediaObjectRef {
   provider: 'r2' | 'supabase';

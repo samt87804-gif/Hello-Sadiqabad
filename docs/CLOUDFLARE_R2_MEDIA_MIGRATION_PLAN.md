@@ -420,4 +420,7 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 - [ ] Do not mark D5 manually accepted until the Owner confirms the production tests pass.
 
 ### D5 implementation checkpoint
-Implementation is being prepared on `main`. No D5 application code, Supabase migration, RLS change, existing object deletion or production data mutation has been made at this checkpoint.
+- Initial implementation commit `49dae79110a2bf794fe3fa7102daf64570cffd75` added the Admin capability issuer, R2 upload/delete client path, Admin Editor integration, regression tests and documentation.
+- Initial GitHub CI run `46445957715` failed during Vite build because the shared helper rewrite omitted the existing `getApprovedBusinessMediaUrl` export consumed by Owner Listing Editor. This was an existing compatibility regression, not an R2/runtime issue.
+- Cloudflare Pages deployment `e85dfde1-7461-40f1-b079-a552cd96bb58` failed at build for the same missing export; no new deployment reached production. The last successful production remains commit `f8e0af5e2711c4f283ff80285af9120af2f56e22`.
+- Restoring the existing export is the narrow fix. Re-run CI/build and verify the exact Pages deployment before any manual test. No Supabase migration, RLS change, existing object deletion or production business-data mutation has been made.
