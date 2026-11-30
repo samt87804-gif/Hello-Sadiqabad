@@ -406,7 +406,9 @@ export function BusinessFieldReviewQueue({
   };
 
   const selectAllRequest = () => {
-    selectAllFields(activeFields.map((field) => field.field_key));
+    if (activeSubmission?.status !== 'done') {
+      selectAllFields(activeFields.map((field) => field.field_key));
+    }
     setApprovedMediaIds((current) => [...new Set([...current, ...getApprovableBusinessMediaIds(activeMedia)])]);
   };
 
