@@ -113,6 +113,10 @@ export function shouldProcessOwnerInvitation(
 }
 
 
+export function getApprovableBusinessMediaIds(assets: Array<{ id: string; status: string }>): string[] {
+  return assets.filter((asset) => ['pending_review', 'approved_pending_promotion'].includes(asset.status)).map((asset) => asset.id);
+}
+
 export function shouldActivateDirectOwner(input: {
   directAuthUserId: string | null | undefined;
   identityVerified: boolean;

@@ -7,6 +7,7 @@ import {
   countApprovedCoreFields,
   shouldProcessOwnerInvitation,
   shouldActivateDirectOwner,
+  getApprovableBusinessMediaIds,
   canDeleteBusinessSubmission,
 } from './businessApproval';
 
@@ -64,6 +65,15 @@ test('unpublishing a required core field removes it from the publication gate', 
   assert.equal(countApprovedCoreFields(fields, ['area_id', 'phone_primary', 'address_en'], ['name_en']), 4);
 });
 
+
+test('Select All includes pending images and previously approved images awaiting promotion', () => {
+  assert.deepEqual(getApprovableBusinessMediaIds([
+    { id: 'pending', status: 'pending_review' },
+    { id: 'deferred', status: 'approved_pending_promotion' },
+    { id: 'published', status: 'approved_published' },
+    { id: 'rejected', status: 'rejected' },
+  ]), ['pending', 'deferred']);
+});
 
 test('direct Owner activation requires identity verification, all core fields, a published business reference and no pending images', () => {
   const valid = {

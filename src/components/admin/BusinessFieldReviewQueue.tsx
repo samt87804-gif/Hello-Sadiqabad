@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRealtimeRefreshKey } from '../../hooks/useRealtimeRefreshKey';
 import { AlertCircle, CheckCircle2, Clock3, EyeOff, Mail, MapPin, RefreshCw, ShieldCheck, XCircle } from 'lucide-react';
 import { getSupabaseClient } from '../../lib/supabase';
-import { BUSINESS_APPROVAL_FIELD_GROUPS, buildBusinessFieldDecisions, canDeleteBusinessSubmission, countApprovedCoreFields, shouldActivateDirectOwner, shouldProcessOwnerInvitation } from '../../lib/businessApproval';
+import { BUSINESS_APPROVAL_FIELD_GROUPS, buildBusinessFieldDecisions, canDeleteBusinessSubmission, countApprovedCoreFields, getApprovableBusinessMediaIds, shouldActivateDirectOwner, shouldProcessOwnerInvitation } from '../../lib/businessApproval';
 import type { AreaRow, CategoryRow } from '../../types/database';
 import { Card } from '../ui/Surface';
 import { Button } from '../ui/Button';
@@ -407,10 +407,7 @@ export function BusinessFieldReviewQueue({
 
   const selectAllRequest = () => {
     selectAllFields(activeFields.map((field) => field.field_key));
-    setApprovedMediaIds((current) => [...new Set([
-      ...current,
-      ...activeMedia.filter((asset) => asset.status === 'pending_review').map((asset) => asset.id),
-    ])]);
+    setApprovedMediaIds((current) => [...new Set([...current, ...getApprovableBusinessMediaIds(activeMedia)])]);
   };
 
   const toggleFieldReject = (fieldKey: string) => {
@@ -525,7 +522,8 @@ export function BusinessFieldReviewQueue({
 
     setBusy(true);
     const partialErrors: string[] = [];
-    const deferredMediaMessages: string[] = [];
+    const deferredMediaMessages = new Map<string, string>();
+    const deferredMediaRetryIds = new Set<string>();
     let invitationWaiting = false;
     let ownerActivated = false;
     let mediaReviewFailed = false;
@@ -596,7 +594,8 @@ export function BusinessFieldReviewQueue({
               : mediaResult.waiting_for_business === true
                 ? 'the business must be public before this image can be promoted'
                 : 'the public promotion conditions are not yet met';
-            deferredMediaMessages.push(label + ' was approved but remains private because ' + reason + '.');
+            deferredMediaMessages.set(mediaAction.assetId, label + ' was approved but remains private because ' + reason + '.');
+            if (mediaResult.waiting_for_business === true) deferredMediaRetryIds.add(mediaAction.assetId);
           }
         } catch (error) {
           mediaReviewFailed = true;
@@ -629,6 +628,24 @@ export function BusinessFieldReviewQueue({
             }
             ownerActivated = true;
             setOwnerIdentityVerified(false);
+            for (const assetId of deferredMediaRetryIds) {
+              try {
+                const { data: retryResult, error: retryError } = await client.functions.invoke('review-business-media', {
+                  body: { asset_id: assetId, action: 'approved_published', admin_note: adminNote.trim() || null },
+                });
+                if (retryError) throw retryError;
+                if (!retryResult?.ok) throw new Error(retryResult?.error || 'Image promotion retry failed.');
+                if (retryResult.status === 'approved_published') deferredMediaMessages.delete(assetId);
+                else {
+                  const reviewedAsset = activeMedia.find((asset) => asset.id === assetId);
+                  const label = reviewedAsset?.media_field === 'cover' ? 'Cover image' : reviewedAsset?.media_field === 'logo' ? 'Logo image' : 'Gallery image';
+                  const reason = retryResult.waiting_for_plan === true ? 'the current business plan does not include this image placement' : 'the business publication conditions are still not met';
+                  deferredMediaMessages.set(assetId, label + ' was approved but remains private because ' + reason + '.');
+                }
+              } catch (retryError) {
+                partialErrors.push(retryError instanceof Error ? retryError.message : 'An approved image could not be promoted after Owner activation.');
+              }
+            }
           } catch (error) {
             partialErrors.push(error instanceof Error ? error.message : 'Owner activation and business linking need a retry.');
           }
@@ -673,14 +690,14 @@ export function BusinessFieldReviewQueue({
       } else if (invitationWaiting || (inviteChecked && result.invitation_status === 'waiting_for_business')) {
         showToast(
           'Field decisions saved. Owner invitation is queued until the minimum public business information is complete.' +
-          (deferredMediaMessages.length ? ' ' + deferredMediaMessages.join(' ') : ''),
+          (deferredMediaMessages.size ? ' ' + [...deferredMediaMessages.values()].join(' ') : ''),
           'success'
         );
         setActiveSubmissionId(null);
-      } else if (deferredMediaMessages.length) {
+      } else if (deferredMediaMessages.size) {
         showToast(
           (ownerActivated ? 'Business published and Owner activated. ' : 'Field decisions saved. ') +
-          deferredMediaMessages.join(' '),
+          [...deferredMediaMessages.values()].join(' '),
           'success'
         );
         setActiveSubmissionId(null);
