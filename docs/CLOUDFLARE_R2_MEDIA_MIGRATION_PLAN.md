@@ -305,3 +305,36 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 - [x] Cloudflare Pages production deployment `3178fb64-a678-44d4-b5bd-b5ec4802b0ab` completed build and deploy successfully for the exact final commit; canonical alias is `https://hellosadiqabad.com`.
 - [x] Supabase live state rechecked: migration `20261130073413` present; `create-sdk-job-poster-upload` ACTIVE v2 and `review-sdk-job-poster` ACTIVE v5, both with JWT verification enabled.
 - [ ] Owner end-to-end manual acceptance remains pending. No R2 SDK Job poster has yet been manually uploaded/reviewed in production.
+
+
+## Phase D2 — Owner manual feedback (30 November 2026)
+
+- [x] Owner opened the approved SDK Jobs poster's direct `media.hellosadiqabad.com` URL and confirmed the image loaded.
+- [x] Owner confirmed the same poster then displayed on the public SDK Jobs page.
+- [ ] Full D2 end-to-end acceptance remains pending: the Owner has not yet confirmed every upload/private-preview/approval/rejection/job-publication scenario in the checklist above. Do not mark the whole D2 lifecycle accepted based only on the public image-display check.
+
+## Phase D3 — Public Add Business logo/cover R2 lifecycle (30 November 2026)
+
+- [x] Public Add Business now uses the existing mandatory WebP compression flow and blocks upload unless the processed image is strictly smaller than the original.
+- [x] `create-business-media-upload` preserves its existing session/IP rate limits and upload validation, while issuing five-minute single-use R2 private-upload and scoped cleanup capabilities for the public submission mode. The legacy signed-upload response remains available for already-open legacy clients; the new form uses R2 and does not silently fall back.
+- [x] `submit-suggestion` validates the session-bound R2 object through a one-time private-inspection capability, verifies actual object size and content type against the submitted metadata, and records the existing `business_media_assets` row with `bucket_id=sadiqabad-media-private`. Legacy Supabase pending paths remain accepted.
+- [x] Admin Business Field Approval now obtains a one-time private-read capability for R2 assets, retrieves a no-store private response and displays it using a browser blob URL. Legacy Supabase previews remain available.
+- [x] `review-business-media` preserves existing Admin/staff authorization, business/plan eligibility, gallery publication RPC and moderation states. R2 approval re-reads and validates byte count, MIME and image signature before private-to-public promotion; public copy is rolled back if URL validation or business update fails. Successful publication and rejection both attempt scoped private cleanup.
+- [x] Failed public submissions can clean session-bound R2 uploads using per-object delete capabilities. Admin deletion of an unapproved submission now snapshots its media bucket/path references before the existing protected deletion RPC, then cleans legacy and R2 private objects separately.
+- [x] Owner-change/gallery uploads that are outside this Public Add Business slice retain their existing Supabase Storage path. No shared Owner gallery workflow was switched.
+- [x] No database migration, table/column change, RLS change, Auth change, existing media migration or existing object deletion was made.
+- [x] Supabase Edge Functions deployed ACTIVE: `create-business-media-upload` v5 (verify_jwt=false), `submit-suggestion` v15 (true), `cleanup-business-media-upload` v6 (false), `review-business-media` v10 (false), and `delete-business-submission` v2 (true).
+- [x] Cloudflare Pages deployment `6d77a502-ad2b-42b2-b99c-aa0c40652b60` completed build and deploy successfully for app commit `01692263d8fd125e5b69ef8283451f943ae627df`; canonical alias `https://hellosadiqabad.com`.
+- [ ] GitHub Actions combined-status lookup returned no status entries for the latest app commit; do not claim GitHub CI passed. Cloudflare Pages build/deploy succeeded and the five Supabase Edge Function deployments returned ACTIVE.
+- [ ] Owner manual acceptance is pending. Use only a designated disposable/test Owner and business submission. Do not submit or modify a real business record for testing.
+- [ ] No R2 media object has been manually uploaded through this new Public Add Business flow yet; public preview, approval, rejection and Admin deletion still require Owner acceptance.
+
+### Phase D3 manual acceptance — pending
+
+1. Use only a designated test Owner/test submission. Submit a new business with a logo and cover image; confirm the upload succeeds and the submission stays private/pending.
+2. Admin → Business Field Approval → open the same test submission; confirm both R2 private previews load.
+3. Approve the business fields and images using the existing review process. Once the business becomes eligible for publication, confirm the approved logo/cover use `https://media.hellosadiqabad.com/businesses/...` and appear on the public business profile.
+4. Use a separate disposable test submission and reject its image; confirm it never appears publicly and cleanup does not affect any other media.
+5. Use the Admin delete-request action on a separate unapproved disposable test submission; confirm its pending R2 objects are cleaned up and the protected deletion workflow still behaves as before.
+6. Confirm the public submission form still validates required fields, rate limits, owner registration and its success/error messages.
+7. If no designated test Owner/test business is available, stop before creating any test record and tell the assistant; do not use a real business.
