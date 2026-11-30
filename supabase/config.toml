@@ -56,3 +56,6 @@ verify_jwt = true
 
 [functions.consume-r2-media-capability]
 verify_jwt = false
+
+[functions.create-admin-government-job-poster-upload]
+verify_jwt = true

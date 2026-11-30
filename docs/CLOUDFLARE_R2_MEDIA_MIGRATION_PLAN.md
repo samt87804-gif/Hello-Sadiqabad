@@ -1,6 +1,6 @@
 # Hello Sadiqabad — Cloudflare R2 Media Migration Plan
 
-**Status date:** 30 November 2026  
+**Status date:** 1 December 2026  
 **Repository:** `samt87804-gif/Hello-Sadiqabad`  
 **Branch:** `main` only  
 **Production:** https://hellosadiqabad.com  
@@ -546,3 +546,41 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 7. Report any failure with the Admin screen and step number. Do not share credentials or tokens.
 
 **Next workflow after D6 acceptance:** Government Jobs poster uploads, then Government Schemes poster uploads, then Authority profile images—one complete workflow at a time. Full D2 SDK Jobs lifecycle acceptance remains a separate outstanding item.
+
+
+## Phase D6 — Owner manual acceptance confirmed (1 December 2026)
+
+- [x] Owner explicitly confirmed all D6 Admin Gallery/shared site-media manual tests passed. This includes the designated test business Gallery R2 upload, WebP compression, save/public display, legacy Supabase image compatibility and the other Admin upload screens' existing content/URL loading.
+- [x] D6 Owner manual acceptance is closed. The earlier scope limitation remains: no bulk migration/deletion of the 58 legacy site-media objects and no automatic deletion when a deferred Admin form is later cancelled. This is intentional compatibility behavior, not a verified cleanup claim.
+
+## Phase D7 — Government Jobs poster R2 upload migration (1 December 2026)
+
+**Scope:** Move only new Admin Government Jobs poster uploads from Supabase Storage to the existing public R2 bucket. Keep the existing government_jobs.image_url field, Admin editor, dedicated government_jobs.manage permission, publication validation, public cards/detail pages, official-source checks and all legacy Supabase poster URLs. No scheme posters or Authority profile images are included.
+
+### Read-only audit
+- [x] Confirmed the live project remains ACTIVE_HEALTHY and migration 20261120152313_government_jobs_optional_poster_image is applied.
+- [x] Confirmed the existing Storage INSERT/UPDATE/DELETE policies require bucket Hello Sadiqabad, government-jobs/{auth.uid()}/... and Super Admin or government_jobs.manage. These policies are not changed in this phase.
+- [x] Confirmed Admin Government Jobs currently compresses JPG/PNG/WebP/AVIF originals up to 5 MB into WebP (max dimension 1800, quality 0.82, max output 4 MB), then uploads directly to Supabase Storage. The public page uses the existing image_url value and does not require a schema change.
+- [x] Confirmed R2 public upload endpoint validates capability, MIME signature and exact bytes and sets immutable one-year cache metadata. The same-origin Pages Functions and media.hellosadiqabad.com host are already deployed.
+
+### Implementation checklist
+- [ ] Add a dedicated create-admin-government-job-poster-upload Edge Function. It must verify the Supabase JWT/user, check active Admin status and canonical my_permissions() for Super Admin or government_jobs.manage, rate-limit by IP/user and issue exact five-minute single-use public upload/cleanup capabilities.
+- [ ] Keep the existing 5 MB original and 4 MB compressed WebP limits and strictly-smaller-than-original rule.
+- [ ] Switch only Government Jobs new poster uploads to /api/media/upload; validate the exact returned key and canonical R2 URL before linking it to image_url.
+- [ ] Preserve the existing public URL field, Admin draft/save/publish workflow, public display and legacy Supabase URLs.
+- [ ] Add unit/static regression coverage and a public R2 media API test for Government Jobs object key/cache metadata.
+- [ ] No schema migration, Storage policy/RLS change, existing poster copy/deletion, job-row mutation or change to Government Schemes/Authority uploads.
+- [ ] Run TypeScript, automated tests, production build, Edge Function checks and GitHub CI.
+- [ ] Deploy the new Edge Function and verify ACTIVE + verify_jwt=true; verify the exact Pages deployment for the same app commit.
+- [ ] Owner manual acceptance remains pending until the Owner confirms the production checklist.
+
+### D7 owner manual acceptance checklist (after release)
+1. Super Admin login → Admin → Government Jobs → Add Government Job (use a designated test draft; do not edit a real published job for testing).
+2. Select a JPG/PNG poster under 5 MB. Confirm it uploads, shows a preview, and its URL begins https://media.hellosadiqabad.com/government-jobs/.
+3. Confirm the image is WebP, the compressed output is smaller than the original, and a direct open of the URL displays the poster.
+4. Save the record as Draft, refresh Admin, reopen the same draft and confirm the poster remains linked and previewed.
+5. Confirm existing published Government Jobs cards/details and any legacy Supabase poster URLs still display. Do not replace or delete any existing production poster for this test.
+6. Confirm a staff account without government_jobs.manage cannot access the upload permission (do not change anyone's role/permissions to run this test).
+7. Report the result. Do not share credentials, JWTs or capability tokens.
+
+**Next after D7 acceptance:** Government Schemes posters, then Authority profile images. Full SDK Jobs D2 lifecycle acceptance remains a separate outstanding item.

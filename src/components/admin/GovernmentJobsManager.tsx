@@ -9,6 +9,7 @@ import { Button } from '../ui/Button';
 import { useToast } from '../ui/Toast';
 import { getSupabaseClient } from '../../lib/supabase';
 import { compressImageFile } from '../../lib/imageCompression';
+import { buildGovernmentJobPosterObjectKey, getGovernmentJobPosterPublicUrl } from '../../lib/governmentJobPosterMedia';
 
 type FormState = {
  id:string; title_en:string; title_ur:string; summary_en:string; summary_ur:string; slug:string; department_name:string; department_scope:string; job_type:string;
@@ -88,14 +89,42 @@ export function GovernmentJobsManager({actorId}:{actorId:string}) {
   const client=getSupabaseClient();if(!client){showToast('Image upload requires the live database.','error');return;}
   setImageUploading(true);
   try{
+   const {data:authData,error:authError}=await client.auth.getUser();
+   if(authError||!authData.user)throw new Error('Image upload ke liye Admin login dobara verify karein.');
    const compressed=await compressImageFile(file,{maxDimension:1800,quality:0.82,maxInputBytes:5*1024*1024,maxOutputBytes:4*1024*1024});
-   const path='government-jobs/'+actorId+'/'+crypto.randomUUID()+'.webp';
-   const {data,error}=await client.storage.from('Hello Sadiqabad').upload(path,compressed.file,{cacheControl:'3600',contentType:'image/webp',upsert:false});
-   if(error)throw error;
-   const {data:publicData}=client.storage.from('Hello Sadiqabad').getPublicUrl(data.path);
-   update('image_url',publicData.publicUrl);
-   showToast('Job image WebP mein compress ho kar upload ho gayi. Save the job to keep it linked.','success');
-  }catch(error){showToast(error instanceof Error?error.message:'Job image could not be uploaded.','error');}
+   if(compressed.file.type!=='image/webp'||compressed.compressedBytes>=compressed.originalBytes)throw new Error('Poster compression original se size kam nahi kar saki. Doosra poster select karein.');
+   const {data:authorization,error:authorizationError}=await client.functions.invoke('create-admin-government-job-poster-upload',{
+    body:{action:'upload',mime_type:compressed.file.type,file_size_bytes:compressed.file.size},
+   });
+   const upload=authorization?.data;
+   if(authorizationError||authorization?.ok!==true||typeof upload?.path!=='string'||typeof upload?.capability!=='string'||typeof upload?.cleanup_capability!=='string'){
+    throw new Error(authorization?.error||authorizationError?.message||'Secure R2 Government Jobs poster permission nahi mil saki.');
+   }
+   try{
+    const response=await fetch('/api/media/upload',{
+     method:'POST',
+     headers:{'Content-Type':compressed.file.type,'X-Media-Capability':upload.capability},
+     body:compressed.file,
+    });
+    const result=await response.json().catch(()=>null);
+    const filename=upload.path.split('/').at(-1)?.replace(/\.webp$/i,'')??'';
+    const expectedKey=buildGovernmentJobPosterObjectKey(authData.user.id,filename);
+    const expectedUrl=getGovernmentJobPosterPublicUrl(expectedKey);
+    if(!response.ok||result?.ok!==true||result?.data?.object_key!==expectedKey||upload.path!==expectedKey||result?.data?.public_url!==expectedUrl){
+     throw new Error(result?.error||'Cloudflare R2 Government Jobs poster upload verify nahi ho saki.');
+    }
+    update('image_url',expectedUrl);
+    showToast('Government Job poster WebP mein compress ho kar Cloudflare R2 par upload ho gaya. Job save karein.','success');
+   }catch(uploadError){
+    let cleanupOk=false;
+    try{
+     const cleanupResponse=await fetch('/api/media/ops',{method:'POST',headers:{'X-Media-Capability':upload.cleanup_capability}});
+     cleanupOk=cleanupResponse.ok;
+    }catch{/* cleanup status is reported below */}
+    if(!cleanupOk)throw new Error('R2 upload verify nahi ho saki aur temporary poster cleanup confirm nahi hua. Admin support se rabta karein.');
+    throw uploadError;
+   }
+  }catch(error){showToast(error instanceof Error?error.message:'Job poster could not be uploaded.','error');}
   finally{setImageUploading(false);}
  };
  const save=async(event:React.FormEvent)=>{

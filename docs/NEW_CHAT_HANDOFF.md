@@ -917,3 +917,15 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 - Cloudflare Pages deployment `baab5ee1-145a-4ff4-b289-8748d75ac9c3` succeeded for the exact same main commit; canonical alias `https://hellosadiqabad.com` is active.
 - Owner must now perform the D6 manual checklist in `docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md` using only the designated test business. D6 manual acceptance is pending.
 - Next workflows after D6 acceptance: Government Jobs posters, Government Schemes posters, then Authority profile images. Continue one workflow at a time. Full SDK Jobs D2 upload/private-preview/approval/rejection/publication acceptance remains pending separately.
+
+
+## Latest R2 media migration handoff — 1 December 2026
+
+- Current main baseline before D7: 704dbb218801031c719e1263b07c28f6dbf5ea21.
+- Owner explicitly confirmed all D6 Admin Gallery/shared site-media manual tests passed. D6 Owner acceptance is confirmed; preserve the documented limitation that deferred-form cancellation does not have generic cleanup and no legacy site-media objects were migrated/deleted.
+- Active workstream is D7 Government Jobs poster uploads. Scope is only the Admin Government Jobs poster uploader; do not include Government Schemes or Authority profile uploads.
+- Read-only live audit confirmed Supabase project efwohfzqitevkuybnyif is ACTIVE_HEALTHY, existing migration 20261120152313_government_jobs_optional_poster_image is applied, and Storage policies retain the exact Admin UID folder plus Super Admin/government_jobs.manage boundary. No schema/RLS change is needed.
+- Current uploader compresses accepted JPG/PNG/WebP/AVIF originals up to 5 MB to WebP, max dimension 1800, quality 0.82, compressed output max 4 MB and strictly smaller than original. It currently uploads directly to Supabase Storage. New D7 path should use the existing Pages /api/media/upload and /api/media/ops capability system with public R2 object key government-jobs/{adminUid}/{uuid}.webp.
+- Keep the existing government_jobs.image_url field, Admin save/publish behavior, public cards/detail pages, publication/source validation, and legacy Supabase poster URLs. Do not delete or bulk-migrate any old object or modify any existing job row.
+- The Supabase skill and current docs were reviewed; verify_jwt=true remains enabled for the dedicated user-JWT capability issuer. Deploy only the new Edge Function after CI and commit are verified.
+- Manual acceptance checklist is in the D7 section of docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md; only a designated test draft may be used.

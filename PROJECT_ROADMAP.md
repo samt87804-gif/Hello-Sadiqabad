@@ -1696,3 +1696,12 @@ No database migration, RLS/grant change or existing production data mutation was
 - [x] GitHub CI run `46498003976` passed for main commit `be13291001329fbe063fd74b0659cc486f927336`: TypeScript, automated tests, production build and Edge Function typecheck all passed.
 - [ ] Owner manual acceptance of D6 Admin Business Gallery upload, public display and legacy image compatibility remains pending.
 - [ ] Next after D6 acceptance: Government Jobs, Government Schemes and Authority profile image workflows, one at a time. Full SDK Jobs D2 lifecycle acceptance remains separate.
+
+
+## Cloudflare R2 media migration — D6 acceptance and D7 Government Jobs (1 December 2026)
+
+- [x] Owner explicitly confirmed all D6 Admin Gallery/shared site-media production manual tests passed; D6 is Owner-accepted. No legacy objects were bulk-copied or deleted.
+- [ ] D7 Government Jobs poster uploads: move new Admin uploads to capability-scoped public R2 while preserving government_jobs.manage, mandatory WebP compression, 5 MB original / 4 MB compressed limits, existing image_url, public display and legacy Supabase URLs.
+- [ ] D7 CI, Edge Function deployment and exact Pages deployment verification.
+- [ ] D7 Owner manual acceptance: designated test draft upload, CDN URL/WebP verification, save/reopen, existing legacy/public poster display and permission-boundary check.
+- Active phase plan: docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md.
