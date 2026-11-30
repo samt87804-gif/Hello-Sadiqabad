@@ -375,7 +375,7 @@ function RealtimeDataSync() {
   useEffect(() => {
     if (!portalScope) return undefined;
     let disposed = false;
-    let stop = () => undefined;
+    let stop: () => void = () => {};
     void startPortalRealtimeDataSync(portalScope).then((cleanup) => {
       if (disposed) cleanup();
       else stop = cleanup;
