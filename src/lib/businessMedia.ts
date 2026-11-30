@@ -38,11 +38,11 @@ export function getBusinessMediaObjectRef(url: string | null | undefined): Busin
     const parsed = new URL(url);
     if (parsed.protocol !== 'https:') return null;
 
-    if (parsed.origin === R2_PUBLIC_MEDIA_BASE_URL) {
-      const path = decodeURIComponent(parsed.pathname.replace(/^\/+/, ''));
+    if (parsed.hostname.toLowerCase() === 'media.hellosadiqabad.com') {
+      if (parsed.port) return null;
+      const path = decodeURIComponent(parsed.pathname.replace(/^\\/+/, ''));
       return BUSINESS_MEDIA_KEY_PATTERN.test(path) ? { provider: 'r2', path } : null;
     }
-
     const marker = `/storage/v1/object/public/${encodeURIComponent(BUSINESS_MEDIA_BUCKET)}/`;
     const decodedMarker = `/storage/v1/object/public/${BUSINESS_MEDIA_BUCKET}/`;
     const markerIndex = parsed.pathname.indexOf(marker);

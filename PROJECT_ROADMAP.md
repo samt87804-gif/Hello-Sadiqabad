@@ -1631,3 +1631,8 @@ No database migration, RLS/grant change or existing production data mutation was
 - [ ] Phase D5 — Admin Business Editor Logo/Cover upload lifecycle is the next active R2 workflow. Scope is limited to new Logo/Cover uploads from Admin → Businesses → Edit. Admin gallery, Government Jobs/Schemes, Authority profile and other media paths remain unchanged.
 - [ ] D5 must preserve mandatory WebP compression, exact Admin permission checks, public image behavior, cleanup on cancel, deletion only after business save, legacy Supabase URLs and external/Owner-managed media. No schema/RLS/Auth changes or bulk media migration.
 - [ ] D5 initial implementation commit `49dae79110a2bf794fe3fa7102daf64570cffd75` is on `main`, but CI run `46445957715` and matching Pages deployment `e85dfde1-7461-40f1-b079-a552cd96bb58` failed because the rewrite omitted the existing `getApprovedBusinessMediaUrl` export. A narrow compatibility fix is being committed; no production deployment or manual acceptance is claimed.
+
+### D5 follow-up — CI status
+- [x] Restored `getApprovedBusinessMediaUrl`; TypeScript, Edge Function type-check and Cloudflare production build/deployment passed on `e199d67270b16e18e3b0fe98df6a69e405ca7e48`.
+- [ ] One new R2 URL parser regression test failed in CI `46446387442` (197/198 tests passed); exact CDN-host parsing fix is in progress.
+- [ ] New Supabase Edge Function remains undeployed. D5 manual acceptance remains pending.

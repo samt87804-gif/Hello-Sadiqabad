@@ -767,3 +767,9 @@ See `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md` for the new plan/payment a
 
 ### Manual acceptance rule
 After D5 implementation and exact deployment verification, provide numbered production test steps using only the designated test business. Do not mark Owner acceptance until the user reports the tests passed.
+
+### D5 follow-up after first compatibility fix
+- Commit `e199d67270b16e18e3b0fe98df6a69e405ca7e48` restored the Owner Portal helper export. TypeScript, Supabase Edge Function type-check and Cloudflare Pages build/deployment passed. Deployment ID `a8202f75-0837-4cff-949a-57106cc36664` is successful and currently serves the app.
+- GitHub CI run `46446387442` failed only in automated tests: the new valid R2 CDN URL parser test returned null; 197/198 tests passed. The next fix changes the CDN host check to exact hostname plus default HTTPS port, then reruns all tests.
+- The app code has been deployed but the new Supabase Edge Function `create-admin-business-media-upload` is not yet deployed. Therefore do not test Admin Business Editor Logo/Cover uploads until the Edge Function is deployed and verified ACTIVE.
+- Production manual acceptance remains pending; no media has been uploaded or deleted by this implementation.

@@ -424,3 +424,8 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 - Initial GitHub CI run `46445957715` failed during Vite build because the shared helper rewrite omitted the existing `getApprovedBusinessMediaUrl` export consumed by Owner Listing Editor. This was an existing compatibility regression, not an R2/runtime issue.
 - Cloudflare Pages deployment `e85dfde1-7461-40f1-b079-a552cd96bb58` failed at build for the same missing export; no new deployment reached production. The last successful production remains commit `f8e0af5e2711c4f283ff80285af9120af2f56e22`.
 - Restoring the existing export is the narrow fix. Re-run CI/build and verify the exact Pages deployment before any manual test. No Supabase migration, RLS change, existing object deletion or production business-data mutation has been made.
+
+### D5 CI compatibility follow-up — 30 November 2026
+- Commit `e199d67270b16e18e3b0fe98df6a69e405ca7e48` restored the shared Owner Portal `getApprovedBusinessMediaUrl` export. TypeScript check, Edge Function type-check and production build passed; Cloudflare Pages deployment `a8202f75-0837-4cff-949a-57106cc36664` succeeded for this exact commit.
+- GitHub CI run `46446387442` still failed because one new R2 URL-parser unit test returned `null` for a valid `media.hellosadiqabad.com/business-media/...` URL (197/198 tests passed). This is a test-discovered parser compatibility defect and is being fixed by checking the exact CDN hostname and rejecting non-default ports before validating the strict object-key pattern.
+- New Supabase Edge Function has not yet been deployed. Do not run Owner manual acceptance until CI is green, the Edge Function is ACTIVE, and production behavior is verified.
