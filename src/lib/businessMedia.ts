@@ -40,7 +40,7 @@ export function getBusinessMediaObjectRef(url: string | null | undefined): Busin
 
     if (parsed.hostname.toLowerCase() === 'media.hellosadiqabad.com') {
       if (parsed.port) return null;
-      const path = decodeURIComponent(parsed.pathname.replace(/^\\/+/, ''));
+      const path = decodeURIComponent(parsed.pathname.slice(1));
       return BUSINESS_MEDIA_KEY_PATTERN.test(path) ? { provider: 'r2', path } : null;
     }
     const marker = `/storage/v1/object/public/${encodeURIComponent(BUSINESS_MEDIA_BUCKET)}/`;

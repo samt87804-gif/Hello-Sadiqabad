@@ -1636,3 +1636,4 @@ No database migration, RLS/grant change or existing production data mutation was
 - [x] Restored `getApprovedBusinessMediaUrl`; TypeScript, Edge Function type-check and Cloudflare production build/deployment passed on `e199d67270b16e18e3b0fe98df6a69e405ca7e48`.
 - [ ] One new R2 URL parser regression test failed in CI `46446387442` (197/198 tests passed); exact CDN-host parsing fix is in progress.
 - [ ] New Supabase Edge Function remains undeployed. D5 manual acceptance remains pending.
+- [ ] Follow-up commit `4873fe70c9cf57eca6c246ae392bd2bfd9a2af81` is under validation; the CDN parser's leading-slash stripping is corrected with `pathname.slice(1)` in the next commit. Do not claim CI or manual acceptance until checks complete.
