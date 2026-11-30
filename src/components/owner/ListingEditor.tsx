@@ -33,7 +33,8 @@ import type {
 import type { BusinessPublicView } from '../../types/directory';
 import { effectivePlanCode } from '../../lib/searchFilter';
 import { getSupabaseClient } from '../../lib/supabase';
-import { compressBusinessImage, getApprovedBusinessMediaUrl } from '../../lib/businessMedia';
+import { compressBusinessImage } from '../../lib/businessMedia';
+import { OwnerPhotoGalleryManager } from './OwnerPhotoGalleryManager';
 import { isValidHttpsUrl, normalizePkPhone } from '../../lib/phone';
 import { validateOpeningHoursRanges } from '../../lib/hours';
 import { Badge, Card } from '../ui/Surface';
@@ -53,7 +54,7 @@ import {
 
 interface OwnerImageChangeRequest {
   id: string;
-  media_field: 'logo' | 'cover' | 'gallery';
+  media_field: 'logo' | 'cover';
   status: string;
   requested_at: string;
 }
@@ -125,11 +126,9 @@ export function ListingEditor({
   const [saving, setSaving] = useState(false);
   const [imageRequests, setImageRequests] = useState<OwnerImageChangeRequest[]>([]);
   const [loadingImageRequests, setLoadingImageRequests] = useState(false);
-  const [imageChangeBusy, setImageChangeBusy] = useState<'logo' | 'cover' | 'gallery' | ''>('');
+  const [imageChangeBusy, setImageChangeBusy] = useState<'logo' | 'cover' | ''>('');
   const [logoChangeFile, setLogoChangeFile] = useState<File | null>(null);
   const [coverChangeFile, setCoverChangeFile] = useState<File | null>(null);
-  const [galleryChangeFile, setGalleryChangeFile] = useState<File | null>(null);
-  const [galleryRequests, setGalleryRequests] = useState<Array<{id:string;media_field:string;status:string;created_at:string;mime_type:string;bucket_id:string}>>([]);
 
   const [form, setForm] = useState<Partial<BusinessRow>>(() => buildInitialForm(business));
   const [samePhone, setSamePhone] = useState(() => {
@@ -164,15 +163,13 @@ export function ListingEditor({
     if (!client) return;
     setLoadingImageRequests(true);
     try {
-      const [{ data, error }, { data: galleryData, error: galleryError }] = await Promise.all([client.from('business_image_change_requests')
+      const { data, error } = await client.from('business_image_change_requests')
         .select('id,media_field,status,requested_at')
         .eq('business_id', business.id)
         .order('requested_at', { ascending: false })
-        .limit(12), client.from('business_media_assets') .select('id,media_field,status,created_at,mime_type,bucket_id').eq('business_id', business.id).eq('media_field', 'gallery').order('created_at', { ascending: false }).limit(20)]);
+        .limit(12);
       if (error) throw error;
-      if (galleryError) throw galleryError;
       setImageRequests((data ?? []) as OwnerImageChangeRequest[]);
-      setGalleryRequests((galleryData ?? []) as Array<{id:string;media_field:string;status:string;created_at:string;mime_type:string;bucket_id:string}>);
     } catch (error) {
       showToast(error instanceof Error ? error.message : 'Image-change requests could not be loaded.', 'error');
     } finally {
@@ -394,9 +391,9 @@ export function ListingEditor({
     }
   };
 
-  const requestImageChange = async (mediaField: 'logo' | 'cover' | 'gallery', file: File | null) => {
+  const requestImageChange = async (mediaField: 'logo' | 'cover', file: File | null) => {
     if (!file || imageChangeBusy) return;
-    if (mediaField !== 'gallery' && imageRequests.filter((request) => pakistanMonthKey(request.requested_at) === pakistanMonthKey(new Date())).length >= 2) {
+    if (imageRequests.filter((request) => pakistanMonthKey(request.requested_at) === pakistanMonthKey(new Date())).length >= 2) {
       showToast('Monthly image-change limit reached (2 per business).', 'error');
       return;
     }
@@ -422,6 +419,9 @@ export function ListingEditor({
     try {
       const compressedImage = await compressBusinessImage(file, mediaField);
       const uploadFile = compressedImage.file;
+      if (compressedImage.compressedBytes >= compressedImage.originalBytes || uploadFile.size > 5 * 1024 * 1024) {
+        throw new Error('Image must compress to a WebP file smaller than the original and no larger than 5 MB.');
+      }
       const { data: authorization, error: authorizationError } = await client.functions.invoke('create-business-media-upload', {
         body: {
           mode: 'owner_change',
@@ -465,9 +465,8 @@ export function ListingEditor({
       if (requestError || !requestId) throw requestError ?? new Error('The image-change request could not be recorded.');
       requestCreated = true;
       if (mediaField === 'logo') setLogoChangeFile(null);
-      else if (mediaField === 'cover') setCoverChangeFile(null);
-      else setGalleryChangeFile(null);
-      showToast(mediaField === 'gallery' ? 'Gallery photo sent to Admin for approval. It will appear publicly after approval.' : 'Image change request sent to Admin. Your current image stays public until approval.', 'success');
+      else setCoverChangeFile(null);
+      showToast('Image change request sent to Admin. Your current image stays public until approval.', 'success');
       await reloadImageRequests().catch(() => undefined);
     } catch (error) {
       if (storagePath && !requestCreated) {
@@ -478,19 +477,6 @@ export function ListingEditor({
       showToast(error instanceof Error ? error.message : 'The image-change request could not be sent.', 'error');
     } finally {
       setImageChangeBusy('');
-    }
-  };
-
-  const requestGalleryRemoval = async (assetId: string) => {
-    const client = getSupabaseClient();
-    if (!client) return;
-    try {
-      const { error } = await client.rpc('request_business_gallery_removal', { p_asset_id: assetId });
-      if (error) throw error;
-      showToast('Photo removal request sent to Admin. The photo stays public until approval.', 'success');
-      await reloadImageRequests();
-    } catch (error) {
-      showToast(error instanceof Error ? error.message : 'Photo removal request could not be sent.', 'error');
     }
   };
 
@@ -1174,43 +1160,7 @@ export function ListingEditor({
                 ))}
               </div>
             )}
-            <div className="rounded-xl border border-outline-variant/40 p-3 space-y-3">
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div><p className="text-xs font-bold text-on-surface">Manage photo gallery</p><p className="text-[11px] text-on-surface-variant">New photos stay private until Admin approval.</p></div>
-                <Badge variant="neutral">{(business.gallery_urls ?? []).length} / {maxGallery} photos</Badge>
-              </div>
-              {maxGallery > 0 ? <>
-                <Input label="Add gallery photo (JPG, PNG or WebP · max 5 MB)" type="file" accept="image/jpeg,image/png,image/webp" disabled={imageChangeBusy !== '' || (business.gallery_urls ?? []).length + galleryRequests.filter((item) => ['pending_review','approved_pending_promotion'].includes(item.status)).length >= maxGallery} onChange={(event) => { setGalleryChangeFile(event.target.files?.[0] ?? null); event.currentTarget.value = ''; }} />
-                {galleryChangeFile && <p className="text-[11px] text-on-surface-variant truncate">{galleryChangeFile.name}</p>}
-                <Button size="sm" fullWidth disabled={!galleryChangeFile || imageChangeBusy !== '' || (business.gallery_urls ?? []).length + galleryRequests.filter((item) => ['pending_review','approved_pending_promotion'].includes(item.status)).length >= maxGallery} loading={imageChangeBusy === 'gallery'} onClick={() => void requestImageChange('gallery', galleryChangeFile)}>Send gallery photo for Admin review</Button>
-              </> : <p className="text-xs text-on-surface-variant">Photo gallery is not included in your current plan. <Link to="/owner/plan" className="font-bold text-primary underline">View plans</Link></p>}
-              {galleryRequests.length > 0 && <div className="space-y-2"><p className="text-xs font-semibold">Gallery photo history & removal</p>{galleryRequests.slice(0,10).map((item) => {
-                const extension = item.mime_type === 'image/jpeg' ? 'jpg' : item.mime_type === 'image/png' ? 'png' : 'webp';
-                const publicPath = `businesses/${business.id}/gallery/${item.id}.${extension}`;
-                const legacyPublicUrl = item.bucket_id === 'sadiqabad-media-private' ? null : getSupabaseClient()?.storage.from('Hello Sadiqabad').getPublicUrl(publicPath).data.publicUrl;
-                const publicUrl = getApprovedBusinessMediaUrl(item.bucket_id, publicPath, legacyPublicUrl);
-                return <div key={item.id} className="flex items-center gap-2 text-xs rounded-lg bg-surface-container-low p-2">
-                  {item.status === 'approved_published' && publicUrl && <ImageWithFallback src={publicUrl} alt="Approved gallery photo" className="w-12 h-12 rounded object-cover" />}
-                  <span className="flex-1">{new Date(item.created_at).toLocaleDateString()}</span>
-                  <Badge variant={item.status === 'approved_published' ? 'success' : item.status === 'rejected' ? 'danger' : 'warning'}>{item.status.replaceAll('_',' ')}</Badge>
-                  {item.status === 'approved_published' && <Button size="sm" variant="outline" onClick={() => void requestGalleryRemoval(item.id)}>Request removal</Button>}
-                  {item.status === 'removal_requested' && <span className="text-[10px] text-warning">Waiting for Admin</span>}
-                </div>;
-              })}</div>}
-            </div>
-            {(business.gallery_urls ?? []).length > 0 && (
-              <div className="space-y-2">
-                <p className="text-xs font-bold">Current photo gallery</p>
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                  {(business.gallery_urls ?? []).map((url, index) => (
-                    <ImageWithFallback key={url + index} src={url} alt={business.name_en + ' gallery ' + (index + 1)} className="w-full aspect-square rounded-lg object-cover" />
-                  ))}
-                </div>
-              </div>
-            )}
-            {!business.logo_url && !business.cover_url && !(business.gallery_urls ?? []).length && (
-              <p className="text-xs text-on-surface-variant rounded-lg bg-surface-container-low p-3">No business images have been added yet. Add gallery photos above or request a logo/cover change.</p>
-            )}
+            <OwnerPhotoGalleryManager business={business} plans={plans} />
             <UrlListEditor
               title="Promotional Video URLs (YouTube / Vimeo)"
               urls={form.video_urls ?? []}

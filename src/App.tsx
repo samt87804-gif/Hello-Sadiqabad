@@ -67,6 +67,9 @@ const OwnerDashboard = lazy(() =>
 const OwnerListing = lazy(() =>
   import('./pages/owner/OwnerPortalPages').then((m) => ({ default: m.OwnerListing }))
 );
+const OwnerPhotoGallery = lazy(() =>
+  import('./pages/owner/OwnerPortalPages').then((m) => ({ default: m.OwnerPhotoGallery }))
+);
 const OwnerProducts = lazy(() =>
   import('./pages/owner/OwnerPortalPages').then((m) => ({ default: m.OwnerProducts }))
 );
@@ -500,6 +503,10 @@ export default function App() {
                           </RequireRole>
                         </RequireAuth>
                       }
+                    />
+                    <Route
+                      path="/owner/gallery"
+                      element={<RequireAuth><RequireRole roles={['owner']}><OwnerPhotoGallery /></RequireRole></RequireAuth>}
                     />
                     <Route
                       path="/owner/listing"

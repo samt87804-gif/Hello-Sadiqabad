@@ -86,6 +86,7 @@ import { AppHeader } from '../../components/layout/AppHeader';
 import { AppFooter } from '../../components/layout/AppFooter';
 import { OwnerNav } from '../../components/owner/OwnerNav';
 import { ListingEditor } from '../../components/owner/ListingEditor';
+import { OwnerPhotoGalleryManager } from '../../components/owner/OwnerPhotoGalleryManager';
 import {
   InquiriesInbox,
   NotificationsList,
@@ -956,9 +957,10 @@ export function OwnerDashboard() {
           </div>
 
           {/* 6-Tile Quick Actions Grid (Stitch 21) */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
             {[
               { to: `/owner/listings/${biz.id}`, icon: Edit3, label: 'Edit Listing', ur: 'ترمیم' },
+              { to: '/owner/gallery', icon: Store, label: 'Photo Gallery', ur: 'تصاویر' },
               { to: '/owner/offers', icon: Tag, label: 'Manage Offers', ur: 'آفرز' },
               { to: '/owner/reviews', icon: Star, label: 'View Reviews', ur: 'ریویوز' },
               { to: '/owner/inquiries', icon: Inbox, label: 'Inquiries', ur: 'پیغامات' },
@@ -1021,6 +1023,8 @@ export function OwnerListing() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const data = useOwnerPortalData(30, id, OWNER_LISTING_DATA);
+  const realtimeRefreshKey = useRealtimeRefreshKey(['businesses']);
+  useEffect(() => { if (realtimeRefreshKey > 0) void data.reload(); }, [realtimeRefreshKey, data.reload]);
   const biz = data.activeBusiness;
 
   const handleSelect = (nextId: string) => {
@@ -1057,6 +1061,28 @@ export function OwnerListing() {
           No business listing selected or assigned yet.
         </Card>
       )}
+    </OwnerShell>
+  );
+}
+
+
+export function OwnerPhotoGallery() {
+  const data = useOwnerPortalData(30, undefined, { plans: true });
+  const realtimeRefreshKey = useRealtimeRefreshKey(['businesses']);
+  useEffect(() => { if (realtimeRefreshKey > 0) void data.reload(); }, [realtimeRefreshKey, data.reload]);
+  const business = data.activeBusiness;
+  return (
+    <OwnerShell unreadCount={data.unreadCount} listings={data.listings} selectedId={data.selectedId}
+      onSelect={data.setSelectedId} loading={data.loading}>
+      <div className="space-y-4">
+        <div>
+          <h1 className="text-xl font-extrabold text-on-surface">Photo Gallery</h1>
+          <p className="text-sm text-on-surface-variant mt-1">Manage public photos and send new gallery images to Admin for approval</p>
+        </div>
+        {business ? <OwnerPhotoGalleryManager business={business} plans={data.plans} /> : (
+          <Card className="p-6 text-center text-sm text-on-surface-variant">No published business is linked to this Owner account yet.</Card>
+        )}
+      </div>
     </OwnerShell>
   );
 }
