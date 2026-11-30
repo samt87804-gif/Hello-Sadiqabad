@@ -1608,6 +1608,8 @@ No database migration, RLS/grant change or existing production data mutation was
 - [x] Identified the Service Worker CSP gap: its `fetch()` to `media.hellosadiqabad.com` was not permitted by the worker script's `connect-src` policy.
 - [x] Added the exact public R2 media host to CSP `connect-src` without widening other origins.
 - [x] Corrected Owner Gallery History to render R2-backed approved assets from the R2 public domain while preserving Supabase URLs for legacy assets.
-- [ ] Automated checks, CI and exact-commit Pages deployment verification.
-- [ ] Owner manual re-test of public Logo, Cover and Gallery; Phase D4 acceptance remains pending.
+- [x] Regression tests added for R2-vs-legacy Owner Gallery URL selection and the exact Service Worker CSP host allow-list.
+- [x] GitHub CI run `46441230587` passed both `build` and `edge-functions` jobs.
+- [x] Cloudflare Pages deployment `a2f29eaa-f338-4796-a85b-2521e2073a74` succeeded for code commit `4bd786f605493d3049e2c8239f75e8cece3a899c`; documentation checkpoint `e38e20a46570bfa56d14a3af4e582300695a8eda` also deployed successfully to the canonical alias.
+- [ ] Production browser behavior and Owner manual re-test of public Logo, Cover and Gallery; Phase D4 acceptance remains pending.
 - Note: the designated test business's existing cover asset is still `approved_pending_promotion`; its private object remains present and it has no Owner cover-change request row. Admin must retry the existing approval workflow after confirming eligibility; no direct data/object mutation is authorized.

@@ -375,5 +375,7 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 - Fix: allow only the exact public media hostname in CSP `connect-src`; do not broaden it to all HTTPS hosts. Add regression coverage for this CSP requirement.
 - Fix: Owner Portal Gallery History previously generated a Supabase public URL for every approved gallery asset. It now selects `bucket_id` and uses the R2 public URL only for `sadiqabad-media-private`, retaining the existing Supabase URL for legacy assets.
 - Production record inspection found the business cover asset remains `approved_pending_promotion` and has no Owner image-change request row. Its private R2 object still exists; it is not yet a public cover. After the display fix is released, Admin should retry approval for this pending cover through the existing review workflow if the business is eligible. Do not change its status or object directly.
-- [ ] Automated checks, CI and production deployment for this follow-up.
-- [ ] Owner re-test of public Logo, Cover and Gallery display; Phase D4 manual acceptance remains pending.
+- [x] Regression tests cover R2-vs-legacy Owner Gallery URL selection and the exact Service Worker CSP host allow-list.
+- [x] GitHub CI run `46441230587` passed both `build` and `edge-functions` jobs (TypeScript, automated tests and production build).
+- [x] Cloudflare Pages deployment `a2f29eaa-f338-4796-a85b-2521e2073a74` succeeded for exact source commit `4bd786f605493d3049e2c8239f75e8cece3a899c`; the subsequent documentation-only commit deployment also succeeded for `e38e20a46570bfa56d14a3af4e582300695a8eda`, with canonical alias `https://hellosadiqabad.com`.
+- [ ] Production browser behavior and Owner re-test of public Logo, Cover and Gallery display remain pending; Phase D4 manual acceptance is not complete.
