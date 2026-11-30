@@ -1670,6 +1670,7 @@ No database migration, RLS/grant change or existing production data mutation was
 - [x] Phase D4 Owner Logo/Cover/Gallery lifecycle and public display acceptance.
 - [x] Phase D5 Admin Business Editor Logo/Cover implementation, CI and deployment.
 - [ ] Phase D2 SDK Jobs poster full end-to-end manual acceptance.
+- [x] SDK Jobs public poster display hardened: listing and detail pages use an accessible fallback for missing/failed images; production browser checks for the current published poster returned HTTP 200 and 1024 × 1024 WebP. CI/deployment and Owner device recheck for the new fallback commit remain pending.
 - [ ] Phase D5 Admin Business Editor Logo/Cover manual acceptance.
 - [ ] After D5 acceptance, remaining new upload workflows: Admin Gallery/site-media, Government Jobs posters, Government Schemes posters and Authority profile images. Continue one workflow at a time.
 
