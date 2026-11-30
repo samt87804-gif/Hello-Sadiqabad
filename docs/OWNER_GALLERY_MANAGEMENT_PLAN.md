@@ -4,9 +4,9 @@
 
 ## Practical outcome
 
-- Owners can upload gallery photos from Owner Portal → My Businesses → Edit Listing → Preview → Manage photo gallery.
+- Owners can manage gallery photos from Owner Portal → Photo Gallery (dedicated page) or Edit Listing → Preview; both locations use the same shared manager.
 - Every upload is compressed/re-encoded to WebP before upload. If compression cannot produce a smaller file, upload is blocked.
-- Photos upload only to the private pending-media bucket using a server-issued signed upload URL.
+- New photos upload only to the private R2 bucket `sadiqabad-media-private` through `POST /api/media/upload` with short-lived, single-use upload/cleanup capabilities. Pending media remains private until Admin approval.
 - The database verifies authenticated business ownership, published business status, actual Storage MIME/size metadata and the active plan's gallery limit.
 - Admin reviews photos through the existing Admin → Business Field Approval media area / other business-media review cards. No separate queue is created.
 - Approved photos are copied to the existing public business-media bucket and added to `businesses.gallery_urls`. Rejected uploads are not published.
@@ -57,3 +57,14 @@
 10. Verify logo/cover change requests still retain their existing 2-per-Pakistan-month combined allowance and current public image remains visible until Admin approval.
 
 **Acceptance status:** code, migrations, Edge Functions, CI, production Pages deployment and Owner manual gallery acceptance are verified. A separate public-gallery viewer usability fix is now in progress: make the close action unmistakable on mobile and desktop.
+
+## Dedicated Owner Photo Gallery page — 30 November 2026
+
+- [x] Added `/owner/gallery` as a dedicated Owner Portal destination with a navigation link and Dashboard shortcut.
+- [x] Reused `OwnerPhotoGalleryManager` in both the standalone page and Edit Listing → Preview; no duplicate upload, moderation or removal workflow was created.
+- [x] Page displays current public gallery photos and upload/approval history, including pending, approved, rejected and removal-requested states.
+- [x] New upload requests continue through private R2, mandatory WebP compression (processed output must be smaller), 5 MB maximum, server-issued single-use capabilities, existing Owner/business authorization and the existing Admin Business Field Approval review lifecycle.
+- [x] Owner removal requests continue to leave the current public image visible until Admin approves removal.
+- [x] Existing legacy Supabase gallery URLs remain displayable. Free gallery limit remains 0; Basic 5; Premium 15.
+- [x] CI run `46477340295` passed build and Edge Function jobs; public-form smoke run `46477340296` passed. Pages deployment `42a780e8-e5c0-4754-aca5-4a409b420166` is active for `d368ee00218369f999d72eb34ab8d70e6ed40341`.
+- [ ] Owner manual acceptance of the standalone page and its upload/approval/status/removal experience remains pending.

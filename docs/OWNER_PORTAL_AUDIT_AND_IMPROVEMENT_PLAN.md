@@ -69,6 +69,8 @@
 - [x] Replace the hard-coded offer expiry default with a date 30 calendar days after today's Pakistan-local date; existing start/end-date validation remains enforced.
 - [x] Phase 4B Owner gallery management designed and implemented with mandatory smaller WebP compression, plan limits, private upload, Admin approval, Owner removal requests and serialized publication; see `docs/OWNER_GALLERY_MANAGEMENT_PLAN.md`.
 - [x] Owner confirmed all gallery upload/approval/rejection/removal manual tests passed on 27 November 2026.
+- [x] Added a dedicated Owner Portal → Photo Gallery page at `/owner/gallery`, reusing the same R2 gallery manager in both the standalone page and Edit Listing → Preview. CI and Pages deployment passed on 30 November 2026.
+- [ ] Owner manual acceptance of the new standalone Photo Gallery page remains pending; use the numbered checklist in `docs/OWNER_GALLERY_MANAGEMENT_PLAN.md`.
 
 ## Phase 5 — Optional Owner profile improvements
 

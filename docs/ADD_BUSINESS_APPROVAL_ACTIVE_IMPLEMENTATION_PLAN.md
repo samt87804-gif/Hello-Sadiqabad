@@ -237,3 +237,12 @@ Owner-approved enhancement to the existing public Add Business form; it does not
 - Live migration `20261127124555` and `send-business-owner-invitation` Edge Function version 2 are deployed.
 - Provisioning now inserts a profile only if missing; existing profile name/phone are not overwritten during retry. Staff/Admin and inactive Owner protections remain.
 - No real invitation was sent as part of automated verification. [ ] Owner must verify a real approved request and invitation.
+
+## Public Add Business image-promotion follow-up — 30 November 2026
+
+- [x] Production inspection identified a plan-entitlement mismatch: Free plan had `features.cover=false`, so Admin could approve a submitted Cover while the media-review function correctly deferred public promotion as `approved_pending_promotion`. Business publication and Owner activation could still complete, leaving the Cover private.
+- [x] Owner explicitly requires Cover Image on Free, Basic and Premium. Applied live additive migration `20261130190000_free_plan_cover_image_entitlement` and verified Free `features.cover=true`; Free Gallery remains disabled and Basic/Premium gallery caps are unchanged.
+- [x] Admin Select All includes pending and previously approved-but-deferred media. If promotion was waiting for business publication, the review UI retries that already-approved media after successful Owner activation. No duplicate upload is needed.
+- [x] Existing published R2 Logo object checked directly: HTTP 200, `image/webp`. A separate published R2-backed profile was also visible in production Browser Rendering. The designated test profile route did not complete a reliable Browser Rendering check; do not claim full-page production acceptance based on that attempt.
+- [x] GitHub CI run `46477340295` passed build and Edge Function checks; public-form smoke run `46477340296` passed. Cloudflare Pages deployment `42a780e8-e5c0-4754-aca5-4a409b420166` is active for `d368ee00218369f999d72eb34ab8d70e6ed40341`.
+- [ ] Owner manual acceptance remains pending: confirm a Free-plan Add Business submission with Logo and Cover is privately previewed, approved/published, Owner activated and both images visibly render publicly. Confirm no approved image remains stuck in `approved_pending_promotion` when its business/plan conditions are satisfied.

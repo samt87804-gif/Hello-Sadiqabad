@@ -1653,3 +1653,22 @@ No database migration, RLS/grant change or existing production data mutation was
 - [x] Supabase Edge Function `create-admin-business-media-upload` is ACTIVE version 1 with `verify_jwt=true`.
 - [ ] D5 production manual acceptance is pending Owner confirmation. Use only the designated test business; verify upload/compression, cancel cleanup, save/public display, replacement/deletion and legacy-image compatibility.
 - [ ] Next R2 workflow must not begin until D5 manual acceptance is confirmed, in keeping with the one-workflow-at-a-time rule.
+
+## Public Add Business images and dedicated Owner Photo Gallery — 30 November 2026
+
+- [x] Enabled Cover Image for Free plan as explicitly requested; Basic and Premium remain enabled. Free Gallery remains unavailable; existing gallery limits are unchanged. Live migration `20261130190000_free_plan_cover_image_entitlement` is applied and verified.
+- [x] Fixed the Admin media-review retry path: Select All includes `approved_pending_promotion` media, and media deferred only for business publication is retried after Owner activation succeeds.
+- [x] Added dedicated Owner Portal → Photo Gallery (`/owner/gallery`) with navigation and Dashboard shortcut. The same manager remains available in Edit Listing → Preview; upload, Admin approval, rejection and removal continue through the existing private R2 lifecycle.
+- [x] Gallery page retains mandatory WebP compression/smaller-than-original checks, 5 MB limit, single-use R2 capabilities, Owner/business authorization, plan caps and legacy gallery URL compatibility.
+- [x] GitHub CI run `46477340295` passed `build` and `edge-functions`; public-form smoke run `46477340296` passed.
+- [x] Cloudflare Pages deployment `42a780e8-e5c0-4754-aca5-4a409b420166` is active for commit `d368ee00218369f999d72eb34ab8d70e6ed40341`.
+- [x] Direct R2 Logo URL returned HTTP 200 with `image/webp`; a separate published R2-backed profile showed its R2 Logo in production Browser Rendering.
+- [ ] Owner manual acceptance: verify Free-plan Add Business Logo/Cover publication and visible rendering, then test the dedicated Photo Gallery page using the designated test Owner/business. Do not mark accepted before Owner confirmation.
+
+### R2 migration progress — current
+- [x] Phase C infrastructure/capability foundation and Phase D3 Public Add Business acceptance.
+- [x] Phase D4 Owner Logo/Cover/Gallery lifecycle and public display acceptance.
+- [x] Phase D5 Admin Business Editor Logo/Cover implementation, CI and deployment.
+- [ ] Phase D2 SDK Jobs poster full end-to-end manual acceptance.
+- [ ] Phase D5 Admin Business Editor Logo/Cover manual acceptance.
+- [ ] After D5 acceptance, remaining new upload workflows: Admin Gallery/site-media, Government Jobs posters, Government Schemes posters and Authority profile images. Continue one workflow at a time.

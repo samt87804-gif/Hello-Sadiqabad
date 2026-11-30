@@ -248,7 +248,7 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 - [x] Private read endpoint requires a one-time capability in a request header and returns private, no-store. Tokens are not placed in URLs.
 - [x] Operations endpoint supports private-to-public copy (without deleting the source), private/public delete and private object inspection; all require a matching capability.
 - [ ] Edge Functions do not issue capabilities yet; new endpoints are not integrated into current application flows. Existing Supabase Storage remains the live source of truth.
-- [ ] Owner manual verification of the deployed no-token private-read denial and health endpoint remains pending.
+- [x] Owner manually confirmed the deployed health endpoint is ready and private media without a capability is denied (401).
 
 
 ## Security hardening — capability consumer Edge Function (30 November 2026)
@@ -268,7 +268,7 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 - [x] Supabase Performance Advisor no longer reports an unindexed foreign key for r2_media_capabilities.
 - [x] GitHub CI run 46328554979 passed; Cloudflare Pages production deployment ae0caab0-7c44-4041-8885-e6eabfd34e31 succeeded for commit c935751bcdaf1135c4903278d45584cbe90fbd58.
 - [ ] No real capability has been issued/consumed through the deployed API yet; do not switch any live upload or preview workflow until token issuance and end-to-end tests are complete.
-- [ ] Owner manual verification of health and no-token private-read denial remains pending.
+- [x] Owner manually confirmed health and no-token private-read denial; Phase C manual acceptance is complete.
 
 ## Phase C owner manual acceptance — 30 November 2026
 
@@ -326,10 +326,10 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 - [x] Supabase Edge Functions deployed ACTIVE: `create-business-media-upload` v5 (verify_jwt=false), `submit-suggestion` v15 (true), `cleanup-business-media-upload` v6 (false), `review-business-media` v10 (false), and `delete-business-submission` v2 (true).
 - [x] Cloudflare Pages deployment `6d77a502-ad2b-42b2-b99c-aa0c40652b60` completed build and deploy successfully for app commit `01692263d8fd125e5b69ef8283451f943ae627df`; canonical alias `https://hellosadiqabad.com`.
 - [ ] GitHub Actions combined-status lookup returned no status entries for the latest app commit; do not claim GitHub CI passed. Cloudflare Pages build/deploy succeeded and the five Supabase Edge Function deployments returned ACTIVE.
-- [ ] Owner manual acceptance is pending. Use only a designated disposable/test Owner and business submission. Do not submit or modify a real business record for testing.
-- [ ] No R2 media object has been manually uploaded through this new Public Add Business flow yet; public preview, approval, rejection and Admin deletion still require Owner acceptance.
+- [x] Owner explicitly confirmed all nine designated-test Public Add Business checks passed, including private preview, approval/publication, rejection privacy and unapproved-request deletion cleanup.
+- [x] Owner completed the full R2 Public Add Business media lifecycle on the designated test submission; no customer business was used for the acceptance test.
 
-### Phase D3 manual acceptance — pending
+### Phase D3 manual acceptance — Owner-confirmed complete
 
 1. Use only a designated test Owner/test submission. Submit a new business with a logo and cover image; confirm the upload succeeds and the submission stays private/pending.
 2. Admin → Business Field Approval → open the same test submission; confirm both R2 private previews load.
@@ -378,7 +378,7 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 - [x] Regression tests cover R2-vs-legacy Owner Gallery URL selection and the exact Service Worker CSP host allow-list.
 - [x] GitHub CI run `46441230587` passed both `build` and `edge-functions` jobs (TypeScript, automated tests and production build).
 - [x] Cloudflare Pages deployment `a2f29eaa-f338-4796-a85b-2521e2073a74` succeeded for exact source commit `4bd786f605493d3049e2c8239f75e8cece3a899c`; the subsequent documentation-only commit deployment also succeeded for `e38e20a46570bfa56d14a3af4e582300695a8eda`, with canonical alias `https://hellosadiqabad.com`.
-- [ ] Production browser behavior and Owner re-test of public Logo, Cover and Gallery display remain pending; Phase D4 manual acceptance is not complete.
+- [x] Owner retested the public Logo, Cover and Gallery display after the exact CSP/Gallery-history fix; targeted display acceptance passed.
 
 
 ### Phase D4 public image display fix — Owner retest confirmed (30 November 2026)
@@ -387,7 +387,7 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 - [x] Owner confirmed Owner Portal → Edit Listing → Preview → Manage photo gallery → Gallery History thumbnail renders correctly for the R2 asset.
 - [x] Owner retried the existing pending Cover approval through Admin Business Field Approval and confirmed the public Cover renders; no duplicate upload was needed.
 - [x] Owner explicitly confirmed all six steps in the public-image-fix retest checklist passed. This closes the display-defect follow-up acceptance.
-- [ ] Full Phase D4 lifecycle acceptance remains open for the other scenarios in the original checklist: rejection privacy, approved-gallery removal approval, monthly/plan limits, and continued display of pre-existing legacy Supabase images. Do not start the next R2 upload lifecycle until these remaining scenarios are confirmed.
+- [x] Owner subsequently confirmed rejection privacy, approved Gallery removal, combined monthly Logo/Cover allowance, Gallery plan-cap enforcement and legacy Supabase image visibility. Full D4 lifecycle is Owner-accepted; D5 was then authorized and completed.
 - Next workflow inventory (read-only): Admin Business Editor logo/cover uploads still use `src/lib/businessMedia.ts` → Supabase Storage; Government Jobs and Government Schemes poster uploads and authority-profile image upload also remain on Supabase Storage. The first candidate after D4 acceptance is Admin Business Editor media because it is the remaining business-logo/cover management path; inspect its direct-save/delete semantics before implementation. No changes to these workflows are authorized by this inventory.
 
 
@@ -414,7 +414,7 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 - [x] Preserve legacy Supabase Storage object recognition/deletion and all external/Owner-managed URLs.
 - [x] Clean up newly uploaded R2 objects when the Admin cancels; delete old objects only after the business record save succeeds.
 - [x] Add regression tests for R2 public upload/delete, legacy URL compatibility and protected Owner/external URL namespaces.
-- [ ] Run TypeScript, automated tests, production build, Edge Function checks and GitHub CI.
+- [x] Run TypeScript, automated tests, production build, Edge Function checks and GitHub CI; run `46448721366` passed both `build` and `edge-functions`.
 - [x] Deploy the new Supabase Edge Function and verify its ACTIVE version; verify the exact Cloudflare Pages deployment for the same GitHub commit.
 - [ ] Owner manual acceptance: test only a designated test business; verify upload, compression, preview, save/public display, cancel cleanup, replacement/deletion and legacy image compatibility.
 - [ ] Do not mark D5 manually accepted until the Owner confirms the production tests pass.
@@ -464,3 +464,34 @@ Use only the designated test business, never a customer business:
 7. Confirm the Admin Gallery tab/workflow remains unchanged; it is deliberately outside D5.
 
 Do not mark D5 Owner-accepted until the Owner confirms these production checks passed.
+
+## Public Add Business image promotion fix and Owner Photo Gallery page — 30 November 2026
+
+### Confirmed Free-plan cover entitlement
+- [x] Production plan inspection confirmed Free had `features.cover=false`, while Basic/Premium had cover enabled. This caused approved Free-plan Cover media to remain private in `approved_pending_promotion` even though the business/Owner activation could complete.
+- [x] Owner requirement: Cover Image is included in Free, Basic and Premium. Free Gallery remains excluded; existing gallery limits remain Free 0, Basic 5, Premium 15.
+- [x] Applied additive live migration `20261130190000_free_plan_cover_image_entitlement`; verified `plans.free.features.cover=true` and `features.gallery` remains false. Repository migration file records the same update. No existing business, Owner, Auth or media object was modified.
+
+### Public Add Business media-review reliability
+- [x] Admin Select All now includes both `pending_review` and previously approved `approved_pending_promotion` assets, so deferred media can be retried without re-uploading.
+- [x] If media promotion was deferred because the business was not yet public, the Admin review flow retries that already-approved media immediately after successful direct Owner activation/publication.
+- [x] Admin/Owner messages now describe Cover as included in all three plans.
+- [x] Existing published R2 Logo URL from the designated test business returned HTTP 200 with `Content-Type: image/webp`. Browser Rendering also showed a separate published R2-backed business profile and its R2 Logo image in the rendered page.
+- [ ] The designated Add Business test profile's full normal-browser rendering still requires Owner confirmation; the Browser Rendering check for that specific test slug returned a generic app error page, so no successful full-page result is claimed from that attempt.
+
+### Dedicated Owner Photo Gallery page
+- [x] Added Owner Portal → Photo Gallery at `/owner/gallery`, with navigation and Dashboard shortcut.
+- [x] The standalone page reuses the same gallery manager as Edit Listing; it does not create a parallel upload or Admin approval queue.
+- [x] Shows public gallery photos, private/pending/rejected history, and Admin decision status; supports private R2 upload requests and Admin-approved removal requests.
+- [x] Keeps mandatory smaller-than-original WebP compression, 5 MB upload ceiling, short-lived single-use R2 capabilities, Owner/business authorization, existing gallery plan caps and legacy public image rendering.
+- [x] GitHub CI run `46477340295` passed both `build` and `edge-functions`; public-form smoke run `46477340296` passed.
+- [x] Cloudflare Pages deployment `42a780e8-e5c0-4754-aca5-4a409b420166` is active for code commit `d368ee00218369f999d72eb34ab8d70e6ed40341`; canonical production project/domain retained.
+- [ ] Owner manual acceptance of the Free-plan Cover flow and dedicated Photo Gallery page remains pending. Do not mark this follow-up accepted until the Owner confirms the numbered production tests.
+
+### R2 migration status after D5
+- Phase C infrastructure and capability API: complete and Owner-accepted.
+- Phase D2 SDK Jobs poster: implemented/deployed; direct poster URL and public-card display confirmed, but full upload/private-preview/approval/rejection/job-publication manual acceptance remains pending.
+- Phase D3 Public Add Business: fully Owner-accepted.
+- Phase D4 Owner Logo/Cover/Gallery: fully Owner-accepted, including display, rejection, removal, limits and legacy images.
+- Phase D5 Admin Business Editor Logo/Cover: implemented, CI-passed and deployed; Owner manual acceptance remains pending.
+- After D5 acceptance, remaining distinct Supabase upload workflows to assess/migrate one at a time are Admin Gallery/site-media uploads, Government Jobs posters, Government Schemes posters and Authority profile images. Do not start the next workflow until D5 manual acceptance is confirmed.

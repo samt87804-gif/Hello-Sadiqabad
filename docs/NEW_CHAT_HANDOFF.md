@@ -811,3 +811,55 @@ Use only the designated test business, not a customer business:
 8. Confirm Admin Gallery remains unchanged.
 
 Wait for the Owner's explicit test confirmation before marking D5 manually accepted or beginning the next R2 workflow.
+
+## Latest handoff — Public Add Business image fix and Owner Photo Gallery (30 November 2026)
+
+### Read-first / operating rules
+- Before further work, re-read `/mnt/data/HELLO_SADIQABAD_MASTER_PROJECT_INSTRUCTIONS.md`, `docs/PROJECT_WORKING_RULES.md`, `PROJECT_ROADMAP.md`, this handoff, the active R2 plan and the relevant Owner Gallery/Add Business plans and source files.
+- Work directly on GitHub `main` only. The user asked to keep checklists ticked as verified and continuously update the new-chat handoff.
+- Manual acceptance remains separate from implementation/CI/deployment. Do not mark the current image/Gallery follow-up accepted until the Owner confirms the numbered production tests.
+
+### Latest code and release evidence
+- Latest main commit: `d368ee00218369f999d72eb34ab8d70e6ed40341`.
+- GitHub CI run `46477340295`: SUCCESS; both `build` and `edge-functions` jobs passed.
+- Public Add Business smoke run `46477340296`: SUCCESS.
+- Cloudflare Pages production deployment `42a780e8-e5c0-4754-aca5-4a409b420166`: active for the exact latest commit; canonical project/domain retained.
+- Live Supabase migration `20261130190000_free_plan_cover_image_entitlement` is applied. Verified Free plan `features.cover=true`; Free `features.gallery` remains false. Basic/Premium cover entitlements and all Gallery caps are unchanged.
+- Direct public R2 Logo URL for the designated published test business returned HTTP 200 and `Content-Type: image/webp`. Browser Rendering successfully displayed another published R2-backed business profile with its R2 Logo image. A Browser Rendering attempt for the designated test slug returned a generic app error page, so full-page rendering of that specific record is not claimed; Owner normal-browser confirmation remains required.
+
+### Public Add Business image issue — confirmed cause and fix
+- Live plan data showed Free `features.cover=false`, while Basic/Premium were true. `review-business-media` correctly enforced that entitlement and left an approved Free Cover private as `approved_pending_promotion`; the Owner/business activation could still complete. This explains why a Cover was approved but never became public.
+- Free Cover is now included by the additive migration above. Free Gallery remains excluded.
+- Admin Select All now includes both `pending_review` and `approved_pending_promotion` assets. Existing deferred media can be retried without another upload.
+- When a media item was deferred only because the business was not yet public, Admin review now retries that already-approved asset immediately after successful direct Owner activation/publication.
+- Admin and Owner messages now correctly state that Cover is included in Free, Basic and Premium.
+
+### Dedicated Owner Photo Gallery page
+- New route: `/owner/gallery`, Owner Portal navigation label **Photo Gallery**, plus Dashboard shortcut.
+- Shared component: `src/components/owner/OwnerPhotoGalleryManager.tsx`, reused in the standalone page and Listing Editor → Preview. No parallel queue or duplicate workflow.
+- Displays public gallery photos and upload/approval history, including pending, approved, rejected and removal-requested states.
+- Uploads continue through private R2 using `create-business-media-upload`, `POST /api/media/upload`, single-use capabilities and the existing `request_business_image_change` RPC. Owner removal continues through `request_business_gallery_removal` and Admin approval.
+- Mandatory compression/re-encoding to WebP and strict smaller-than-original enforcement remain. Upload size is capped at 5 MB. Existing Owner/business authorization, plan gallery caps and legacy Supabase URL rendering are preserved.
+- Free Gallery limit remains 0; Basic 5; Premium 15. Free Cover is now included.
+
+### R2 migration checklist and remaining work
+- Phase C foundation: complete and Owner-accepted.
+- Phase D2 SDK Jobs poster: implementation/CI/deployment complete; Owner confirmed direct poster URL and public-card display, but full upload/private-preview/approval/rejection/job-publication manual acceptance remains pending.
+- Phase D3 Public Add Business: fully Owner-accepted.
+- Phase D4 Owner Logo/Cover/Gallery: fully Owner-accepted, including public display, rejection privacy, removal approval, limits and legacy images.
+- Phase D5 Admin Business Editor Logo/Cover: implementation, CI and deployment complete; manual acceptance pending.
+- After D5 manual acceptance, the remaining distinct Supabase upload workflows are Admin Gallery/site-media, Government Jobs posters, Government Schemes posters and Authority profile images. Migrate one complete workflow at a time; do not start another until D5 acceptance is confirmed.
+
+### Owner manual acceptance — next action
+Use the designated test Owner/business only; do not modify a customer listing just to test:
+1. Super Admin → Admin → Business Field Approval. Open a designated test Add Business request with a Free plan and Logo/Cover images. Confirm both private previews load.
+2. Use Select All and Save Approval with the required identity/authority verification. Confirm the Owner activates, the business becomes public, and both Logo and Cover become visible on the public profile. Free must not block Cover.
+3. If an earlier approved Cover remains `approved_pending_promotion`, open its existing review card and save/retry the approval; do not upload a duplicate image.
+4. Owner login → Owner Portal → **Photo Gallery** (`/owner/gallery`). Confirm public gallery photos and approval history load.
+5. On a Basic/Premium designated test business, upload one JPG/PNG/WebP under 5 MB. Confirm the request success message and Pending status; it must not appear publicly before Admin approval.
+6. Admin → Business Field Approval → approve the new Gallery image. Confirm Owner history changes to Public and the image appears on the public profile without a manual page refresh.
+7. On a managed approved photo, request removal. Confirm it remains public until Admin approves removal, then disappears.
+8. Confirm Free plan still cannot upload Gallery photos; Basic limit remains 5 and Premium 15. Confirm existing legacy Supabase gallery images still display.
+9. Close/reopen the site/PWA and confirm Logo, Cover and Gallery images still render; if any image fails, report the business slug, field (Logo/Cover/Gallery) and exact step, not private credentials.
+
+Do not mark this follow-up manually accepted until the Owner confirms the results. After acceptance, next R2 workflow is Admin Gallery/site-media upload migration, subject to the one-workflow-at-a-time rule.
