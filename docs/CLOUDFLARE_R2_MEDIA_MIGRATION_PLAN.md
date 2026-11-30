@@ -458,7 +458,7 @@ Use only the designated test business, never a customer business:
 1. Super Admin login → Admin → Businesses → select the designated test business → Edit.
 2. Record the current Logo and Cover URLs for comparison. Upload a JPG/PNG Logo and confirm it is compressed to WebP and the resulting URL starts with `https://media.hellosadiqabad.com/business-media/`.
 3. Upload a Cover and confirm the same R2 CDN URL pattern and preview.
-4. Click Cancel without saving. Reopen the test business and confirm its original Logo/Cover remain. Open the two new upload URLs; both should no longer be served after the temporary cleanup.
+4. Click Cancel without saving. Reopen the test business and confirm its original Logo/Cover remain. Copy the two temporary R2 URLs and send them to ChatGPT so the cleanup capability/operation can be checked server-side; do not fail the test solely because the CDN may briefly serve a cached copy.
 5. Reopen the test business, upload Logo and Cover again, then Save. Confirm the business form saves and the public business profile displays both new images.
 6. If the test business has prior legacy Supabase images, confirm they display before replacement and that unrelated legacy images remain intact. Do not use a real business to create a legacy test.
 7. Confirm the Admin Gallery tab/workflow remains unchanged; it is deliberately outside D5.

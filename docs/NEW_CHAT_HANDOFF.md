@@ -805,7 +805,7 @@ Use only the designated test business, not a customer business:
 2. Open Admin → Businesses → designated test business → Edit. Record existing Logo/Cover URLs.
 3. Upload a JPG/PNG Logo. Confirm WebP compression, preview and a URL beginning `https://media.hellosadiqabad.com/business-media/`.
 4. Upload a Cover and confirm the same.
-5. Click Cancel without saving. Reopen the business and verify old Logo/Cover remain; opening the two new temporary URLs should show they were cleaned up.
+5. Click Cancel without saving. Reopen the business and verify old Logo/Cover remain. Copy the two temporary R2 URLs and send them to ChatGPT for server-side cleanup-capability/operation verification; CDN caching may temporarily serve an edge-cached copy.
 6. Reopen, upload Logo and Cover again, Save, then confirm the public business profile displays both images.
 7. If the designated test business already has legacy Supabase images, confirm they still display before replacement and unrelated legacy media remains intact. Do not create or modify a customer business for this check.
 8. Confirm Admin Gallery remains unchanged.
