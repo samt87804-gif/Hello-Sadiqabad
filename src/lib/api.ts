@@ -461,7 +461,29 @@ type GitHubBusinessRecord = {
 type GitHubBusinessIndex={chunks:Array<{file:string;count:number;gzipBase64?:boolean}>};
 let githubBusinessCache:BusinessPublicView[]|null=null;
 let githubBusinessRequest:Promise<BusinessPublicView[]>|null=null;
+let githubBusinessCacheGeneration = 0;
 let githubBusinessSlugAliases = new Map<string, string>();
+
+/**
+ * Clears the in-memory public directory cache after a committed database change.
+ * A generation guard prevents an older in-flight request from restoring stale data.
+ */
+export function invalidateBusinessDirectoryCache(): void {
+  githubBusinessCacheGeneration += 1;
+  githubBusinessCache = null;
+  githubBusinessRequest = null;
+  githubBusinessSlugAliases = new Map<string, string>();
+}
+
+function cacheBusinessDirectoryResult(
+  generation: number,
+  businesses: BusinessPublicView[]
+): BusinessPublicView[] {
+  if (generation === githubBusinessCacheGeneration) {
+    githubBusinessCache = businesses;
+  }
+  return businesses;
+}
 
 function slugifyDirectoryValue(value:string):string {
   return value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -508,10 +530,12 @@ async function fetchGitHubBusinesses():Promise<BusinessPublicView[]> {
     return snapshot.businesses.map(offlineBusinessToPublicView);
   }
   if(githubBusinessCache)return githubBusinessCache;
-  if(!githubBusinessRequest)githubBusinessRequest=loadGitHubBusinesses();
-  try{return await githubBusinessRequest;}finally{githubBusinessRequest=null;}
+  const generation = githubBusinessCacheGeneration;
+  if(!githubBusinessRequest)githubBusinessRequest=loadGitHubBusinesses(generation);
+  const request = githubBusinessRequest;
+  try{return await request;}finally{if(githubBusinessRequest===request)githubBusinessRequest=null;}
 }
-async function loadGitHubBusinesses():Promise<BusinessPublicView[]> {
+async function loadGitHubBusinesses(generation = githubBusinessCacheGeneration):Promise<BusinessPublicView[]> {
   const basePath=import.meta.env.BASE_URL||'/',base=basePath.endsWith('/')?basePath:basePath+'/';
   const indexResponse=await fetch(base+'data/businesses/index.json');
   if(!indexResponse.ok)throw new Error('Unable to load the GitHub business index.');
@@ -582,9 +606,8 @@ async function loadGitHubBusinesses():Promise<BusinessPublicView[]> {
 
   const client = getSupabaseClient();
   if (!client) {
-    githubBusinessSlugAliases = new Map();
-    githubBusinessCache = staticBusinesses;
-    return githubBusinessCache;
+    if (generation === githubBusinessCacheGeneration) githubBusinessSlugAliases = new Map();
+    return cacheBusinessDirectoryResult(generation, staticBusinesses);
   }
 
   // Supabase is the source of truth for moderated/published listings. Keep
@@ -598,11 +621,10 @@ async function loadGitHubBusinesses():Promise<BusinessPublicView[]> {
   if (databaseError || !databaseRows) {
     // Do not show stale database-backed listings when publication status cannot
     // be verified. Crawl-only supplemental records remain available.
-    githubBusinessSlugAliases = new Map();
-    githubBusinessCache = staticBusinesses.filter((business) =>
+    if (generation === githubBusinessCacheGeneration) githubBusinessSlugAliases = new Map();
+    return cacheBusinessDirectoryResult(generation, staticBusinesses.filter((business) =>
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(business.id)
-    );
-    return githubBusinessCache;
+    ));
   }
 
   const rows = databaseRows as BusinessRow[];
@@ -649,7 +671,9 @@ async function loadGitHubBusinesses():Promise<BusinessPublicView[]> {
   });
 
   // Preserve historical public slugs only as aliases to currently published rows.
-  githubBusinessSlugAliases = buildBusinessSlugAliasMap([...records, ...VERIFIED_LEGACY_BUSINESS_SLUGS], databaseBusinessViews);
+  if (generation === githubBusinessCacheGeneration) {
+    githubBusinessSlugAliases = buildBusinessSlugAliasMap([...records, ...VERIFIED_LEGACY_BUSINESS_SLUGS], databaseBusinessViews);
+  }
 
   const databaseIds = new Set(rows.map((business) => business.id));
   const crawlOnlyBusinesses = staticBusinesses.filter((business) =>
@@ -657,8 +681,7 @@ async function loadGitHubBusinesses():Promise<BusinessPublicView[]> {
     !databaseIds.has(business.id)
   );
 
-  githubBusinessCache = [...databaseBusinessViews, ...crawlOnlyBusinesses];
-  return githubBusinessCache;
+  return cacheBusinessDirectoryResult(generation, [...databaseBusinessViews, ...crawlOnlyBusinesses]);
 }
 export async function fetchBusinessesForOfflineDownload(): Promise<BusinessPublicView[]> {
   const client = getSupabaseClient();

@@ -7,6 +7,7 @@ import { RequireAuth, RequireRole } from './lib/permissions';
 import { ToastProvider } from './components/ui/Toast';
 import { ErrorBoundary, Skeleton } from './components/ui/Feedback';
 import { restoreAdminRecoverySnapshot, saveAdminRecoverySnapshot } from './lib/adminRecovery';
+import { startPortalRealtimeDataSync, startPublicRealtimeDataSync } from './lib/realtimeDataSync';
 import { canTrackSiteAnalytics, classifySiteAnalyticsPath, trackSiteAnalyticsEvent } from './lib/siteAnalytics';
 
 const Home = lazy(() => import('./pages/Home').then((m) => ({ default: m.Home })));
@@ -361,6 +362,33 @@ function SiteAnalyticsTracker() {
   return null;
 }
 
+function RealtimeDataSync() {
+  const location = useLocation();
+  const portalScope = location.pathname.startsWith('/admin')
+    ? 'admin'
+    : location.pathname.startsWith('/owner')
+      ? 'owner'
+      : null;
+
+  useEffect(() => startPublicRealtimeDataSync(), []);
+
+  useEffect(() => {
+    if (!portalScope) return undefined;
+    let disposed = false;
+    let stop = () => undefined;
+    void startPortalRealtimeDataSync(portalScope).then((cleanup) => {
+      if (disposed) cleanup();
+      else stop = cleanup;
+    });
+    return () => {
+      disposed = true;
+      stop();
+    };
+  }, [portalScope]);
+
+  return null;
+}
+
 function PageLoader() {
   return (
     <div className="min-h-screen bg-surface p-6 max-w-5xl mx-auto space-y-4">
@@ -382,6 +410,7 @@ export default function App() {
           <AuthProvider>
             <ToastProvider>
               <BrowserRouter>
+                <RealtimeDataSync />
                 <AdminScrollPersistence />
                 <RouteIndexing />
                 <SiteAnalyticsTracker />
