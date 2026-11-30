@@ -43,8 +43,12 @@ test('image proxy rejects lookalike R2 hosts and non-HTTPS R2 URLs', async () =>
   await withImageMocks(async () => { fetched = true; return new Response('unexpected'); }, {}, async () => {
     const lookalike = await onRequestGet(request('https://media.hellosadiqabad.com.evil.test/site-media/test.webp'));
     const insecure = await onRequestGet(request('http://media.hellosadiqabad.com/site-media/test.webp'));
+    const credentialed = await onRequestGet(request('https://user@media.hellosadiqabad.com/site-media/test.webp'));
+    const customPort = await onRequestGet(request('https://media.hellosadiqabad.com:8443/site-media/test.webp'));
     assert.equal(lookalike.status, 403);
     assert.equal(insecure.status, 403);
+    assert.equal(credentialed.status, 403);
+    assert.equal(customPort.status, 403);
     assert.equal(fetched, false);
   });
 });
