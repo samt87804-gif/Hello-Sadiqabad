@@ -1,16 +1,9 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { issueR2MediaCapability } from "../_shared/r2MediaCapability.ts";
 
 const url = Deno.env.get("SUPABASE_URL");
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 if (!url || !serviceRoleKey) throw new Error("Missing Supabase service configuration");
 const db = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
-const MEDIA_API_BASE = "https://hellosadiqabad.com/api/media";
-async function deleteR2Private(path: string, metadata: Record<string, unknown> = {}) {
-  const capability = await issueR2MediaCapability(db, { operation: "delete_private", bucketScope: "private", objectKey: path, metadata });
-  const response = await fetch(`${MEDIA_API_BASE}/ops`, { method: "POST", headers: { "X-Media-Capability": capability.token } });
-  if (!response.ok) throw new Error("R2 cleanup failed");
-}
 const bucket = "hs-pending-business-media";
 const allowedOrigins = (Deno.env.get("ALLOWED_ORIGINS") ??
   "https://hello-sadiqabad-2bs.pages.dev,https://hellosadiqabad.com,https://www.hellosadiqabad.com,http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173")
@@ -512,7 +505,12 @@ Deno.serve(async (req: Request) => {
       if (error) return response(req, { ok: false, error: "Temporary legacy images could not be cleaned up" }, 503);
     }
     try {
-      for (let index = 0; index < r2Paths.length; index++) await deleteR2Private(r2Paths[index], { workflow: "public_business_submission_cleanup" });
+      for (let index = 0; index < r2Paths.length; index++) {
+        const result = await fetch("https://hellosadiqabad.com/api/media/ops", {
+          method: "POST", headers: { "X-Media-Capability": r2Capabilities[index] },
+        });
+        if (!result.ok) throw new Error("Scoped R2 cleanup failed");
+      }
     } catch {
       return response(req, { ok: false, error: "One or more temporary R2 images could not be cleaned up" }, 503);
     }
