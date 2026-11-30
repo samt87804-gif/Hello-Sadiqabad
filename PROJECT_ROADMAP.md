@@ -1716,3 +1716,13 @@ No database migration, RLS/grant change or existing production data mutation was
 - [ ] Owner manual acceptance remains pending. Use only a designated test draft; do not replace an existing published job poster.
 
 - D7 limitation: successfully uploaded poster objects are not automatically removed if an Admin later cancels a form or clears/replaces the image before saving. Exact cleanup is limited to upload transport/response failure; no generic delete lifecycle was introduced.
+
+
+## Cloudflare R2 media migration — D7 acceptance and D8 Government Schemes (1 December 2026)
+
+- [x] D7 Government Jobs poster R2 implementation, CI, Supabase Edge Function deployment, exact Pages deployment and Owner manual tests are confirmed passed.
+- [ ] D8 Government Schemes poster upload migration: dedicated capability issuer, strict WebP compression, existing image_url compatibility, Admin permission preservation and regression tests.
+- [ ] D8 CI, Edge Function deployment and exact Pages deployment.
+- [ ] D8 Owner manual acceptance: use a clearly labelled non-public test Draft only; never edit the five existing published schemes.
+- Next workflow after D8 acceptance: Authority profile images. Full SDK Jobs D2 lifecycle acceptance remains separately pending.
+- Active phase plan: docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md.

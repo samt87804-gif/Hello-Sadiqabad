@@ -61,12 +61,41 @@ export function GovernmentSchemesManager({actorId}:{actorId:string}){
   const client=getSupabaseClient();if(!client){showToast('Poster upload requires the connected database.','error');return;}
   setImageUploading(true);
   try{
+   const {data:authData,error:authError}=await client.auth.getUser();
+   if(authError||!authData.user)throw new Error('Poster upload ke liye Admin login dobara verify karein.');
    const compressed=await compressImageFile(file,{maxDimension:1800,quality:0.82,maxInputBytes:5*1024*1024,maxOutputBytes:4*1024*1024});
-   const path='government-schemes/'+actorId+'/'+crypto.randomUUID()+'.webp';
-   const {data,error}=await client.storage.from('Hello Sadiqabad').upload(path,compressed.file,{cacheControl:'3600',contentType:'image/webp',upsert:false});
-   if(error)throw error;
-   const {data:publicData}=client.storage.from('Hello Sadiqabad').getPublicUrl(data.path);
-   update('image_url',publicData.publicUrl);showToast('Official scheme poster WebP mein compress ho kar upload ho gaya. Save the scheme to link it.','success');
+   if(compressed.file.type!=='image/webp'||compressed.compressedBytes>=compressed.originalBytes)throw new Error('Poster compression original se size kam nahi kar saki. Doosra poster select karein.');
+   const {data:authorization,error:authorizationError}=await client.functions.invoke('create-admin-government-scheme-poster-upload',{
+    body:{action:'upload',mime_type:compressed.file.type,file_size_bytes:compressed.file.size},
+   });
+   const upload=authorization?.data;
+   if(authorizationError||authorization?.ok!==true||typeof upload?.path!=='string'||typeof upload?.capability!=='string'||typeof upload?.cleanup_capability!=='string'){
+    throw new Error(authorization?.error||authorizationError?.message||'Secure Government Schemes poster permission nahi mil saki.');
+   }
+   try{
+    const response=await fetch('/api/media/upload',{
+     method:'POST',
+     headers:{'Content-Type':compressed.file.type,'X-Media-Capability':upload.capability},
+     body:compressed.file,
+    });
+    const result=await response.json().catch(()=>null);
+    const filename=upload.path.split('/').at(-1)?.replace(/\.webp$/i,'')??'';
+    const expectedKey=buildGovernmentSchemePosterObjectKey(authData.user.id,filename);
+    const expectedUrl=getGovernmentSchemePosterPublicUrl(expectedKey);
+    if(!response.ok||result?.ok!==true||result?.data?.object_key!==expectedKey||upload.path!==expectedKey||result?.data?.public_url!==expectedUrl){
+     throw new Error(result?.error||'Cloudflare R2 Government Schemes poster upload verify nahi ho saki.');
+    }
+    update('image_url',expectedUrl);
+    showToast('Government Scheme poster WebP mein compress ho kar Cloudflare R2 par upload ho gaya. Scheme save karein.','success');
+   }catch(uploadError){
+    let cleanupOk=false;
+    try{
+     const cleanupResponse=await fetch('/api/media/ops',{method:'POST',headers:{'X-Media-Capability':upload.cleanup_capability}});
+     cleanupOk=cleanupResponse.ok;
+    }catch{/* cleanup status is reported below */}
+    if(!cleanupOk)throw new Error('R2 upload verify nahi ho saki aur temporary poster cleanup confirm nahi hua. Admin support se rabta karein.');
+    throw uploadError;
+   }
   }catch(error){showToast(error instanceof Error?error.message:'Scheme poster could not be uploaded.','error');}
   finally{setImageUploading(false);}
  };

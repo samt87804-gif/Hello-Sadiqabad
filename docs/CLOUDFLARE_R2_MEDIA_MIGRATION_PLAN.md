@@ -572,7 +572,7 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 - [x] No schema migration, Storage policy/RLS change, existing poster copy/deletion, job-row mutation or change to Government Schemes/Authority uploads.
 - [x] GitHub CI run 46508104546 passed TypeScript, automated tests, production build and Supabase Edge Function type-check: https://github.com/samt87804-gif/Hello-Sadiqabad/actions/runs/46508104546.
 - [x] Supabase Edge Function is ACTIVE v1 with verify_jwt=true. Cloudflare Pages production deployment e0e87e57-3d40-4ddf-b4e0-23de8df34bf8 succeeded for app commit bbc66c473f6ea81a436b9905b8655608a3897efb and carries https://hellosadiqabad.com alias.
-- [ ] Owner manual acceptance remains pending until the Owner confirms the production checklist.
+- [x] Owner explicitly confirmed all D7 Government Jobs poster production manual tests passed on 1 December 2026. D7 Owner acceptance is closed.
 
 ### D7 owner manual acceptance checklist (after release)
 1. Super Admin login → Admin → Government Jobs → Add Government Job (use a designated test draft; do not edit a real published job for testing).
@@ -598,3 +598,47 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 
 
 **D7 lifecycle limitation retained from the existing Admin uploader:** if an R2 upload succeeds but the Admin later cancels the form or clears/replaces the image URL before saving, the successfully uploaded public object is not automatically deleted. Exact-object cleanup is attempted only when the upload transport/response itself fails, before the URL is handed back. This avoids unsafe deletion after a later save/refresh callback error and does not claim a generic deferred-form cleanup lifecycle. No new delete UI or bulk cleanup was introduced.
+
+
+## Phase D8 — Government Schemes poster R2 upload migration (1 December 2026)
+
+**Scope:** Move only new Admin Government Schemes poster uploads from Supabase Storage to the existing public R2 bucket. Preserve the existing government_schemes.image_url field, Admin draft/save/publish workflow, government_schemes.manage permission, publication/source validation, public scheme pages, and legacy Supabase URL compatibility. Do not include Authority profile images, public business media, scheme records, or bulk media migration.
+
+### D7 acceptance
+- [x] Owner explicitly confirmed all D7 Government Jobs manual tests passed: designated draft poster upload, WebP/R2 URL, save/reopen, existing public poster display and permission-boundary checks. D7 is Owner-accepted.
+- [x] No existing Government Jobs record or poster was changed by this acceptance. D7's documented limitation remains: successful uploads are not auto-deleted if a form is later cancelled or the image is cleared before save; exact cleanup is limited to upload transport/response failure.
+
+### D8 read-only audit
+- [x] Current Admin uploader: src/components/admin/GovernmentSchemesManager.tsx uploadSchemeImage; direct upload destination is Supabase Storage bucket Hello Sadiqabad, key prefix government-schemes/{actorId}/{uuid}.webp.
+- [x] Existing browser compression accepts JPG/PNG/WebP/AVIF originals up to 5 MB, resizes/re-encodes to WebP (max dimension 1800, quality 0.82, max output 4 MB) and the shared compressImageFile helper rejects output that is not smaller than the original.
+- [x] Existing live my_permissions() exposes government_schemes.manage; active Super Admin or active Staff with this permission is the current authorization boundary. Existing table and Storage policies also use Super Admin or government_schemes.manage and require the caller's own UID folder.
+- [x] Live schema audit: government_schemes.image_url is the existing poster URL field. Five scheme rows are currently published; all five have no image URL. There are zero existing government-schemes/ objects in the legacy Supabase Storage bucket. All five existing scheme rows remain unchanged.
+- [x] No database schema or RLS/Storage policy change is required. Existing public scheme pages already render the stored image_url; public R2 images can use the same field.
+- [x] Existing Pages /api/media/upload and /api/media/ops accept short-lived, single-use capability tokens and enforce WebP signature/size; public objects receive immutable one-year cache metadata. Reuse the shared R2 capability system.
+
+### D8 implementation checklist
+- [ ] Add dedicated create-admin-government-scheme-poster-upload Edge Function. Verify Supabase JWT/user, active Admin status and canonical my_permissions() Super Admin/government_schemes.manage; rate-limit by IP/user; issue exact five-minute, single-use upload and exact-object cleanup capabilities.
+- [ ] Move only the Admin Government Schemes poster uploader to same-origin /api/media/upload; object key government-schemes/{adminUid}/{uuid}.webp.
+- [ ] Preserve 5 MB original / 4 MB compressed WebP limits, 1800px maximum dimension, quality 0.82 and strict smaller-than-original requirement.
+- [ ] Verify the exact Admin-scoped object key and canonical R2 public URL before setting the existing image_url form field.
+- [ ] Preserve the existing draft/save/publish and public display workflow; keep old Supabase URLs valid.
+- [ ] Add helper unit tests, static uploader regression test, and R2 media API test for object key and immutable cache metadata.
+- [ ] No schema migration, RLS/Storage policy change, existing scheme record mutation, old object copy/deletion, or Authority profile changes.
+- [ ] Run TypeScript, automated tests, production build, Edge Function checks and GitHub CI.
+- [ ] Deploy the dedicated Edge Function with verify_jwt=true; verify ACTIVE status and exact Pages deployment for the same app commit.
+- [ ] Owner manual acceptance remains pending until the production checklist below is confirmed.
+
+### D8 owner manual acceptance checklist (after release)
+**Safety:** The live audit found five published schemes and no existing Draft rows. Do not edit any of the five published schemes. Create one clearly labelled non-public test Draft using title/slug beginning TEST-ONLY-DO-NOT-PUBLISH; do not enter fabricated public programme details or publish it. After testing, change that same test record to Archived (do not delete it).
+
+1. Super Admin login → Admin → Government Schemes → Add scheme.
+2. Create the clearly labelled test Draft; keep Publication set to Draft and do not publish.
+3. Select a JPG/PNG poster under 5 MB. Confirm upload succeeds and preview appears.
+4. Confirm the URL begins https://media.hellosadiqabad.com/government-schemes/, contains the Admin UID folder, and ends in .webp.
+5. Confirm the image is WebP and compressed output is smaller than the original; open the URL directly and confirm the poster displays.
+6. Save the Draft, refresh Admin, reopen the same Draft and confirm its poster remains linked and previewed.
+7. Confirm the five existing published scheme pages still load normally. The pre-migration audit found no existing scheme poster URLs, so there are no legacy scheme poster objects to compare.
+8. If an existing Staff account without government_schemes.manage is available, confirm it cannot upload; do not change any user's role or permissions for this test.
+9. Change the test Draft to Archived and report the result. Do not delete it.
+
+**Next after D8 acceptance:** Authority profile images. Full SDK Jobs D2 lifecycle acceptance remains a separate outstanding item.

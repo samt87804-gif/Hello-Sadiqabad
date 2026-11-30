@@ -947,3 +947,18 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 - Docs-only handoff commit fcf67af3b6e806b5452d9ea1c7601ae346238a1c was also CI-passed (46508402363) and deployed to Pages (11855970-1515-4821-b442-a1ec5e3a1a97) with canonical alias.
 
 - D7 retained the prior Admin upload lifecycle: successful public R2 poster objects are not automatically deleted if the Admin later cancels or clears the form. Only an upload transport/response failure triggers exact-object cleanup. No bulk cleanup or delete UI was added.
+
+
+## Latest R2 handoff — D7 accepted, D8 Government Schemes active (1 December 2026)
+
+- Owner explicitly confirmed all D7 Government Jobs poster manual tests passed. D7 Owner acceptance is closed.
+- Current main baseline at D8 start: 044d2fe454491c6765c4b40a4e6ae6d2229a8450.
+- Mandatory docs were reread: docs/PROJECT_WORKING_RULES.md, this handoff, PROJECT_ROADMAP.md, and docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md. The master operating guide and separate Cloudflare R2 plan/rules upload were also reviewed.
+- Supabase skill was reviewed; latest Supabase breaking-change changelog was checked. Relevant change: Supabase CLI v3 defaults DB operations to local unless explicitly using --remote; no CLI schema operation is needed for D8.
+- D8 source audit: Admin uploader is src/components/admin/GovernmentSchemesManager.tsx. It currently uploads directly to Supabase Storage bucket Hello Sadiqabad at government-schemes/{actorId}/{uuid}.webp. Shared compressImageFile re-encodes to WebP, max dimension 1800, quality 0.82, max original 5 MB/output 4 MB, and refuses non-smaller output.
+- Live government_schemes table already has image_url. my_permissions() includes government_schemes.manage; existing table/Storage RLS requires Super Admin or that permission, with uploads scoped to the caller's own UID folder.
+- Read-only live DB audit: five government_schemes rows, all currently published and none has an image URL; zero legacy government-schemes/ objects in Supabase Storage. Do not edit these five records. D8 manual testing should create one clearly labelled non-public test Draft and archive it after tests (do not delete).
+- No schema/RLS/Storage policy change or existing record/object mutation is required. Keep image_url, Admin publication rules and public scheme pages unchanged.
+- D8 active scope: dedicated create-admin-government-scheme-poster-upload issuer; capability-scoped public R2 key government-schemes/{adminUid}/{uuid}.webp; mandatory smaller-than-original WebP; 5 MB original / 4 MB compressed limits; exact key/URL verification; exact upload-failure cleanup; tests. Do not include Authority images.
+- Manual checklist is in the D8 section of the R2 plan. Owner acceptance remains pending until confirmed.
+- After D8 acceptance, next workflow is Authority profile images. Full SDK Jobs D2 lifecycle acceptance remains separate.
