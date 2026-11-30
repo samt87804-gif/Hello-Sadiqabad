@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { issueR2MediaCapability } from "../_shared/r2MediaCapability.ts";
 
 const url = Deno.env.get("SUPABASE_URL");
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -6,6 +7,17 @@ if (!url || !serviceRoleKey) throw new Error("Missing Supabase service configura
 const db = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
 const pendingBucket = "hs-pending-business-media";
 const publicBucket = "Hello Sadiqabad";
+const MEDIA_API_BASE = "https://hellosadiqabad.com/api/media";
+async function r2Operation(operation: "read_private" | "copy_private_public" | "delete_private" | "delete_public", scope: "private" | "public", path: string, actorId: string, metadata: Record<string, unknown> = {}) {
+  const capability = await issueR2MediaCapability(db, { operation, bucketScope: scope, objectKey: path, createdBy: actorId, metadata });
+  const endpoint = operation === "read_private" ? "private" : "ops";
+  const response = await fetch(`${MEDIA_API_BASE}/${endpoint}`, { method: "POST", headers: { "X-Media-Capability": capability.token } });
+  if (!response.ok) throw new Error(`R2 ${operation} failed`);
+  return response;
+}
+async function deleteR2(operation: "delete_private" | "delete_public", scope: "private" | "public", path: string, actorId: string, metadata: Record<string, unknown> = {}) {
+  await r2Operation(operation, scope, path, actorId, metadata);
+}
 const allowedOrigins = (Deno.env.get("ALLOWED_ORIGINS") ??
   "https://hello-sadiqabad-2bs.pages.dev,https://hellosadiqabad.com,https://www.hellosadiqabad.com,http://localhost:3000,http://localhost:5173")
   .split(",").map((value) => value.trim()).filter(Boolean);
@@ -69,9 +81,17 @@ Deno.serve(async (req: Request) => {
       .select("id,submission_id,business_id,media_field,bucket_id,storage_path,mime_type,status")
       .eq("id", assetId).maybeSingle();
     if (assetError || !asset) return response(req, { ok: false, error: "Business media asset not found" }, 404);
-    if (asset.bucket_id !== pendingBucket || !["logo", "cover", "gallery"].includes(asset.media_field)) {
+    const isR2 = asset.bucket_id === "sadiqabad-media-private";
+    if ((!isR2 && asset.bucket_id !== pendingBucket) || !["logo", "cover", "gallery"].includes(asset.media_field)) {
       return response(req, { ok: false, error: "Invalid private media asset" }, 400);
     }
+    if (action === "preview") {
+      if (!isR2) return response(req, { ok: false, error: "Legacy private preview is served by the existing signed Storage URL" }, 409);
+      const preview = await r2Operation("read_private", "private", asset.storage_path, auth.user.id, { workflow: "business_media_admin_preview", asset_id: asset.id });
+      const blob = await preview.blob();
+      return response(req, { ok: true, preview_url: `${MEDIA_API_BASE}/private`, capability: (await issueR2MediaCapability(db, { operation: "read_private", bucketScope: "private", objectKey: asset.storage_path, createdBy: auth.user.id, metadata: { workflow: "business_media_admin_preview", asset_id: asset.id } })).token, content_type: blob.type });
+    }
+
     if (asset.status === "rejected" && action === "approved_published") {
       return response(req, { ok: false, error: "Rejected media cannot be published" }, 409);
     }
@@ -145,19 +165,45 @@ Deno.serve(async (req: Request) => {
         }
       }
       const previousUrl = (asset.media_field === "logo" ? business.logo_url : business.cover_url) ?? null;
-      if (!await hasObject(publicBucket, publicPath)) {
-        const { error: copyError } = await db.storage.from(pendingBucket).copy(asset.storage_path, publicPath, { destinationBucket: publicBucket });
-        if (copyError && !await hasObject(publicBucket, publicPath)) throw copyError;
+      let publicUrl: string;
+      if (isR2) {
+        const readResponse = await r2Operation("read_private", "private", asset.storage_path, auth.user.id, { workflow: "business_media_approval_validation", asset_id: asset.id });
+        const bytes = new Uint8Array(await readResponse.arrayBuffer());
+        const expectedMime = asset.mime_type;
+        const actualMime = readResponse.headers.get("content-type")?.split(";")[0]?.trim();
+        if (!bytes.length || bytes.length > 5 * 1024 * 1024 || actualMime !== expectedMime) throw new Error("Private R2 image failed approval validation");
+        const copyCapability = await issueR2MediaCapability(db, {
+          operation: "copy_private_public", bucketScope: "private", objectKey: asset.storage_path,
+          createdBy: auth.user.id,
+          metadata: { workflow: "business_media_approval", asset_id: asset.id, destination_key: publicPath },
+        });
+        const copyResponse = await fetch(`${MEDIA_API_BASE}/ops`, { method: "POST", headers: { "X-Media-Capability": copyCapability.token } });
+        const copyResult = await copyResponse.json().catch(() => null);
+        if (!copyResponse.ok || copyResult?.ok !== true || copyResult?.data?.object_key !== publicPath || copyResult?.data?.already_exists === true) {
+          throw new Error("Approved image could not be promoted to public R2 media");
+        }
+        publicUrl = `https://media.hellosadiqabad.com/${publicPath}`;
+        if (copyResult?.data?.public_url !== publicUrl) {
+          await deleteR2("delete_public", "public", publicPath, auth.user.id, { workflow: "business_media_approval_rollback", asset_id: asset.id }).catch(() => undefined);
+          throw new Error("Public R2 image URL validation failed");
+        }
+      } else {
+        if (!await hasObject(publicBucket, publicPath)) {
+          const { error: copyError } = await db.storage.from(pendingBucket).copy(asset.storage_path, publicPath, { destinationBucket: publicBucket });
+          if (copyError && !await hasObject(publicBucket, publicPath)) throw copyError;
+        }
+        const { data: publicData } = db.storage.from(publicBucket).getPublicUrl(publicPath);
+        publicUrl = publicData.publicUrl;
       }
-      const { data: publicData } = db.storage.from(publicBucket).getPublicUrl(publicPath);
       let updatedBusiness: { id: string } | null = null;
       if (asset.media_field === "gallery") {
         const { data: galleryPublished, error: galleryPublishError } = await db.rpc("manage_business_gallery_publication", {
-          p_asset_id: assetId, p_public_url: publicData.publicUrl, p_action: "publish",
+          p_asset_id: assetId, p_public_url: publicUrl, p_action: "publish",
         });
         if (galleryPublishError) throw galleryPublishError;
         if (galleryPublished !== true) {
-          await removeIfPresent(publicBucket, publicPath).catch(() => undefined);
+          if (isR2) await deleteR2("delete_public", "public", publicPath, auth.user.id, { workflow: "business_media_approval_rollback", asset_id: asset.id }).catch(() => undefined);
+          else await removeIfPresent(publicBucket, publicPath).catch(() => undefined);
           const { data: deferred, error: deferError } = await db.rpc("finalize_business_media_review", {
             p_asset_id: assetId, p_action: "approved_pending_promotion",
             p_actor_id: auth.user.id, p_admin_note: note,
@@ -168,7 +214,7 @@ Deno.serve(async (req: Request) => {
         updatedBusiness = { id: businessId };
       } else {
         const { data, error: businessUpdateError } = await db.from("businesses")
-          .update({ [column]: publicData.publicUrl, updated_at: new Date().toISOString() })
+          .update({ [column]: publicUrl, updated_at: new Date().toISOString() })
           .eq("id", businessId).eq("status", "published").select("id").maybeSingle();
         if (businessUpdateError) throw businessUpdateError;
         updatedBusiness = data;
@@ -177,11 +223,11 @@ Deno.serve(async (req: Request) => {
         await removeIfPresent(publicBucket, publicPath).catch(() => undefined);
         throw new Error("The published business could not be updated");
       }
-      approvalRollback = { businessId, column, previousUrl, publicUrl: publicData.publicUrl, publicPath };
+      approvalRollback = { businessId, column, previousUrl, publicUrl, publicPath };
     } else if ((action === "unpublished" || action === "rejected") && businessId && publicPath) {
       if (asset.media_field === "gallery" && action === "unpublished") {
         const { error: updateError } = await db.rpc("manage_business_gallery_publication", {
-          p_asset_id: assetId, p_public_url: db.storage.from(publicBucket).getPublicUrl(publicPath).data.publicUrl,
+          p_asset_id: assetId, p_public_url: isR2 ? `https://media.hellosadiqabad.com/${publicPath}` : db.storage.from(publicBucket).getPublicUrl(publicPath).data.publicUrl,
           p_action: "unpublish",
         });
         if (updateError) throw updateError;
@@ -196,7 +242,8 @@ Deno.serve(async (req: Request) => {
           if (clearError) throw clearError;
         }
       }
-      await removeIfPresent(publicBucket, publicPath);
+      if (isR2) await deleteR2("delete_public", "public", publicPath, auth.user.id, { workflow: "business_media_unpublish", asset_id: asset.id });
+      else await removeIfPresent(publicBucket, publicPath);
     }
 
     const { data: finalized, error: finalizeError } = await db.rpc("finalize_business_media_review", {
@@ -228,9 +275,10 @@ Deno.serve(async (req: Request) => {
     }
 
     let privateCleanupPending = false;
-    if (action === "rejected") {
+    if (action === "rejected" || (action === "approved_published" && businessId && publicPath)) {
       try {
-        await removeIfPresent(pendingBucket, asset.storage_path);
+        if (isR2) await deleteR2("delete_private", "private", asset.storage_path, auth.user.id, { workflow: "business_media_review_cleanup", asset_id: asset.id });
+        else await removeIfPresent(pendingBucket, asset.storage_path);
       } catch {
         privateCleanupPending = true;
       }
