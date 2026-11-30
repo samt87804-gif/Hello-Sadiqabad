@@ -73,7 +73,7 @@ Deno.serve(async (req: Request) => {
     const assetId = typeof body?.asset_id === "string" ? body.asset_id : "";
     const action = body?.action;
     const note = typeof body?.admin_note === "string" ? body.admin_note.trim().slice(0, 1000) : null;
-    if (!/^[0-9a-f-]{36}$/i.test(assetId) || !["approved_published", "rejected", "unpublished"].includes(String(action))) {
+    if (!/^[0-9a-f-]{36}$/i.test(assetId) || !["approved_published", "rejected", "unpublished", "preview"].includes(String(action))) {
       return response(req, { ok: false, error: "Invalid media review request" }, 400);
     }
 
@@ -87,9 +87,11 @@ Deno.serve(async (req: Request) => {
     }
     if (action === "preview") {
       if (!isR2) return response(req, { ok: false, error: "Legacy private preview is served by the existing signed Storage URL" }, 409);
-      const preview = await r2Operation("read_private", "private", asset.storage_path, auth.user.id, { workflow: "business_media_admin_preview", asset_id: asset.id });
-      const blob = await preview.blob();
-      return response(req, { ok: true, preview_url: `${MEDIA_API_BASE}/private`, capability: (await issueR2MediaCapability(db, { operation: "read_private", bucketScope: "private", objectKey: asset.storage_path, createdBy: auth.user.id, metadata: { workflow: "business_media_admin_preview", asset_id: asset.id } })).token, content_type: blob.type });
+      const capability = await issueR2MediaCapability(db, {
+        operation: "read_private", bucketScope: "private", objectKey: asset.storage_path,
+        createdBy: auth.user.id, metadata: { workflow: "business_media_admin_preview", asset_id: asset.id },
+      });
+      return response(req, { ok: true, preview_url: `${MEDIA_API_BASE}/private`, capability: capability.token });
     }
 
     if (asset.status === "rejected" && action === "approved_published") {
@@ -220,7 +222,8 @@ Deno.serve(async (req: Request) => {
         updatedBusiness = data;
       }
       if (!updatedBusiness) {
-        await removeIfPresent(publicBucket, publicPath).catch(() => undefined);
+        if (isR2) await deleteR2("delete_public", "public", publicPath, auth.user.id, { workflow: "business_media_approval_rollback", asset_id: asset.id }).catch(() => undefined);
+        else await removeIfPresent(publicBucket, publicPath).catch(() => undefined);
         throw new Error("The published business could not be updated");
       }
       approvalRollback = { businessId, column, previousUrl, publicUrl, publicPath };
@@ -268,7 +271,8 @@ Deno.serve(async (req: Request) => {
               updated_at: new Date().toISOString(),
             }).eq("id", approvalRollback.businessId).eq(approvalRollback.column, approvalRollback.publicUrl);
           }
-          await removeIfPresent(publicBucket, approvalRollback.publicPath).catch(() => undefined);
+          if (isR2) await deleteR2("delete_public", "public", approvalRollback.publicPath, auth.user.id, { workflow: "business_media_review_rollback", asset_id: asset.id }).catch(() => undefined);
+          else await removeIfPresent(publicBucket, approvalRollback.publicPath).catch(() => undefined);
         }
         throw finalizeError;
       }
