@@ -150,9 +150,10 @@ Deno.serve(async (req: Request) => {
     }
 
     const sessionHash = await hashRateKey(body.session_id);
-    const pattern = new RegExp(`^pending/${sessionHash}/[0-9a-f-]{36}/(logo|cover)[.](jpg|png|webp)$`, "i");
+    const legacyPattern = new RegExp(`^pending/${sessionHash}/[0-9a-f-]{36}/(logo|cover)[.](jpg|png|webp)$`, "i");
+    const r2Pattern = new RegExp(`^r2-business/pending/${sessionHash}/[0-9a-f-]{36}/(logo|cover)[.](jpg|png|webp)$`, "i");
     const paths = body.storage_paths;
-    if (!paths.every((path) => typeof path === "string" && pattern.test(path))) {
+    if (!paths.every((path) => typeof path === "string" && (legacyPattern.test(path) || r2Pattern.test(path)))) {
       return response(req, { ok: false, error: "The requested files do not belong to this upload session" }, 403);
     }
 
@@ -175,8 +176,20 @@ Deno.serve(async (req: Request) => {
       return response(req, { ok: false, error: "These images are already attached to a business submission" }, 409);
     }
 
-    const { error } = await db.storage.from(bucket).remove(paths as string[]);
-    if (error) return response(req, { ok: false, error: "Temporary business images could not be cleaned up" }, 503);
+    const r2Capabilities = Array.isArray(body.r2_cleanup_capabilities)
+      ? body.r2_cleanup_capabilities.filter((value): value is string => typeof value === "string")
+      : [];
+    const legacyPaths = (paths as string[]).filter((path) => legacyPattern.test(path));
+    const r2Paths = (paths as string[]).filter((path) => r2Pattern.test(path));
+    if (r2Paths.length !== r2Capabilities.length) return response(req, { ok: false, error: "Scoped R2 cleanup permissions are required" }, 403);
+    if (legacyPaths.length) {
+      const { error } = await db.storage.from(bucket).remove(legacyPaths);
+      if (error) return response(req, { ok: false, error: "Temporary legacy images could not be cleaned up" }, 503);
+    }
+    for (let index = 0; index < r2Paths.length; index++) {
+      const result = await fetch("https://hellosadiqabad.com/api/media/ops", { method: "POST", headers: { "X-Media-Capability": r2Capabilities[index] } });
+      if (!result.ok) return response(req, { ok: false, error: "One or more temporary R2 images could not be cleaned up" }, 503);
+    }
     return response(req, { ok: true });
   } catch {
     return response(req, { ok: false, error: "Could not clean up temporary business images" }, 500);
