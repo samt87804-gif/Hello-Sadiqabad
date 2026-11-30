@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { issueR2MediaCapability } from "../_shared/r2MediaCapability.ts";
 
 const url = Deno.env.get("SUPABASE_URL");
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -76,6 +77,10 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+    const { data: mediaRows, error: mediaReadError } = await db.from("business_media_assets")
+      .select("bucket_id,storage_path").eq("submission_id", submissionId);
+    if (mediaReadError) return reply(req, { ok: false, error: "Pending media references could not be safely checked; request was not deleted." }, 503);
+
     const userDb = createClient(url, anonKey, {
       auth: { persistSession: false, autoRefreshToken: false },
       global: { headers: { Authorization: `Bearer ${token}` } },
@@ -89,12 +94,25 @@ Deno.serve(async (req: Request) => {
     if (!deleted?.ok) return reply(req, { ok: false, error: "Business request deletion could not be verified." }, 409);
 
     const cleanupWarnings: string[] = [];
-    const storagePaths = Array.isArray(deleted.storage_paths)
-      ? deleted.storage_paths.filter((path: unknown): path is string => typeof path === "string" && path.length > 0)
-      : [];
-    if (storagePaths.length) {
-      const { error: storageError } = await db.storage.from("hs-pending-business-media").remove(storagePaths);
-      if (storageError) cleanupWarnings.push("The request was deleted, but one or more private image files need storage cleanup.");
+    const legacyPaths = (mediaRows ?? []).filter((row) => row.bucket_id === "hs-pending-business-media").map((row) => row.storage_path);
+    const r2Paths = (mediaRows ?? []).filter((row) => row.bucket_id === "sadiqabad-media-private").map((row) => row.storage_path);
+    if (legacyPaths.length) {
+      const { error: storageError } = await db.storage.from("hs-pending-business-media").remove(legacyPaths);
+      if (storageError) cleanupWarnings.push("The request was deleted, but one or more legacy private image files need storage cleanup.");
+    }
+    for (const path of r2Paths) {
+      try {
+        const capability = await issueR2MediaCapability(db, {
+          operation: "delete_private", bucketScope: "private", objectKey: path,
+          createdBy: actor.id, metadata: { workflow: "admin_business_submission_delete", submission_id: submissionId },
+        });
+        const cleanup = await fetch("https://hellosadiqabad.com/api/media/ops", {
+          method: "POST", headers: { "X-Media-Capability": capability.token },
+        });
+        if (!cleanup.ok) throw new Error("R2 cleanup failed");
+      } catch {
+        cleanupWarnings.push("The request was deleted, but one or more private R2 images need storage cleanup.");
+      }
     }
 
     const directAuthUserId = typeof deleted.direct_auth_user_id === "string" ? deleted.direct_auth_user_id : null;
