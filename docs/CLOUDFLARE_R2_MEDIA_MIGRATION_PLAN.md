@@ -126,17 +126,20 @@ Line numbers below refer to the files inspected on GitHub `main` during this aud
 - [x] Create the approved public R2 bucket (`sadiqabad-media-public`, Standard, APAC location hint).
 - [x] Create the approved private R2 bucket (`sadiqabad-media-private`, Standard, APAC location hint).
 - [x] Attach `media.hellosadiqabad.com` only to the public bucket (enabled, minimum TLS 1.2); Cloudflare created the managed proxied CNAME.
-- [ ] Confirm custom-domain status is Active and HTTPS works; Cloudflare currently reports ownership and SSL as pending.
+- [x] Cloudflare API reports custom-domain ownership and SSL Active; Owner manually confirmed the HTTPS URL opens without SSL errors (30 November 2026).
 - [x] Keep `r2.dev` disabled for production delivery on both buckets.
 - [ ] Configure CORS only if the final upload/read design requires browser cross-origin object requests; current preferred design proxies uploads through Pages Functions and uses the R2 binding.
 - [x] No S3 credentials created; Pages Functions R2 bindings avoid long-lived S3 keys and browser exposure.
-- [ ] Owner manually verifies the bucket names and custom-domain state.
+- [x] Owner manually confirmed both bucket names are visible in Dashboard and the custom-domain HTTPS check passed.
 
 ### Phase C — Worker media API
 - [x] Inspected the existing Pages Functions routes/runtime and confirmed the current `hello-sadiqabad` Pages project can host the media API without a separate Worker or a new Wrangler config.
 - [x] Configured production R2 bindings `MEDIA_PUBLIC` and `MEDIA_PRIVATE`; preserved existing production environment variables and AI binding. Preview has no production R2 bindings.
 - [x] Added read-only `/api/media/health` readiness endpoint and Node tests for missing/present bindings.
-- [ ] Implement authenticated upload authorization, private preview/download and deletion endpoints; preserve existing Supabase Edge Function authorization workflows.
+- [x] Added the additive r2_media_capabilities table and consume_r2_media_capability(text) RPC. Capability rows are service-role-only under RLS; public RPC execution consumes only a random, short-lived, single-use token and returns its narrowly scoped operation.
+- [x] Added Pages Function endpoints for capability-scoped image upload, private media reads, private-to-public promotion, private/public deletion and private object inspection. Upload validates exact byte count, MIME signature, key safety and capability scope; private responses are no-store.
+- [ ] Add Edge Function token issuance only after each workflow's existing authorization checks; no generic key-prefix authorization.
+- [ ] Integrate the new endpoints into existing Owner/Admin/public-form upload, preview, approval, cleanup and deletion flows.
 - [ ] Inspect the repository's existing Cloudflare Pages/Functions setup and choose the compatible Worker deployment/configuration approach; do not introduce Wrangler configuration blindly.
 - [ ] Implement `media-api` endpoints for health, upload authorization, private preview/download and deletion.
 - [ ] Verify Supabase JWTs using the project's actual signing-key configuration; do not assume JWKS is valid for every signing algorithm.
@@ -233,3 +236,16 @@ Owner explicitly approved the separate public/private R2 bucket layout and instr
 ### Architecture implementation decision
 
 The repository already deploys Cloudflare Pages with Functions. To avoid an unnecessary second standalone Worker and separate deployment lifecycle, implement the `media-api` endpoints as Pages Functions in the existing production Pages project, bound to the two R2 buckets. This still runs on Cloudflare Workers infrastructure and keeps the existing site deployment model. Production bindings `MEDIA_PUBLIC` and `MEDIA_PRIVATE` are configured through the Pages project API. Preview intentionally has no R2 bindings; deployment must be triggered before production Functions can access the new bindings.
+
+
+## Phase C — capability-based R2 media API foundation (30 November 2026)
+
+- [x] Rechecked live Supabase migration ledger (latest before this step: 20261127194100), relevant media tables, RLS policies, active pgcrypto extension and current Owner/Staff permission helpers.
+- [x] Tested capability schema and RPC inside an explicit transaction and rolled the test back. Assertions verified anon cannot SELECT the capability table, anon can consume a random token, and the same token cannot be consumed twice.
+- [x] Applied additive migration 20261130120000_r2_media_capabilities. The table has RLS enabled and no anon/authenticated table privileges; its RPC has fixed empty search_path and returns only scoped metadata for one short-lived token.
+- [x] Added Pages Function endpoints: POST /api/media/upload, POST /api/media/private, POST /api/media/ops and the health route. They use existing Pages R2 bindings and the site's public Supabase publishable key at runtime; no service-role key or R2 S3 credentials are exposed.
+- [x] Upload endpoint enforces a 10 MB body cap, supported image MIME types, JPEG/PNG/WebP magic bytes, exact expected byte count, safe object keys and capability scope.
+- [x] Private read endpoint requires a one-time capability in a request header and returns private, no-store. Tokens are not placed in URLs.
+- [x] Operations endpoint supports private-to-public copy (without deleting the source), private/public delete and private object inspection; all require a matching capability.
+- [ ] Edge Functions do not issue capabilities yet; new endpoints are not integrated into current application flows. Existing Supabase Storage remains the live source of truth.
+- [ ] Owner manual verification of the deployed no-token private-read denial and health endpoint remains pending.

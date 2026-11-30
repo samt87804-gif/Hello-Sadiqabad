@@ -1501,3 +1501,12 @@ No database migration, RLS/grant change or existing production data mutation was
 - [x] Added read-only `/api/media/health` endpoint and Node tests for configured/missing binding behavior.
 - [ ] Implement secure media upload/private preview/delete operations while preserving existing Supabase Edge Function authorization.
 - [ ] No Supabase files/records, DB schema, RLS, Auth, existing Supabase Storage objects or DNS records unrelated to the managed R2 CNAME were changed. No R2 S3 API credentials created; Worker binding design should avoid long-lived S3 keys.
+
+
+### R2 media API foundation — 30 November 2026
+- [x] Owner confirmed both buckets are visible and the custom media-domain HTTPS check passed.
+- [x] Live migration ledger/RLS/media schema rechecked; applied additive migration 20261130120000_r2_media_capabilities.
+- [x] Capability table is RLS-enabled and inaccessible to anon/authenticated. Its narrow public RPC atomically consumes one unexpired token and prevents reuse.
+- [x] Added Pages Function upload, private-read and object-operation routes with size/MIME/signature/key/scope checks and no-store private responses.
+- [ ] Add scoped token issuance to existing Edge Functions and integrate existing upload, moderation, preview, promotion and cleanup workflows. No existing media URL or Supabase Storage object has changed.
+- [ ] Owner manual acceptance of the deployed no-token denial and health endpoints remains pending.
