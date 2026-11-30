@@ -1692,7 +1692,7 @@ No database migration, RLS/grant change or existing production data mutation was
 - [x] New Supabase Edge Function `create-admin-site-media-upload` is ACTIVE version 1 with JWT verification enabled. It uses canonical `my_permissions()`, active Admin checks, rate limits and five-minute single-use exact-object capabilities.
 - [x] Public R2 media URLs are now supported by the same-origin image proxy and offline image download helper; the existing Service Worker already supported the exact R2 host.
 - [x] No Supabase schema/RLS/Storage policy changes, existing media copies/deletions or production record changes were made.
-- [x] Cloudflare Pages functional code deployment `0b55b964-c245-438c-9ec7-008b209c9b75` succeeded for commit `d74fd6505af762f601f43054187b2dca1a2ae90a` and canonical domain alias is active.
-- [ ] Final GitHub CI run `46497639869` for main commit `4def8415a40c62d1662db7fac7dc23fbd51aab14` remains pending; do not mark automated checks passed until the conclusion is SUCCESS.
+- [x] Cloudflare Pages deployment `baab5ee1-145a-4ff4-b289-8748d75ac9c3` succeeded for exact main commit `be13291001329fbe063fd74b0659cc486f927336`; canonical domain alias is active.
+- [x] GitHub CI run `46498003976` passed for main commit `be13291001329fbe063fd74b0659cc486f927336`: TypeScript, automated tests, production build and Edge Function typecheck all passed.
 - [ ] Owner manual acceptance of D6 Admin Business Gallery upload, public display and legacy image compatibility remains pending.
 - [ ] Next after D6 acceptance: Government Jobs, Government Schemes and Authority profile image workflows, one at a time. Full SDK Jobs D2 lifecycle acceptance remains separate.
