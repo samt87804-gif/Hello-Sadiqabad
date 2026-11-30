@@ -594,7 +594,7 @@ See `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md` for the new plan/payment a
 ## R2 media API foundation — 30 November 2026
 
 - Owner confirmed both R2 buckets are visible and public media custom-domain HTTPS check passed.
-- Live Supabase migration ledger, relevant media schema/RLS and pgcrypto were rechecked. Additive migration 20261130120000_r2_media_capabilities is applied.
+- Live Supabase migration ledger, relevant media schema/RLS and pgcrypto were rechecked. Additive migration 20261130000818_r2_media_capabilities is applied.
 - New r2_media_capabilities table is RLS-enabled with no anon/authenticated table grants. The public RPC only atomically consumes a random, short-lived, single-use capability; raw tokens are never stored.
 - Added Pages Functions for upload, private media read and capability-gated object operations (copy private to public, inspect private, delete private/public). Existing R2 bindings and runtime Supabase publishable configuration are used; no R2 S3 or service-role credentials are exposed.
 - No Edge Function currently issues capabilities and no existing app flow uses these routes yet. Existing Supabase Storage remains the live source of truth; no legacy media or user data was moved or deleted.

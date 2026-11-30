@@ -242,7 +242,7 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 
 - [x] Rechecked live Supabase migration ledger (latest before this step: 20261127194100), relevant media tables, RLS policies, active pgcrypto extension and current Owner/Staff permission helpers.
 - [x] Tested capability schema and RPC inside an explicit transaction and rolled the test back. Assertions verified anon cannot SELECT the capability table, anon can consume a random token, and the same token cannot be consumed twice.
-- [x] Applied additive migration 20261130120000_r2_media_capabilities. The table has RLS enabled and no anon/authenticated table privileges; its RPC has fixed empty search_path and returns only scoped metadata for one short-lived token.
+- [x] Applied additive migration 20261130000818_r2_media_capabilities. The table has RLS enabled and no anon/authenticated table privileges; its RPC has fixed empty search_path and returns only scoped metadata for one short-lived token.
 - [x] Added Pages Function endpoints: POST /api/media/upload, POST /api/media/private, POST /api/media/ops and the health route. They use existing Pages R2 bindings and the site's public Supabase publishable key at runtime; no service-role key or R2 S3 credentials are exposed.
 - [x] Upload endpoint enforces a 10 MB body cap, supported image MIME types, JPEG/PNG/WebP magic bytes, exact expected byte count, safe object keys and capability scope.
 - [x] Private read endpoint requires a one-time capability in a request header and returns private, no-store. Tokens are not placed in URLs.

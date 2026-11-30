@@ -1505,7 +1505,7 @@ No database migration, RLS/grant change or existing production data mutation was
 
 ### R2 media API foundation — 30 November 2026
 - [x] Owner confirmed both buckets are visible and the custom media-domain HTTPS check passed.
-- [x] Live migration ledger/RLS/media schema rechecked; applied additive migration 20261130120000_r2_media_capabilities.
+- [x] Live migration ledger/RLS/media schema rechecked; applied additive migration 20261130000818_r2_media_capabilities.
 - [x] Capability table is RLS-enabled and inaccessible to anon/authenticated. Its narrow public RPC atomically consumes one unexpired token and prevents reuse.
 - [x] Added Pages Function upload, private-read and object-operation routes with size/MIME/signature/key/scope checks and no-store private responses.
 - [ ] Add scoped token issuance to existing Edge Functions and integrate existing upload, moderation, preview, promotion and cleanup workflows. No existing media URL or Supabase Storage object has changed.
