@@ -676,3 +676,14 @@ See `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md` for the new plan/payment a
 - Owner manual acceptance remains pending. Only use a designated disposable test Owner/business submission. Never create test records or use real business data without explicit authorization.
 - Manual steps are in the active R2 plan under “Phase D3 manual acceptance”. If no designated test Owner exists, stop before creating records.
 - Next: wait for Phase D3 Owner manual acceptance; fix any reported failure before switching another workflow. After acceptance, inventory the next complete lifecycle (Owner logo/cover/gallery changes) before implementation. No bulk Supabase Storage migration/deletion is authorized.
+
+
+## Current blocker — Public Add Business R2 submission error (30 November 2026)
+
+- Owner reported form submission failure: “Edge Function returned a non-2xx status code”.
+- Read-only production logs pinpointed create-business-media-upload: repeated POST 503s, followed by 429 rate-limit responses. Capability-table REST logs showed one successful insert (HTTP 201) per 503 attempt, confirming upload capability insertion succeeded and failure occurred before cleanup capability issuance.
+- Root cause in supabase/functions/create-business-media-upload/index.ts: cleanup metadata referenced sessionKey, declared only inside the preceding else block. That out-of-scope reference threw after upload capability insertion.
+- Fix prepared: use submissionSessionHash for cleanup metadata. Public Add Business IP/session rate limits move to a v2 namespace with the same limits (8/IP/hour and 4/session/hour), clearing only counters consumed by the broken release. Owner-change limiter remains unchanged.
+- Regression test added at src/lib/r2BusinessMediaUpload.test.ts.
+- Do not ask the Owner to retry until automated checks, CI, Supabase Edge Function deployment and Pages deployment for the exact fix commit are verified.
+- Manual acceptance still pending; use only a designated test submission. No existing business, Auth account, media object or submission was deleted or modified during diagnosis.

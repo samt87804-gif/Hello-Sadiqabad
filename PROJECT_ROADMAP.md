@@ -1572,3 +1572,13 @@ No database migration, RLS/grant change or existing production data mutation was
 - [ ] Owner manual acceptance pending. Use only designated disposable test Owner/submissions; do not use real business data.
 - [x] Owner confirmed the published SDK Jobs poster URL and public SDK Jobs card now display the same image. Full SDK Jobs lifecycle acceptance remains pending until all previously supplied scenarios are confirmed.
 - Existing Supabase Storage workflows/objects remain supported and untouched outside this slice. Owner-change/gallery uploads and other media workflows are still on the migration roadmap.
+
+
+## Public Add Business R2 submission bug fix — 30 November 2026
+
+- [x] Read-only production logs identified the exact create-business-media-upload failure: cleanup capability metadata referenced a block-scoped variable after the upload capability had already been inserted.
+- [x] Fix source uses submissionSessionHash for both scoped capability metadata and rotates the public submission IP/session limiter namespace while preserving the same limits; Owner-change throttling is unchanged.
+- [ ] Automated regression test, TypeScript, full tests and production build.
+- [ ] Exact-commit GitHub CI and Cloudflare Pages deployment verification.
+- [ ] Supabase Edge Function deployment and production submission retry verification.
+- [ ] Owner manual acceptance remains pending.

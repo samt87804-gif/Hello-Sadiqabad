@@ -338,3 +338,14 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 5. Use the Admin delete-request action on a separate unapproved disposable test submission; confirm its pending R2 objects are cleaned up and the protected deletion workflow still behaves as before.
 6. Confirm the public submission form still validates required fields, rate limits, owner registration and its success/error messages.
 7. If no designated test Owner/test business is available, stop before creating any test record and tell the assistant; do not use a real business.
+
+
+## Public Add Business submission error fix — 30 November 2026
+
+- [x] Production Supabase logs identified the failure: create-business-media-upload returned 503 after the upload capability insert succeeded. Cleanup-capability metadata referenced block-scoped sessionKey outside its scope, throwing a ReferenceError before the second capability could be issued.
+- [x] Corrected cleanup metadata to use the already-scoped submissionSessionHash; upload and cleanup capabilities now share the same hashed session binding.
+- [x] Rotated only the public business-media IP/session rate-limit key namespace (v2) so failed internal attempts from this bug do not consume the user's retry allowance. Original limits remain unchanged: 8 uploads/IP/hour and 4 uploads/session/hour. Owner-change rate limiting is untouched.
+- [ ] Regression test, TypeScript, full automated suite, production build and GitHub CI for the fix.
+- [ ] Deploy the exact fix commit and verify the live Edge Function version.
+- [ ] Owner retry/manual acceptance pending. User should reload /add-business to obtain a fresh upload session, then retry with a designated test submission only.
+- [ ] The failed requests did not create business submissions or uploaded R2 objects: logs show capability-row inserts and no /api/media/upload calls for this failed attempt. Existing data was not deleted or modified.

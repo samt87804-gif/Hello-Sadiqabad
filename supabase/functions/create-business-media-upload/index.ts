@@ -131,7 +131,7 @@ Deno.serve(async (req: Request) => {
       req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
     if (ip) {
       const ipKey = await hashRateKey(ip);
-      if (!await limited(`business-media:ip:${ipKey}`, 8, 3_600)) {
+      if (!await limited(`business-media:v2:ip:${ipKey}`, 8, 3_600)) {
         return response(req, { ok: false, error: "Too many image uploads. Please try again later." }, 429);
       }
     }
@@ -210,7 +210,7 @@ Deno.serve(async (req: Request) => {
       }
       const sessionKey = await hashRateKey(sessionId);
       submissionSessionHash = sessionKey;
-      if (!await limited(`business-media:session:${sessionKey}`, 4, 3_600)) {
+      if (!await limited(`business-media:v2:session:${sessionKey}`, 4, 3_600)) {
         return response(req, { ok: false, error: "Too many image uploads for this session. Please try again later." }, 429);
       }
       storagePath = `pending/${sessionKey}/${crypto.randomUUID()}/${field}.${extension}`;
@@ -235,7 +235,7 @@ Deno.serve(async (req: Request) => {
         });
         const cleanup = await issueR2MediaCapability(db, {
           operation: "delete_private", bucketScope: "private", objectKey: r2Path,
-          metadata: { workflow: "public_business_submission_cleanup", session_hash: sessionKey, media_field: String(field) },
+          metadata: { workflow: "public_business_submission_cleanup", session_hash: submissionSessionHash, media_field: String(field) },
         });
         r2 = { path: r2Path, capability: upload.token, cleanup_capability: cleanup.token, upload_url: "/api/media/upload" };
       } catch {
