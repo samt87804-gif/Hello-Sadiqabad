@@ -22,3 +22,29 @@ test("business image rate limits remain enabled after failed internal attempts",
   assert.match(source, /limited\([^\n]*, 8, 3_600\)/);
   assert.match(source, /limited\([^\n]*, 4, 3_600\)/);
 });
+
+const cleanupSource = readFileSync(
+  new URL("../../supabase/functions/cleanup-business-media-upload/index.ts", import.meta.url),
+  "utf8",
+);
+const ownerEditorSource = readFileSync(
+  new URL("../components/owner/ListingEditor.tsx", import.meta.url),
+  "utf8",
+);
+
+test("Owner logo, cover and gallery uploads use scoped private R2 capabilities", () => {
+  assert.match(source, /workflow: "owner_business_image_change"/);
+  assert.match(source, /createdBy: ownerUserId/);
+  assert.match(source, /r2-business\/owners\//);
+  assert.match(ownerEditorSource, /fetch\('\/api\/media\/upload'/);
+  assert.match(ownerEditorSource, /cleanup_capability/);
+  assert.doesNotMatch(ownerEditorSource, /uploadToSignedUrl/);
+});
+
+test("Owner temporary R2 cleanup remains owner- and business-scoped", () => {
+  assert.match(cleanupSource, /r2-business\/owners\//);
+  assert.match(cleanupSource, /r2_cleanup_capabilities/);
+  assert.match(cleanupSource, /business-media:cleanup:owner:/);
+  assert.match(cleanupSource, /business-media:cleanup:ip:/);
+  assert.match(cleanupSource, /This image is already attached to an owner image-change request/);
+});

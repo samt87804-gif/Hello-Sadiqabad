@@ -350,3 +350,14 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 - [x] Deployed create-business-media-upload Edge Function v6 (ACTIVE, verify_jwt=false) with the corrected capability metadata.
 - [ ] Owner retry/manual acceptance pending. User should reload /add-business to obtain a fresh upload session, then retry with a designated test submission only.
 - [ ] The failed requests did not create business submissions or uploaded R2 objects: logs show capability-row inserts and no /api/media/upload calls for this failed attempt. Existing data was not deleted or modified.
+
+
+## Phase D4 — Owner business image-change R2 lifecycle (30 November 2026)
+
+- [x] Owner manually confirmed the complete Public Add Business R2 acceptance checklist passed, including private preview, approval/publication, rejection privacy and deletion cleanup. This is the prerequisite for the next Owner upload workflow.
+- [ ] Move new Owner logo, cover and gallery uploads from Supabase Storage to the existing private R2 bucket. Keep the existing WebP compression requirement and 5 MB limit.
+- [ ] Preserve active Owner, own published business, cover-plan eligibility, gallery limits, two combined logo/cover changes per Pakistan calendar month, IP/Owner rate limits and all Admin review states.
+- [ ] Issue separate five-minute single-use private upload and cleanup capabilities only after the existing server-side authorization checks. The browser receives no R2 credentials and must not fall back to Supabase Storage.
+- [ ] Store the R2 bucket identifier and object key in the existing business_media_assets row only after the private upload succeeds and its consumed capability matches the authenticated Owner, business, field, MIME and exact byte count.
+- [ ] Keep Admin private preview, approval promotion, rejection cleanup and Owner gallery-removal approval on the existing review lifecycle; preserve old Supabase-backed assets and legacy Owner clients.
+- [ ] Manual acceptance pending: test a designated Owner/test business only; confirm gallery, logo and cover upload; Admin private preview; approval and public URL; rejection privacy; removal approval; plan/monthly limits; legacy existing images remain visible.

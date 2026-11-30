@@ -688,3 +688,12 @@ See `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md` for the new plan/payment a
 - Exact fix commit d1b934f5b16430ae206ff20452656b3df1ce93af is live in Cloudflare Pages deployment 9feead88-e1a5-4e13-b5f2-9a2d30b69e36. Supabase create-business-media-upload is ACTIVE v6.
 - Owner should now reload /add-business to obtain a fresh upload session and perform the manual test below; do not use a real business record.
 - Manual acceptance still pending; use only a designated test submission. No existing business, Auth account, media object or submission was deleted or modified during diagnosis.
+
+
+## R2 Phase D3 acceptance and Phase D4 start — 30 November 2026
+
+- Owner explicitly confirmed all nine Public Add Business R2 manual tests passed: submission confirmation; Admin private logo/cover previews; approval and public profile rendering; separate image rejection/privacy; and deletion of an unapproved submission with private-object cleanup. Phase D3 is now Owner-accepted.
+- The next approved R2 workflow is Owner business image changes (logo, cover and gallery) in docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md Phase D4. Existing Owner uploads still used the legacy signed Supabase Storage upload route at the start of this phase.
+- Phase D4 preserves mandatory WebP compression/smaller-than-original, 5 MB validation, active Owner and own published business checks, Basic/Premium cover entitlement, existing gallery plan limits, two combined logo/cover changes per Pakistan calendar month, and existing IP/Owner rate limits.
+- Keep the same business_media_assets and business_image_change_requests records, Admin Business Field Approval review flow, private previews, promotion, rejection and removal states. Legacy Supabase-backed media stays supported; no bulk migration/deletion.
+- Implementation and Owner manual acceptance remain pending until code, migration, Edge Function deployment, Pages deployment, CI and Owner's designated-test-business checklist are verified.

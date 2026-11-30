@@ -1583,3 +1583,11 @@ No database migration, RLS/grant change or existing production data mutation was
 - [x] Supabase create-business-media-upload Edge Function deployed ACTIVE v6.
 - [ ] Owner production submission retry/manual acceptance.
 - [ ] Owner manual acceptance remains pending.
+
+
+## Cloudflare R2 — Owner business image-change lifecycle (30 November 2026)
+
+- [x] Owner confirmed all Public Add Business R2 manual acceptance checks passed, including private previews, publication, rejection privacy and unapproved-request deletion cleanup.
+- [ ] Phase D4: migrate new Owner logo/cover/gallery change uploads to private R2 with scoped capabilities; preserve all existing Owner, plan, monthly allowance, rate-limit and Admin moderation rules.
+- [ ] Keep legacy Supabase Storage objects and URLs working; do not bulk-migrate or delete old media as part of this workflow.
+- [ ] Owner manual acceptance remains pending until the designated test Owner/business completes upload, Admin preview/approval, public visibility, rejection, removal and plan-limit checks.

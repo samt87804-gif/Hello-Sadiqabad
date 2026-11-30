@@ -139,6 +139,7 @@ Deno.serve(async (req: Request) => {
     const extension = mime === "image/jpeg" ? "jpg" : mime === "image/png" ? "png" : "webp";
     let storagePath: string;
     let submissionSessionHash = "";
+    let ownerUserId = "";
 
     if (mode === "owner_change") {
       if (!isValidUuid(body.business_id)) {
@@ -148,6 +149,7 @@ Deno.serve(async (req: Request) => {
       if (!token) return response(req, { ok: false, error: "Please sign in to change business images" }, 401);
       const { data: auth, error: authError } = await db.auth.getUser(token);
       if (authError || !auth.user) return response(req, { ok: false, error: "Please sign in to change business images" }, 401);
+      ownerUserId = auth.user.id;
 
       const { data: profile, error: profileError } = await db.from("profiles")
         .select("role,is_active").eq("id", auth.user.id).maybeSingle();
@@ -236,6 +238,22 @@ Deno.serve(async (req: Request) => {
         const cleanup = await issueR2MediaCapability(db, {
           operation: "delete_private", bucketScope: "private", objectKey: r2Path,
           metadata: { workflow: "public_business_submission_cleanup", session_hash: submissionSessionHash, media_field: String(field) },
+        });
+        r2 = { path: r2Path, capability: upload.token, cleanup_capability: cleanup.token, upload_url: "/api/media/upload" };
+      } catch {
+        return response(req, { ok: false, error: "Secure R2 image authorization is temporarily unavailable. Please retry." }, 503);
+      }
+    } else if (mode === "owner_change") {
+      const r2Path = `r2-business/owners/${ownerUserId}/${String(body.business_id)}/${crypto.randomUUID()}.${extension}`;
+      try {
+        const upload = await issueR2MediaCapability(db, {
+          operation: "upload", bucketScope: "private", objectKey: r2Path,
+          contentType: String(mime), expectedSizeBytes: size, createdBy: ownerUserId,
+          metadata: { workflow: "owner_business_image_change", business_id: String(body.business_id), media_field: String(field) },
+        });
+        const cleanup = await issueR2MediaCapability(db, {
+          operation: "delete_private", bucketScope: "private", objectKey: r2Path, createdBy: ownerUserId,
+          metadata: { workflow: "owner_business_image_change_cleanup", business_id: String(body.business_id), media_field: String(field) },
         });
         r2 = { path: r2Path, capability: upload.token, cleanup_capability: cleanup.token, upload_url: "/api/media/upload" };
       } catch {

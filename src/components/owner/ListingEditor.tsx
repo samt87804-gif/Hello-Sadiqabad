@@ -417,6 +417,7 @@ export function ListingEditor({
 
     setImageChangeBusy(mediaField);
     let storagePath: string | null = null;
+    let cleanupCapability: string | null = null;
     let requestCreated = false;
     try {
       const compressedImage = await compressBusinessImage(file, mediaField);
@@ -430,16 +431,29 @@ export function ListingEditor({
           file_size_bytes: uploadFile.size,
         },
       });
+      const r2Authorization = authorization?.data?.r2;
       if (authorizationError || !authorization?.ok ||
-          typeof authorization.data?.path !== 'string' || typeof authorization.data?.token !== 'string') {
-        throw new Error(authorization?.error || authorizationError?.message || 'A secure image upload could not be prepared.');
+          typeof r2Authorization?.path !== 'string' ||
+          typeof r2Authorization?.capability !== 'string' ||
+          typeof r2Authorization?.cleanup_capability !== 'string') {
+        throw new Error(authorization?.error || authorizationError?.message || 'A secure R2 image upload could not be prepared.');
       }
 
-      const uploadPath = authorization.data.path;
+      const uploadPath = r2Authorization.path;
       storagePath = uploadPath;
-      const { error: uploadError } = await client.storage.from('hs-pending-business-media')
-        .uploadToSignedUrl(uploadPath, authorization.data.token, uploadFile, { contentType: uploadFile.type, upsert: false });
-      if (uploadError) throw uploadError;
+      cleanupCapability = r2Authorization.cleanup_capability;
+      const uploadResponse = await fetch('/api/media/upload', {
+        method: 'POST',
+        headers: {
+          'Content-Type': uploadFile.type,
+          'X-Media-Capability': r2Authorization.capability,
+        },
+        body: uploadFile,
+      });
+      const uploadResult = await uploadResponse.json().catch(() => null);
+      if (!uploadResponse.ok || uploadResult?.ok !== true || uploadResult?.data?.object_key !== uploadPath) {
+        throw new Error(uploadResult?.error || 'Business image could not be uploaded to private media storage.');
+      }
 
       const { data: requestId, error: requestError } = await client.rpc('request_business_image_change', {
         p_business_id: business.id,
@@ -458,7 +472,7 @@ export function ListingEditor({
     } catch (error) {
       if (storagePath && !requestCreated) {
         await client.functions.invoke('cleanup-business-media-upload', {
-          body: { mode: 'owner_change', business_id: business.id, storage_paths: [storagePath] },
+          body: { mode: 'owner_change', business_id: business.id, storage_paths: [storagePath], r2_cleanup_capabilities: cleanupCapability ? [cleanupCapability] : [] },
         }).catch(() => undefined);
       }
       showToast(error instanceof Error ? error.message : 'The image-change request could not be sent.', 'error');
