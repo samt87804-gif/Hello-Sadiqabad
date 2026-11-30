@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { issueR2MediaCapability } from "../_shared/r2MediaCapability.ts";
 function hashRateKey(value: string): Promise<string> {
   const bytes = new TextEncoder().encode(value);
   return crypto.subtle.digest("SHA-256", bytes).then((digest) =>
@@ -213,14 +214,36 @@ Deno.serve(async (req: Request) => {
       storagePath = `pending/${sessionKey}/${crypto.randomUUID()}/${field}.${extension}`;
     }
 
+    // Keep the legacy signed-upload response for existing Owner image-change
+    // clients. Public Add Business receives an additional narrowly-scoped R2
+    // capability; it never receives storage credentials.
     const { data, error } = await db.storage.from(bucket).createSignedUploadUrl(storagePath, { upsert: false });
     if (error || !data?.token || !data?.signedUrl) {
       return response(req, { ok: false, error: "A secure image upload could not be prepared" }, 503);
     }
 
+    let r2: Record<string, string> | null = null;
+    if (mode === "submission") {
+      const r2Path = `r2-business/pending/${sessionKey}/${crypto.randomUUID()}/${field}.${extension}`;
+      try {
+        const upload = await issueR2MediaCapability(db, {
+          operation: "upload", bucketScope: "private", objectKey: r2Path,
+          contentType: String(mime), expectedSizeBytes: size,
+          metadata: { workflow: "public_business_submission", session_hash: sessionKey, media_field: String(field) },
+        });
+        const cleanup = await issueR2MediaCapability(db, {
+          operation: "delete_private", bucketScope: "private", objectKey: r2Path,
+          metadata: { workflow: "public_business_submission_cleanup", session_hash: sessionKey, media_field: String(field) },
+        });
+        r2 = { path: r2Path, capability: upload.token, cleanup_capability: cleanup.token, upload_url: "/api/media/upload" };
+      } catch {
+        return response(req, { ok: false, error: "Secure R2 image authorization is temporarily unavailable. Please retry." }, 503);
+      }
+    }
+
     return response(req, {
       ok: true,
-      data: { path: storagePath, token: data.token, signed_url: data.signedUrl },
+      data: { path: storagePath, token: data.token, signed_url: data.signedUrl, r2 },
     });
   } catch {
     return response(req, { ok: false, error: "Could not prepare image upload" }, 500);
