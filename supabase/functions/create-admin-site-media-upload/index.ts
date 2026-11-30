@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { issueR2MediaCapability } from "../_shared/r2MediaCapability.ts";
-import { buildAdminMediaObjectKey, isAdminImagePurpose } from "../../../src/lib/adminMediaKeys.ts";
+
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL");
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -14,6 +14,8 @@ const allowedOrigins = (Deno.env.get("ALLOWED_ORIGINS") ??
   .split(",").map((value) => value.trim()).filter(Boolean);
 
 const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
+const ADMIN_IMAGE_PURPOSES = new Set(["directory", "banner", "profile", "news", "campaign", "gallery", "payment"]);
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ADMIN_UPLOAD_PERMISSIONS = [
   "settings.manage",
   "business.create",
@@ -97,6 +99,10 @@ async function limited(key: string, limit: number, seconds: number): Promise<boo
   return !error && data === true;
 }
 
+function isAdminImagePurpose(value: unknown): value is string {
+  return typeof value === "string" && ADMIN_IMAGE_PURPOSES.has(value);
+}
+
 function isAuthorizedAdmin(value: unknown): boolean {
   if (!value || typeof value !== "object") return false;
   const row = value as Record<string, unknown>;
@@ -149,7 +155,10 @@ Deno.serve(async (req: Request) => {
       return response(req, { ok: false, error: "Too many Admin image operations. Please try again later." }, 429);
     }
 
-    const objectKey = buildAdminMediaObjectKey(auth.user.id, purpose, crypto.randomUUID());
+    if (!UUID_PATTERN.test(auth.user.id)) {
+      return response(req, { ok: false, error: "Admin account identity is invalid" }, 403);
+    }
+    const objectKey = "site-media/" + auth.user.id + "/" + purpose + "/" + crypto.randomUUID() + ".webp";
     const upload = await issueR2MediaCapability(db, {
       operation: "upload",
       bucketScope: "public",
