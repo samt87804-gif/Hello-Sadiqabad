@@ -499,3 +499,14 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 ### Existing approved Cover promotion queue — verified 30 November
 - Production aggregation shows two approved Cover assets remain in `approved_pending_promotion`, both linked to published public submissions: one Free plan and one Basic plan.
 - The new Admin review flow preselects these assets when their existing submission is opened. Admin should click Save Approval to retry promotion; do not upload duplicates. Owner confirmation is still needed that both become public and their business Cover URLs are populated.
+
+
+## SDK Jobs public poster display hardening — 1 December 2026
+
+- [x] Read-only production query confirmed the currently published SDK Job has an approved public R2 poster URL under media.hellosadiqabad.com/sdk-jobs/; no database row or media object was changed.
+- [x] Cloudflare Browser Run checked both /sdk-jobs and the published job detail page. The poster loaded in both places with HTTP 200, Content-Type: image/webp, natural dimensions 1024 × 1024 and no failed media requests. The reported missing-image issue was not reproducible in this clean production browser session.
+- [x] Hardened src/pages/SdkJobs.tsx with a local SdkJobPoster component. Missing URLs and failed image loads now render an accessible poster placeholder instead of the browser's broken-image icon; both listing cards and detail pages use the component.
+- [x] Added scripts/sdk-jobs-image-fallback.test.mjs and included it in npm test.
+- [ ] GitHub CI and the exact matching Cloudflare Pages deployment must pass before this change is described as released.
+- [ ] Owner should recheck the SDK Jobs listing and detail page on their device after deployment. If the image still does not appear, capture the exact job URL and a screenshot so the remaining device/cache-specific issue can be isolated.
+- [ ] Full Phase D2 upload → private preview → approval → public promotion → rejection cleanup → publication manual acceptance remains pending; this display hardening does not close that lifecycle gate.
