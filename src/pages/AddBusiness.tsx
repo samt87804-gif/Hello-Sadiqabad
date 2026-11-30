@@ -352,6 +352,9 @@ export function AddBusiness() {
         if (!file) continue;
         if (!client) throw new Error('Connect to the live service before uploading business images.');
         const uploadFile = await compressBusinessImage(file, mediaField);
+        if (!uploadFile || uploadFile.size <= 0 || uploadFile.size >= file.size) {
+          throw new Error(`${mediaField === 'logo' ? 'Logo' : 'Cover'} compression did not reduce the image size. Please choose another image.`);
+        }
         const savedBytes = Math.max(0, file.size - uploadFile.size);
         const savedPercent = file.size > 0 ? Math.round((savedBytes / file.size) * 100) : 0;
         showToast(
