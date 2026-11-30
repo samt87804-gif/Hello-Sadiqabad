@@ -648,3 +648,11 @@ See `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md` for the new plan/payment a
 - **Owner manual end-to-end tests are still pending.** Use only designated test Owner/business/job data. Do not use real jobs. Confirm the upload, private preview, approval/public delivery, rejection cleanup, and that approving the poster does not publish the job.
 - Next: wait for manual acceptance; then migrate another complete lifecycle. No bulk Supabase Storage object migration/deletion is authorized by this checkpoint.
 - Follow-up UI safeguard: Owner Portal → SDK Jobs now shows **Upload / replace poster** on a pending-review job card when no poster is attached, so Owners can upload after Admin rejection or when they initially submit without a poster. This path uses the same compression and scoped R2 capability checks.
+
+### Latest release verification — 30 November 2026
+
+- Final `main` commit: `345c3378966be792088493a24be09518e9f8d9d9`.
+- GitHub CI run `46375416147`: success (both build and Edge Function jobs).
+- Cloudflare Pages production deployment `3178fb64-a678-44d4-b5bd-b5ec4802b0ab`: build/deploy success for the exact final commit; canonical domain alias attached.
+- Supabase migration `20261130073413` is present. Edge Functions are ACTIVE: upload v2, review v5, verify_jwt=true.
+- Owner manual end-to-end acceptance is the only outstanding checkpoint for this SDK Jobs R2 slice. Do not mark it accepted until Owner reports the tests passed.

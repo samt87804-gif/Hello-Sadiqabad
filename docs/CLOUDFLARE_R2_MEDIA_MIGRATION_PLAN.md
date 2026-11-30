@@ -296,3 +296,12 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 - [ ] Owner manual end-to-end acceptance is pending. Do not use a real/live job for testing; use a designated test Owner/business/job only. Confirm upload, private Admin preview, approval and public image retrieval, rejection cleanup, and that poster approval does not itself publish the job.
 - [ ] No existing Supabase Storage object has been migrated or deleted. Existing legacy poster paths remain supported.
 - [x] Added an Owner-side retry control on pending-review job cards when no pending/approved poster is attached. This covers initial poster upload after submitting without one and re-upload after Admin rejection; server-side ownership and status checks remain authoritative.
+
+### Phase D2 final release verification — 30 November 2026
+
+- [x] Added Owner card-level **Upload / replace poster** control for pending-review jobs without an attached poster, so first-time and post-rejection uploads are available without editing unrelated job fields.
+- [x] Final source commit: `345c3378966be792088493a24be09518e9f8d9d9`.
+- [x] GitHub CI run `46375416147` passed both jobs: Pages syntax checks, Supabase Edge Function typecheck, TypeScript, automated tests and production build.
+- [x] Cloudflare Pages production deployment `3178fb64-a678-44d4-b5bd-b5ec4802b0ab` completed build and deploy successfully for the exact final commit; canonical alias is `https://hellosadiqabad.com`.
+- [x] Supabase live state rechecked: migration `20261130073413` present; `create-sdk-job-poster-upload` ACTIVE v2 and `review-sdk-job-poster` ACTIVE v5, both with JWT verification enabled.
+- [ ] Owner end-to-end manual acceptance remains pending. No R2 SDK Job poster has yet been manually uploaded/reviewed in production.

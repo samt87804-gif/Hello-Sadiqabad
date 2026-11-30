@@ -1551,3 +1551,10 @@ No database migration, RLS/grant change or existing production data mutation was
 - [ ] Continue with next complete media lifecycle only after Owner confirms this test stage.
 - Existing Supabase media objects and legacy poster workflows remain intact; no object was bulk-migrated or deleted.
 - [x] Added Owner retry upload control for pending-review SDK Jobs without a poster, preserving the same server-side Owner/job checks and mandatory compression. Manual acceptance remains pending.
+
+### SDK Jobs R2 release verification — 30 November 2026
+
+- [x] Final Owner poster retry control deployed in commit `345c3378966be792088493a24be09518e9f8d9d9`.
+- [x] GitHub CI `46375416147` passed; Pages production deployment `3178fb64-a678-44d4-b5bd-b5ec4802b0ab` succeeded for the exact commit.
+- [x] Supabase migration `20261130073413` and Edge Function versions (upload v2, review v5) verified active.
+- [ ] Owner end-to-end manual acceptance pending.
