@@ -697,3 +697,15 @@ See `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md` for the new plan/payment a
 - Phase D4 preserves mandatory WebP compression/smaller-than-original, 5 MB validation, active Owner and own published business checks, Basic/Premium cover entitlement, existing gallery plan limits, two combined logo/cover changes per Pakistan calendar month, and existing IP/Owner rate limits.
 - Keep the same business_media_assets and business_image_change_requests records, Admin Business Field Approval review flow, private previews, promotion, rejection and removal states. Legacy Supabase-backed media stays supported; no bulk migration/deletion.
 - Implementation and Owner manual acceptance remain pending until code, migration, Edge Function deployment, Pages deployment, CI and Owner's designated-test-business checklist are verified.
+
+
+## R2 Phase D4 implementation checkpoint — 30 November 2026
+
+- Owner's Public Add Business manual acceptance is confirmed complete (all nine tests passed).
+- Owner business image-change migration is implemented and deployed: new Logo, Cover and Gallery image changes upload to private R2 using single-use scoped capabilities; browser code does not fall back to Supabase Storage. Existing Supabase-backed images remain supported.
+- Preserved current server-side active Owner / owned published business checks, cover plan entitlement, gallery plan cap, two combined logo/cover changes per Pakistan calendar month, and Owner/IP rate limits.
+- The existing business_media_assets and business_image_change_requests tables and Admin review/promotion/rejection/gallery-removal lifecycle are retained. R2 assets record bucket_id sadiqabad-media-private.
+- Additional cleanup hardening binds each R2 cleanup token hash to the exact object key and expected workflow/Owner/business or upload session before the Pages API consumes it.
+- Verification: CI 46437598113 passed; Cloudflare Pages deployment a2205aaf-46d9-4a74-896c-6ca2ff2c214b succeeded; create-business-media-upload ACTIVE v7; cleanup-business-media-upload ACTIVE v8; database migration applied. Security advisor showed the existing intentional RLS-without-policy INFO for r2_media_capabilities and existing project warnings; no new public policy or client table access was added.
+- Migration ledger contains two identical idempotent owner_business_media_r2 entries (20261130141741 and 20261130141801) due a successful migration call returning an error in the initial batched tool response and an explicit retry. No data was created or deleted by these DDL-only applications.
+- Manual acceptance is still pending. Do not mark Phase D4 complete until the Owner runs the designated test-business checklist and confirms results.

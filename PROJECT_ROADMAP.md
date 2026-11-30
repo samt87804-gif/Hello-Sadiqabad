@@ -1591,3 +1591,13 @@ No database migration, RLS/grant change or existing production data mutation was
 - [ ] Phase D4: migrate new Owner logo/cover/gallery change uploads to private R2 with scoped capabilities; preserve all existing Owner, plan, monthly allowance, rate-limit and Admin moderation rules.
 - [ ] Keep legacy Supabase Storage objects and URLs working; do not bulk-migrate or delete old media as part of this workflow.
 - [ ] Owner manual acceptance remains pending until the designated test Owner/business completes upload, Admin preview/approval, public visibility, rejection, removal and plan-limit checks.
+
+
+## Cloudflare R2 — Owner image-change implementation checkpoint (30 November 2026)
+
+- [x] Implement Owner Logo, Cover and Gallery upload flow through private R2 capabilities on main.
+- [x] Preserve Owner ownership/status, plan and gallery limits, monthly image-change allowance, and rate limits.
+- [x] Keep existing Admin preview, approval, rejection and gallery-removal lifecycle; old Supabase Storage assets remain supported.
+- [x] Add exact object-bound cleanup capability validation.
+- [x] CI passed (46437598113); Pages deployment succeeded (a2205aaf-46d9-4a74-896c-6ca2ff2c214b); Supabase upload authorization ACTIVE v7 and cleanup ACTIVE v8; migration applied.
+- [ ] Owner manual acceptance remains pending. Await the user's designated test Owner/business results before marking complete.
