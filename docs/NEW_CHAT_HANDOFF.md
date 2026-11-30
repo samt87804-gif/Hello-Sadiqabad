@@ -929,3 +929,17 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 - Keep the existing government_jobs.image_url field, Admin save/publish behavior, public cards/detail pages, publication/source validation, and legacy Supabase poster URLs. Do not delete or bulk-migrate any old object or modify any existing job row.
 - The Supabase skill and current docs were reviewed; verify_jwt=true remains enabled for the dedicated user-JWT capability issuer. Deploy only the new Edge Function after CI and commit are verified.
 - Manual acceptance checklist is in the D7 section of docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md; only a designated test draft may be used.
+
+
+## D7 Government Jobs poster R2 release — 1 December 2026
+
+- Owner-confirmed D6 Admin Gallery/shared site-media tests are accepted.
+- D7 app code and tests committed to main: bbc66c473f6ea81a436b9905b8655608a3897efb.
+- CI run 46508104546 passed TypeScript, automated tests, production build and Edge Function checks.
+- Deployed Supabase Edge Function create-admin-government-job-poster-upload is ACTIVE version 1 with verify_jwt=true.
+- Cloudflare Pages deployment e0e87e57-3d40-4ddf-b4e0-23de8df34bf8 succeeded and is aliased to https://hellosadiqabad.com.
+- New Admin Government Jobs poster uploads use exact Admin-scoped R2 public keys under government-jobs/{adminUid}/{uuid}.webp, mandatory compressed WebP, strict smaller-than-original validation, short-lived single-use capabilities and exact upload-failure cleanup.
+- Existing government_jobs.image_url, draft/save/publish behavior, publication validation, RLS/Storage policies, old Supabase URLs and existing records were not changed. No existing poster was copied or deleted.
+- Assistant runtime DNS resolution prevented direct production HTTP endpoint verification; do not describe live browser/upload behavior as verified.
+- Owner manual acceptance remains pending. Follow D7 checklist in docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md using a designated test draft only. Do not mark accepted until Owner confirms.
+- Next workflow after D7 acceptance: Government Schemes posters, then Authority profile images. Full SDK Jobs D2 lifecycle acceptance remains separately pending.

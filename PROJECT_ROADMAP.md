@@ -1705,3 +1705,12 @@ No database migration, RLS/grant change or existing production data mutation was
 - [ ] D7 CI, Edge Function deployment and exact Pages deployment verification.
 - [ ] D7 Owner manual acceptance: designated test draft upload, CDN URL/WebP verification, save/reopen, existing legacy/public poster display and permission-boundary check.
 - Active phase plan: docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md.
+
+
+## D7 Government Jobs poster R2 — implementation/release status (1 December 2026)
+
+- [x] Admin Government Jobs poster upload migrated to capability-scoped public Cloudflare R2; legacy Supabase poster URLs and the existing image_url schema remain supported.
+- [x] Dedicated Supabase Edge Function deployed ACTIVE v1 with verify_jwt=true and the existing government_jobs.manage authorization boundary.
+- [x] TypeScript, automated tests, production build and Edge Function type-check passed in CI run 46508104546.
+- [x] Cloudflare Pages deployment e0e87e57-3d40-4ddf-b4e0-23de8df34bf8 succeeded for commit bbc66c473f6ea81a436b9905b8655608a3897efb with production alias.
+- [ ] Owner manual acceptance remains pending. Use only a designated test draft; do not replace an existing published job poster.

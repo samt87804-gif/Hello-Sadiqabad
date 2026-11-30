@@ -564,14 +564,14 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 - [x] Confirmed R2 public upload endpoint validates capability, MIME signature and exact bytes and sets immutable one-year cache metadata. The same-origin Pages Functions and media.hellosadiqabad.com host are already deployed.
 
 ### Implementation checklist
-- [ ] Add a dedicated create-admin-government-job-poster-upload Edge Function. It must verify the Supabase JWT/user, check active Admin status and canonical my_permissions() for Super Admin or government_jobs.manage, rate-limit by IP/user and issue exact five-minute single-use public upload/cleanup capabilities.
-- [ ] Keep the existing 5 MB original and 4 MB compressed WebP limits and strictly-smaller-than-original rule.
-- [ ] Switch only Government Jobs new poster uploads to /api/media/upload; validate the exact returned key and canonical R2 URL before linking it to image_url.
-- [ ] Preserve the existing public URL field, Admin draft/save/publish workflow, public display and legacy Supabase URLs.
-- [ ] Add unit/static regression coverage and a public R2 media API test for Government Jobs object key/cache metadata.
-- [ ] No schema migration, Storage policy/RLS change, existing poster copy/deletion, job-row mutation or change to Government Schemes/Authority uploads.
-- [ ] Run TypeScript, automated tests, production build, Edge Function checks and GitHub CI.
-- [ ] Deploy the new Edge Function and verify ACTIVE + verify_jwt=true; verify the exact Pages deployment for the same app commit.
+- [x] Added and deployed dedicated create-admin-government-job-poster-upload Edge Function. JWT/user verification, active Admin status, canonical my_permissions() Super Admin/government_jobs.manage check, IP/user rate limits and exact five-minute single-use public upload/cleanup capabilities are implemented. It must verify the Supabase JWT/user, check active Admin status and canonical my_permissions() for Super Admin or government_jobs.manage, rate-limit by IP/user and issue exact five-minute single-use public upload/cleanup capabilities.
+- [x] Preserved the existing 5 MB original and 4 MB compressed WebP limits and strictly-smaller-than-original rule.
+- [x] Switched only new Government Jobs poster uploads to /api/media/upload; the client validates the exact Admin-scoped key and canonical R2 URL before linking it to image_url.
+- [x] Preserved the existing image_url field, Admin draft/save/publish workflow, public display contract and legacy Supabase URLs.
+- [x] Added helper unit tests, uploader static regression test and public R2 media API test for the Government Jobs object key and immutable cache metadata.
+- [x] No schema migration, Storage policy/RLS change, existing poster copy/deletion, job-row mutation or change to Government Schemes/Authority uploads.
+- [x] GitHub CI run 46508104546 passed TypeScript, automated tests, production build and Supabase Edge Function type-check: https://github.com/samt87804-gif/Hello-Sadiqabad/actions/runs/46508104546.
+- [x] Supabase Edge Function is ACTIVE v1 with verify_jwt=true. Cloudflare Pages production deployment e0e87e57-3d40-4ddf-b4e0-23de8df34bf8 succeeded for app commit bbc66c473f6ea81a436b9905b8655608a3897efb and carries https://hellosadiqabad.com alias.
 - [ ] Owner manual acceptance remains pending until the Owner confirms the production checklist.
 
 ### D7 owner manual acceptance checklist (after release)
@@ -584,3 +584,12 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 7. Report the result. Do not share credentials, JWTs or capability tokens.
 
 **Next after D7 acceptance:** Government Schemes posters, then Authority profile images. Full SDK Jobs D2 lifecycle acceptance remains a separate outstanding item.
+
+
+### D7 release verification note (1 December 2026)
+- App commit: bbc66c473f6ea81a436b9905b8655608a3897efb.
+- GitHub CI run: 46508104546 — success.
+- Cloudflare Pages deployment: e0e87e57-3d40-4ddf-b4e0-23de8df34bf8 — all stages successful; production alias https://hellosadiqabad.com.
+- Supabase Edge Function: create-admin-government-job-poster-upload, ACTIVE version 1, verify_jwt=true.
+- A direct production HTTP request from the assistant runtime could not resolve hellosadiqabad.com. Therefore production upload/browser behavior is not claimed verified; Owner manual acceptance is still required.
+- No Government Jobs poster has been uploaded or changed as part of this deployment. Existing Government Jobs records and Supabase Storage objects remain unchanged.
