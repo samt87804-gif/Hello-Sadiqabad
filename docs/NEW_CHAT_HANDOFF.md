@@ -943,3 +943,5 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 - Assistant runtime DNS resolution prevented direct production HTTP endpoint verification; do not describe live browser/upload behavior as verified.
 - Owner manual acceptance remains pending. Follow D7 checklist in docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md using a designated test draft only. Do not mark accepted until Owner confirms.
 - Next workflow after D7 acceptance: Government Schemes posters, then Authority profile images. Full SDK Jobs D2 lifecycle acceptance remains separately pending.
+
+- Docs-only handoff commit fcf67af3b6e806b5452d9ea1c7601ae346238a1c was also CI-passed (46508402363) and deployed to Pages (11855970-1515-4821-b442-a1ec5e3a1a97) with canonical alias.

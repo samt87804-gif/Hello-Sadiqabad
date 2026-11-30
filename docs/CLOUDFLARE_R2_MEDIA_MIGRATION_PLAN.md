@@ -564,7 +564,7 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 - [x] Confirmed R2 public upload endpoint validates capability, MIME signature and exact bytes and sets immutable one-year cache metadata. The same-origin Pages Functions and media.hellosadiqabad.com host are already deployed.
 
 ### Implementation checklist
-- [x] Added and deployed dedicated create-admin-government-job-poster-upload Edge Function. JWT/user verification, active Admin status, canonical my_permissions() Super Admin/government_jobs.manage check, IP/user rate limits and exact five-minute single-use public upload/cleanup capabilities are implemented. It must verify the Supabase JWT/user, check active Admin status and canonical my_permissions() for Super Admin or government_jobs.manage, rate-limit by IP/user and issue exact five-minute single-use public upload/cleanup capabilities.
+- [x] Added and deployed dedicated create-admin-government-job-poster-upload Edge Function. JWT/user verification, active Admin status, canonical my_permissions() Super Admin/government_jobs.manage check, IP/user rate limits and exact five-minute single-use public upload/cleanup capabilities are implemented.
 - [x] Preserved the existing 5 MB original and 4 MB compressed WebP limits and strictly-smaller-than-original rule.
 - [x] Switched only new Government Jobs poster uploads to /api/media/upload; the client validates the exact Admin-scoped key and canonical R2 URL before linking it to image_url.
 - [x] Preserved the existing image_url field, Admin draft/save/publish workflow, public display contract and legacy Supabase URLs.
@@ -593,3 +593,5 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 - Supabase Edge Function: create-admin-government-job-poster-upload, ACTIVE version 1, verify_jwt=true.
 - A direct production HTTP request from the assistant runtime could not resolve hellosadiqabad.com. Therefore production upload/browser behavior is not claimed verified; Owner manual acceptance is still required.
 - No Government Jobs poster has been uploaded or changed as part of this deployment. Existing Government Jobs records and Supabase Storage objects remain unchanged.
+
+- Docs-only handoff commit: fcf67af3b6e806b5452d9ea1c7601ae346238a1c. Its GitHub CI run 46508402363 passed; Pages docs-only deployment 11855970-1515-4821-b442-a1ec5e3a1a97 succeeded and retained the canonical production alias.
