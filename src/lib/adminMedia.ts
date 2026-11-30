@@ -30,7 +30,6 @@ export async function uploadAdminImage(
 ): Promise<{
   path: string;
   publicUrl: string;
-  cleanupCapability: string;
   originalBytes: number;
   compressedBytes: number;
   width: number;
@@ -101,7 +100,6 @@ export async function uploadAdminImage(
     return {
       path: upload.path,
       publicUrl,
-      cleanupCapability: upload.cleanup_capability,
       originalBytes: compressed.originalBytes,
       compressedBytes: compressed.compressedBytes,
       width: compressed.width,
