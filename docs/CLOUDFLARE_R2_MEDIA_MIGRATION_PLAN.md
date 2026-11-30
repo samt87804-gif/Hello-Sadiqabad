@@ -379,3 +379,13 @@ The repository already deploys Cloudflare Pages with Functions. To avoid an unne
 - [x] GitHub CI run `46441230587` passed both `build` and `edge-functions` jobs (TypeScript, automated tests and production build).
 - [x] Cloudflare Pages deployment `a2f29eaa-f338-4796-a85b-2521e2073a74` succeeded for exact source commit `4bd786f605493d3049e2c8239f75e8cece3a899c`; the subsequent documentation-only commit deployment also succeeded for `e38e20a46570bfa56d14a3af4e582300695a8eda`, with canonical alias `https://hellosadiqabad.com`.
 - [ ] Production browser behavior and Owner re-test of public Logo, Cover and Gallery display remain pending; Phase D4 manual acceptance is not complete.
+
+
+### Phase D4 public image display fix — Owner retest confirmed (30 November 2026)
+
+- [x] Owner closed/reopened the site and confirmed public Logo and Gallery render after the CSP fix.
+- [x] Owner confirmed Owner Portal → Edit Listing → Preview → Manage photo gallery → Gallery History thumbnail renders correctly for the R2 asset.
+- [x] Owner retried the existing pending Cover approval through Admin Business Field Approval and confirmed the public Cover renders; no duplicate upload was needed.
+- [x] Owner explicitly confirmed all six steps in the public-image-fix retest checklist passed. This closes the display-defect follow-up acceptance.
+- [ ] Full Phase D4 lifecycle acceptance remains open for the other scenarios in the original checklist: rejection privacy, approved-gallery removal approval, monthly/plan limits, and continued display of pre-existing legacy Supabase images. Do not start the next R2 upload lifecycle until these remaining scenarios are confirmed.
+- Next workflow inventory (read-only): Admin Business Editor logo/cover uploads still use `src/lib/businessMedia.ts` → Supabase Storage; Government Jobs and Government Schemes poster uploads and authority-profile image upload also remain on Supabase Storage. The first candidate after D4 acceptance is Admin Business Editor media because it is the remaining business-logo/cover management path; inspect its direct-save/delete semantics before implementation. No changes to these workflows are authorized by this inventory.

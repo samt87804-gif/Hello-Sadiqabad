@@ -721,3 +721,11 @@ See `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md` for the new plan/payment a
 - Production browser rendering has not been independently verified in this runtime; Owner manual re-test is required.
 - Live test business cover asset remains `approved_pending_promotion` in private R2; no Owner cover-change request row is present. It must be retried through the existing Admin review workflow after the app fix, not modified directly.
 - D4 manual acceptance remains pending until Owner rechecks public Logo, Cover and Gallery display, plus the remaining rejection/removal/legacy/limits scenarios.
+
+
+## R2 Phase D4 public image display fix — Owner retest passed (30 November 2026)
+
+- Owner confirmed all six supplied retest steps passed: public Logo and Gallery display, Owner Gallery History thumbnail, retry of the existing pending Cover approval, and public Cover display. Targeted display-fix manual acceptance is complete.
+- Full Phase D4 lifecycle acceptance is not yet complete: rejection privacy, approved-gallery removal approval, monthly/plan-limit enforcement and existing legacy Supabase image visibility still need confirmation.
+- Read-only inventory identified the next candidate after D4 acceptance: Admin Business Editor Logo/Cover uploads still use Supabase Storage via `src/lib/businessMedia.ts`. Government Jobs/Schemes posters and authority-profile image are other remaining Supabase upload paths. No next-workflow code changes have started.
+- Continue from the R2 plan; do not start another upload lifecycle until the remaining Phase D4 manual scenarios pass.

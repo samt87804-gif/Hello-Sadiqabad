@@ -1613,3 +1613,10 @@ No database migration, RLS/grant change or existing production data mutation was
 - [x] Cloudflare Pages deployment `a2f29eaa-f338-4796-a85b-2521e2073a74` succeeded for code commit `4bd786f605493d3049e2c8239f75e8cece3a899c`; documentation checkpoint `e38e20a46570bfa56d14a3af4e582300695a8eda` also deployed successfully to the canonical alias.
 - [ ] Production browser behavior and Owner manual re-test of public Logo, Cover and Gallery; Phase D4 acceptance remains pending.
 - Note: the designated test business's existing cover asset is still `approved_pending_promotion`; its private object remains present and it has no Owner cover-change request row. Admin must retry the existing approval workflow after confirming eligibility; no direct data/object mutation is authorized.
+
+
+### R2 Phase D4 — public image display fix Owner retest (30 November 2026)
+- [x] Owner confirmed all six supplied retest steps passed: public Logo/Gallery display, Owner Gallery History thumbnail, retry of the existing pending Cover approval, and public Cover display.
+- [x] Targeted public-image-display defect follow-up is Owner-accepted.
+- [ ] Full Phase D4 lifecycle acceptance still requires rejection privacy, approved-gallery removal approval, monthly/plan-limit enforcement and visibility of existing legacy Supabase images. Next R2 upload lifecycle remains gated until these checks are confirmed.
+- [ ] Next candidate identified by read-only inventory: Admin Business Editor Logo/Cover upload (currently Supabase Storage through `src/lib/businessMedia.ts`); Government Jobs/Schemes posters and authority-profile image are also remaining Supabase upload paths. No implementation started.
