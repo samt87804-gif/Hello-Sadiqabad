@@ -8,6 +8,7 @@ import {useToast} from '../ui/Toast';
 import {getSupabaseClient} from '../../lib/supabase';
 import {compressImageFile} from '../../lib/imageCompression';
 import {getGovernmentPublicationErrors} from '../../lib/governmentPublication';
+import {buildGovernmentSchemePosterObjectKey,getGovernmentSchemePosterPublicUrl} from '../../lib/governmentSchemePosterMedia';
 
 type FormState={
  id:string;slug:string;title_en:string;title_ur:string;summary_en:string;summary_ur:string;government_scope:string;category:string;benefit_type:string;

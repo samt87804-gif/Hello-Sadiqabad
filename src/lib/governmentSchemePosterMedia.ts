@@ -8,8 +8,10 @@ export function buildGovernmentSchemePosterObjectKey(userId:string,fileId:string
 
 export function isGovernmentSchemePosterObjectKey(value:string,userId?:string):boolean {
  if(typeof value!=='string'||value.length>512)return false;
- const match=value.match(/^government-schemes\/([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\/([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{12})\.webp$/i);
- return Boolean(match&&(!userId||match[1].toLowerCase()===userId.toLowerCase()));
+ const parts=value.split('/');
+ if(parts.length!==3||parts[0]!=='government-schemes'||!parts[2].endsWith('.webp'))return false;
+ const fileId=parts[2].slice(0,-5);
+ return UUID_PATTERN.test(parts[1])&&UUID_PATTERN.test(fileId)&&(!userId||parts[1].toLowerCase()===userId.toLowerCase());
 }
 
 export function getGovernmentSchemePosterPublicUrl(objectKey:string):string {
