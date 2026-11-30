@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useRealtimeRefreshKey } from '../hooks/useRealtimeRefreshKey';
 import { Link } from 'react-router-dom';
 import { UsersRound } from 'lucide-react';
 import { Building2, ExternalLink, Mail, MapPin, PhoneCall, Search } from 'lucide-react';
@@ -22,6 +23,7 @@ const TYPE_LABELS: Record<LocalAuthorityType, { en: string; ur: string }> = {
 };
 
 export function LocalAuthorities() {
+  const realtimeRefreshKey = useRealtimeRefreshKey(["local_authorities","authority_profiles"]);
   const { lang, urduHints } = useI18n();
   const [authorities, setAuthorities] = useState<LocalAuthorityRow[]>([]);
   const [query, setQuery] = useState('');
@@ -40,7 +42,7 @@ export function LocalAuthorities() {
       .catch(() => { if (active) setAuthorities([]); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, []);
+  }, [realtimeRefreshKey]);
 
   const visible = useMemo(() => authorities.filter((row) => {
     const text = [row.name_en, row.name_ur, row.description_en ?? '', row.address_en ?? '', row.phone ?? ''].join(' ').toLowerCase();

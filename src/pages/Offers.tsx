@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useRealtimeRefreshKey } from '../hooks/useRealtimeRefreshKey';
 import { Link } from 'react-router-dom';
 import { Calendar, Phone, PlusCircle, Tag } from 'lucide-react';
 import { fetchActiveOffers } from '../lib/api';
@@ -15,6 +16,7 @@ import { EmptyState, Skeleton } from '../components/ui/Feedback';
 import { Badge, Card, Container, SectionHeading } from '../components/ui/Surface';
 
 export function Offers() {
+  const realtimeRefreshKey = useRealtimeRefreshKey(["offers","businesses","plans"]);
   const { lang } = useI18n();
   const [offers, setOffers] = useState<Array<OfferRow & { business: BusinessPublicView | null }>>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -42,7 +44,7 @@ export function Offers() {
         setLoadError(true);
       })
       .finally(() => setLoading(false));
-  }, [retryKey]);
+  }, [retryKey, realtimeRefreshKey]);
 
   const categoryOptions = useMemo(() => {
     const seen = new Map<string, string>();

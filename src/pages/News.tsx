@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useRealtimeRefreshKey } from '../hooks/useRealtimeRefreshKey';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CalendarDays, Newspaper, Search, X } from 'lucide-react';
 import { fetchPublishedNewsArticleBySlug, fetchPublishedNewsArticles } from '../lib/api';
@@ -32,6 +33,7 @@ function getYouTubeEmbedUrl(value: string | null | undefined): string | null {
 }
 
 export function News() {
+  const realtimeRefreshKey = useRealtimeRefreshKey(["news_articles"]);
   const { slug } = useParams();
   const { lang, urduHints } = useI18n();
   const [items, setItems] = useState<NewsArticleRow[]>([]);
@@ -93,7 +95,7 @@ export function News() {
     }).catch(() => { if (active) setFailed(true); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [slug, retry]);
+  }, [slug, retry, realtimeRefreshKey]);
 
   const title = lang === 'ur' ? 'صادق آباد کی خبریں' : 'Sadiqabad News';
   const filteredItems = useMemo(() => {

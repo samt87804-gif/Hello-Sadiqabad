@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useRealtimeRefreshKey } from '../hooks/useRealtimeRefreshKey';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Building2, ExternalLink, Facebook, Instagram, Mail, MapPin, Maximize2, Minimize2, Phone, Printer, ShieldCheck, UserRound } from 'lucide-react';
 import type { AuthorityProfileRow } from '../types/database';
@@ -17,6 +18,7 @@ function profileText(lang: string, en?: string | null, ur?: string | null): stri
 }
 
 export function AuthorityProfiles() {
+  const realtimeRefreshKey = useRealtimeRefreshKey(["authority_profiles","local_authorities"]);
   const { slug } = useParams();
   const { lang, urduHints } = useI18n();
   const [profiles, setProfiles] = useState<AuthorityProfileRow[]>([]);
@@ -54,7 +56,7 @@ export function AuthorityProfiles() {
         }
       });
     return () => { active = false; };
-  }, [slug]);
+  }, [slug, realtimeRefreshKey]);
 
   useEffect(() => {
     updatePageSeo({

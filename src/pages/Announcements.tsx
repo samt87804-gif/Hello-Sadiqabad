@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useRealtimeRefreshKey } from '../hooks/useRealtimeRefreshKey';
 import { Link } from 'react-router-dom';
 import { Archive, ExternalLink, Megaphone, ShieldAlert } from 'lucide-react';
 import { fetchAnnouncements } from '../lib/api';
@@ -12,6 +13,7 @@ import { Button } from '../components/ui/Button';
 import { Card, Container, SectionHeading } from '../components/ui/Surface';
 
 export function Announcements() {
+  const realtimeRefreshKey = useRealtimeRefreshKey(["announcements"]);
   const { lang, urduHints } = useI18n();
   const [items, setItems] = useState<AnnouncementRow[]>([]);
   const [activeOnly, setActiveOnly] = useState(true);
@@ -48,7 +50,7 @@ export function Announcements() {
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [activeOnly, retryKey]);
+  }, [activeOnly, retryKey, realtimeRefreshKey]);
 
   return (
     <AppShell>
