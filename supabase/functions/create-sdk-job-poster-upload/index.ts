@@ -5,7 +5,6 @@ const url = Deno.env.get("SUPABASE_URL");
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 if (!url || !serviceRoleKey) throw new Error("Missing Supabase service configuration");
 const db = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
-const bucket = "hs-pending-business-media";
 const maxBytes = 5 * 1024 * 1024;
 const allowedOrigins = (Deno.env.get("ALLOWED_ORIGINS") ??
   "https://hello-sadiqabad-2bs.pages.dev,https://hellosadiqabad.com,https://www.hellosadiqabad.com,http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173")
@@ -73,14 +72,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const extension = body.mime_type === "image/jpeg" ? "jpg" : body.mime_type === "image/png" ? "png" : "webp";
-    const legacyPath = `sdk-jobs/pending/${job.id}/${auth.user.id}/${crypto.randomUUID()}.${extension}`;
-    const { data: legacyUpload, error: legacyError } = await db.storage.from(bucket).createSignedUploadUrl(legacyPath, { upsert: false });
-    if (legacyError || !legacyUpload?.token) {
-      return response(req, { ok: false, error: "Secure poster upload could not be prepared" }, 503);
-    }
-
-    // Keep the old signed-upload response during rollout so an already-open
-    // pre-deployment browser tab can finish its existing Supabase upload.
+    // Legacy Supabase signed-upload issuance is disabled. SDK poster uploads are R2-only.
     let r2: Record<string, string> | null = null;
     const r2Path = `r2-sdk-jobs/pending/${job.id}/${auth.user.id}/${crypto.randomUUID()}.${extension}`;
     try {
@@ -102,12 +94,10 @@ Deno.serve(async (req: Request) => {
         upload_url: "/api/media/upload",
       };
     } catch {
-      // Legacy clients remain functional. The new client fails closed if no R2
-      // capability is available; it never silently falls back to Supabase.
-      r2 = null;
+      return response(req, { ok: false, error: "Secure R2 poster authorization is temporarily unavailable. Please retry." }, 503);
     }
 
-    return response(req, { ok: true, data: { path: legacyPath, token: legacyUpload.token, r2 } });
+    return response(req, { ok: true, data: { r2 } });
   } catch {
     return response(req, { ok: false, error: "Could not prepare SDK Jobs poster upload" }, 500);
   }
