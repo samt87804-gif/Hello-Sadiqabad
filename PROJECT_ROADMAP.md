@@ -1913,3 +1913,18 @@ No database migration, RLS/grant change or existing production data mutation was
 - [ ] Keep legacy signed-upload compatibility until a safe final delta-sync and later DB cutover checkpoint.
 - [ ] Copy execution remains gated until the active Super Admin user-session authorization is available at the separately approved copy checkpoint. DB URL cutover and source deletion remain separate approvals.
 - **No-copy/no-delete state unchanged:** no source media bytes copied, no DB URLs/paths changed, no Supabase objects deleted and no migration gate opened.
+
+
+## Phase E — owner-approved copy-only migration execution (2 December 2026)
+
+- [x] Owner explicitly approved copying all 1,390 legacy media objects to matching public/private R2 buckets; database URL cutover and source deletion are excluded.
+- [x] Fresh source inventory: 1,379 public + 11 private = 1,390 objects / 74,783,545 bytes. All files have supported image MIME types and valid nonzero sizes; none exceeds 10 MiB.
+- [x] Supabase source-read Edge Function version 5 deployed with JWT verification and active Super Admin check; temporary read gate opened only for approved copy.
+- [x] Added Super Admin-only Admin console at `/admin/media-migration`, using the signed-in session, recursive manifest, sequential rate-limited copy, pause/resume and idempotent progress.
+- [x] Added Cloudflare Pages production copy flag while preserving existing R2 bindings and variables.
+- [x] CI build and Edge Function checks passed for `6efcb91f54cd1d86d660d70c67f2e589a186c9df`; matching Pages deployment `86f8bdc8-6622-4949-b52c-ca35f96bc519` succeeded with console code.
+- [ ] Deploy and verify the Pages copy flag is active in a production deployment.
+- [ ] Owner starts the authenticated copy from Admin → `/admin/media-migration`; assistant cannot use the Owner's browser session itself.
+- [ ] Verify R2 counts/bytes/hashes and public/private access isolation.
+- [ ] Re-lock source-read and Pages copy gates after verification.
+- **No-copy/no-cutover state at this checkpoint:** 0 legacy objects copied so far; no DB URLs/paths changed; no Supabase objects deleted.
