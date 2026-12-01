@@ -14,9 +14,9 @@ const PRIVATE_BUCKET = "hs-pending-business-media";
 const ALLOWED_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_SOURCE_BYTES = 10 * 1024 * 1024;
 const MAX_MANIFEST_OBJECTS = 5_000;
-// Temporarily enabled only for the Owner-approved copy-only migration.
-// This function still requires a valid active Super Admin JWT for every request.
-const LEGACY_MEDIA_MIGRATION_READ_ENABLED = true;
+// Owner stopped legacy copy-data migration. Keep source reads hard-locked.
+// Reopening requires a separate explicit Owner approval and reviewed release.
+const LEGACY_MEDIA_MIGRATION_READ_ENABLED = false;
 const ALLOWED_ORIGINS = new Set([
   "https://hellosadiqabad.com",
   "https://www.hellosadiqabad.com",
