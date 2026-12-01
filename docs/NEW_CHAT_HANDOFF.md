@@ -1105,3 +1105,5 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 
 - Additional safety lock: Edge Function `create-legacy-media-migration-read` is ACTIVE v4 / `verify_jwt=true`, but its source-read gate is hard-coded false. Pages `/api/media/migrate` requires `LEGACY_MEDIA_MIGRATION_COPY_ENABLED=true`; Cloudflare production and preview both have that variable absent. No signed source read or copy can start until the separate Owner copy approval is received and the gates are deliberately enabled.
 - Added dry-run CLI regression tests and a server-side default-locked copy regression test. GitHub CI combined status still has no entries; tests are not claimed passed.
+
+- Latest locked Pages endpoint deployment: `b30a09ce-c49b-455d-bd90-bbb82056b4f1`, commit `5d7ff26be8d91150e047e429bce08cf97c405aac`, canonical alias active. Supabase read-issuer Edge Function ACTIVE v4 / JWT required / hard-coded disabled.
