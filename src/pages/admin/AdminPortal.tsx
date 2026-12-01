@@ -3,6 +3,7 @@ import { useRealtimeRefreshKey } from '../../hooks/useRealtimeRefreshKey';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
 const SdkJobsManager = React.lazy(() => import('../../components/admin/SdkJobsManager').then((m) => ({ default: m.SdkJobsManager })));
+const LegacyMediaMigration = React.lazy(() => import('../../components/admin/LegacyMediaMigration').then((m) => ({ default: m.LegacyMediaMigration })));
 const BusinessFieldReviewQueue = React.lazy(() => import('../../components/admin/BusinessFieldReviewQueue').then((m) => ({ default: m.BusinessFieldReviewQueue })));
 const OwnerRegistrationRequests = React.lazy(() => import('../../components/admin/OwnerRegistrationRequests').then((m) => ({ default: m.OwnerRegistrationRequests })));
 const NewsManager = React.lazy(() => import('../../components/admin/NewsManager').then((m) => ({ default: m.NewsManager })));
@@ -408,6 +409,8 @@ export function AdminPortal() {
         ) : (
           <PermissionDenied />
         );
+      case 'media-migration':
+        return isSuperAdmin ? <LegacyMediaMigration /> : <PermissionDenied />;
       case 'sdk-jobs':
         return hasPermission('sdk_jobs.manage') ? <SdkJobsManager /> : <PermissionDenied />;
       case 'moderation':
