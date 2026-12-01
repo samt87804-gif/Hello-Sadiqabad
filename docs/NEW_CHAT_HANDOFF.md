@@ -1265,3 +1265,13 @@ Production deployment `b33c4109-84d5-43a7-bacd-00ca7e711f83` succeeded for commi
 - **Do not ask Owner to retry yet** until CI is green, matching production deployment is active, and one authenticated pilot copy has succeeded.
 - Copy-only scope remains: source-public → public R2; source-private → private R2. No database URL/path changes, Auth/RLS changes, source deletion, or R2 overwrite.
 - Once safe to resume, Owner signs in as active Super Admin, opens https://hellosadiqabad.com/admin/media-migration, refreshes inventory (1,390 total / 1,379 public / 11 private / 0 ineligible), then starts/resumes. Assistant must independently verify all destination keys, byte counts and SHA-256 metadata and lock both gates only after full reconciliation.
+
+### Latest recovery release — ready for one-object pilot (2 December 2026)
+
+- Final code commit on main: 2689f70878779ab8b6a76f6276be61ecde776bd7.
+- GitHub CI run 46762826840 passed for that exact commit (Edge Function checks, TypeScript, automated tests and production build).
+- Cloudflare Pages production deployment 00d048f5-111a-4880-832b-dddd2b6dff6a succeeded for that exact commit and canonical alias https://hellosadiqabad.com is attached. The deployment retains LEGACY_MEDIA_MIGRATION_COPY_ENABLED=true and MEDIA_PUBLIC / MEDIA_PRIVATE bindings.
+- Admin console now has **Test one object**. It processes only the next pending object and stops; after success the object is marked completed only after R2 hash verification. Five bounded retries handle transient network/502/503/504 errors. Failure details include stage/code/reference without exposing tokens or signed URLs.
+- Last independent R2 check: zero legacy/supabase- keys in both public and private buckets. No legacy source objects are yet verified copied.
+- **Owner's next action:** sign in as active Super Admin, open https://hellosadiqabad.com/admin/media-migration, refresh inventory and confirm 1,390 total / 1,379 public / 11 private / 0 ineligible, then click **Test one object** only. Leave the tab open and report whether it says Copied or Already verified, or share the exact stage/error code/reference. Do not start the full batch until the assistant independently verifies the pilot object in the correct R2 bucket.
+- After pilot passes, proceed with **Start / Resume copy**. Keep DB URLs/paths unchanged and never delete Supabase source objects; independently reconcile all 1,390 objects before locking both gates.
