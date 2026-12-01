@@ -12,8 +12,10 @@ const PUBLIC_BUCKET = "Hello Sadiqabad";
 const PRIVATE_BUCKET = "hs-pending-business-media";
 const ALLOWED_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_SOURCE_BYTES = 10 * 1024 * 1024;
-// Hard-coded off until the Owner separately approves the pilot/full-copy checkpoint.
-const LEGACY_MEDIA_MIGRATION_READ_ENABLED = false;
+const MAX_MANIFEST_OBJECTS = 5_000;
+// Temporarily enabled only for the Owner-approved copy-only migration.
+// This function still requires a valid active Super Admin JWT for every request.
+const LEGACY_MEDIA_MIGRATION_READ_ENABLED = true;
 const ALLOWED_ORIGINS = new Set([
   "https://hellosadiqabad.com",
   "https://www.hellosadiqabad.com",
@@ -47,8 +49,8 @@ function bearer(req: Request): string | null {
 
 function safeObjectPath(value: unknown): value is string {
   if (typeof value !== "string" || value.length < 1 || value.length > 1_024 || value.trim() !== value) return false;
-  if (value.startsWith("/") || value.endsWith("/") || value.includes("\\") || value.includes("?") || value.includes("#")) return false;
-  if (/[\u0000-\u001f\u007f]/.test(value)) return false;
+  if (value.startsWith("/") || value.endsWith("/") || value.includes("\\\\") || value.includes("?") || value.includes("#")) return false;
+  if (/[\\u0000-\\u001f\\u007f]/.test(value)) return false;
   const parts = value.split("/");
   return parts.every((part) => part.length > 0 && part !== "." && part !== "..");
 }
@@ -67,11 +69,77 @@ async function allowRateLimit(key: string, limit: number): Promise<boolean> {
   return !error && data === true;
 }
 
+async function listAllObjects(bucketId: string) {
+  const objects: Array<{
+    source_bucket: string;
+    object_path: string;
+    size_bytes: number;
+    content_type: string;
+    path_hash: string;
+    eligible: boolean;
+  }> = [];
+  const queue = [""];
+  const visited = new Set<string>();
+
+  while (queue.length) {
+    const folder = queue.shift()!;
+    if (visited.has(folder)) continue;
+    visited.add(folder);
+    let offset = 0;
+
+    while (true) {
+      const { data: entries, error } = await db.storage.from(bucketId).list(folder, {
+        limit: 1_000,
+        offset,
+        sortBy: { column: "name", order: "asc" },
+      });
+      if (error) throw new Error("Legacy Storage inventory listing failed for a source folder");
+      const page = entries ?? [];
+
+      for (const entry of page) {
+        if (!entry?.name || entry.name.includes("/") || entry.name === "." || entry.name === "..") {
+          throw new Error("Legacy Storage returned an unsafe object or folder name");
+        }
+        const objectPath = folder ? folder + "/" + entry.name : entry.name;
+        if (!safeObjectPath(objectPath)) throw new Error("Legacy Storage returned an unsafe object path");
+
+        if (entry.id == null && !entry.metadata) {
+          if (visited.size + queue.length >= MAX_MANIFEST_OBJECTS) {
+            throw new Error("Legacy Storage folder count exceeded the migration safety limit");
+          }
+          queue.push(objectPath);
+          continue;
+        }
+
+        const sizeBytes = Number(entry.metadata?.size);
+        const contentType = String(entry.metadata?.mimetype ?? entry.metadata?.contentType ?? "").toLowerCase();
+        objects.push({
+          source_bucket: bucketId,
+          object_path: objectPath,
+          size_bytes: Number.isSafeInteger(sizeBytes) ? sizeBytes : 0,
+          content_type: contentType,
+          path_hash: await sha256(bucketId + String.fromCharCode(0) + objectPath),
+          eligible: Number.isSafeInteger(sizeBytes) && sizeBytes > 0 &&
+            sizeBytes <= MAX_SOURCE_BYTES && ALLOWED_MIME_TYPES.has(contentType),
+        });
+        if (objects.length > MAX_MANIFEST_OBJECTS) {
+          throw new Error("Legacy Storage object count exceeded the migration safety limit");
+        }
+      }
+
+      if (page.length < 1_000) break;
+      offset += page.length;
+    }
+  }
+
+  return objects;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return response(req, { ok: true });
   if (req.method !== "POST") return response(req, { ok: false, error: "Method not allowed" }, 405);
   if (!LEGACY_MEDIA_MIGRATION_READ_ENABLED) {
-    return response(req, { ok: false, error: "Legacy media reads are locked until the separate Owner copy approval checkpoint" }, 423);
+    return response(req, { ok: false, error: "Legacy media reads are locked" }, 423);
   }
 
   try {
@@ -91,14 +159,57 @@ Deno.serve(async (req: Request) => {
     }
 
     const body = await req.json().catch(() => null) as Record<string, unknown> | null;
+    const action = body?.action === "manifest" ? "manifest" : "read";
+    const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
+    const ipHash = ip ? await sha256(ip) : "unknown";
+
+    if (action === "manifest") {
+      if (!await allowRateLimit("legacy-media-migration:manifest:user:" + auth.user.id, 5) ||
+          !await allowRateLimit("legacy-media-migration:manifest:ip:" + ipHash, 10)) {
+        return response(req, { ok: false, error: "Migration manifest request limit reached. Wait one minute and retry." }, 429);
+      }
+
+      const [publicConfig, privateConfig] = await Promise.all([
+        db.storage.getBucket(PUBLIC_BUCKET),
+        db.storage.getBucket(PRIVATE_BUCKET),
+      ]);
+      if (publicConfig.error || publicConfig.data?.public !== true ||
+          privateConfig.error || privateConfig.data?.public !== false) {
+        return response(req, { ok: false, error: "Legacy Storage bucket visibility does not match the approved public/private mapping" }, 409);
+      }
+
+      const [publicObjects, privateObjects] = await Promise.all([
+        listAllObjects(PUBLIC_BUCKET),
+        listAllObjects(PRIVATE_BUCKET),
+      ]);
+      const objects = [...publicObjects, ...privateObjects].sort((a, b) =>
+        a.source_bucket.localeCompare(b.source_bucket) || a.object_path.localeCompare(b.object_path)
+      );
+      const invalid = objects.filter((item) => !item.eligible);
+      const totalBytes = objects.reduce((sum, item) => sum + item.size_bytes, 0);
+      return response(req, {
+        ok: true,
+        data: {
+          objects,
+          summary: {
+            total_objects: objects.length,
+            total_bytes: totalBytes,
+            public_objects: publicObjects.length,
+            public_bytes: publicObjects.reduce((sum, item) => sum + item.size_bytes, 0),
+            private_objects: privateObjects.length,
+            private_bytes: privateObjects.reduce((sum, item) => sum + item.size_bytes, 0),
+            ineligible_objects: invalid.length,
+          },
+        },
+      });
+    }
+
     const bucketId = body?.source_bucket;
     const objectPath = body?.object_path;
     if (![PUBLIC_BUCKET, PRIVATE_BUCKET].includes(String(bucketId)) || !safeObjectPath(objectPath)) {
       return response(req, { ok: false, error: "A valid legacy Storage bucket and object path are required" }, 400);
     }
 
-    const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
-    const ipHash = ip ? await sha256(ip) : "unknown";
     if (!await allowRateLimit("legacy-media-migration:user:" + auth.user.id, 120) ||
         !await allowRateLimit("legacy-media-migration:ip:" + ipHash, 180)) {
       return response(req, { ok: false, error: "Migration request limit reached. Wait one minute and retry." }, 429);
