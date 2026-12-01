@@ -7,7 +7,7 @@
 
 ## Status snapshot
 
-- [ ] Owner Portal job submission succeeds with valid required fields.
+- [x] Owner Portal job submission succeeds with valid required fields (Owner confirmed manual test pass, 2 December 2026).
 - [ ] Owner can upload a compressed WebP poster to private R2.
 - [ ] Admin can privately preview the pending poster.
 - [ ] Admin can approve the poster and promote it to public R2.
@@ -29,9 +29,10 @@
 - [x] Added shared trimmed-length validation (minimum 20 characters), submit-handler guard and Owner-visible field-level error; database constraint remains unchanged.
 - [x] Added regression tests for 19-character rejection, 20-character acceptance and whitespace trimming.
 - [ ] Run typecheck, full tests, production build, CI and exact-commit Pages deployment verification.
-- [ ] Owner re-tests a valid job submission and confirms it appears in their private request list with `pending_review`.
+- [x] Owner confirmed the targeted submission validation tests passed: under-20 input is blocked with a clear message; valid 20+ character description submits and appears in the Owner request list.
+- [ ] Full D2 R2 lifecycle (private upload → Admin preview/approval → public promotion → rejection/cleanup) remains pending; this was not part of the targeted submission validation test.
 
-**Temporary workaround (until the UI fix is deployed):** English job description must contain at least 20 characters (not 20 words). Do not relax or remove the database constraint.
+**Verified behavior:** English job description must contain at least 20 trimmed characters (not 20 words). The Owner confirmed the targeted fix tests pass. The database constraint remains unchanged.
 
 ## 2. D2 private poster upload
 
@@ -77,5 +78,6 @@
 ## 6. Owner manual acceptance record
 
 - D9 Authority Profile: **Owner confirmed All Test Pass on 2 December 2026**; recorded separately in the R2 migration plan.
-- D2 SDK Jobs: **not accepted**; Owner reports the Owner Portal submission fails with “Job Couldn't Post”. Production logs identify the English description minimum-length constraint.
+- D2 submission validation: **Owner manual test passed on 2 December 2026** for the targeted 20-character validation and successful valid submission.
+- D2 full R2 lifecycle: **still pending**; private poster upload, Admin private preview/approval, public promotion, rejection and cleanup must each be accepted separately.
 - Manual acceptance can be marked complete only after the Owner explicitly confirms all applicable D2 steps pass.
