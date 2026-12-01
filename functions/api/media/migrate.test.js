@@ -79,11 +79,11 @@ test("legacy copying remains locked unless the separate Owner copy checkpoint is
   });
 });
 
-test("migration endpoint denies missing Super Admin session before contacting Supabase", async () => {
+test("locked migration endpoint returns 423 before checking the session or contacting Supabase", async () => {
   await withFetch(async () => { throw new Error("unexpected network request"); }, async () => {
     const req = request({ source_bucket: "Hello Sadiqabad", object_path: "logo.webp" }, { authorization: "" });
     const response = await onRequestPost({ request: req, env: envBase });
-    assert.equal(response.status, 401);
+    assert.equal(response.status, 423);
   });
 });
 
