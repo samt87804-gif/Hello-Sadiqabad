@@ -1902,3 +1902,14 @@ No database migration, RLS/grant change or existing production data mutation was
 - [ ] Complete a safe old-client compatibility sunset assessment for legacy signed-upload responses.
 - [ ] Prepare final dry-run/pilot candidate report and obtain the required fresh explicit approval before any pilot/full copy.
 - **Safety state unchanged:** no legacy media bytes copied, no database URL/path changed, no Supabase source object deleted; migration read/copy gates remain locked. DB URL cutover and source deletion require separate approvals.
+
+
+## Cloudflare R2 migration — read-only stale-path and access recheck (2 December 2026)
+
+- [x] Fresh Cloudflare access check succeeded; both approved R2 buckets are present. The migration API is a Pages Function in the existing Pages project; no standalone Worker is required.
+- [x] Read-only review resolved 10 stale `approved_published` private-path rows (7 logo, 3 cover): each has a published business and its matching current logo/cover field already points to the public R2 media host.
+- [x] Identified one additional stale `unpublished` gallery path with no current public gallery URL; preserve its metadata without recreating or deleting an object.
+- [ ] Preserve the 205 unmatched public and 10 unmatched private source objects in their original visibility class during copy; do not infer ownership or discard them.
+- [ ] Keep legacy signed-upload compatibility until a safe final delta-sync and later DB cutover checkpoint.
+- [ ] Copy execution remains gated until the active Super Admin user-session authorization is available at the separately approved copy checkpoint. DB URL cutover and source deletion remain separate approvals.
+- **No-copy/no-delete state unchanged:** no source media bytes copied, no DB URLs/paths changed, no Supabase objects deleted and no migration gate opened.
