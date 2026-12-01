@@ -976,3 +976,21 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 - Successful uploaded poster objects are not automatically deleted if an Admin later cancels or clears the form; exact cleanup is limited to upload transport/response failure. No bulk cleanup or delete UI was added.
 - Owner manual acceptance is pending. Use only a clearly labelled non-public test Draft; do not edit any of the five existing published scheme records. After testing, archive the test draft rather than deleting it. Follow the checklist in docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md.
 - Next after D8 acceptance: Authority profile images. Full SDK Jobs D2 lifecycle acceptance remains separately pending.
+
+
+## Site-wide image reliability repair — 1 December 2026
+
+- Owner reported a broken preview in Admin → Government Schemes after a poster upload reported success, and asked for broken images to be addressed across the site.
+- Read master operating guide, Cloudflare R2 plan/rules, current docs/PROJECT_WORKING_RULES.md, PROJECT_ROADMAP.md, this handoff and docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md before the repair.
+- Root-cause defects confirmed in current code: Pages /image cached SVG placeholders on upstream timeout/404/invalid content; Service Worker cached any HTTP-success image response, including those placeholders; Government Schemes Admin preview and several public content placements used raw <img> without shared fallback.
+- First repair slice committed directly to main:
+  - functions/image.js: do not cache failed/placeholder responses; placeholder has Cache-Control: no-store and X-Image-Placeholder: 1; valid upstream images have bounded cache freshness.
+  - functions/image.test.js: asserts missing/timeout placeholders are not cached.
+  - public/sw.js: media cache namespace v2 and skip responses marked as placeholders. v1 is not deleted; v2 prevents reuse of the old namespace.
+  - Shared ImageWithFallback now used in Government Schemes Admin preview, public Government Schemes and Government Jobs posters, News cover/gallery, Home hero/collaboration banners, and shared photo Lightbox.
+- App commit: 824b62342e42dd64f6b42cd2bc09b6283676f1d2.
+- CI run 46612069282 passed TypeScript, automated tests, production build and Edge Function type-check. Earlier run 46611963837 failed TypeScript because the Home banner passed native img-only props to ImageWithFallback; those props were removed in the follow-up commit. Do not report the earlier run as passed.
+- Cloudflare Pages deployment for app commit 824b62342e42dd64f6b42cd2bc09b6283676f1d2 was active/building at this handoff update. Verify its final stage and canonical https://hellosadiqabad.com alias before claiming deployment.
+- Owner production/browser acceptance is pending. The Government Schemes broken preview from the screenshot must be retested after deployment.
+- This is only the first repair slice. Continue searching for remaining raw image rendering, test the real R2/Supabase media delivery paths, and verify browser/service-worker cache behavior before declaring site-wide image reliability complete.
+- D8 Government Schemes poster upload manual acceptance remains pending; do not edit the five pre-existing published scheme records. Use only the clearly labelled non-public test Draft already specified in the D8 checklist and archive it after testing.
