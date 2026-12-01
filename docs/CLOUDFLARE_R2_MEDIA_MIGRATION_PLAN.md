@@ -669,12 +669,14 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 - [x] Successful upstream images retain edge caching, with bounded browser/CDN freshness instead of the previous long stale cache window.
 - [x] Service Worker public media cache namespace advanced to v2 and explicitly refuses to cache marked placeholders. Existing v1 cache is left untouched; v2 naturally avoids reusing stale v1 entries.
 - [x] Government Schemes Admin preview, public scheme poster, Government Jobs poster, News cover/gallery and shared Lightbox now use `ImageWithFallback`.
-- [x] Homepage hero and collaboration banners use the shared fallback. No source URLs or database records were rewritten.
+- [x] Homepage hero/collaboration banners and header brand logo use the shared fallback. No source URLs or database records were rewritten.
+- [x] Owner product/offer/payment-method images, Admin campaign/advertisement previews, Authority profile previews, Business Field Review Queue previews, Business/Moderation media previews, and Admin site-settings image previews now use the shared fallback.
+- [x] Government Schemes and Government Jobs listing-card thumbnails also use the shared fallback.
 - [x] Added regression assertions that upstream 404/timeouts return no-store placeholders and never write them to edge cache.
 
 ### Verification and remaining acceptance
-- [x] GitHub CI run 46612069282 passed TypeScript, automated tests, production build and Edge Function type-check for commit 824b62342e42dd64f6b42cd2bc09b6283676f1d2.
-- [ ] Cloudflare Pages production deployment for commit 824b62342e42dd64f6b42cd2bc09b6283676f1d2 — in progress at time of this update; do not report live until deployment stages and canonical alias are verified.
+- [x] GitHub CI run 46612520831 passed TypeScript, automated tests, production build and Edge Function type-check for final first-slice commit 95eba74157ee63476e97ddea2dd3c57be1e3b2d5.
+- [x] Cloudflare Pages deployment 9d15a369-b2d2-41cb-b845-f6f3e71c519f succeeded for exact commit 95eba74157ee63476e97ddea2dd3c57be1e3b2d5; canonical alias https://hellosadiqabad.com is active.
 - [ ] Owner production/browser acceptance remains pending.
 - [ ] Continue audit of remaining direct `<img>` usages and other image delivery paths; this first slice does not prove every image placement has been migrated or every upstream source is healthy.
 - [ ] D8 poster workflow manual acceptance remains pending; the reported broken preview is recorded as a failure to re-test after this repair.
