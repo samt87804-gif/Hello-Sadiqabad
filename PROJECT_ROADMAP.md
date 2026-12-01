@@ -2,6 +2,20 @@
 
 # Hello Sadiqabad — Project Roadmap
 
+## GitHub static business dataset retirement — owner-approved 2 December 2026
+
+- [x] Owner approved removal of the public 382-record GitHub static business dataset only; demo fixtures remain in scope to preserve.
+- [x] Retired five public files under `public/data/businesses/` (index + four chunks); Git history remains intact.
+- [x] Public directory loader now uses only currently published Supabase business rows; it no longer falls back to crawl-only GitHub records when the database is unavailable.
+- [x] Preserved 125 minimal historical slug → stable database ID mappings for legacy QR compatibility; browser and crawler resolution still requires the exact currently published Supabase row.
+- [x] Offline download now receives the Supabase-only business list; changed the offline content source version so existing saved packages are prompted to refresh without deleting the old package or clearing browser storage.
+- [x] Existing sitemap already reads published businesses from Supabase only; no sitemap source change was needed.
+- [x] `src/lib/seedData.ts` demo fixtures and all Supabase records/schema/RLS/Auth/Storage remain untouched.
+- [ ] TypeScript, full automated tests, production build, exact-commit CI and Pages deployment verification.
+- [ ] Production smoke tests and Owner manual acceptance.
+- Active plan: `docs/GITHUB_STATIC_BUSINESS_DATASET_RETIREMENT_PLAN.md`.
+
+
 ## Admin Business Field Approval queue performance and Read/Unread — 1 December 2026
 
 - [x] Move legacy/R2 private image preview loading off the request-card critical path; R2 previews now run in small parallel batches and update progressively.
