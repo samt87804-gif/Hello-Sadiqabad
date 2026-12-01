@@ -267,12 +267,11 @@ export function Home() {
           <Container>
             <div className="overflow-visible rounded-3xl border border-outline-variant/35 bg-surface-container-lowest shadow-lg">
               {/* Exact approved banner hosted in the public Supabase Storage bucket. */}
-              <img
+              <ImageWithFallback
                 src={heroBannerUrl}
                 alt="Sadiqabad Phone Directory — Jahaz Chowk banner"
                 className="block h-auto w-full rounded-t-3xl"
-                fetchPriority="high"
-                decoding="async"
+                fallbackLabel="Hello Sadiqabad"
               />
 
               <div className="max-w-3xl space-y-4 p-5 sm:p-8">
@@ -802,7 +801,7 @@ export function Home() {
 
         <section aria-label="A Collaborative Project By AP KI AWAZ and INSPIRE ACADEMY">
           <Container>
-            <img
+            <ImageWithFallback
               src="https://efwohfzqitevkuybnyif.supabase.co/storage/v1/object/public/Hello%20Sadiqabad/Hello%20Sadiqabad%20Collaboration%20Banner.png"
               alt="A Collaborative Project By AP KI AWAZ and INSPIRE ACADEMY"
               className="block h-auto w-full rounded-2xl"
