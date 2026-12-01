@@ -88,6 +88,9 @@ Deno.serve(async (req: Request) => {
       .select("id,submission_id,business_id,media_field,bucket_id,storage_path,mime_type,status")
       .eq("id", assetId).maybeSingle();
     if (assetError || !asset) return response(req, { ok: false, error: "Business media asset not found" }, 404);
+    if (!asset.bucket_id || !asset.storage_path) {
+      return response(req, { ok: false, error: "This legacy media object was permanently purged and must be uploaded again." }, 410);
+    }
     const isR2 = asset.bucket_id === "sadiqabad-media-private";
     if ((!isR2 && asset.bucket_id !== pendingBucket) || !["logo", "cover", "gallery"].includes(asset.media_field)) {
       return response(req, { ok: false, error: "Invalid private media asset" }, 400);
