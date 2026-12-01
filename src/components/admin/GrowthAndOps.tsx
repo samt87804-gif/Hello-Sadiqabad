@@ -1190,7 +1190,7 @@ export function AdsManager({
           const business = businesses.find((item) => item.id === ad.business_id);
           return (
             <Card key={ad.id} className="p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-3">
-              <ImageWithFallback src={ad.image_url} alt="Advertisement image" className="w-full sm:w-28 h-24 object-cover rounded-xl bg-surface-container shrink-0"/>
+              <ImageWithFallback src={ad.image_url ?? ''} alt="Advertisement image" className="w-full sm:w-28 h-24 object-cover rounded-xl bg-surface-container shrink-0"/>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-bold text-sm">{ad.title}</span>
