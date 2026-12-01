@@ -8,6 +8,7 @@ const envBase = {
   VITE_SUPABASE_URL: "https://example.supabase.co",
   VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
 };
+const enabledEnv = { ...envBase, LEGACY_MEDIA_MIGRATION_COPY_ENABLED: "true" };
 
 async function withFetch(mock, run) {
   const previous = globalThis.fetch;
@@ -68,6 +69,16 @@ test("destination scope is derived only from the source bucket", () => {
   assert.equal(getLegacyMigrationDestination("other-bucket", "logos/a.webp", "image/webp"), null);
 });
 
+test("legacy copying remains locked unless the separate Owner copy checkpoint is enabled", async () => {
+  await withFetch(async () => { throw new Error("copy gate must stop before any network call"); }, async () => {
+    const response = await onRequestPost({
+      request: request({ source_bucket: "hs-pending-business-media", object_path: "pending/a.webp" }),
+      env: envBase,
+    });
+    assert.equal(response.status, 423);
+  });
+});
+
 test("migration endpoint denies missing Super Admin session before contacting Supabase", async () => {
   await withFetch(async () => { throw new Error("unexpected network request"); }, async () => {
     const req = request({ source_bucket: "Hello Sadiqabad", object_path: "logo.webp" }, { authorization: "" });
@@ -99,7 +110,7 @@ test("private legacy object is copied only to private R2 with no-store metadata"
   await withFetch(signedFetch(payload), async () => {
     const response = await onRequestPost({
       request: request({ source_bucket: "hs-pending-business-media", object_path: path }),
-      env: { ...envBase, MEDIA_PRIVATE: bucket },
+      env: { ...enabledEnv, MEDIA_PRIVATE: bucket },
     });
     const result = await response.json();
     assert.equal(response.status, 201);
@@ -136,7 +147,7 @@ test("public legacy object is copied to public R2 with immutable cache metadata"
   await withFetch(signedFetch(payload), async () => {
     const response = await onRequestPost({
       request: request({ source_bucket: "Hello Sadiqabad", object_path: path }),
-      env: { ...envBase, MEDIA_PUBLIC: bucket },
+      env: { ...enabledEnv, MEDIA_PUBLIC: bucket },
     });
     const result = await response.json();
     assert.equal(response.status, 201);
@@ -157,7 +168,7 @@ test("migration rejects a signed source URL on any origin other than the configu
   }, async () => {
     const response = await onRequestPost({
       request: request({ source_bucket: "hs-pending-business-media", object_path: "pending/a.webp" }),
-      env: { ...envBase, MEDIA_PRIVATE: { head: async () => null, put: async () => {} } },
+      env: { ...enabledEnv, MEDIA_PRIVATE: { head: async () => null, put: async () => {} } },
     });
     assert.equal(response.status, 502);
     assert.equal(downloaded, false);
