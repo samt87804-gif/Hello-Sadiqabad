@@ -2033,3 +2033,10 @@ The production Pages deployment containing the migration console and `LEGACY_MED
 - [ ] Disable the one-time purge endpoint after successful verification; Owner manual acceptance remains pending.
 
 Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architecture and phase plan: \`docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md\`. Do not restart the legacy copy-data migration or delete any R2 objects.
+
+
+### Final reference-scan refinement — 2 December 2026
+
+- Database-wide scan found 3 more image URL references in \`submissions.payload.payment_icon_url\`; the cleanup RPC now clears only those embedded URL values while preserving submission rows and all other payload fields. Applied migrations: \`20261201235625\`, \`20261201235728\`.
+- Final rollback-only RPC test reports 1,105 affected rows/references. No changes persisted; Supabase Storage still contains all 1,390 images.
+- 133 \`audit_logs.details\` rows contain historical URL snapshots. They remain untouched to preserve audit integrity and are excluded from the live-reference-zero acceptance criterion. The owner-profile directory view derives from the base photo field and updates automatically.
