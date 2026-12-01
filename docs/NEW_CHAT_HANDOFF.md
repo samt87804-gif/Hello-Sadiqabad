@@ -1168,3 +1168,16 @@ Read first in a new chat: Master Project Instructions, docs/PROJECT_WORKING_RULE
 - Complete media-related schema sweep found no additional legacy/R2 references in ancillary website/social/map/apply/source-document/link URL fields; public profile/job views are derived from base tables already included in the private manifest.
 - The 205 unmatched public source objects break down into 193 business-media, 5 businesses, 1 government-jobs, 2 site-media and 4 root-level assets. Ten private pending objects are unmatched. Six public R2 objects without DB URL references are 1 business, 2 Government Jobs and 3 Government Schemes objects. These remain unresolved, not deletion candidates.
 - Legacy signed-upload compatibility remains in two live Edge Functions only: create-business-media-upload ACTIVE v7 (verify_jwt=false but manually validates session) and create-sdk-job-poster-upload ACTIVE v2 (verify_jwt=true). New current frontends use R2; do not remove the legacy responses yet.
+
+
+## 2 December 2026 — Phase E unmatched-object reconciliation checkpoint
+
+- Reopened the private manifest at `sadiqabad-media-private` and ran a read-only aggregate reconciliation; exact object paths remain private and are not copied into GitHub.
+- 205 public Supabase objects (17,352,036 bytes; ~16.55 MiB) have no scanned DB URL/path reference: 193 business-media, 5 businesses, 1 government-jobs, 2 site-media, 4 root-level; 201 WebP and 4 PNG. They are unresolved, not confirmed orphans.
+- 10 private Supabase objects (791,114 bytes; ~772.6 KiB), all under pending/, have no matching DB private-path reference. They remain private and unresolved.
+- 6 existing public R2 objects have no scanned DB URL reference (1 businesses, 2 government-jobs, 3 government-schemes); do not overwrite/delete.
+- 24 public objects are referenced only by historical audit records. Preserve their source and historical mapping pending a retention decision.
+- 14 private DB path refs: 3 match existing files (1 legacy private Supabase object + 2 R2 private objects); 11 are stale (10 approved_published, 1 unpublished), all in business_media_assets. No DB changes made.
+- No object bytes copied, overwritten or deleted; no DB URLs/paths changed; source-read/copy gates remain locked.
+- Next: semantic ownership/retention review, resolve stale private refs and old-client signed-upload compatibility, then dry-run/pilot proposal. Fresh approval required before copy; DB URL cutover and source deletion are separate approvals.
+- D2 acceptance distinction remains: the confirmed 20-character submission validation test is accepted; do not mark the full private poster → Admin review → public promotion → rejection/cleanup lifecycle passed unless the Owner explicitly confirms that exact full sequence.
