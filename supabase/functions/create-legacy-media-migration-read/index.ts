@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { corsHeaders as supabaseCorsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL");
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -28,18 +29,20 @@ const ALLOWED_ORIGINS = new Set([
 function response(req: Request, payload: unknown, status = 200) {
   const origin = req.headers.get("origin") ?? "";
   if (origin && !ALLOWED_ORIGINS.has(origin)) {
-    return Response.json({ ok: false, error: "Origin not allowed" }, { status: 403 });
+    return Response.json({ ok: false, error: "Origin not allowed" }, {
+      status: 403,
+      headers: { "Cache-Control": "no-store", "Vary": "Origin" },
+    });
   }
-  return Response.json(payload, {
-    status,
-    headers: {
-      "Access-Control-Allow-Origin": origin || "https://hellosadiqabad.com",
-      "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Cache-Control": "no-store",
-      "Vary": "Origin",
-    },
-  });
+
+  // Keep the browser allow-list synchronized with the installed Supabase JS SDK.
+  // This includes the current SDK headers (including trace context headers).
+  const headers = new Headers(supabaseCorsHeaders);
+  headers.set("Access-Control-Allow-Origin", origin || "https://hellosadiqabad.com");
+  headers.set("Cache-Control", "no-store");
+  headers.set("Vary", "Origin");
+
+  return Response.json(payload, { status, headers });
 }
 
 function bearer(req: Request): string | null {
