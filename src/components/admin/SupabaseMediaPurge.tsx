@@ -104,18 +104,18 @@ export function SupabaseMediaPurge() {
         },
       });
       if (error) throw new Error(error.message || "Purge request fail ho gayi.");
-      if (data?.data) setResult(data.data as PurgeResult);
+      const purgeData = data?.data as PurgeResult | undefined;
+      await loadInventory();
+      if (purgeData) setResult(purgeData);
       if (!data?.ok) {
         setMessage(data?.partial
-          ? "Purge partially complete hui. Refresh inventory karke remaining images check karein."
+          ? "Purge partially complete hui. Inventory refresh ho gayi; remaining images review karein."
           : "Purge execute nahi hui. Neeche error dekhein.");
         setErrorMessage(data?.error || "Purge complete nahi hui.");
       } else {
-        setMessage("Supabase Storage image purge complete report hui. Final inventory verify ho rahi hai...");
+        setMessage("Purge successful: final inventory mein dono buckets empty hain.");
         setConfirmation("");
       }
-      await loadInventory();
-      if (data?.ok) setMessage("Purge successful: final inventory mein dono buckets empty hain.");
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "Purge request complete nahi ho saki.");
       setMessage("Purge ka final status verify karne ke liye inventory refresh karein.");
