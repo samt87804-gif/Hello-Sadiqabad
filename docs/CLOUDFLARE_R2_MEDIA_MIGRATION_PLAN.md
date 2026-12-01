@@ -675,8 +675,9 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 - [x] Added regression assertions that upstream 404/timeouts return no-store placeholders and never write them to edge cache.
 
 ### Verification and remaining acceptance
-- [x] GitHub CI run 46612520831 passed TypeScript, automated tests, production build and Edge Function type-check for final first-slice commit 95eba74157ee63476e97ddea2dd3c57be1e3b2d5.
-- [x] Cloudflare Pages deployment 9d15a369-b2d2-41cb-b845-f6f3e71c519f succeeded for exact commit 95eba74157ee63476e97ddea2dd3c57be1e3b2d5; canonical alias https://hellosadiqabad.com is active.
+- [x] GitHub CI run 46612781452 passed TypeScript, automated tests, production build and Edge Function type-check for final first-slice commit 3a9b92af6f0315df00aa89094cde1ad8c891ca06.
+- [x] Cloudflare Pages deployment a702360a-6ddc-41dd-81ea-d588096adf5d succeeded for exact commit 3a9b92af6f0315df00aa89094cde1ad8c891ca06; canonical alias https://hellosadiqabad.com is active.
+- [x] Shared ImageWithFallback now tries the original R2/Supabase public URL first and then the allowlisted same-origin /image proxy if direct delivery fails; Google-hosted images continue using the proxy-first path.
 - [ ] Owner production/browser acceptance remains pending.
 - [ ] Continue audit of remaining direct `<img>` usages and other image delivery paths; this first slice does not prove every image placement has been migrated or every upstream source is healthy.
 - [ ] D8 poster workflow manual acceptance remains pending; the reported broken preview is recorded as a failure to re-test after this repair.
