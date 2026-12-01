@@ -207,7 +207,7 @@ export function SupabaseMediaPurge() {
               autoComplete="off"
               disabled={purging}
             />
-            <Button size="sm" color="danger" disabled={!canPurge} loading={purging} onClick={() => void runPurge()}>
+            <Button size="sm" variant="danger" disabled={!canPurge} loading={purging} onClick={() => void runPurge()}>
               <Trash2 className="w-4 h-4 me-1.5" /> Permanently delete Supabase images
             </Button>
           </div>
