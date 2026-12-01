@@ -18,8 +18,8 @@ function hasFlag(name) {
 function validPath(value) {
   return typeof value === "string" && value.length > 0 && value.length <= 1_024 &&
     value.trim() === value && !value.startsWith("/") && !value.endsWith("/") &&
-    !value.includes("\\\\") && !value.includes("?") && !value.includes("#") &&
-    !/[\\u0000-\\u001f\\u007f]/.test(value) &&
+    !value.includes("\\") && !value.includes("?") && !value.includes("#") &&
+    !/[\u0000-\u001f\u007f]/.test(value) &&
     value.split("/").every((part) => part.length > 0 && part !== "." && part !== "..");
 }
 
