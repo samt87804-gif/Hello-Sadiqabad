@@ -1950,3 +1950,16 @@ The production Pages deployment containing the migration console and `LEGACY_MED
 - [ ] Exact-commit GitHub CI result not yet available (status lookup returned no entries).
 - [ ] Owner browser retest of source inventory request and count confirmation remains pending; direct assistant OPTIONS probe was blocked by runtime DNS resolution.
 - **Safety:** no migration started; no R2 object, database URL/path, Auth/RLS setting or Supabase source object changed. Do not start copying until the fresh manifest loads and expected counts match.
+
+
+## Phase E — recoverable copy diagnostics after Owner's first 502 batch (2 December 2026)
+
+- [x] Owner-reported first start attempt recorded: 0 copied, 0 already verified, 31 failed, 0 previously completed; each displayed generic HTTP 502.
+- [x] Read-only Supabase logs confirm the observed migration authorization and signed-URL creation requests returned HTTP 200. Exact downstream failure stage remains unconfirmed.
+- [x] Added stage/error-code/request-reference diagnostics to the Pages migration endpoint, safe server logging, and a catch-all safe error response.
+- [x] Added up to five bounded exponential-backoff retries for transient 502/503/504 and explicitly retryable failures; idempotent R2 hash/no-overwrite safeguards retained.
+- [x] Added automated regression tests for source-download and R2-write failure diagnostics.
+- [ ] Final CI pass for the latest commit.
+- [ ] Verify matching production Pages deployment and one authenticated pilot object before full resume.
+- [ ] Owner resumes copy; independently reconcile all 1,390 objects, bytes, SHA-256 metadata and public/private separation.
+- **No-cutover safety:** no DB URLs/paths changed; no Auth/RLS changes; no Supabase source object deleted. Keep both migration gates enabled only while the approved copy is actively being verified; re-lock after full independent reconciliation.
