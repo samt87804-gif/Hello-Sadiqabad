@@ -1843,3 +1843,9 @@ No database migration, RLS/grant change or existing production data mutation was
 - [ ] Owner confirms job submission succeeds and appears as pending review.
 - [ ] Complete D2 R2 private upload, Admin preview, poster approval/promotion, public retrieval, rejection and scoped cleanup manual tests.
 - Detailed checklist: `docs/SDK_JOBS_D2_R2_LIFECYCLE_CHECKLIST.md`.
+
+
+## SDK Jobs D2 submission validation — Owner confirmation (2 December 2026)
+
+- [x] Owner confirmed targeted manual submission tests passed: invalid under-20-character English description is blocked; valid 20+ character description submits and appears in Owner requests.
+- [ ] Full D2 R2 lifecycle acceptance remains open: private poster upload, Admin preview/approval, public promotion, rejection and cleanup. This remains a Phase E pre-copy gate.
