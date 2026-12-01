@@ -35,6 +35,7 @@ interface BusinessMedia {
   created_at: string;
   admin_note: string | null;
   preview_url?: string;
+  preview_loading?: boolean;
 }
 
 interface BusinessSubmission {
@@ -315,7 +316,7 @@ export function BusinessFieldReviewQueue({
 
       setSubmissions(activeRows);
       setFields(fieldRows.filter((field) => activeIds.has(field.submission_id)));
-      setMedia(mediaAssets);
+      setMedia(mediaAssets.map((asset) => ({ ...asset, preview_loading: true })));
       setOwnerRequests(linkedOwnerRows.filter((item) => activeIds.has(item.submission_id)));
       setPasswordChangeRequests((passwordRequestResult.error ? [] : passwordRequestResult.data ?? []) as PasswordChangeRequest[]);
       if (!readResult.error) {
@@ -340,18 +341,29 @@ export function BusinessFieldReviewQueue({
           .then(({ data, error }) => {
             if (previewGenerationRef.current !== previewGeneration) return;
             if (error) {
+              const legacyPaths = new Set(legacyAssets.map((asset) => asset.storage_path));
+              setMedia((current) => current.map((asset) => legacyPaths.has(asset.storage_path)
+                ? { ...asset, preview_loading: false }
+                : asset));
               appendPreviewWarning('Legacy private image previews could not be loaded; request cards remain available.');
               return;
             }
             const signedUrlByPath = new Map(
               (data ?? []).flatMap((item) => item.signedUrl ? [[item.path, item.signedUrl] as const] : [])
             );
+            const legacyPaths = new Set(legacyAssets.map((asset) => asset.storage_path));
             setMedia((current) => current.map((asset) => {
-              const previewUrl = signedUrlByPath.get(asset.storage_path);
-              return previewUrl ? { ...asset, preview_url: previewUrl } : asset;
+              if (!legacyPaths.has(asset.storage_path)) return asset;
+              return { ...asset, preview_url: signedUrlByPath.get(asset.storage_path) ?? undefined, preview_loading: false };
             }));
           })
-          .catch(() => appendPreviewWarning('Legacy private image previews could not be loaded; request cards remain available.'));
+          .catch(() => {
+            const legacyPaths = new Set(legacyAssets.map((asset) => asset.storage_path));
+            setMedia((current) => current.map((asset) => legacyPaths.has(asset.storage_path)
+              ? { ...asset, preview_loading: false }
+              : asset));
+            appendPreviewWarning('Legacy private image previews could not be loaded; request cards remain available.');
+          });
       }
 
       const r2Assets = mediaAssets.filter((asset) => asset.bucket_id === 'sadiqabad-media-private');
@@ -387,12 +399,10 @@ export function BusinessFieldReviewQueue({
             const previewById = new Map(results.flatMap((item) => item.url ? [[item.id, item.url] as const] : []));
             const createdUrls = [...previewById.values()];
             previewObjectUrlsRef.current.push(...createdUrls);
-            if (previewById.size) {
-              setMedia((current) => current.map((asset) => {
-                const previewUrl = previewById.get(asset.id);
-                return previewUrl ? { ...asset, preview_url: previewUrl } : asset;
-              }));
-            }
+            const batchIds = new Set(batch.map((asset) => asset.id));
+            setMedia((current) => current.map((asset) => batchIds.has(asset.id)
+              ? { ...asset, preview_url: previewById.get(asset.id) ?? undefined, preview_loading: false }
+              : asset));
             if (results.some((item) => !item.url)) {
               appendPreviewWarning('One or more private R2 image previews could not be loaded.');
             }
@@ -963,7 +973,7 @@ export function BusinessFieldReviewQueue({
                           <div key={asset.id} className="w-14 h-12 rounded-lg border border-outline-variant/40 bg-surface-container-low overflow-hidden flex items-center justify-center">
                             {asset.preview_url
                               ? <ImageWithFallback src={asset.preview_url} alt={asset.media_field === 'logo' ? 'Submitted logo thumbnail' : 'Submitted cover thumbnail'} className="w-full h-full object-contain"/>
-                              : <span className="text-[9px] text-on-surface-variant">No preview</span>}
+                              : <span className="text-[9px] text-on-surface-variant">{asset.preview_loading ? 'Loading preview…' : 'No preview'}</span>}
                           </div>
                         ))}
                         {submissionMedia.length > 2 && <span className="text-[10px] text-on-surface-variant">+{submissionMedia.length - 2} more</span>}
@@ -977,7 +987,7 @@ export function BusinessFieldReviewQueue({
                   </div>
                   <div className="flex items-center gap-2 shrink-0 flex-wrap">
                     <span className={`text-[11px] font-bold rounded-full px-2.5 py-1 inline-flex items-center gap-1 ${isRead ? 'bg-surface-container-high text-on-surface-variant' : 'bg-warning/15 text-warning'}`}>
-                      {isRead ? 'READ' : 'NEW · UNREAD'}
+                      {isRead ? 'READ' : 'UNREAD'}
                     </span>
                     <span className="text-[11px] font-bold rounded-full px-2.5 py-1 bg-secondary-container text-on-secondary-container inline-flex items-center gap-1">
                       <Clock3 className="w-3 h-3" /> {submission.status}
@@ -1020,7 +1030,7 @@ export function BusinessFieldReviewQueue({
               <Card key={asset.id} className="p-4 space-y-3">
                 {asset.preview_url
                   ? <ImageWithFallback src={asset.preview_url} alt={asset.media_field === 'logo' ? 'Business logo preview' : asset.media_field === 'cover' ? 'Business cover preview' : 'Business gallery photo preview'} className="w-full h-40 object-contain rounded-xl bg-surface-container-low"/>
-                  : <div className="h-40 rounded-xl bg-surface-container-low flex items-center justify-center text-xs text-on-surface-variant">Private image preview unavailable</div>}
+                  : <div className="h-40 rounded-xl bg-surface-container-low flex items-center justify-center text-xs text-on-surface-variant">{asset.preview_loading ? 'Loading private preview…' : 'Private image preview unavailable'}</div>}
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs font-bold capitalize">{asset.media_field} · {statusLabel(asset.status)}</p>
                   <span className="text-[10px] text-on-surface-variant">{new Date(asset.created_at).toLocaleDateString()}</span>
