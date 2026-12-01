@@ -1107,3 +1107,16 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 - Added dry-run CLI regression tests and a server-side default-locked copy regression test. GitHub CI combined status still has no entries; tests are not claimed passed.
 
 - Latest locked Pages endpoint deployment: `b30a09ce-c49b-455d-bd90-bbb82056b4f1`, commit `5d7ff26be8d91150e047e429bce08cf97c405aac`, canonical alias active. Supabase read-issuer Edge Function ACTIVE v4 / JWT required / hard-coded disabled.
+
+
+## 2 December 2026 — D9 acceptance and D2 SDK Jobs submission blocker
+
+- Owner explicitly confirmed D9 Authority Profile: **All Test Pass**. Manual acceptance now passed for hidden test profile upload, WebP compression smaller than original, save/reopen after refresh and legacy photo compatibility.
+- D9 is no longer a Phase E pre-copy blocker.
+- Owner reports SDK Jobs Owner Portal submission fails with “Job Couldn't Post”.
+- Read-only live Postgres logs confirm repeated `sdk_jobs_description_en_length` check violations (SQLSTATE 23514). Live constraint: English description must be 20–12,000 characters. Current form's English description textarea lacks matching `minLength=20` and submit-handler validation.
+- Temporary workaround: English description at least 20 characters. Do not weaken the database constraint.
+- No code fix has been made yet; pending explicit approval for the narrow client-side validation + regression test change.
+- Active checklist: `docs/SDK_JOBS_D2_R2_LIFECYCLE_CHECKLIST.md`.
+- Active plans: `docs/SDK_JOBS_RECRUITMENT_PLAN.md` and `docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md`.
+- Full D2 R2 private upload/Admin review/promotion/public retrieval/rejection-cleanup acceptance remains pending. No legacy media copying, DB URL cutover or source deletion has been authorized.
