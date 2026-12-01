@@ -1806,3 +1806,21 @@ No database migration, RLS/grant change or existing production data mutation was
 - [ ] Owner approval required for the staged Phase E legacy media migration plan before any migration tooling, object copy or database URL cutover begins.
 - [ ] D9 Authority Profile manual acceptance and D2 SDK Jobs lifecycle acceptance remain pending; preserve these separate acceptance gates.
 - [ ] No Supabase object deletion is authorized. Original files and old URLs must remain available for rollback unless the Owner later approves a separate deletion plan.
+
+
+## Phase E — Legacy Supabase Storage to Cloudflare R2 migration (2 December 2026)
+
+- [x] Owner approved staged Phase E plan and authorized preflight + secure tooling only.
+- [x] Refresh live source inventory and file safety checks: 1,390 legacy objects / 74,783,545 bytes; 19 existing public R2 objects and 2 private.
+- [x] Add Super Admin JWT-gated source-read Edge Function (ACTIVE v2, verify_jwt=true) and Pages R2-bound single-object migration endpoint.
+- [x] Add dry-run-first local migration CLI; require explicit `--execute` and local Super Admin session token before any copy request.
+- [x] Preserve public/private destination separation, byte/MIME/signature/hash verification, deterministic keys and no-overwrite collision handling.
+- [ ] Run automated tests/CI and authenticated endpoint security checks; CI combined-status lookup currently unavailable.
+- [ ] D9 Authority Profile full manual acceptance.
+- [ ] D2 SDK Jobs full lifecycle manual acceptance (poster display-only check is not full acceptance).
+- [ ] Final paginated object manifest and exact DB reference map; reconcile old-client legacy signed-upload compatibility.
+- [ ] Owner approval checkpoint before pilot/full copy.
+- [ ] Separate Owner approval checkpoint before database URL cutover.
+- [ ] Separate Owner approval checkpoint before any Supabase object deletion.
+- **Current safety state:** no legacy bytes copied, no DB URLs changed, no Supabase objects deleted.
+- Detailed progress and safeguards: `docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md`.
