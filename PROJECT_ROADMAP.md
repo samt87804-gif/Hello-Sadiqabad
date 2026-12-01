@@ -1836,8 +1836,9 @@ No database migration, RLS/grant change or existing production data mutation was
 - [x] Record Owner-confirmed D9 Authority Profile manual acceptance (All Test Pass).
 - [x] Read-only inspect current Owner SDK Jobs form, live database schema/constraints/RLS/triggers and production Postgres logs.
 - [x] Identify confirmed submit failure: `sdk_jobs_description_en_length` SQLSTATE 23514; English description must be 20–12,000 characters.
-- [ ] Add Owner form min-length validation + clear error message without weakening database constraints (awaiting Owner approval).
-- [ ] Add 19/20-character regression tests; run typecheck, tests, build and CI.
+- [x] Add Owner form minimum-length validation + clear field-level error without weakening database constraints.
+- [x] Add 19/20-character and whitespace-trimming regression tests.
+- [ ] Run typecheck, full tests, production build, CI and exact-commit Pages deployment verification.
 - [ ] Deploy exact verified commit and confirm production behavior.
 - [ ] Owner confirms job submission succeeds and appears as pending review.
 - [ ] Complete D2 R2 private upload, Admin preview, poster approval/promotion, public retrieval, rejection and scoped cleanup manual tests.
