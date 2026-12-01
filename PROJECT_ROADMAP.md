@@ -1816,7 +1816,7 @@ No database migration, RLS/grant change or existing production data mutation was
 - [x] Add dry-run-first local migration CLI; require explicit `--execute` and local Super Admin session token before any copy request.
 - [x] Preserve public/private destination separation, byte/MIME/signature/hash verification, deterministic keys and no-overwrite collision handling.
 - [ ] Run automated tests/CI and authenticated endpoint security checks; CI combined-status lookup currently unavailable.
-- [ ] D9 Authority Profile full manual acceptance.
+- [x] D9 Authority Profile full manual acceptance — Owner confirmed All Test Pass on 2 December 2026.
 - [ ] D2 SDK Jobs full lifecycle manual acceptance (poster display-only check is not full acceptance).
 - [ ] Final paginated object manifest and exact DB reference map; reconcile old-client legacy signed-upload compatibility.
 - [ ] Owner approval checkpoint before pilot/full copy.
@@ -1829,3 +1829,16 @@ No database migration, RLS/grant change or existing production data mutation was
 - [ ] Do not enable either gate until the Owner separately approves the copy/pilot checkpoint.
 
 - [x] Deploy locked migration endpoint to canonical Pages site (deployment `b30a09ce-c49b-455d-bd90-bbb82056b4f1`); Supabase source-read Edge Function ACTIVE v4, JWT required and hard-disabled.
+
+
+## SDK Jobs D2 — Owner submission failure and R2 acceptance tracking (2 December 2026)
+
+- [x] Record Owner-confirmed D9 Authority Profile manual acceptance (All Test Pass).
+- [x] Read-only inspect current Owner SDK Jobs form, live database schema/constraints/RLS/triggers and production Postgres logs.
+- [x] Identify confirmed submit failure: `sdk_jobs_description_en_length` SQLSTATE 23514; English description must be 20–12,000 characters.
+- [ ] Add Owner form min-length validation + clear error message without weakening database constraints (awaiting Owner approval).
+- [ ] Add 19/20-character regression tests; run typecheck, tests, build and CI.
+- [ ] Deploy exact verified commit and confirm production behavior.
+- [ ] Owner confirms job submission succeeds and appears as pending review.
+- [ ] Complete D2 R2 private upload, Admin preview, poster approval/promotion, public retrieval, rejection and scoped cleanup manual tests.
+- Detailed checklist: `docs/SDK_JOBS_D2_R2_LIFECYCLE_CHECKLIST.md`.
