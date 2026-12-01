@@ -1065,3 +1065,15 @@ The private Phase E manifest was re-opened directly from the private R2 bucket a
 - Database URL cutover and Supabase source deletion remain separate future approval checkpoints.
 
 **Current copy status:** Source-read function v5 is deployed and Super Admin gated. Pages project copy-enable setting is configured, but not yet active in a deployment. No legacy media bytes have been copied yet.
+
+
+### 2 December 2026 — Copy console deployment is live; awaiting authenticated start
+
+- Cloudflare Pages deployment `b33c4109-84d5-43a7-bacd-00ca7e711f83` succeeded for commit `2d5e4383761b487b61f7a4cd9d5a8bf4d67dbfa0`; canonical alias `https://hellosadiqabad.com` is attached.
+- Verified the exact deployment has `LEGACY_MEDIA_MIGRATION_COPY_ENABLED=true` and both production R2 bindings `MEDIA_PUBLIC` / `MEDIA_PRIVATE`.
+- Supabase Edge Function `create-legacy-media-migration-read` remains ACTIVE v5 with `verify_jwt=true`; source-read gate is temporarily enabled under the Owner's copy-only approval and every call still requires active Super Admin authorization.
+- Fresh R2 inventory before the Owner starts copying: 21 public objects / 2,284,720 bytes and 3 private objects / 1,685,589 bytes. None carries `source=legacy-supabase-migration`; therefore **0 legacy source objects have been copied so far**. Existing R2 objects and the private manifest are preserved.
+- The only remaining start dependency is the Owner's authenticated browser session. The assistant cannot impersonate or extract that session. Owner must sign in as active Super Admin, open `/admin/media-migration`, click **Refresh source inventory**, confirm 1,390 objects (1,379 public + 11 private), then click **Start / Resume copy** and leave the tab open. This is the secure alternative to sharing a JWT/password.
+- After the UI reports completion, independently reconcile R2 destination counts, bytes and per-object SHA-256 metadata. Then disable both migration gates. DB URLs, database records, Auth/RLS and Supabase source objects remain untouched.
+
+The production deployment and Pages copy flag are now active (deployment `b33c4109-84d5-43a7-bacd-00ca7e711f83`, commit `2d5e4383761b487b61f7a4cd9d5a8bf4d67dbfa0`, canonical alias attached). The Supabase read function remains v5 with `verify_jwt=true` and active Super Admin checks. Pre-copy R2 inventory: 21 public / 3 private objects; zero objects have `source=legacy-supabase-migration`. No legacy media has been copied yet. Owner must open `/admin/media-migration` while signed in as active Super Admin, refresh manifest, confirm 1,390 source objects, and click Start/Resume. After completion, verify R2 hashes/counts and re-lock both gates. DB URL cutover and source deletion remain unapproved.

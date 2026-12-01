@@ -1231,3 +1231,15 @@ Read first in a new chat: Master Project Instructions, docs/PROJECT_WORKING_RULE
 - CI build and Edge Function checks passed for commit `6efcb91f54cd1d86d660d70c67f2e589a186c9df`.
 - **No media bytes copied yet.** The next deployment must include the Pages copy flag. Then the Owner must sign in as active Super Admin and click Start/Resume at `/admin/media-migration`; the assistant cannot access the browser session. Keep the tab open until done; progress is safe to resume.
 - After copying, independently verify counts, bytes, SHA-256 metadata and visibility. Then disable Pages copy flag and hard-disable the Supabase source-read gate. No DB URL/path changes, Auth/RLS changes or Supabase source deletions are approved.
+
+
+### 2 December 2026 — Copy console deployment is live; awaiting authenticated start
+
+- Cloudflare Pages deployment `b33c4109-84d5-43a7-bacd-00ca7e711f83` succeeded for commit `2d5e4383761b487b61f7a4cd9d5a8bf4d67dbfa0`; canonical alias `https://hellosadiqabad.com` is attached.
+- Verified the exact deployment has `LEGACY_MEDIA_MIGRATION_COPY_ENABLED=true` and both production R2 bindings `MEDIA_PUBLIC` / `MEDIA_PRIVATE`.
+- Supabase Edge Function `create-legacy-media-migration-read` remains ACTIVE v5 with `verify_jwt=true`; source-read gate is temporarily enabled under the Owner's copy-only approval and every call still requires active Super Admin authorization.
+- Fresh R2 inventory before the Owner starts copying: 21 public objects / 2,284,720 bytes and 3 private objects / 1,685,589 bytes. None carries `source=legacy-supabase-migration`; therefore **0 legacy source objects have been copied so far**. Existing R2 objects and the private manifest are preserved.
+- The only remaining start dependency is the Owner's authenticated browser session. The assistant cannot impersonate or extract that session. Owner must sign in as active Super Admin, open `/admin/media-migration`, click **Refresh source inventory**, confirm 1,390 objects (1,379 public + 11 private), then click **Start / Resume copy** and leave the tab open. This is the secure alternative to sharing a JWT/password.
+- After the UI reports completion, independently reconcile R2 destination counts, bytes and per-object SHA-256 metadata. Then disable both migration gates. DB URLs, database records, Auth/RLS and Supabase source objects remain untouched.
+
+Production deployment `b33c4109-84d5-43a7-bacd-00ca7e711f83` succeeded for commit `2d5e4383761b487b61f7a4cd9d5a8bf4d67dbfa0` with canonical alias and Pages copy flag true. Pre-copy R2 inventory: 21 public / 3 private objects, zero legacy migration objects. The user must start the browser-authenticated migration at `/admin/media-migration` as active Super Admin. After completion, verify R2 hashes/counts and turn both gates off. Do not cut over DB URLs or delete source files.
