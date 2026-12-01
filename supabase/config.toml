@@ -65,3 +65,6 @@ verify_jwt = true
 
 [functions.create-admin-authority-profile-photo-upload]
 verify_jwt = true
+
+[functions.create-legacy-media-migration-read]
+verify_jwt = true
