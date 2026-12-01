@@ -5,10 +5,11 @@ import testCase from "node:test";
 const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
 
 testCase("legacy Supabase purge is Super Admin-only, inventory-bound and image-only", async () => {
-  const [edge, config, migration, ui] = await Promise.all([
+  const [edge, config, migration, triggerMigration, ui] = await Promise.all([
     read("supabase/functions/purge-legacy-supabase-media/index.ts"),
     read("supabase/config.toml"),
     read("supabase/migrations/20261201234900_secure_media_purge_rpc.sql"),
+    read("supabase/migrations/20261201234749_service_role_plan_trigger_context.sql"),
     read("src/components/admin/SupabaseMediaPurge.tsx"),
   ]);
 
@@ -25,6 +26,10 @@ testCase("legacy Supabase purge is Super Admin-only, inventory-bound and image-o
   assert.match(migration, /alter column image_url drop not null/);
   assert.match(migration, /strip_legacy_supabase_media_urls/);
   assert.match(migration, /revoke all on function public\.purge_legacy_supabase_media_references/);
+  assert.match(migration, /security definer/);
+  assert.match(migration, /coalesce\(auth\.role\(\),''\) <> 'service_role'/);
+  assert.doesNotMatch(migration, /set public_photo_url = null/);
+  assert.match(triggerMigration, /coalesce\(auth\.role\(\),'\'\)='service_role'/);
   assert.match(ui, /confirmation_phrase/);
   assert.match(ui, /expected_fingerprint/);
 });
