@@ -8,7 +8,7 @@ testCase("legacy Supabase purge is Super Admin-only, inventory-bound and image-o
   const [edge, config, migration, triggerMigration, ui] = await Promise.all([
     read("supabase/functions/purge-legacy-supabase-media/index.ts"),
     read("supabase/config.toml"),
-    read("supabase/migrations/20261201235625_clean_submission_payload_media_refs.sql"),
+    read("supabase/migrations/20261201235728_fix_submission_payload_count_return.sql"),
     read("supabase/migrations/20261201234749_service_role_plan_trigger_context.sql"),
     read("src/components/admin/SupabaseMediaPurge.tsx"),
   ]);
