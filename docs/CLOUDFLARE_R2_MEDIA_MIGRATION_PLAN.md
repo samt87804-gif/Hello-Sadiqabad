@@ -1089,3 +1089,18 @@ The production deployment and Pages copy flag are now active (deployment `b33c41
 - [ ] Live browser preflight and authenticated manifest request must be re-tested by the Owner. The assistant runtime could not independently reach the Supabase hostname for a direct OPTIONS probe because DNS resolution was unavailable.
 - **Safety:** this repair did not start migration, copy or modify media, change database URLs/paths, alter Auth/RLS, or delete any Supabase source object. R2 copy endpoint flag and source-read gate remain as previously configured under the Owner's copy-only approval.
 - **Next:** Owner refreshes the inventory once. Expected response: 1,390 total (1,379 public + 11 private), 0 ineligible. Do not click Start/Resume until the inventory loads and counts match. If it still fails, capture the exact new on-screen error and matching browser Network request status; do not share JWTs or passwords.
+
+
+## 2 December 2026 — first owner-triggered copy attempt: 502 failures and recovery work
+
+- Owner reported starting the authenticated console copy. The UI showed **Copied 0 / Already verified 0 / Failed 31 / Previously completed 0**; the visible error for each item was the generic HTTP 502 fallback. This is Owner-reported UI evidence.
+- Read-only Supabase logs for the reported attempt window (1 December 2026 22:25–22:45 UTC) show the migration-read Edge Function requests returning HTTP 200 and Storage signed-URL creation operations returning HTTP 200. This confirms authentication/authorization and URL signing succeeded for the observed requests; it does not establish that image-byte downloads or R2 writes succeeded.
+- The observed Storage log aggregates in that window include 102 successful storage.object.sign operations and no logged object-download operation. The exact failure point was not conclusively proven from the available logs.
+- R2 inventory check found no legacy/supabase- destination keys at the time of investigation. No confirmed legacy object copy was counted.
+- Implemented recovery diagnostics on main: each handled failure now returns a stage, stable error code, retryable flag and request reference; server logs include only stage/status/error category and request reference, not signed URLs, access tokens or raw object paths. Unexpected endpoint exceptions are caught and returned as safe retryable errors.
+- Admin console now performs up to five bounded exponential-backoff attempts for retryable failures / HTTP 502, 503 and 504, while retaining sequential processing and the existing per-object idempotent no-overwrite/hash verification. Failure messages surface stage, error code, upstream status and request reference where available.
+- Added regression tests for source-download and R2-upload failure diagnostics.
+- [ ] CI must pass for the final diagnostics/test commit.
+- [ ] Verify the exact Pages production deployment for the final commit and test one authenticated object end-to-end before the Owner resumes the full batch.
+- [ ] After the pilot succeeds, Owner may resume the remaining batch; failed objects are not marked completed and will be retried.
+- **Safety remains unchanged:** no DB URLs/paths, database rows, Auth/RLS or source Storage objects were changed/deleted. Public/private bucket mapping, no-overwrite behavior and copy-only approval remain in force. Do not disable either migration gate until all 1,390 objects have been independently reconciled.
