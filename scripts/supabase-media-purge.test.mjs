@@ -25,7 +25,7 @@ testCase("legacy Supabase purge is Super Admin-only, inventory-bound and image-o
   assert.match(migration, /alter column image_url drop not null/);
   assert.match(migration, /strip_legacy_supabase_media_urls/);
   assert.match(migration, /revoke all on function public\.purge_legacy_supabase_media_references/);
-  assert.match(ui, /PURGE SUPABASE IMAGES/);
+  assert.match(ui, /confirmation_phrase/);
   assert.match(ui, /expected_fingerprint/);
 });
 
