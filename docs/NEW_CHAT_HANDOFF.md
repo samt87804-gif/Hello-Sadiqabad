@@ -1120,3 +1120,13 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 - Active checklist: `docs/SDK_JOBS_D2_R2_LIFECYCLE_CHECKLIST.md`.
 - Active plans: `docs/SDK_JOBS_RECRUITMENT_PLAN.md` and `docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md`.
 - Full D2 R2 private upload/Admin review/promotion/public retrieval/rejection-cleanup acceptance remains pending. No legacy media copying, DB URL cutover or source deletion has been authorized.
+
+
+## SDK Jobs D2 Owner submission validation fix — 2 December 2026
+
+- Owner approved the narrow fix for the confirmed `sdk_jobs_description_en_length` constraint error.
+- Added shared validation: trimmed English description must be at least 20 characters; Owner form blocks invalid submission and displays a field-level explanation. Database constraint remains unchanged.
+- Added tests for 19-character rejection, 20-character acceptance and whitespace trimming.
+- Commits on `main`: `e4c5ee3e7f0f563f1522b18bc14397dc35adf1d6` (helper), `22c91e190d03f2bc003d18ffef479aeb56e8a769` (tests), `c6df3b222eb9a37b2cda698810bda66ba9b48e64` and `47a1fba3cb975f9e6710b53f2eadbfd0f111fc87` (Owner UI and validation follow-up).
+- Automated checks, CI and exact Pages deployment are not yet verified; do not call the fix production-live until those checks are confirmed.
+- Owner must manually retry a legitimate intended job submission after deployment. D2 private R2 upload/Admin approval/promotion/rejection-cleanup acceptance remains pending. No legacy Supabase media copy, URL cutover or source deletion is authorized.
