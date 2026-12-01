@@ -1104,3 +1104,15 @@ The production deployment and Pages copy flag are now active (deployment `b33c41
 - [ ] Verify the exact Pages production deployment for the final commit and test one authenticated object end-to-end before the Owner resumes the full batch.
 - [ ] After the pilot succeeds, Owner may resume the remaining batch; failed objects are not marked completed and will be retried.
 - **Safety remains unchanged:** no DB URLs/paths, database rows, Auth/RLS or source Storage objects were changed/deleted. Public/private bucket mapping, no-overwrite behavior and copy-only approval remain in force. Do not disable either migration gate until all 1,390 objects have been independently reconciled.
+
+### Recovery release verification — 2 December 2026
+
+- [x] Final code commit: 2689f70878779ab8b6a76f6276be61ecde776bd7 (main).
+- [x] GitHub Actions CI run 46762826840 passed for the exact commit: Edge Function checks, TypeScript, automated tests and production build.
+- [x] Cloudflare Pages production deployment 00d048f5-111a-4880-832b-dddd2b6dff6a succeeded for the exact commit; canonical alias https://hellosadiqabad.com is attached.
+- [x] Exact deployment configuration retains LEGACY_MEDIA_MIGRATION_COPY_ENABLED=true and both MEDIA_PUBLIC / MEDIA_PRIVATE R2 bindings.
+- [x] Added a dedicated **Test one object** action. It attempts only the next pending source object; a successful result is recorded only after the endpoint's R2 hash verification. It does not automatically proceed to the remaining batch.
+- [x] The console now retries retryable 502/503/504 and network errors up to five times with bounded exponential backoff, and shows diagnostic stage/error code/request reference where returned.
+- [x] Final read-only R2 inventory still shows 0 objects under legacy/supabase- in both destination buckets; no legacy source copy has been verified yet.
+- [ ] Owner must run **Test one object** first and report its result. Do not click **Start / Resume copy** for the full 1,390-object batch until the pilot succeeds and its destination hash/visibility is independently checked.
+- No database URLs/paths, DB rows, Auth/RLS or Supabase source objects were changed/deleted. Both migration gates remain enabled under the existing copy-only approval and must be re-locked only after all objects are independently reconciled.
