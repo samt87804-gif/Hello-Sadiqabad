@@ -1824,3 +1824,6 @@ No database migration, RLS/grant change or existing production data mutation was
 - [ ] Separate Owner approval checkpoint before any Supabase object deletion.
 - **Current safety state:** no legacy bytes copied, no DB URLs changed, no Supabase objects deleted.
 - Detailed progress and safeguards: `docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md`.
+
+- [x] Keep both migration execution gates locked: Edge Function source-read switch hard-coded off; Cloudflare Pages copy-enable variable absent from production and preview.
+- [ ] Do not enable either gate until the Owner separately approves the copy/pilot checkpoint.
