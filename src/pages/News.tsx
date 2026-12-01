@@ -12,6 +12,7 @@ import { ContentShareActions } from '../components/ui/ContentShareActions';
 import { EmptyState, Skeleton } from '../components/ui/Feedback';
 import { Button } from '../components/ui/Button';
 import { Card, Container, SectionHeading } from '../components/ui/Surface';
+import { ImageWithFallback } from '../components/ui/ImageWithFallback';
 
 function getYouTubeEmbedUrl(value: string | null | undefined): string | null {
   if (!value) return null;
@@ -129,12 +130,12 @@ export function News() {
             action={<Link to="/news"><Button>Browse News</Button></Link>} />
         ) : article ? (
           <article className="max-w-3xl mx-auto space-y-4">
-            {article.cover_image_url && <img src={article.cover_image_url} alt={article.title_en} className="w-full max-h-[420px] object-cover rounded-2xl" loading="lazy" />}
+            {article.cover_image_url && <ImageWithFallback src={article.cover_image_url} alt={article.title_en} className="w-full max-h-[420px] object-cover rounded-2xl" fallbackLabel="Image unavailable"/>}
             {galleryImages.length > 0 && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {galleryImages.map((url, index) => (
-                  <img key={url + index} src={url} alt={`${article.title_en} — image ${index + 1}`}
-                    className="w-full aspect-video object-cover rounded-xl border border-outline-variant/30" loading="lazy" />
+                  <ImageWithFallback key={url + index} src={url} alt={`${article.title_en} — image ${index + 1}`}
+                    className="w-full aspect-video object-cover rounded-xl border border-outline-variant/30" fallbackLabel="Image unavailable"/>
                 ))}
               </div>
             )}
