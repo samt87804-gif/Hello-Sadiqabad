@@ -11,12 +11,12 @@ interface ImageWithFallbackProps {
 }
 
 function imageCandidates(source: string): string[] {
-  const optimized = source.replace(/=w\\d+-h\\d+(?:-[a-z0-9-]+)?$/i, '=w800-h600-k-no');
+  const optimized = source.replace(/=w\d+-h\d+(?:-[a-z0-9-]+)?$/i, '=w800-h600-k-no');
   let isGoogleImage = false;
   let isProxyEligible = false;
   try {
     const url = new URL(source);
-    isGoogleImage = /^https:\/\/[^/]*googleusercontent\\.com\//i.test(source);
+    isGoogleImage = /^https:\/\/[^/]*googleusercontent\.com\//i.test(source);
     const isSupabasePublicImage = url.hostname === 'efwohfzqitevkuybnyif.supabase.co' &&
       url.pathname.startsWith('/storage/v1/object/public/Hello%20Sadiqabad/');
     const isR2PublicImage = url.hostname === 'media.hellosadiqabad.com' &&
