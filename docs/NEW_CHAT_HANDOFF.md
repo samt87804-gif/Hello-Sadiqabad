@@ -1138,3 +1138,27 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 - D9 Authority Profile manual acceptance is passed.
 - Phase E next work: complete the read-only, paginated Supabase Storage + R2 object manifest and exact database-reference reconciliation; verify old-client compatibility, authenticated Super Admin migration endpoint behavior and the dry-run runner. No object copy/pilot is authorized by this update. Fresh approval is required before any copy; DB URL cutover and Supabase source deletion each remain separate approval checkpoints.
 - The previous secure migration tooling remains hard-locked for copying. Do not set `LEGACY_MEDIA_MIGRATION_COPY_ENABLED=true` or open the Edge Function read gate during preflight.
+
+
+## Latest verified checkpoint — 2 December 2026 (D2 + Phase E)
+
+### D2 submission fix
+- Owner confirmed all targeted manual submission tests pass: under-20-character English description is blocked; valid 20+ character description submits and appears in Owner requests.
+- This accepts only the submission validation fix, not the full D2 R2 lifecycle. Private poster upload, Admin preview/approval, public promotion, public retrieval, rejection/retry and cleanup remain pending.
+- CI run 46747076531 passed both build and Edge Function jobs. Exact Pages deployment 293237c3-e85a-49ad-9a98-a14146cdce25 succeeded for commit a9efb034a64b9a1b07e0559674272aa9d638be2a with canonical alias.
+
+### Phase E pre-copy manifest
+- Private inventory/reference backup exists at sadiqabad-media-private/migration-preflight/2026-12-02/phase-e-manifest.json (1,298,395 bytes; ETag 2a911da57f18df4edbd57bc5b8659b18). It contains exact source object metadata, database URL references, private storage paths and R2 destination inventory. Do not copy this manifest or its paths into public GitHub.
+- Source inventory: 1,390 objects / 74,783,545 bytes (public 1,379 / 73,969,329; private 11 / 814,216). R2 snapshot: 21 public / 2 private.
+- Reference sweep: 1,150 unique public source objects with current DB URL refs; 24 public objects referenced only historically; 205 public and 10 private source objects have no matching current DB URL/path reference. Of 14 private DB path refs, 3 match current objects and 11 do not. Six public R2 objects have no DB URL reference. All unresolved objects/paths require classification; do not copy or delete them.
+- Old-client signed-upload responses remain available in create-business-media-upload and create-sdk-job-poster-upload; new current frontends use R2. Do not remove compatibility until the old-client rollout risk is resolved.
+- Dry-run CLI sample test: 2 sample objects / 2,100 bytes, no network request and no copy. CI passes. Pages copy-enable variable absent; Supabase source-read gate hard-disabled.
+- No legacy bytes copied, no database URLs changed, no Supabase source objects deleted.
+
+### Next steps
+1. Complete full D2 R2 poster lifecycle acceptance.
+2. Reconcile unmatched source/R2 objects and stale private paths using the private manifest.
+3. Resolve old-client compatibility and verify legacy Storage writes are no longer possible.
+4. Only then present a dry-run/pilot proposal. Fresh explicit approval is required before copying; DB URL cutover and source deletion each require separate approvals.
+
+Read first in a new chat: Master Project Instructions, docs/PROJECT_WORKING_RULES.md, this handoff, PROJECT_ROADMAP.md, docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md, and docs/SDK_JOBS_D2_R2_LIFECYCLE_CHECKLIST.md.

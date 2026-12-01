@@ -1849,3 +1849,16 @@ No database migration, RLS/grant change or existing production data mutation was
 
 - [x] Owner confirmed targeted manual submission tests passed: invalid under-20-character English description is blocked; valid 20+ character description submits and appears in Owner requests.
 - [ ] Full D2 R2 lifecycle acceptance remains open: private poster upload, Admin preview/approval, public promotion, rejection and cleanup. This remains a Phase E pre-copy gate.
+
+
+## Phase E pre-copy reconciliation — 2 December 2026
+
+- [x] Owner accepted D2 submission validation tests; full D2 R2 poster lifecycle remains pending.
+- [x] Complete source/R2 inventory and database-reference manifest stored privately at sadiqabad-media-private/migration-preflight/2026-12-02/phase-e-manifest.json (1,298,395 bytes; exact object paths and references are not committed to public GitHub).
+- [x] Reconciled 1,390 source objects / 74,783,545 bytes, 1,437 URL-reference rows and 14 private path references; current R2 inventory 21 public / 2 private.
+- [ ] Classify 205 public + 10 private source objects without matching current DB references, plus 6 public R2 objects without URL references. No copy or deletion until reconciled.
+- [ ] Resolve 11 private DB path references without a current object and old-client signed-upload compatibility.
+- [x] CI run 46747076531 passed; exact Pages deployment 293237c3-e85a-49ad-9a98-a14146cdce25 succeeded with canonical alias.
+- [x] Sample CLI dry-run completed with no network request/copy; migration execution gates remain locked.
+- [ ] Full D2 R2 lifecycle manual acceptance; this remains a Phase E pre-copy gate.
+- [ ] Fresh explicit Owner approval before pilot/full copy. DB URL cutover and source deletion remain separate approvals.

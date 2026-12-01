@@ -826,7 +826,7 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 
 ## Phase E preflight and secure tooling checkpoint — 2 December 2026
 
-**Current status:** Preflight findings recorded; secure single-object migration endpoint and dry-run-first CLI are implemented. No manifest has been finalized and no object bytes have been copied.
+**Current status:** Secure single-object migration endpoint and dry-run-first CLI are implemented. A complete read-only source/R2 inventory and database-reference manifest has been backed up to the private R2 bucket. No legacy media object bytes have been copied.
 
 ### Refreshed Storage inventory and file safety
 
@@ -837,7 +837,7 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
   - All 11 are WebP.
   - Largest object: 340,254 bytes.
 - All 1,390 current source objects have supported image MIME metadata; none exceeds the 10 MiB runner cap; no unsafe object names were found. These checks do not replace the later byte-signature and checksum verification.
-- R2 currently contains 19 public objects and 2 private objects. The two private R2 objects exactly match the two `business_media_assets` rows in `approved_pending_promotion`. Ten `approved_published` and one `unpublished` historical asset rows retain old private-path values but do not match the current private R2 listing; they are not additional live source objects. Preserve this distinction in the final reference manifest.
+- R2 inventory snapshot (2 December 2026) contains 21 public objects and 2 private objects. The two private R2 objects exactly match the two `business_media_assets` rows in `approved_pending_promotion`. Ten `approved_published` and one `unpublished` historical asset rows retain old private-path values but do not match the current private R2 listing; they are not additional live source objects. Preserve this distinction in the final reference manifest.
 - `business_media_assets` currently has 14 rows: one legacy-private row and 13 R2-private historical/current rows. Its bucket/path fields are workflow history, not a direct list of files to copy.
 
 ### Database reference sweep (read-only)
@@ -845,13 +845,13 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 - Current Supabase Storage URL references were found in business logo/cover/gallery fields, ads, Authority Profiles, News articles and Owner public-profile photo fields. View rows can duplicate their base-table references; do not add those counts as unique objects.
 - Current R2 references already exist for business logos/covers, Government Jobs/Schemes posters and SDK Jobs approved posters. They must be preserved and not recopied from legacy buckets.
 - Products/offers and several other candidate fields were checked; no legacy Supabase Storage URL was found in those queried columns at this checkpoint.
-- The exact database-reference manifest is still outstanding. Include every additional URL/path field discovered during the final schema/source sweep, including site settings and private pending paths. Never rewrite external HTTPS URLs.
+- The exact database-reference manifest now includes 1,437 URL-reference rows (including current settings and historical audit/submission snapshots) plus 14 private DB storage-path references. The private artifact contains the exact URL/path values and object metadata. Never rewrite external HTTPS URLs.
 
 ### Current upload-path compatibility finding
 
 - Current Add Business, Owner business-image change and SDK Jobs frontend paths inspected here require R2 capabilities and upload through `/api/media/upload`; they do not use the legacy signed-upload token.
 - `create-business-media-upload` and `create-sdk-job-poster-upload` still issue legacy Supabase signed-upload responses for already-open/legacy clients while also issuing R2 capabilities. Do not remove that compatibility response until the D2/D9 acceptance gates and old-client rollout risk have been reviewed. This remains a residual possibility of legacy writes from an old open client; monitor and reconcile before freezing the source manifest.
-- D9 and full D2 manual acceptance are still pending. D2's previous public poster URL/display check alone does not accept the full upload/private-preview/approval/rejection lifecycle.
+- D9 Authority Profile manual acceptance is passed. D2 submission validation is Owner-accepted, but the complete D2 R2 upload/private-preview/approval/rejection lifecycle remains pending.
 
 ### Secure tooling implemented
 
@@ -861,17 +861,18 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 - Destination keys are deterministic hashed paths under `legacy/supabase-public/` or `legacy/supabase-private/`. Public objects receive immutable cache headers; private objects receive private/no-store headers. Existing destination objects are never overwritten: exact hash/size matches are reported as already present; any mismatch stops with a collision error.
 - The endpoint performs **no database writes, no URL updates and no source deletion**. It does not accept a client-supplied destination bucket/key and never returns a private signed source URL in its response. Its copy gate requires `LEGACY_MEDIA_MIGRATION_COPY_ENABLED=true`; this variable is absent in both Cloudflare Pages production and preview configurations. Both server-side gates are therefore locked; even a valid Super Admin session cannot start a copy at this stage.
 - Added `scripts/legacy-supabase-r2-migrate.mjs`. It defaults to dry-run, processes one object at a time, and requires `--execute` plus a locally supplied `SUPABASE_ACCESS_TOKEN` before sending copy requests. No service-role/R2 secret is required in the local script; no token should be pasted into chat or committed.
-- Added endpoint/security regression tests and included them in `npm test`, including a dry-run CLI check and a default-locked copy check. GitHub combined status lookup returned no status entries for the relevant commits, so automated test-suite/CI pass is **not claimed**.
-- Latest safety-gate Pages deployment `b30a09ce-c49b-455d-bd90-bbb82056b4f1` succeeded for commit `5d7ff26be8d91150e047e429bce08cf97c405aac`, with canonical alias `https://hellosadiqabad.com`; this includes the server-side copy-disabled check. Earlier Pages deployment `462c99a1-a002-4546-8d7a-4b1431b9b640` also succeeded for the initial endpoint implementation. Supabase Edge Function `create-legacy-media-migration-read` is ACTIVE v4 with `verify_jwt=true` and a hard-coded read gate of `false`.
+- Added endpoint/security regression tests and included them in npm test, including a dry-run CLI check and a default-locked copy check. CI run 46747076531 passed both build and Edge Function jobs after the locked endpoint test was corrected to expect HTTP 423 before authentication.
+- Latest exact Pages deployment 293237c3-e85a-49ad-9a98-a14146cdce25 succeeded for commit a9efb034a64b9a1b07e0559674272aa9d638be2a, with canonical alias https://hellosadiqabad.com; the server-side copy-disabled check remains active. Earlier Pages deployment `462c99a1-a002-4546-8d7a-4b1431b9b640` also succeeded for the initial endpoint implementation. Supabase Edge Function `create-legacy-media-migration-read` is ACTIVE v4 with `verify_jwt=true` and a hard-coded read gate of `false`.
 - No authenticated production migration request, pilot, full copy, database cutover or deletion has been performed. Production migration endpoint manual behavior remains unverified.
 
 ### Remaining pre-copy work and approval gates
 
-1. Owner completes D9 Authority Profile manual acceptance using a clearly labelled hidden test profile, without replacing a real public profile photo.
-2. Owner completes the full D2 SDK Jobs lifecycle on a designated test Owner/business/job: compressed R2 private upload, Admin private preview, approve and public image retrieval, rejection/cleanup, and confirm poster approval does not publish the job.
-3. Complete the full paginated object manifest and exact database-reference mapping; classify public/private/pending/historical/orphaned/external/unknown objects. Resolve every unknown or unmatched path before copy.
-4. Verify the migration endpoint's authenticated Super Admin behavior and test its dry-run runner using a non-production/sample manifest. No copy request is to be sent yet.
-5. Stop and show the dry-run/pilot proposal. **Fresh explicit Owner approval is required before any pilot or full object copy.** Database URL cutover and deletion remain separate later approvals.
+1. Owner completes the full D2 SDK Jobs lifecycle on a designated test Owner/business/job: compressed R2 private upload, Admin private preview, approve and public image retrieval, rejection/cleanup, and confirm poster approval does not publish the job. D2 submission validation alone does not clear this gate.
+2. Review and classify every unmatched object before copy: 205 public Supabase objects, 10 private Supabase objects and 6 public R2 objects have no matching URL/path reference in the current sweep. Do not assume these are safe to copy or delete.
+3. Reconcile the 11 stale private DB path references that do not match a current object. Preserve the 1 legacy private object and 2 R2 private objects that do match live paths.
+4. Complete old-client compatibility review. The two legacy upload Edge Functions still return signed-upload data for already-open clients; do not remove this response until rollout risk is explicitly resolved.
+5. Verify authenticated Super Admin read behavior only at the separately approved gate-opening checkpoint. Current Edge Function source-read gate is hard-disabled and Pages copy-enable variable is absent. The local dry-run runner has been tested with a sample manifest and made no network request.
+6. Stop and show the dry-run/pilot proposal. **Fresh explicit Owner approval is required before any pilot or full object copy.** Database URL cutover and deletion remain separate later approvals.
 
 
 ## Owner acceptance update — D9 passed; D2 submission blocker found (2 December 2026)
@@ -900,3 +901,49 @@ No media object was copied, no database URL was changed, and no Supabase Storage
 - This clears the **submission blocker only**. It does not constitute acceptance of the complete D2 R2 lifecycle. Private poster upload, Admin private preview/approval, public R2 promotion, rejection/retry and scoped cleanup remain explicit pre-copy acceptance items.
 - D9 Authority Profile acceptance remains passed. The complete D2 lifecycle remains a pre-copy gate until the detailed checklist is confirmed.
 - No legacy Supabase object has been copied; no database URL/reference has been changed; no source object has been deleted.
+
+
+## Latest pre-copy reconciliation checkpoint — 2 December 2026
+
+This section supersedes earlier Phase E statements that the final manifest was outstanding or that D9/D2 submission validation remained unaccepted.
+
+### Owner acceptance and CI/deployment
+
+- [x] D9 Authority Profile manual acceptance: Owner confirmed All Test Pass.
+- [x] D2 SDK Jobs submission validation only: Owner confirmed all targeted manual tests pass. Under-20-character English description is blocked with a clear field-level error; valid 20+ character description submits and appears in Owner requests.
+- [x] D2 UI fix is on main; database constraint, RLS, triggers and authorization were not changed.
+- [x] GitHub CI run 46747076531 passed both jobs (TypeScript, automated tests, production build, Edge Function type-check).
+- [x] Cloudflare Pages deployment 293237c3-e85a-49ad-9a98-a14146cdce25 succeeded for exact commit a9efb034a64b9a1b07e0559674272aa9d638be2a, with canonical production alias.
+- [ ] Full D2 R2 lifecycle acceptance remains pending: private upload, Admin private preview, approval/promotion, public retrieval, rejection/retry/cleanup, and confirmation that poster approval does not publish the job.
+
+### Private full inventory and reference backup
+
+- [x] Created and verified migration-preflight/2026-12-02/phase-e-manifest.json in private R2 bucket sadiqabad-media-private (1,298,395 bytes; ETag 2a911da57f18df4edbd57bc5b8659b18). It is not in the public repository and the bucket has no public custom domain.
+- [x] Manifest includes all 1,390 Supabase Storage source objects with exact bucket/path, size, MIME, timestamps and metadata; 1,437 database URL-reference rows (including JSON settings and historical snapshots); 14 private DB storage-path references; and the current public/private R2 destination inventory.
+- Source Storage snapshot: public Hello Sadiqabad 1,379 objects / 73,969,329 bytes; private hs-pending-business-media 11 objects / 814,216 bytes; total 1,390 / 74,783,545 bytes.
+- R2 destination snapshot: 21 public objects and 2 private objects. Both private R2 objects match approved_pending_promotion asset rows.
+- Reference reconciliation: 1,150 unique public source objects have current DB URL references; 24 additional public objects are referenced only by historical records; 205 public objects have no URL/path match in the scanned DB fields. For the private source bucket, one object matches a live private asset path and 10 have no matching DB path. These unmatched objects are unresolved, not approved for copying or deletion.
+- The 14 private DB path references include 3 paths that match existing files (1 legacy private source object and 2 R2 private objects) and 11 paths with no current object. Do not recreate, delete or rewrite them without a separate reconciliation.
+- Of 21 public R2 destination objects, 15 have a matching DB URL reference and 6 do not. Do not overwrite or delete any existing R2 object; reconcile the six unreferenced objects separately.
+- All legacy Storage URLs found in the scanned current/historical DB fields matched an object in the source inventory. External HTTPS URLs are excluded from migration and must remain unchanged.
+
+### Old-client compatibility and recent source writes
+
+- New current frontend paths inspected use R2 capabilities and /api/media/upload; however create-business-media-upload and create-sdk-job-poster-upload still return legacy signed-upload responses for older open clients. Keep this compatibility until rollout risk is resolved.
+- Read-only timestamp check found no source Storage objects created in the last 24 hours; 435 public and 11 private objects were created within the last seven days (latest public object 30 November 2026 20:48 UTC; latest private object 27 November 2026 19:34 UTC). This is only a point-in-time observation, not proof that old-client writes are impossible.
+
+### Dry-run and security locks
+
+- [x] Tested the local CLI with a two-object sample manifest (one public, one private): dry-run reported 2 objects / 2,100 bytes and explicitly made no network request or copy.
+- [x] CI now asserts the migration endpoint's intentionally locked gate returns HTTP 423 before authentication; CI passed.
+- The Pages copy-enable variable remains absent and the Supabase Edge Function source-read gate remains hard-disabled. No source signed-read or copy request was issued.
+- No legacy object bytes copied; no database URL/reference changed; no Supabase source object deleted.
+
+### Remaining work before copy approval
+
+1. Complete the full D2 R2 lifecycle manual acceptance.
+2. Classify the 205 public + 10 private unmatched source objects and 6 unreferenced public R2 objects; preserve all originals while doing so.
+3. Reconcile the 11 stale private DB path references and review historical-only references without changing production data.
+4. Resolve old-client compatibility and confirm no legacy Storage writes can resume from old sessions.
+5. At a later separately approved checkpoint, verify authenticated Super Admin read behavior and present the final dry-run/pilot proposal.
+6. Stop for fresh explicit approval before any object copy/pilot. DB URL cutover and Supabase source deletion remain separate approvals.

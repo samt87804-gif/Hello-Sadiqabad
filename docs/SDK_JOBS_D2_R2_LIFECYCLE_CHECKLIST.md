@@ -28,8 +28,9 @@
 - [x] Confirm the current Owner form's English description textarea is required but does not declare `minLength=20`; submit handler also has no explicit matching client-side check.
 - [x] Added shared trimmed-length validation (minimum 20 characters), submit-handler guard and Owner-visible field-level error; database constraint remains unchanged.
 - [x] Added regression tests for 19-character rejection, 20-character acceptance and whitespace trimming.
-- [ ] Run typecheck, full tests, production build, CI and exact-commit Pages deployment verification.
+- [x] TypeScript typecheck, full automated tests, production build, CI and exact-commit Pages deployment verified (CI run 46747076531; Pages deployment 293237c3-e85a-49ad-9a98-a14146cdce25, canonical alias active).
 - [x] Owner confirmed the targeted submission validation tests passed: under-20 input is blocked with a clear message; valid 20+ character description submits and appears in the Owner request list.
+- [x] Exact production Pages deployment includes the fix; GitHub CI run 46747076531 passed both build and Edge Function jobs after correcting the locked-gate test to expect HTTP 423.
 - [ ] Full D2 R2 lifecycle (private upload → Admin preview/approval → public promotion → rejection/cleanup) remains pending; this was not part of the targeted submission validation test.
 
 **Verified behavior:** English job description must contain at least 20 trimmed characters (not 20 words). The Owner confirmed the targeted fix tests pass. The database constraint remains unchanged.

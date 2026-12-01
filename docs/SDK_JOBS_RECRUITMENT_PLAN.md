@@ -256,3 +256,13 @@ Read-only design proposal: [`SDK_JOBS_PHASE5_PRIVACY_SECURITY_DESIGN.md`](SDK_JO
 - [x] Owner confirmed all targeted submission validation tests passed: a description below 20 characters is blocked with a clear field-level message, and a valid description of 20+ characters submits successfully and appears in the Owner request list.
 - The live database constraint `sdk_jobs_description_en` remains unchanged; no RLS, trigger, authorization or production data changes were made for this fix.
 - This acceptance covers only the submission validation fix. It does **not** mark the full D2 R2 poster lifecycle accepted; private upload, Admin preview/approval, public promotion, rejection and cleanup remain pending in `docs/SDK_JOBS_D2_R2_LIFECYCLE_CHECKLIST.md`.
+
+
+## D2 submission validation — Owner acceptance and CI verification (2 December 2026)
+
+- [x] Owner confirmed targeted manual tests passed: under-20-character English descriptions are blocked with a clear message; valid 20+ character descriptions submit and appear in the Owner request list.
+- [x] Shared validation helper, submit-handler guard, field-level error and 19/20-character/whitespace regression tests are on main.
+- [x] GitHub CI run 46747076531 passed TypeScript, automated tests, production build and Edge Function checks.
+- [x] Cloudflare Pages deployment 293237c3-e85a-49ad-9a98-a14146cdce25 succeeded for exact commit a9efb034a64b9a1b07e0559674272aa9d638be2a with canonical production alias.
+- The database constraint and RLS/auth authorization remain unchanged.
+- This is acceptance of the submission validation fix only. The complete D2 R2 poster lifecycle remains pending in docs/SDK_JOBS_D2_R2_LIFECYCLE_CHECKLIST.md.
