@@ -53,6 +53,7 @@ import { Input, Select, Textarea } from '../ui/FormFields';
 import { ConfirmDialog, Modal } from '../ui/Modal';
 import { Tabs } from '../ui/DataDisplay';
 import { useToast } from '../ui/Toast';
+import { ImageWithFallback } from '../ui/ImageWithFallback';
 import { HoursEditor } from '../owner/HoursEditor';
 import { LocationPicker } from '../owner/LocationPicker';
 import { UrlListEditor } from '../owner/UrlListEditor';
@@ -1296,13 +1297,9 @@ export function BusinessManager({
                   </div>
                   {item.url && (
                     <div className={item.kind === 'logo' ? 'flex items-center gap-3' : 'space-y-2'}>
-                      <img
-                        src={item.url}
-                        alt={item.title}
-                        className={item.kind === 'logo'
+                      <ImageWithFallback src={item.url} alt={item.title} className={item.kind === 'logo'
                           ? 'w-20 h-20 object-contain rounded-xl border border-outline-variant bg-white p-1'
-                          : 'w-full max-h-44 object-cover rounded-xl border border-outline-variant bg-white'}
-                      />
+                          : 'w-full max-h-44 object-cover rounded-xl border border-outline-variant bg-white'}/> 
                       <span className="text-[11px] text-on-surface-variant break-all">{item.source === 'upload' ? 'Uploaded image (Cloudflare R2 or legacy Supabase Storage)' : 'External HTTPS URL'}</span>
                     </div>
                   )}
@@ -1661,7 +1658,7 @@ export function ModerationManager({
                         const method = paymentMethods[methodKey];
                         const iconUrl = typeof payload.payment_icon_url === 'string' ? payload.payment_icon_url : method?.icon_url;
                         return <>
-                          <div className="flex items-center gap-3">{iconUrl && <img src={iconUrl} alt="" className="w-9 h-9 rounded-lg object-contain border border-outline-variant/30"/>}<div><p className="font-bold text-sm">{String(payload.requested_plan ?? '').toUpperCase()} Plan · Rs. {Number(payload.monthly_amount_pkr ?? 0).toLocaleString('en-PK')} / month</p><p className="text-on-surface-variant">{String(payload.payment_method_label ?? method?.label ?? payload.payment_method ?? 'Unknown method')}</p></div></div>
+                          <div className="flex items-center gap-3">{iconUrl && <ImageWithFallback src={iconUrl} alt="Payment method icon" className="w-9 h-9 rounded-lg object-contain border border-outline-variant/30"/>}<div><p className="font-bold text-sm">{String(payload.requested_plan ?? '').toUpperCase()} Plan · Rs. {Number(payload.monthly_amount_pkr ?? 0).toLocaleString('en-PK')} / month</p><p className="text-on-surface-variant">{String(payload.payment_method_label ?? method?.label ?? payload.payment_method ?? 'Unknown method')}</p></div></div>
                           <p><strong>Account:</strong> {String(payload.payment_account_title ?? method?.account_title ?? '—')} · <span dir="ltr">{String(payload.payment_account_number ?? method?.account_number ?? '—')}</span></p>
                           {(payload.payment_account_iban || method?.iban) && <p><strong>IBAN:</strong> <span dir="ltr">{String(payload.payment_account_iban ?? method?.iban)}</span></p>}
                           <p><strong>Owner reports paid:</strong> {payload.owner_confirmed_paid === true ? 'Yes' : 'No'}</p>
@@ -1698,7 +1695,7 @@ export function ModerationManager({
                           <span className="text-on-surface-variant">{Array.isArray(v) ? v.map(String).join(', ') : typeof v === 'object' && v !== null ? JSON.stringify(v) : String(v)}</span>
                         </div>
                       ))}
-                      {typeof payload.image_url === 'string' && payload.image_url.startsWith('https://') && <img src={payload.image_url} alt="Submitted content preview" className="w-32 h-20 rounded-lg object-cover border border-outline-variant/30" loading="lazy" />}
+                      {typeof payload.image_url === 'string' && payload.image_url.startsWith('https://') && <ImageWithFallback src={payload.image_url} alt="Submitted content preview" className="w-32 h-20 rounded-lg object-cover border border-outline-variant/30"/>}
                       {sub.contact_name && (
                         <div>
                           <strong>Reporter:</strong> {sub.contact_name} ({sub.contact_phone})
