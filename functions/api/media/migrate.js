@@ -36,8 +36,8 @@ function json(payload, status, headers) {
 
 export function isSafeLegacyObjectPath(value) {
   if (typeof value !== "string" || value.length < 1 || value.length > 1_024 || value.trim() !== value) return false;
-  if (value.startsWith("/") || value.endsWith("/") || value.includes("\\\\") || value.includes("?") || value.includes("#")) return false;
-  if (/[\\u0000-\\u001f\\u007f]/.test(value)) return false;
+  if (value.startsWith("/") || value.endsWith("/") || value.includes("\\") || value.includes("?") || value.includes("#")) return false;
+  if (/[\u0000-\u001f\u007f]/.test(value)) return false;
   return value.split("/").every((part) => part.length > 0 && part !== "." && part !== "..");
 }
 
@@ -191,7 +191,7 @@ export async function onRequestPost({ request, env }) {
 
   const destination = getLegacyMigrationDestination(sourceBucket, objectPath, source.content_type);
   if (!destination) return json({ ok: false, error: "Legacy source is not eligible for R2 migration" }, 400, headers);
-  const pathHash = await sha256Hex(sourceBucket + "\\0" + objectPath);
+  const pathHash = await sha256Hex(sourceBucket + String.fromCharCode(0) + objectPath);
   const contentHash = await sha256Hex(bytes);
   const destinationKey = destination.objectKeyPrefix + pathHash + "." + destination.extension;
   const bucket = env?.[destination.bucketBinding];
