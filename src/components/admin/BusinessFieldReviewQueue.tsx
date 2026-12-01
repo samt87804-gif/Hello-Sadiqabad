@@ -9,6 +9,7 @@ import { Button } from '../ui/Button';
 import { Textarea } from '../ui/FormFields';
 import { Modal, ConfirmDialog } from '../ui/Modal';
 import { useToast } from '../ui/Toast';
+import { ImageWithFallback } from '../ui/ImageWithFallback';
 
 type FieldStatus = 'pending_review' | 'approved_published' | 'rejected' | 'unpublished';
 type MediaStatus = 'pending_review' | 'approved_pending_promotion' | 'approved_published' | 'removal_requested' | 'rejected' | 'unpublished';
@@ -834,7 +835,7 @@ export function BusinessFieldReviewQueue({
                         {submissionMedia.slice(0, 2).map((asset) => (
                           <div key={asset.id} className="w-14 h-12 rounded-lg border border-outline-variant/40 bg-surface-container-low overflow-hidden flex items-center justify-center">
                             {asset.preview_url
-                              ? <img src={asset.preview_url} alt={asset.media_field === 'logo' ? 'Submitted logo thumbnail' : 'Submitted cover thumbnail'} className="w-full h-full object-contain" />
+                              ? <ImageWithFallback src={asset.preview_url} alt={asset.media_field === 'logo' ? 'Submitted logo thumbnail' : 'Submitted cover thumbnail'} className="w-full h-full object-contain"/>
                               : <span className="text-[9px] text-on-surface-variant">No preview</span>}
                           </div>
                         ))}
@@ -885,7 +886,7 @@ export function BusinessFieldReviewQueue({
             {visibleOtherMedia.map((asset) => (
               <Card key={asset.id} className="p-4 space-y-3">
                 {asset.preview_url
-                  ? <img src={asset.preview_url} alt={asset.media_field === 'logo' ? 'Business logo preview' : asset.media_field === 'cover' ? 'Business cover preview' : 'Business gallery photo preview'} className="w-full h-40 object-contain rounded-xl bg-surface-container-low" />
+                  ? <ImageWithFallback src={asset.preview_url} alt={asset.media_field === 'logo' ? 'Business logo preview' : asset.media_field === 'cover' ? 'Business cover preview' : 'Business gallery photo preview'} className="w-full h-40 object-contain rounded-xl bg-surface-container-low"/>
                   : <div className="h-40 rounded-xl bg-surface-container-low flex items-center justify-center text-xs text-on-surface-variant">Private image preview unavailable</div>}
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs font-bold capitalize">{asset.media_field} · {statusLabel(asset.status)}</p>
@@ -1031,7 +1032,7 @@ export function BusinessFieldReviewQueue({
                     return (
                       <div key={asset.id} className="rounded-xl bg-surface-container-low/70 p-3 space-y-2">
                         {asset.preview_url
-                          ? <img src={asset.preview_url} alt={asset.media_field === 'logo' ? 'Submitted business logo' : asset.media_field === 'cover' ? 'Submitted business cover' : 'Submitted business gallery photo'} className="w-full h-36 object-contain rounded-lg bg-surface-container-lowest" />
+                          ? <ImageWithFallback src={asset.preview_url} alt={asset.media_field === 'logo' ? 'Submitted business logo' : asset.media_field === 'cover' ? 'Submitted business cover' : 'Submitted business gallery photo'} className="w-full h-36 object-contain rounded-lg bg-surface-container-lowest"/>
                           : <div className="h-36 rounded-lg bg-surface-container-lowest flex items-center justify-center text-xs text-on-surface-variant">Private image preview unavailable</div>}
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-bold capitalize">{asset.media_field}</span>
