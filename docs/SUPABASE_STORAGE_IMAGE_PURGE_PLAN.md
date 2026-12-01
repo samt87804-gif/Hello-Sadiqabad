@@ -53,7 +53,7 @@ The two remaining compatibility issuers (\`create-business-media-upload\` and \`
 - [x] Apply additive migrations and test the JSON URL scrubber with synthetic values.
 - [x] Deploy Super Admin-only purge Edge Function with JWT verification.
 - [x] Deploy R2-only compatibility-sunset versions of both upload issuer functions.
-- [ ] Commit UI, tests and documentation to main; verify CI and exact Pages deployment.
+- [x] Commit UI, tests and documentation to main; verify CI and exact Pages deployment.
 - [ ] Owner closes old sessions, signs out/in, waits for signed upload URL expiry, and confirms new upload flow uses R2.
 - [ ] Owner loads fresh purge inventory and confirms the counts match the displayed buckets.
 - [ ] Owner enters the exact confirmation phrase and starts the approved purge.
@@ -105,3 +105,11 @@ Supabase signed upload URLs remain valid for two hours. Close all old Hello Sadi
 - [ ] Independent post-purge checks show both Supabase buckets empty, no approved database Supabase image references, and unchanged R2 inventories.
 - [ ] Disable the one-time purge endpoint after successful post-purge verification.
 - [ ] Owner manual acceptance confirmed.
+
+
+### CI and deployment verification — 2 December 2026
+
+- GitHub CI run \`46773998876\` passed on application commit \`a15076437336be1b6181bbc1c9be9e5f4efecc22\`: TypeScript type check, all 66 automated tests, production build, and Supabase Edge Function type-check all succeeded.
+- Cloudflare Pages production deployment \`66771dde-a442-4566-b941-c64da72c1368\` succeeded for that exact application commit. The production bundle contains the new \`SupabaseMediaPurge\` Admin page.
+- The earlier CI attempt caught a nullable Ad image type mismatch; it was corrected in the application commit above, and the full subsequent CI run passed.
+- Production UI behavior and the actual destructive purge remain pending Owner manual acceptance. The Supabase inventory is still 1,390 images and all database references remain unchanged.
