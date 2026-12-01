@@ -1055,3 +1055,19 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 - App commit `b843eff60b2ef241120dbeeb44d3389e8ae42118` is deployed successfully to Cloudflare Pages as deployment `89e362c1-8c1c-4355-a8da-f13b465f157e` with canonical alias `https://hellosadiqabad.com`.
 - Focused queue helper tests: 3 passed locally. GitHub combined commit status returned no checks; full CI is unverified. Pages build and deploy stages succeeded for the exact app commit.
 - Remaining: Owner must manually test the authenticated production queue on desktop/mobile: records appear before image previews finish, previews load progressively, All/Unread/Read counts and filters work, opening marks Read, Mark unread reverses it, and state survives Refresh and a new login session. Capture real load timing before claiming a measured speedup.
+
+
+## Current workstream — GitHub Static Business Dataset Retirement (2 December 2026)
+
+- Owner approved removing only the public 382-record GitHub static business dataset; demo fixtures must remain.
+- Active plan: `docs/GITHUB_STATIC_BUSINESS_DATASET_RETIREMENT_PLAN.md`.
+- Removed current-main files: `public/data/businesses/index.json`, `businesses-001.json`, `businesses-002.json`, `businesses-003.json`, and `new-seed-phase-1-part-1.json.gz.b64`. Git history is preserved; no history rewrite.
+- Public business loader is now Supabase-only and fails closed if live Supabase cannot verify published listings. No GitHub crawl-only fallback remains.
+- Retained 125 minimal old-slug + stable business-ID pairs in `src/lib/businessSlugAliases.ts` (123 extracted from the 333-record JSON chunks + 2 existing explicit aliases). Alias resolution always requires that exact ID to be currently published. This registry contains no business profile/image/contact details.
+- Crawler QR redirect now uses this registry; it no longer fetches the retired static index/chunks. Existing sitemap already uses published Supabase rows only.
+- Offline directory download is Supabase-only. Offline content version was salted to force old saved packages to show the update prompt; the existing local snapshot is not deleted and replacement remains atomic. Visitors need a fresh download to remove old snapshot-only listings from their local offline view.
+- Demo fixtures in `src/lib/seedData.ts` are preserved.
+- **Supabase untouched:** no SQL/MCP writes, migrations, database mutations, Storage, Auth, RLS or grants changed.
+- App implementation commits: alias registry `4a9b3d625d78a2a4c90a6b1ccd955c17c125ee2d`; Supabase-only loader `9a22f447796c3bba1ff1f3143fa1b5674cc18a47`; crawler `ea9b9a9d1fb4ecd47b50d50adae83414e6bfb70a`; crawler tests `287a53286c68c9a2dac55111052d93fd49116e2f`; dataset deletion final data commit `4122b8de912ff777b78991bca16882d817aed195`.
+- Documentation commit: roadmap `0c840dc6355e6c2d229a3c1ace34c4cc9bbc4724`; plan `03d3122fc0e010a819f49584948efec5f11d14ce`.
+- Remaining: TypeScript/full tests/build, exact commit CI, exact commit Pages deployment, production route/QR/sitemap/offline-update smoke tests, and Owner manual acceptance. Do not claim completion until these pass.
