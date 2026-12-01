@@ -26,8 +26,6 @@ function aliasFetch(published = true) {
   return async (input) => {
     const url = new URL(String(input));
     if (url.pathname === '/rest/v1/businesses' && url.searchParams.has('slug')) return Response.json([]);
-    if (url.pathname === '/data/businesses/index.json') return Response.json({ chunks: [{ file: 'businesses-001.json', count: 1 }] });
-    if (url.pathname === '/data/businesses/businesses-001.json') return Response.json({ businesses: [{ slug: 'five-star-hotel-prodution-unit-tillu-road', databaseId: uuid }] });
     if (url.pathname === '/rest/v1/businesses' && url.searchParams.get('id') === 'eq.' + uuid) return Response.json(published ? [currentBusiness] : []);
     throw new Error('Unexpected request: ' + url.toString());
   };
@@ -63,7 +61,6 @@ function inspireAliasFetch(published = true) {
   return async (input) => {
     const url = new URL(String(input));
     if (url.pathname === '/rest/v1/businesses' && url.searchParams.has('slug')) return Response.json([]);
-    if (url.pathname === '/data/businesses/index.json') return Response.json({ chunks: [] });
     if (url.pathname === '/rest/v1/businesses' && url.searchParams.get('id') === 'eq.' + inspireUuid) {
       return Response.json(published ? [inspireBusiness] : []);
     }
