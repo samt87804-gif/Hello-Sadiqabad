@@ -60,6 +60,7 @@ import { getSupabaseClient } from '../../lib/supabase';
 import type { OwnerPublicProfileRow } from '../../types/database';
 import { AdminImageUpload } from './AdminImageUpload';
 import { AdminOwnerFinancialProfile } from './AdminOwnerFinancialProfile';
+import { ImageWithFallback } from '../ui/ImageWithFallback';
 
 export function LeadsManager({
   leads,
@@ -1189,7 +1190,7 @@ export function AdsManager({
           const business = businesses.find((item) => item.id === ad.business_id);
           return (
             <Card key={ad.id} className="p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-3">
-              <img src={ad.image_url} alt="" className="w-full sm:w-28 h-24 object-cover rounded-xl bg-surface-container shrink-0" loading="lazy" />
+              <ImageWithFallback src={ad.image_url} alt="Advertisement image" className="w-full sm:w-28 h-24 object-cover rounded-xl bg-surface-container shrink-0"/>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-bold text-sm">{ad.title}</span>
@@ -1241,7 +1242,7 @@ export function AdsManager({
             <option value="authorities_banner">Local Authorities Banner</option>
           </Select>
           <div className="space-y-2"><Input label="Banner Image URL (HTTPS)" required dir="ltr" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} /><AdminImageUpload purpose="campaign" onUploaded={setImageUrl} /></div>
-          {imageUrl && isValidHttpsUrl(imageUrl) && <img src={imageUrl} alt="Campaign preview" className="w-full max-h-44 object-cover rounded-xl border border-outline-variant" />}
+          {imageUrl && isValidHttpsUrl(imageUrl) && <ImageWithFallback src={imageUrl} alt="Campaign preview" className="w-full max-h-44 object-cover rounded-xl border border-outline-variant" fallbackLabel="Image unavailable"/>}
           <Input label="Target URL (optional; defaults to business profile)" dir="ltr" placeholder="https://… or /business/slug" value={targetUrl} onChange={(e) => setTargetUrl(e.target.value)} />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input label="Start Date" type="date" required dir="ltr" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
