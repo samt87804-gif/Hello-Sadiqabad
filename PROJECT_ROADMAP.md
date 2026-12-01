@@ -1963,3 +1963,15 @@ The production Pages deployment containing the migration console and `LEGACY_MED
 - [ ] Verify matching production Pages deployment and one authenticated pilot object before full resume.
 - [ ] Owner resumes copy; independently reconcile all 1,390 objects, bytes, SHA-256 metadata and public/private separation.
 - **No-cutover safety:** no DB URLs/paths changed; no Auth/RLS changes; no Supabase source object deleted. Keep both migration gates enabled only while the approved copy is actively being verified; re-lock after full independent reconciliation.
+
+### Phase E recovery release verification (2 December 2026)
+
+- [x] Final migration recovery code on main: 2689f70878779ab8b6a76f6276be61ecde776bd7.
+- [x] GitHub CI run 46762826840 passed for the exact commit (Edge Function checks, TypeScript, automated tests, production build).
+- [x] Cloudflare Pages deployment 00d048f5-111a-4880-832b-dddd2b6dff6a succeeded for the exact commit; canonical production alias attached.
+- [x] Deployment retains the approved copy flag and both public/private R2 bindings.
+- [x] Admin console includes a one-object pilot action, five bounded retries for transient failures, and stage/error/request-reference diagnostics.
+- [x] Last independent destination check: zero legacy/supabase- keys in both R2 buckets; no verified source copies yet.
+- [ ] Owner runs the one-object pilot; assistant independently verifies that object's destination key, size, SHA-256 and correct visibility.
+- [ ] Only after pilot verification, Owner resumes the full 1,390-object copy; assistant verifies complete count/bytes/hash/visibility reconciliation and re-locks both gates.
+- **No-cutover safety:** DB URLs/paths unchanged; Auth/RLS untouched; Supabase source objects retained.
