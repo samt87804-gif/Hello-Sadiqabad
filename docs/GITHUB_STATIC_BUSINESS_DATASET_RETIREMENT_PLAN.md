@@ -58,5 +58,6 @@ Pending CI, deployment and production checks. Owner manual acceptance remains pe
 - [x] Current GitHub main confirms the retired dataset index is absent; `src/lib/api.ts` and crawler handler no longer contain `/data/businesses/` references; the 5 dataset files are absent and `src/lib/seedData.ts` remains present.
 - [x] No Supabase tools or writes were used during implementation. No migration or database operation was run.
 - [ ] GitHub combined CI statuses are not returned by the connected status endpoint; TypeScript and full automated tests remain unverified.
-- [ ] Browser Rendering rate-limited the additional production checks after the homepage request; static asset 404, sitemap, legacy QR redirect and client-side directory/search behavior remain unverified.
+- [x] Production sitemap returned HTTP 200 and its observed business URLs are generated from the Supabase-backed sitemap handler; the handler source contains only the live published-business query.
+- [ ] Browser Rendering rate-limited the static asset and legacy QR checks; public 404 and legacy crawler redirect remain unverified. Client-side directory/search behavior also remains unverified.
 - [ ] Owner manual acceptance remains pending.
