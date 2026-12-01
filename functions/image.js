@@ -9,7 +9,8 @@ function imagePlaceholder() {
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="Image unavailable"><rect width="640" height="400" fill="#f1f5f9"/><g fill="none" stroke="#64748b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><rect x="220" y="105" width="200" height="150" rx="18"/><circle cx="275" cy="155" r="16"/><path d="m238 232 58-55 40 36 28-25 38 44"/></g><text x="320" y="315" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" fill="#475569">Image unavailable</text><text x="320" y="348" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#64748b">Hello Sadiqabad</text></svg>';
   return new Response(svg, { status: 200, headers: {
     "Content-Type": "image/svg+xml; charset=utf-8",
-    "Cache-Control": "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
+    "Cache-Control": "no-store",
+    "X-Image-Placeholder": "1",
     "Access-Control-Allow-Origin": "*",
     "X-Content-Type-Options": "nosniff",
   }});
@@ -42,24 +43,22 @@ export async function onRequestGet({request}) {
         Referer: "https://www.google.com/maps/",
         "User-Agent": "Mozilla/5.0 (compatible; HelloSadiqabadImageProxy/1.0)",
       },
-      cf: { cacheEverything: true, cacheTtl: 604800 },
     }, 8000);
   } catch {
-    const placeholder = imagePlaceholder();
-    try { await caches.default.put(cacheKey, placeholder.clone()); } catch { /* best-effort cache */ }
-    return placeholder;
+    // A transient upstream timeout must never become a cached permanent image.
+    return imagePlaceholder();
   }
 
   const contentType = (upstream.headers.get("content-type") || "").toLowerCase();
   if (!upstream.ok || !contentType.startsWith("image/")) {
-    const placeholder = imagePlaceholder();
-    try { await caches.default.put(cacheKey, placeholder.clone()); } catch { /* best-effort cache */ }
-    return placeholder;
+    // Missing/invalid upstream images are deliberately not cached. A later
+    // retry can succeed after the source is repaired or temporarily recovers.
+    return imagePlaceholder();
   }
 
   const response = new Response(upstream.body, { status: 200, headers: {
     "Content-Type": contentType,
-    "Cache-Control": "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000",
+    "Cache-Control": "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800",
     "Access-Control-Allow-Origin": "*",
     "X-Content-Type-Options": "nosniff",
   }});
