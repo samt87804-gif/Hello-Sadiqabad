@@ -872,3 +872,23 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 3. Complete the full paginated object manifest and exact database-reference mapping; classify public/private/pending/historical/orphaned/external/unknown objects. Resolve every unknown or unmatched path before copy.
 4. Verify the migration endpoint's authenticated Super Admin behavior and test its dry-run runner using a non-production/sample manifest. No copy request is to be sent yet.
 5. Stop and show the dry-run/pilot proposal. **Fresh explicit Owner approval is required before any pilot or full object copy.** Database URL cutover and deletion remain separate later approvals.
+
+
+## Owner acceptance update — D9 passed; D2 submission blocker found (2 December 2026)
+
+### D9 — Authority Profile
+
+- [x] Owner explicitly confirmed **All Test Pass** for the D9 Authority Profile test sequence: hidden test profile photo upload, WebP compression/smaller-than-original confirmation, save/reopen after refresh, and compatibility of existing legacy photos.
+- [x] D9 manual acceptance is now passed. This clears the D9 manual-acceptance pre-copy gate.
+- [ ] Other pre-copy gates remain: full D2 SDK Jobs R2 lifecycle acceptance, exact paginated object/reference manifest, old-client compatibility review and secure runner verification.
+
+### D2 — SDK Jobs
+
+- [ ] Full D2 R2 lifecycle manual acceptance remains pending.
+- [x] Read-only investigation confirmed the current Owner submission failure is caused by the database constraint `sdk_jobs_description_en_length`: production Postgres logs show SQLSTATE `23514` for recent `sdk_jobs` inserts.
+- [x] Live constraint requires English description length between 20 and 12,000 characters. The current Owner textarea is required but lacks a matching `minLength=20` and submit-handler validation.
+- [ ] Narrow UI fix, regression tests, CI/deployment and Owner re-test are pending separate implementation approval.
+- Active detailed test list: `docs/SDK_JOBS_D2_R2_LIFECYCLE_CHECKLIST.md`.
+- Temporary workaround: provide at least 20 characters in English job description. Do not weaken the database constraint.
+
+No media object was copied, no database URL was changed, and no Supabase Storage object was deleted as part of this acceptance update.
