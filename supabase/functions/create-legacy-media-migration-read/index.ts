@@ -45,8 +45,8 @@ function bearer(req: Request): string | null {
 
 function safeObjectPath(value: unknown): value is string {
   if (typeof value !== "string" || value.length < 1 || value.length > 1_024 || value.trim() !== value) return false;
-  if (value.startsWith("/") || value.endsWith("/") || value.includes("\\\\") || value.includes("?") || value.includes("#")) return false;
-  if (/[\\u0000-\\u001f\\u007f]/.test(value)) return false;
+  if (value.startsWith("/") || value.endsWith("/") || value.includes("\\") || value.includes("?") || value.includes("#")) return false;
+  if (/[\u0000-\u001f\u007f]/.test(value)) return false;
   const parts = value.split("/");
   return parts.every((part) => part.length > 0 && part !== "." && part !== "..");
 }
