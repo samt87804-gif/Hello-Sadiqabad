@@ -1243,3 +1243,13 @@ Read first in a new chat: Master Project Instructions, docs/PROJECT_WORKING_RULE
 - After the UI reports completion, independently reconcile R2 destination counts, bytes and per-object SHA-256 metadata. Then disable both migration gates. DB URLs, database records, Auth/RLS and Supabase source objects remain untouched.
 
 Production deployment `b33c4109-84d5-43a7-bacd-00ca7e711f83` succeeded for commit `2d5e4383761b487b61f7a4cd9d5a8bf4d67dbfa0` with canonical alias and Pages copy flag true. Pre-copy R2 inventory: 21 public / 3 private objects, zero legacy migration objects. The user must start the browser-authenticated migration at `/admin/media-migration` as active Super Admin. After completion, verify R2 hashes/counts and turn both gates off. Do not cut over DB URLs or delete source files.
+
+### R2 migration request failure — CORS repair (2 December 2026)
+
+- Owner reported “Failed to send a request to the Edge Function” from Admin → `/admin/media-migration`.
+- Supabase function logs for `create-legacy-media-migration-read` showed OPTIONS preflight requests only; no corresponding POST reached the function handler.
+- The deployed function previously hard-coded only four CORS request headers, while the app uses `@supabase/supabase-js` 2.119.0. Repaired by importing the SDK-maintained `corsHeaders` from `npm:@supabase/supabase-js@2/cors`; explicit allowed origins and all authentication/security checks remain.
+- Commit on `main`: `405ae64bb3ebbf3790ed172da3818b2f545f2ad4`. Supabase function is ACTIVE v6, `verify_jwt=true`.
+- GitHub status lookup returned no statuses; exact-commit CI is not confirmed. Direct OPTIONS probe from assistant runtime could not resolve the Supabase hostname, so Owner browser retest is required.
+- No copy started; no DB URL/path, Auth/RLS, R2 object or Supabase source object changed.
+- Next: Owner signs in as active Super Admin, opens `https://hellosadiqabad.com/admin/media-migration`, clicks **Refresh source inventory** once and confirms 1,390 total / 1,379 public / 11 private / 0 ineligible. Only after these exact counts load should Owner click **Start / Resume copy**. If Refresh still fails, report the new exact message/status; never share a JWT/password.
