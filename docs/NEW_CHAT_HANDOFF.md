@@ -1089,3 +1089,16 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 - Detailed Phase E staged migration proposal, backup strategy, private/public classification, secure runner design, dry-run/pilot/full-copy/reference-cutover/rollback and acceptance gates are recorded in `docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md`.
 - **Planning only; awaiting Owner approval.** No legacy Supabase object was copied/deleted; no database URL or business record was changed; no migration runner was deployed. Connected Supabase tools currently expose metadata/SQL but not direct Storage binary downloads. First prove a secure Pages R2-bound migration runner; otherwise use a local Node runner with secrets kept locally (never in chat).
 - D9 Authority Profile manual acceptance and D2 SDK Jobs lifecycle acceptance remain separate outstanding checks. Do not mark them passed based on this planning checkpoint.
+
+
+## 2 December 2026 — Phase E legacy Supabase media migration preflight
+
+- Owner approved Phase E staged plan and authorized preflight + secure tooling only. Copy/pilot, DB URL cutover and deletion each remain separate approval checkpoints.
+- Live source Storage inventory: public `Hello Sadiqabad` 1,379 objects / 73,969,329 bytes; private `hs-pending-business-media` 11 / 814,216 bytes; total 1,390 / 74,783,545 bytes. All current source paths have supported image MIME metadata, none exceeds 10 MiB, no unsafe names found.
+- R2 existing inventory: 19 public, 2 private. The 2 private objects match the 2 `business_media_assets` `approved_pending_promotion` rows. Other R2-private asset rows are historical published/unpublished paths; don't count them as live R2 objects or copy candidates.
+- Added Super Admin-only Edge Function `create-legacy-media-migration-read`, ACTIVE v2, `verify_jwt=true`; verifies active Super Admin, exact source bucket visibility, per-user/IP rate limits, object metadata and 120-second signed read URL.
+- Added Pages `POST /api/media/migrate` and dry-run-first CLI `scripts/legacy-supabase-r2-migrate.mjs`. Hash-addressed destinations, exact byte/MIME/signature checks, no overwrite on collision, public/private bucket isolation. No DB writes/URL updates/source deletion.
+- Pages deployment for commit `1cdfd6cdeb57bd3ea962bf0de927f7dc7ba025d9` succeeded and canonical alias was active. Supabase Edge Function v2 deployed. GitHub CI combined-status lookup had no entries; do not claim test-suite CI passed.
+- No manifest finalized, no authenticated copy request, no object copied, no URL cutover, no deletion.
+- Remaining pre-copy blockers: D9 Authority Profile manual acceptance and full D2 SDK Jobs lifecycle acceptance; exact paginated object/reference manifest and old-client compatibility freeze; migration runner authenticated Super Admin/dry-run verification.
+- Active detailed record: `docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md`.
