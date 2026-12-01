@@ -6,6 +6,16 @@ This is the live application project checklist. Update it on `main` whenever a t
 
 **Domain, security and SEO work is tracked separately in [docs/DOMAIN_SECURITY_SEO_MASTER_PLAN.md](docs/DOMAIN_SECURITY_SEO_MASTER_PLAN.md). New-chat continuity and the website owner's Google/Supabase checklist are in [docs/NEW_CHAT_HANDOFF.md](docs/NEW_CHAT_HANDOFF.md).**
 
+## Site-wide image reliability repair — 1 December 2026
+
+- [x] Stop caching failed/placeholder image responses in the Pages image proxy; preserve cache for valid upstream images.
+- [x] Service Worker media cache v2 no longer stores marked placeholder responses.
+- [x] Apply shared image fallback to Government Schemes Admin/public, Government Jobs posters, News article images, homepage banners and shared photo lightbox.
+- [x] CI run 46612069282 passed for commit `824b62342e42dd64f6b42cd2bc09b6283676f1d2`.
+- [ ] Verify matching Cloudflare Pages deployment and canonical production alias.
+- [ ] Owner production/manual acceptance pending; D8 poster preview failure must be retested.
+- [ ] Audit and migrate remaining direct image-rendering paths before declaring site-wide reliability complete.
+
 ## Owner-approved business registration workflow redesign — 26 November 2026
 
 - Active source of truth: [Business Registration & Admin Approval — ACTIVE Implementation Plan](docs/ADD_BUSINESS_APPROVAL_ACTIVE_IMPLEMENTATION_PLAN.md).
