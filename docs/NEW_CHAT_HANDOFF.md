@@ -1219,3 +1219,15 @@ Read first in a new chat: Master Project Instructions, docs/PROJECT_WORKING_RULE
 - Legacy signed-upload compatibility remains for old tabs. A final delta inventory is required before a future DB URL cutover; this is not permission to cut over.
 - Actual copy remains locked. The source-read Edge Function requires an authenticated active Super Admin user JWT, which the connected tools cannot extract from the Owner's browser session. Do not paste any secret into chat; use a secure authenticated trigger or a locally supplied user session JWT when the Owner performs the authorized copy step.
 - No media bytes copied, no database URL/path changed, no source object deleted and no migration gate enabled.
+
+
+### 2 December 2026 — Owner-approved R2 copy execution setup
+
+- Owner explicitly approved copying the complete legacy source inventory (1,390 objects) to matching public/private R2 buckets. This approval excludes DB URL cutover and source deletion.
+- Fresh SQL inventory: public 1,379 objects / 73,969,329 bytes; private 11 / 814,216 bytes; total 1,390 / 74,783,545 bytes. Max public 2,497,041 bytes; max private 340,254 bytes; no zero/missing size, missing MIME, unsupported MIME or >10 MiB objects.
+- Supabase Edge Function `create-legacy-media-migration-read` is deployed as version 5 with `verify_jwt=true`, recursive manifest action and temporary source-read gate enabled. Each request still verifies an active Super Admin session and rate limits.
+- New temporary Super Admin-only console: `https://hellosadiqabad.com/admin/media-migration`. It uses the logged-in Supabase session, loads a recursive manifest, copies sequentially below the per-user rate limit, verifies via the existing Pages migration API and supports pause/resume. No token/password should be shared in chat.
+- Cloudflare Pages production project setting `LEGACY_MEDIA_MIGRATION_COPY_ENABLED=true` is configured with existing environment variables and R2 bindings preserved. The deployment that contains the console (`86f8bdc8-6622-4949-b52c-ca35f96bc519`, commit `6efcb91f54cd1d86d660d70c67f2e589a186c9df`) succeeded before the env var was added, so another main deployment is needed to activate it in runtime.
+- CI build and Edge Function checks passed for commit `6efcb91f54cd1d86d660d70c67f2e589a186c9df`.
+- **No media bytes copied yet.** The next deployment must include the Pages copy flag. Then the Owner must sign in as active Super Admin and click Start/Resume at `/admin/media-migration`; the assistant cannot access the browser session. Keep the tab open until done; progress is safe to resume.
+- After copying, independently verify counts, bytes, SHA-256 metadata and visibility. Then disable Pages copy flag and hard-disable the Supabase source-read gate. No DB URL/path changes, Auth/RLS changes or Supabase source deletions are approved.
