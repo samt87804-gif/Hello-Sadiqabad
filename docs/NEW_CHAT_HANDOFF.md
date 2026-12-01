@@ -992,7 +992,7 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 - An earlier CI run 46611963837 failed TypeScript because the Home banner passed native img-only props to ImageWithFallback; those props were removed and the final CI run passed. Do not report the earlier run as passed.
 - Owner production/browser acceptance is pending. The Government Schemes broken preview from the screenshot must be retested after deployment.
 - This is only the first repair slice. Continue searching for remaining raw image rendering, test the real R2/Supabase media delivery paths, and verify browser/service-worker cache behavior before declaring site-wide image reliability complete. The remaining raw <img> usages include local category SVGs, SDK Jobs' own error-handled poster component, generated QR code previews, and any not-yet-migrated screens discovered by a fresh main-branch search.
-- D8 Government Schemes poster upload manual acceptance remains pending; do not edit the five pre-existing published scheme records. Use only the clearly labelled non-public test Draft already specified in the D8 checklist and archive it after testing.
+- D8 Government Schemes poster upload manual acceptance was later explicitly confirmed passed by the Owner (1 December 2026); the labelled test Draft was archived and the five existing published scheme records were not edited.
 
 
 ## Site-wide image reliability — Owner first-slice acceptance and follow-up
@@ -1001,7 +1001,7 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 - Current first-slice release: app commit 3a9b92af6f0315df00aa89094cde1ad8c891ca06; CI 46612781452 passed; Pages deployment a702360a-6ddc-41dd-81ea-d588096adf5d succeeded for that exact commit.
 - Fresh main-branch source audit found three remaining dynamic image placements outside the shared fallback: News listing cover, Admin Government Jobs poster preview and Admin SDK Jobs private poster preview. Static local category SVGs and the SDK Jobs public poster's dedicated error-handled component are intentionally retained.
 - Follow-up changes migrate those three placements to ImageWithFallback and add an explicit fit=contain option to preserve poster layouts. Regression coverage is added to npm test.
-- D8 Government Schemes upload lifecycle manual acceptance remains pending separately; the first-slice image-display test result does not accept D8 upload/save/reopen behavior. Do not edit the five existing published scheme records; use only the designated test Draft and archive it after testing.
+- D8 Government Schemes upload lifecycle manual acceptance was separately confirmed passed by the Owner (1 December 2026). This was distinct from the earlier image-display acceptance; the test Draft was archived and the five existing published schemes were not edited.
 - After follow-up CI/deployment, continue with production R2/Supabase delivery checks and Service Worker v2 cache-upgrade/mobile verification. Do not claim all-site image reliability complete until those checks pass.
 
 
@@ -1014,14 +1014,14 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 - GitHub CI run 46614268330 passed both build and edge-functions jobs, including TypeScript, automated tests, production build and Edge Function type-check.
 - Cloudflare Pages deployment eab98f01-590f-4929-97c9-a29fdb8c4403 completed all stages successfully for the exact commit; canonical https://hellosadiqabad.com alias is active.
 - Production browser/device acceptance of these three newly migrated placements and live R2/Supabase/Service Worker cache delivery checks remain pending.
-- D8 Government Schemes poster upload lifecycle manual acceptance is still separate and pending. Do not edit the five pre-existing published schemes; use only the labelled non-public test Draft and archive it after the D8 checklist.
+- D8 Government Schemes poster upload lifecycle manual acceptance was later confirmed passed by the Owner (1 December 2026); the test Draft was archived and the five existing published schemes were left unchanged.
 - After these acceptance checks, continue the active R2 plan in order. Authority profile image migration remains gated by D8 manual acceptance.
 
 
 ## Site-wide image reliability follow-up — Owner acceptance (1 December 2026)
 - [x] Owner confirmed the three follow-up production checks passed: News listing cover images, Admin → Government Jobs poster preview, and Admin → SDK Jobs private poster preview.
 - This confirmation applies only to these three placements. Independent live R2/Supabase delivery, Service Worker v2 cache-upgrade and mobile/device verification remain pending.
-- D8 Government Schemes poster upload lifecycle manual acceptance remains a separate gate. Use only the clearly labelled non-public test Draft in the D8 checklist; do not edit the five existing published schemes. D9 Authority profile image migration starts only after D8 manual acceptance is explicitly confirmed.
+- D8 Government Schemes poster upload lifecycle manual acceptance was subsequently confirmed passed by the Owner (1 December 2026); D9 is now authorized and in progress.
 
 
 ## Cloudflare R2 migration — D8 accepted; D9 Authority Profiles in progress (1 December 2026)
@@ -1032,5 +1032,15 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 - D9 switches the screen to a dedicated Super Admin-only Edge Function and R2 key `authority-profiles/{adminUid}/{uuid}.webp`; retains `photo_url`, legacy URL display and existing database/RLS behavior.
 - Compression: 900px maximum, WebP quality 0.86, max original 15 MB, max compressed 8 MB, strict smaller-than-original check.
 - New uploads use the existing `/api/media/upload` and exact-object `/api/media/ops` cleanup capability. No R2 keys/service credentials are exposed to the browser.
-- CI, Edge Function deployment, exact Pages deployment and Owner D9 manual acceptance are pending. Follow the D9 checklist in the active R2 plan.
+- D9 app commit 4bfe663c7f2dd25a53d163507d1c62352f041bda is on main; CI 46619583744 passed both jobs; Supabase Edge Function create-admin-authority-profile-photo-upload is ACTIVE v1 with verify_jwt=true; Cloudflare Pages deployment 4f800fa2-055c-4334-9411-0144df5df63d succeeded for the exact commit and canonical alias. Owner authenticated upload/device acceptance remains pending.
 - Separate outstanding work: full SDK Jobs D2 lifecycle manual acceptance; independent site-wide R2/Supabase delivery and Service Worker v2/mobile cache verification.
+
+
+## D9 Authority Profile R2 release verification — 1 December 2026
+- App commit: 4bfe663c7f2dd25a53d163507d1c62352f041bda.
+- GitHub CI run 46619583744 passed build and edge-functions jobs.
+- Supabase Edge Function create-admin-authority-profile-photo-upload is ACTIVE version 1 with verify_jwt=true.
+- Cloudflare Pages deployment 4f800fa2-055c-4334-9411-0144df5df63d succeeded for the exact commit; canonical https://hellosadiqabad.com alias is active.
+- No existing Authority Profile row/photo URL or legacy Supabase Storage object was changed. Existing legacy photos remain supported.
+- Owner manual acceptance remains pending. Use a clearly labelled hidden test profile only; do not replace a real public profile's portrait solely for testing and do not delete the test profile or legacy objects.
+- Follow the D9 checklist in docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md.

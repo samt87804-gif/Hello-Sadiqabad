@@ -709,7 +709,10 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 - [x] Rewired the actual Authority Profiles Admin screen to the dedicated uploader. Existing `photo_url` field and legacy Supabase image rendering remain compatible.
 - [x] Added a regression test for the UI call path, compression guard, exact R2 key, Super Admin authorization, capability cleanup, and JWT config.
 - [x] No DB migration, RLS/Storage policy change, existing photo copy/delete, or existing Authority Profile row update.
-- [ ] GitHub CI, Supabase Edge Function deployment, exact Cloudflare Pages deployment and production verification pending.
+- [x] GitHub CI run 46619583744 passed both build and edge-functions jobs for exact app commit 4bfe663c7f2dd25a53d163507d1c62352f041bda.
+- [x] Supabase Edge Function create-admin-authority-profile-photo-upload is ACTIVE version 1 with verify_jwt=true; deployed source SHA 79ad79974b94d49dd5d03bffe1a4e786edd83990cc3f2893001042da9f101175.
+- [x] Cloudflare Pages production deployment 4f800fa2-055c-4334-9411-0144df5df63d succeeded for the exact app commit; canonical alias https://hellosadiqabad.com is active.
+- [ ] Authenticated production upload/browser journey and Owner manual acceptance remain pending; assistant runtime could not run an authenticated browser session.
 
 ### D9 owner manual acceptance (after release)
 1. Super Admin login → Admin → Authority Profiles → Add Profile. Use a clearly labelled hidden test profile if a new record is needed; do not publish fabricated public details.
@@ -721,3 +724,12 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 7. Do not delete existing Supabase objects or the test profile without separate approval.
 
 **D9 compatibility note:** Successful upload objects are not automatically deleted if the Admin later cancels the form or replaces/clears the URL before saving. Exact cleanup is attempted only for upload transport/response failure before the URL is handed to the UI. Legacy Supabase objects remain untouched.
+
+
+### D9 release verification note (1 December 2026)
+- App commit: 4bfe663c7f2dd25a53d163507d1c62352f041bda.
+- GitHub CI run: 46619583744 — success; both build and edge-functions jobs passed, including TypeScript, automated tests, production build and Edge Function type-check.
+- Supabase Edge Function: create-admin-authority-profile-photo-upload — ACTIVE version 1, verify_jwt=true.
+- Cloudflare Pages deployment: 4f800fa2-055c-4334-9411-0144df5df63d — all queued, initialize, clone, build and deploy stages succeeded for the exact app commit; canonical alias https://hellosadiqabad.com.
+- No live Authority Profile row, photo URL or legacy Storage object was changed by the implementation or deployment.
+- Authenticated browser upload and device-level behavior remain unverified pending Owner manual acceptance.

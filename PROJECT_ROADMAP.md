@@ -1751,7 +1751,7 @@ No database migration, RLS/grant change or existing production data mutation was
 - [x] D8 GitHub CI run 46510706608 passed TypeScript, automated tests, production build and Edge Function checks.
 - [x] Dedicated Supabase Edge Function is ACTIVE v1 with verify_jwt=true.
 - [x] Cloudflare Pages deployment ca994104-1b0b-4803-a3f9-73ecd72a1cb1 succeeded for exact app commit 30b34edd053866e84f633528344573f80a9da71f and canonical production alias.
-- [ ] D8 Owner manual acceptance: use a clearly labelled non-public test Draft only; never edit the five existing published schemes.
+- [x] D8 Owner manual acceptance passed: Owner confirmed the labelled test Draft upload, WebP/R2 URL, compression, direct URL, save/reopen, published-scheme integrity and test-Draft archiving (1 December 2026).
 - Next workflow after D8 acceptance: Authority profile images. Full SDK Jobs D2 lifecycle acceptance remains separately pending.
 - Active phase plan: docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md.
 
@@ -1760,6 +1760,8 @@ No database migration, RLS/grant change or existing production data mutation was
 - [x] Owner explicitly confirmed the D8 Government Schemes poster lifecycle manual tests passed; the labelled test Draft was archived and the five pre-existing published scheme records were left unchanged.
 - [x] D9 read-only audit: two live Authority Profiles have legacy Supabase photo URLs; Super Admin-only profile CRUD and existing Storage policies were verified and will remain unchanged.
 - [x] D9 dedicated Super Admin-only R2 photo uploader implemented with strict WebP compression, exact object-key validation, upload-failure cleanup and legacy URL compatibility.
-- [ ] D9 GitHub CI, Edge Function deployment and exact Pages deployment verification.
+- [x] D9 GitHub CI run 46619583744 passed both build and edge-functions jobs for commit 4bfe663c7f2dd25a53d163507d1c62352f041bda.
+- [x] D9 Edge Function ACTIVE v1 with verify_jwt=true; Pages deployment 4f800fa2-055c-4334-9411-0144df5df63d succeeded for the exact commit with canonical alias.
+- [ ] D9 authenticated production upload/browser journey and Owner manual acceptance.
 - [ ] D9 Owner manual acceptance: R2 URL, compressed WebP smaller than original, direct URL, save/reopen and legacy profile photo compatibility.
 - Active plan: `docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md`. Full SDK Jobs D2 lifecycle acceptance and broader site-wide image cache/device checks remain separate.
