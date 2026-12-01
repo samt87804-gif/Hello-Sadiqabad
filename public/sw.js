@@ -1,7 +1,7 @@
 // v4 is the active shell cache namespace. Older shell caches are pruned only
 // after the previous worker has no controlled tabs left during activation.
 const CACHE_NAME = 'hs-sadiqabad-shell-v4';
-const MEDIA_CACHE_NAME = 'hs-sadiqabad-public-media-v1';
+const MEDIA_CACHE_NAME = 'hs-sadiqabad-public-media-v2';
 const SUPABASE_MEDIA_HOST = 'efwohfzqitevkuybnyif.supabase.co';
 const SUPABASE_MEDIA_PREFIX = '/storage/v1/object/public/Hello%20Sadiqabad/';
 const R2_PUBLIC_MEDIA_HOST = 'media.hellosadiqabad.com';
@@ -103,7 +103,7 @@ async function cachePublicMedia(request) {
   if (cached) return cached;
   const response = await fetch(request, { signal: AbortSignal.timeout(10000) });
   const contentType = (response.headers.get('content-type') || '').toLowerCase();
-  if (response.ok && contentType.startsWith('image/')) {
+  if (response.ok && contentType.startsWith('image/') && response.headers.get('x-image-placeholder') !== '1') {
     await cache.put(request, response.clone()).catch(() => undefined);
   }
   return response;
