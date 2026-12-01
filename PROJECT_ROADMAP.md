@@ -17,7 +17,9 @@ This is the live application project checklist. Update it on `main` whenever a t
 - [x] Owner confirmed the first-slice production manual checks passed across Government Schemes preview, Government Jobs, News, Home and Owner Portal image placements (1 December 2026). D8 upload lifecycle acceptance remains a separate checklist.
 - [ ] Audit and migrate remaining direct image-rendering paths before declaring site-wide reliability complete.
 - [x] Fresh main-branch audit found three remaining dynamic image placements; News listing, Admin Government Jobs preview and Admin SDK Jobs private preview have been migrated to ImageWithFallback with poster contain fit preserved.
-- [ ] Verify follow-up CI, exact production deployment, R2/Supabase image retrieval and Service Worker v2 behavior; all-site reliability is not yet declared complete.
+- [x] GitHub CI 46614268330 passed both jobs for commit ab9cf5a1a316bded4a6b964e1b7d415846c1a4f6.
+- [x] Pages deployment eab98f01-590f-4929-97c9-a29fdb8c4403 succeeded for the exact commit with canonical alias.
+- [ ] Owner production checks for the three new placements and live R2/Supabase + Service Worker v2 delivery remain pending; all-site reliability is not yet declared complete.
 
 ## Owner-approved business registration workflow redesign — 26 November 2026
 

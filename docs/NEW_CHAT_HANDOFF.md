@@ -1003,3 +1003,16 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 - Follow-up changes migrate those three placements to ImageWithFallback and add an explicit fit=contain option to preserve poster layouts. Regression coverage is added to npm test.
 - D8 Government Schemes upload lifecycle manual acceptance remains pending separately; the first-slice image-display test result does not accept D8 upload/save/reopen behavior. Do not edit the five existing published scheme records; use only the designated test Draft and archive it after testing.
 - After follow-up CI/deployment, continue with production R2/Supabase delivery checks and Service Worker v2 cache-upgrade/mobile verification. Do not claim all-site image reliability complete until those checks pass.
+
+
+## Site-wide image reliability follow-up release — 1 December 2026
+
+- Owner confirmed all manual checks from the first repair slice passed (Government Schemes preview, Government Jobs, News, Home and Owner Portal images). This acceptance applies only to that first slice.
+- Fresh main-branch audit found three remaining dynamic image placements outside the shared fallback: News listing cover, Admin Government Jobs poster preview and Admin SDK Jobs private poster preview.
+- Follow-up commit ab9cf5a1a316bded4a6b964e1b7d415846c1a4f6 migrates all three to ImageWithFallback. The shared component now supports explicit contain/cover fit so job posters preserve their existing contain layout.
+- Regression tests added in scripts/site-image-fallback.test.mjs and wired into npm test.
+- GitHub CI run 46614268330 passed both build and edge-functions jobs, including TypeScript, automated tests, production build and Edge Function type-check.
+- Cloudflare Pages deployment eab98f01-590f-4929-97c9-a29fdb8c4403 completed all stages successfully for the exact commit; canonical https://hellosadiqabad.com alias is active.
+- Production browser/device acceptance of these three newly migrated placements and live R2/Supabase/Service Worker cache delivery checks remain pending.
+- D8 Government Schemes poster upload lifecycle manual acceptance is still separate and pending. Do not edit the five pre-existing published schemes; use only the labelled non-public test Draft and archive it after the D8 checklist.
+- After these acceptance checks, continue the active R2 plan in order. Authority profile image migration remains gated by D8 manual acceptance.
