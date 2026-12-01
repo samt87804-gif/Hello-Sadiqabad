@@ -892,3 +892,11 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 - Temporary workaround: provide at least 20 characters in English job description. Do not weaken the database constraint.
 
 No media object was copied, no database URL was changed, and no Supabase Storage object was deleted as part of this acceptance update.
+
+
+## Owner confirmation — SDK Jobs submission validation (2 December 2026)
+
+- [x] Owner confirmed all targeted manual tests passed for the Owner SDK Jobs submission validation fix: under-20-character English descriptions are blocked with a clear error, and valid 20+ character descriptions submit and appear in the Owner request list.
+- This clears the **submission blocker only**. It does not constitute acceptance of the complete D2 R2 lifecycle. Private poster upload, Admin private preview/approval, public R2 promotion, rejection/retry and scoped cleanup remain explicit pre-copy acceptance items.
+- D9 Authority Profile acceptance remains passed. The complete D2 lifecycle remains a pre-copy gate until the detailed checklist is confirmed.
+- No legacy Supabase object has been copied; no database URL/reference has been changed; no source object has been deleted.
