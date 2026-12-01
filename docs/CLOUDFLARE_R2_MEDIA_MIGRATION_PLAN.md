@@ -996,3 +996,13 @@ The private Phase E manifest was re-opened directly from the private R2 bucket a
 3. Resolve old-client signed-upload compatibility and verify that old open sessions cannot unexpectedly continue writing legacy Storage objects.
 4. Prepare the final dry-run/pilot candidate list and checksum/rollback evidence. Obtain a **fresh explicit Owner approval before any pilot or full copy**.
 5. Keep database URL cutover and Supabase Storage source deletion as separate later approvals.
+
+
+## 2 December 2026 — old-client compatibility telemetry (read-only)
+
+- Re-read the two current compatibility Edge Functions, the current Owner SDK Jobs and Add Business client flows, and `public/sw.js`.
+- Current Owner SDK Jobs poster client requires an R2 capability and uploads through `/api/media/upload`; it fails closed if the R2 capability is absent. Current Add Business and Owner media paths likewise use R2 capabilities. Repository search found no active application call to `uploadToSignedUrl`; the remaining match is a regression test asserting that the Owner editor does not use it.
+- Both `create-business-media-upload` and `create-sdk-job-poster-upload` still issue a legacy Supabase signed-upload response alongside the R2 capability for compatibility. The Pages service worker deliberately does not call `skipWaiting()`; old controlled tabs can remain on the previous app shell until they close.
+- Read-only Supabase logs for 30 November 2026 21:45 UTC through 1 December 2026 21:45 UTC showed 10 POST requests to `create-business-media-upload`, 1 POST to `create-sdk-job-poster-upload`, and 7 `storage.object.sign_upload_url` operations. No Storage object-write operation appeared in that 24-hour log window. This is useful evidence that no legacy Storage upload was observed during that window, but it is not proof that all old tabs are closed or that future legacy writes are impossible.
+- Decision: keep both legacy signed-upload responses for now. A safe retirement needs an explicit compatibility sunset plan and continued telemetry; do not remove the responses based only on this one-day log sample.
+- No Edge Function, client, service worker, Storage setting or database object was changed during this audit.
