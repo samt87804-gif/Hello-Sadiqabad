@@ -1994,9 +1994,21 @@ The production Pages deployment containing the migration console and `LEGACY_MED
 
 - [x] Owner tested Admin → Businesses → Edit on an existing legacy-image business: new Logo and Cover uploads succeeded; the displayed Logo URL used the media.hellosadiqabad.com/business-media/...-logo.webp custom domain. Owner supplied the exact Logo URL in the active handoff. This is evidence for the tested Admin Business Editor path only.
 - [x] Owner decision: abandon legacy Supabase Storage copy-data migration in favor of team re-uploading locally retained business images through the Admin editor.
-- [ ] Close and verify both legacy-copy execution gates: Pages production LEGACY_MEDIA_MIGRATION_COPY_ENABLED and Supabase create-legacy-media-migration-read source-read gate. Do not run the migration console. Documentation change alone does not alter runtime settings.
+- [x] Closed and verified both legacy-copy execution gates: Pages production LEGACY_MEDIA_MIGRATION_COPY_ENABLED=false; Supabase create-legacy-media-migration-read ACTIVE v7, verify_jwt=true, source-read constant false. Do not run the migration console.
 - [ ] Phase E legacy copy is Owner-deferred/abandoned, not complete. No legacy bytes copied (last independently recorded destination inventory had zero migration-tagged objects); no DB URL/path cutover or Supabase source deletion authorized.
 - [ ] Audit remaining Phase C–D upload/read/private-preview/approval/cleanup paths against current main: public Add Business, Owner business media/gallery, Authority Profile, Government Jobs/Schemes, SDK Jobs and PWA Service Worker. Reuse accepted D5 Admin Logo/Cover and D6 Admin shared-gallery R2 work.
 - [ ] Complete Phase F public-media cache/performance verification without caching private media or authenticated responses.
 - [ ] Complete Phase G security, regression, exact-commit CI/deployment and Owner manual acceptance checks.
 - Active detailed plan: docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md; new-chat starting point: docs/NEW_CHAT_HANDOFF.md.
+
+
+## Cloudflare R2 — phase audit and gate-closeout evidence (2 December 2026)
+
+- [x] Pages legacy-copy flag is false in production; exact successful deployment 5eb08f8c-c200-4cb5-bd96-bdb68f80cdc6 for commit 1d01bcd213a7a11f84ad69a7dc8b8920bf10eb6a carries the canonical alias and flag false.
+- [x] Supabase legacy source-read Edge Function is ACTIVE v7 with verify_jwt=true and hard-coded read gate false. Its source change is committed on main.
+- [x] GitHub CI run 46766939805 passed build and edge-functions jobs (TypeScript, tests, production build, Pages syntax checks and Edge Function typecheck).
+- [x] Current new-client upload paths D2–D9 are R2 capability-based and their Owner manual acceptance is recorded in the active plan. The two legacy signed-upload response paths remain for already-open clients; sunset requires separate compatibility review.
+- [x] Public R2 custom domain/SSL active; public object writes set one-year immutable Cache-Control; private media writes set private/no-store; private bucket has no custom domain.
+- [ ] Owner browser test of R2 response Cache-Control and CF-Cache-Status (repeat request to confirm edge HIT) remains pending. Assistant runtime could not resolve the media hostname for an independent header probe.
+- [ ] Smart Tiered Cache remains off; Regional Tiered Cache unavailable on current Free Website plan. No paid Smart Shield/add-on enabled without pricing review and Owner approval.
+- Safety: no legacy media bytes copied; no database URL/path cutover; no Supabase source object deletion; no Auth/RLS change.
