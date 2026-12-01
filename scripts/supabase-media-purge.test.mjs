@@ -29,6 +29,8 @@ testCase("legacy Supabase purge is Super Admin-only, inventory-bound and image-o
   assert.match(migration, /security definer/);
   assert.match(migration, /coalesce\(auth\.role\(\),''\) <> 'service_role'/);
   assert.doesNotMatch(migration, /set public_photo_url = null/);
+  assert.match(migration, /update public\\.submissions/);
+  assert.doesNotMatch(migration, /update public\\.audit_logs/);
   assert.match(triggerMigration, /coalesce\(auth\.role\(\),''\)='service_role'/);
   assert.match(ui, /confirmation_phrase/);
   assert.match(ui, /expected_fingerprint/);
