@@ -956,3 +956,19 @@ This section supersedes earlier Phase E statements that the final manifest was o
 - The 1,303 legacy public business-media objects include 193 unmatched and 1,110 with a URL reference; 58 site-media objects include 2 unmatched and 56 referenced; 6 businesses/ objects include 5 unmatched and 1 referenced. No exact source-key/R2-key matches were found; R2 uses distinct object identity and must not be overwritten based only on names.
 - Current source write issuers identified by GitHub code search are limited to two compatibility Edge Functions: create-business-media-upload (ACTIVE v7, verify_jwt=false at gateway but validates the bearer session with auth.getUser and applies workflow/rate-limit checks) and create-sdk-job-poster-upload (ACTIVE v2, verify_jwt=true and checks active Owner/own pending job/rate limits). Both still create a legacy Supabase signed-upload URL/token for old open clients while issuing R2 capability data. Current frontend code paths use R2; no active uploadToSignedUrl call was found in main. Do not remove these legacy responses until old-client sessions/rollout risk are explicitly resolved.
 - Six existing public R2 objects without a DB URL reference are grouped as 1 business object, 2 Government Jobs objects and 3 Government Schemes objects. They are not assumed orphaned and must not be deleted or overwritten.
+
+
+## 2 December 2026 — unmatched-object reconciliation detail (read-only)
+
+The private Phase E manifest was reopened directly from `sadiqabad-media-private` and analyzed without copying object bytes or changing source/destination data. This analysis is an inventory classification checkpoint, not an orphan/deletion decision.
+
+- Public Supabase source objects without a matching scanned DB URL/path reference: **205 objects / 17,352,036 bytes** (~16.55 MiB): 193 `business-media/`, 5 `businesses/`, 1 `government-jobs/`, 2 `site-media/`, and 4 root-level objects. MIME: 201 WebP and 4 PNG. Prefix and MIME alone do not establish ownership or prove an object is disposable.
+- Private Supabase source objects without a matching DB private-path reference: **10 objects / 791,114 bytes** (~772.6 KiB), all under `pending/`. They remain private and unresolved; do not copy to the public bucket.
+- Existing public R2 objects without a matching scanned DB URL reference: **6 objects** — 1 `businesses/`, 2 `government-jobs/`, 3 `government-schemes/`. These are existing destination objects, not deletion or overwrite candidates.
+- Public Supabase objects referenced only in historical audit records: **24**. Keep their historical URL mapping and source bytes until a separate retention/rollback decision; do not treat them as current public listing media by default.
+- Private DB path references: 14 total; 3 match current files (1 legacy private Supabase object and 2 existing R2-private objects), while **11 are stale** (10 rows marked `approved_published`, 1 `unpublished`), all in `business_media_assets`. Do not rewrite these rows or recreate files based on path strings alone.
+- Reconciliation used exact object-path/URL matching against the saved reference set. No object was copied, overwritten, deleted, or made public; no database URL/path was updated. The private manifest remains in private R2 and exact object paths are intentionally excluded from GitHub.
+
+### Next safe action
+
+Perform a semantic ownership/retention review of the unmatched groups using the existing business/media records and audit history, while preserving all originals. Separately resolve the 11 stale private paths and old-client signed-upload compatibility. Keep copy gates locked. After blockers are cleared, present a dry-run and pilot candidate list, then obtain fresh explicit approval before any copy. DB URL cutover and Supabase source deletion remain separate approvals.
