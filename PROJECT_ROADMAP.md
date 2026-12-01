@@ -2012,3 +2012,24 @@ The production Pages deployment containing the migration console and `LEGACY_MED
 - [ ] Owner browser test of R2 response Cache-Control and CF-Cache-Status (repeat request to confirm edge HIT) remains pending. Assistant runtime could not resolve the media hostname for an independent header probe.
 - [ ] Smart Tiered Cache remains off; Regional Tiered Cache unavailable on current Free Website plan. No paid Smart Shield/add-on enabled without pricing review and Owner approval.
 - Safety: no legacy media bytes copied; no database URL/path cutover; no Supabase source object deletion; no Auth/RLS change.
+
+
+## Supabase Storage image purge — implementation checkpoint (2 December 2026)
+
+- [x] Owner approved permanent deletion of all image objects from the public \`Hello Sadiqabad\` and private \`hs-pending-business-media\` buckets, plus clearing only matching Supabase image references. This supersedes the earlier no-source-deletion authorization; the abandoned legacy copy-data migration remains abandoned.
+- [x] Live pre-purge inventory independently confirmed 1,379 public + 11 private = 1,390 images (74,783,545 bytes), with zero non-image objects.
+- [x] Added nullable media-reference fields while preserving Ad and \`business_media_assets\` rows; the generated \`owner_public_profiles.public_photo_url\` is cleared via its base \`photo_url\`.
+- [x] Added service-role-only SECURITY DEFINER reference-cleanup RPC. A synthetic nested JSON test preserved external URLs/nulls and removed only this project's Supabase Storage URLs.
+- [x] Corrected the existing SECURITY DEFINER plan trigger to recognize the signed service-role JWT claim for trusted backend updates. Existing Owner/Staff checks remain intact; no RLS policy or Auth change.
+- [x] Full reference-cleanup RPC passed inside a rollback transaction. Reported 1,102 affected rows/references: 543 business logos, 544 covers, 3 business gallery rows, 1 Ad, 2 Authority photos, 2 News covers, 3 Owner public-profile photos, 3 site-settings JSON rows, 1 legacy media asset. No changes persisted; all 1,390 Supabase images and original references remain at this checkpoint.
+- [x] Deployed \`purge-legacy-supabase-media\` v2 with \`verify_jwt=true\`, active Super Admin check, exact bucket allow-list, image-only inventory, fresh fingerprint/count check, exact phrase and Storage API batch deletion. Not yet executed.
+- [x] Disabled legacy Supabase signed-upload issuance: \`create-business-media-upload\` v8 and \`create-sdk-job-poster-upload\` v3 now issue R2 capabilities only. \`review-business-media\` v11 now requires JWT and returns 410 for cleared legacy asset references.
+- [x] R2 preservation rechecked: public 23 objects / 2,572,634 bytes; private 3 objects / 1,685,589 bytes (2 images + JSON manifest). No R2 objects were changed.
+- [ ] Verify latest exact-commit CI and Cloudflare Pages production deployment for the Admin cleanup UI.
+- [ ] Owner/staff close old tabs, sign out/in, finish any in-progress upload, and wait at least two hours for pre-existing Supabase signed upload tokens to expire.
+- [ ] Owner tests one new Admin upload and confirms R2 destination.
+- [ ] Owner uses Admin → Supabase Media Cleanup to inspect the fresh inventory and start the approved permanent deletion.
+- [ ] Verify both Supabase buckets empty, approved DB media references cleared, R2 object inventory unchanged, and Data Quality Missing Logo reflects businesses with cleared legacy logo references.
+- [ ] Disable the one-time purge endpoint after successful verification; Owner manual acceptance remains pending.
+
+Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architecture and phase plan: \`docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md\`. Do not restart the legacy copy-data migration or delete any R2 objects.
