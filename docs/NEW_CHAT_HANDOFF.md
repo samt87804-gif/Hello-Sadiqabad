@@ -1078,3 +1078,14 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 - Production homepage returned HTTP 200 and expected title. Additional Browser Rendering checks were rate-limited, so do not claim static-file 404, sitemap, legacy QR or client-side listing checks as passed.
 - GitHub combined status endpoint returned no statuses. Full TypeScript/test suite and GitHub CI remain unverified.
 - Owner manual acceptance remains pending. Continue with production smoke tests when Browser Rendering quota is available, then provide Owner numbered tests. Supabase remains untouched.
+
+
+## Supabase Cached Egress / legacy media migration planning checkpoint — 2 December 2026
+
+- Owner reports Supabase Free organization Cached Egress 5.79 GB / 5 GB included (0.79 GB over) and warning of possible project restrictions from 1 January 2027 if the organization remains over quota.
+- Live read-only Supabase Storage metadata refreshed: public `Hello Sadiqabad` = 1,379 objects / 73,969,329 bytes; private `hs-pending-business-media` = 11 objects / 814,216 bytes; total 1,390 objects / 74,783,545 bytes (~71.3 MiB). This supersedes the old Phase A point-in-time count.
+- Cloudflare R2 currently contains 19 public and 2 private objects at the latest read-only listing; the migration must reconcile/skip exact existing objects and avoid overwrites.
+- Supabase organization plan confirmed Free. Official Supabase docs state Free projects do not receive automatic daily database backups and recommend off-site logical exports with `supabase db dump`. Database dumps do not contain Storage object bytes; object files need a separate manifest and copy.
+- Detailed Phase E staged migration proposal, backup strategy, private/public classification, secure runner design, dry-run/pilot/full-copy/reference-cutover/rollback and acceptance gates are recorded in `docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md`.
+- **Planning only; awaiting Owner approval.** No legacy Supabase object was copied/deleted; no database URL or business record was changed; no migration runner was deployed. Connected Supabase tools currently expose metadata/SQL but not direct Storage binary downloads. First prove a secure Pages R2-bound migration runner; otherwise use a local Node runner with secrets kept locally (never in chat).
+- D9 Authority Profile manual acceptance and D2 SDK Jobs lifecycle acceptance remain separate outstanding checks. Do not mark them passed based on this planning checkpoint.
