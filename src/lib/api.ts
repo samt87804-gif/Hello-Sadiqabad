@@ -3030,7 +3030,7 @@ export async function fetchAllAdsAdmin(): Promise<AdRow[]> {
 }
 
 export async function upsertAd(
-  ad: Partial<AdRow> & { business_id: string; title: string; placement: AdPlacement; image_url: string },
+  ad: Partial<AdRow> & { business_id: string; title: string; placement: AdPlacement; image_url: string | null },
   actorId: string
 ): Promise<AdRow> {
   const client = getSupabaseClient();
