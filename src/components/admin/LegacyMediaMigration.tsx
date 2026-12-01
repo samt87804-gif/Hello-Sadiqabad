@@ -163,7 +163,11 @@ export function LegacyMediaMigration() {
               result = payload;
               break;
             }
-            const rayId = response.headers.get("cf-ray");\n            const requestId = payload?.request_id || response.headers.get("X-Migration-Request-Id");\n            lastError = payload?.error\n              ? payload.error + (payload.stage ? " [Stage: " + payload.stage + "]" : "") + (payload.error_code ? " [" + payload.error_code + "]" : "") + (requestId ? " [Ref: " + requestId + "]" : "") + (payload.upstream_status ? " [Upstream HTTP " + payload.upstream_status + "]" : "")\n              : "Migration endpoint ne HTTP " + response.status + " return kiya." + (rayId ? " [Cloudflare Ray: " + rayId + "]" : "") + (requestId ? " [Ref: " + requestId + "]" : "");
+            const rayId = response.headers.get("cf-ray");
+            const requestId = payload?.request_id || response.headers.get("X-Migration-Request-Id");
+            lastError = payload?.error
+              ? payload.error + (payload.stage ? " [Stage: " + payload.stage + "]" : "") + (payload.error_code ? " [" + payload.error_code + "]" : "") + (requestId ? " [Ref: " + requestId + "]" : "") + (payload.upstream_status ? " [Upstream HTTP " + payload.upstream_status + "]" : "")
+              : "Migration endpoint ne HTTP " + response.status + " return kiya." + (rayId ? " [Cloudflare Ray: " + rayId + "]" : "") + (requestId ? " [Ref: " + requestId + "]" : "");
             if ([401, 403, 423].includes(response.status)) {
               fatal = true;
               break;
@@ -173,8 +177,10 @@ export function LegacyMediaMigration() {
               await sleep(60_500);
               continue;
             }
-            if ([502, 503].includes(response.status) && attempt < 3) {
-              await sleep(attempt * 2_000);
+            const canRetry = payload?.retryable === true || [502, 503, 504].includes(response.status);
+            if (canRetry && attempt < 5) {
+              setMessage("Temporary server/network issue. File ko safe retry " + (attempt + 1) + "/5 ki ja rahi hai; verified copies dobara upload nahi hongi.");
+              await sleep(Math.min(20_000, 2_000 * (2 ** (attempt - 1))));
               continue;
             }
             break;
