@@ -1181,3 +1181,15 @@ Read first in a new chat: Master Project Instructions, docs/PROJECT_WORKING_RULE
 - No object bytes copied, overwritten or deleted; no DB URLs/paths changed; source-read/copy gates remain locked.
 - Next: semantic ownership/retention review, resolve stale private refs and old-client signed-upload compatibility, then dry-run/pilot proposal. Fresh approval required before copy; DB URL cutover and source deletion are separate approvals.
 - D2 acceptance distinction remains: the confirmed 20-character submission validation test is accepted; do not mark the full private poster → Admin review → public promotion → rejection/cleanup lifecycle passed unless the Owner explicitly confirms that exact full sequence.
+
+
+## Current workstream — Cloudflare R2 media migration (2 December 2026)
+
+- Active plan: `docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md`.
+- Architecture remains Supabase Auth + PostgreSQL/RLS, with public approved media in `sadiqabad-media-public` and private pending/moderation media in `sadiqabad-media-private`; public delivery host is `media.hellosadiqabad.com`.
+- Private Phase E manifest is stored in the private R2 bucket. Current snapshot: 1,390 Supabase source objects (1,379 public + 11 private; 74,783,545 bytes), 21 public R2 objects and 2 private R2 objects.
+- Semantic ownership review reconfirmed 205 unmatched public source objects and 10 unmatched private source objects. The public groups are 193 Admin-uploader-pattern files, 5 business-prefixed paths without a current business row, 1 Government Jobs object, 2 site-media objects and 4 root-level objects. All remain unresolved; path pattern alone is not proof of orphan status.
+- Also unresolved: 6 public R2 objects without URL references; 11 stale private DB path references; legacy signed-upload compatibility for older open clients.
+- The Owner's “All Test Pass” confirmation currently recorded for D2 covers only the submission-description validation fix. Full D2 R2 poster lifecycle acceptance remains pending until the Owner explicitly confirms private upload, Admin preview/approval, public retrieval, rejection/retry and scoped cleanup.
+- No media bytes copied, no DB URL/path changed, no Supabase source object deleted. Supabase read gate is hard-disabled and Cloudflare Pages copy-enable variable is absent.
+- Next safe work: finish D2 manual lifecycle acceptance and remaining read-only ownership/retention + old-client checks; then present dry-run/pilot candidates. **Fresh explicit approval is mandatory before pilot/full copy.** Database URL cutover and source deletion each require separate later approval.
