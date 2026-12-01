@@ -445,27 +445,13 @@ export async function fetchPlans(includeInactive = false): Promise<PlanRow[]> {
   return [...SEED_PLANS].filter((plan) => includeInactive || plan.is_active).sort((a, b) => a.sort_order - b.sort_order);
 }
 
-type GitHubBusinessRecord = {
-  title?:string;nameUr?:string|null;slug?:string;
-  categoryName?:string;categorySlug?:string;categoryIcon?:string;categoryColor?:string;categorySortOrder?:number;
-  "categories/0"?:string;address?:string;addressUr?:string|null;landmark?:string|null;
-  neighborhood?:string;areaSlug?:string;phone?:string;phoneSecondary?:string|null;whatsapp?:string|null;
-  website?:string;facebook?:string|null;instagram?:string|null;youtube?:string|null;tiktok?:string|null;
-  imageUrl?:string;imageUrls?:string[];logoUrl?:string|null;coverUrl?:string|null;galleryUrls?:string[];
-  totalScore?:string|number;reviewsCount?:string|number;"location/lat"?:string|number;"location/lng"?:string|number;
-  placeId?:string;databaseId?:string;description?:string;descriptionUr?:string|null;servicesEn?:string[];servicesUr?:string[];
-  openingHours?:Array<{day?:string;hours?:string|null}>|BusinessRow["opening_hours"];
-  isOpen24h?:boolean;homeDelivery?:boolean;establishedYear?:number|null;planCode?:string;
-  isVerified?:boolean;isFeatured?:boolean;tags?:string[];source?:string;createdAt?:string;updatedAt?:string;
-};
-type GitHubBusinessIndex={chunks:Array<{file:string;count:number;gzipBase64?:boolean}>};
 let githubBusinessCache:BusinessPublicView[]|null=null;
 let githubBusinessRequest:Promise<BusinessPublicView[]>|null=null;
 let githubBusinessCacheGeneration = 0;
 let githubBusinessSlugAliases = new Map<string, string>();
 
 /**
- * Clears the in-memory public directory cache after a committed database change.
+ * Clears the in-memory published directory cache after a committed database change.
  * A generation guard prevents an older in-flight request from restoring stale data.
  */
 export function invalidateBusinessDirectoryCache(): void {
@@ -479,36 +465,10 @@ function cacheBusinessDirectoryResult(
   generation: number,
   businesses: BusinessPublicView[]
 ): BusinessPublicView[] {
-  if (generation === githubBusinessCacheGeneration) {
-    githubBusinessCache = businesses;
-  }
+  if (generation === githubBusinessCacheGeneration) githubBusinessCache = businesses;
   return businesses;
 }
 
-function slugifyDirectoryValue(value:string):string {
-  return value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-}
-function uniqueImageUrls(values:Array<string|null|undefined>):string[] {
-  return [...new Set(values.filter((value):value is string=>typeof value==='string'&&value.trim().length>0).map((value)=>value.trim()))];
-}
-function parseDirectoryOpeningHours(record:GitHubBusinessRecord):BusinessRow['opening_hours'] {
-  const source=record.openingHours;if(!source)return null;if(!Array.isArray(source))return source as BusinessRow['opening_hours'];
-  const keys:Record<string,string>={monday:'mon',tuesday:'tue',wednesday:'wed',thursday:'thu',friday:'fri',saturday:'sat',sunday:'sun'};
-  const result:Record<string,Array<{open:string;close:string}>>={};
-  const toTime=(value:string):string|null=>{
-    const match=value.trim().match(/^([0-9]{1,2})(?::([0-9]{2}))?\s*(AM|PM)$/i);if(!match)return null;
-    let hour=Number(match[1])%12;if(match[3].toUpperCase()==='PM')hour+=12;
-    return String(hour).padStart(2,'0')+':'+String(Number(match[2]||0)).padStart(2,'0');
-  };
-  for(const row of source){
-    const day=keys[(row.day||'').toLowerCase()],hours=(row.hours||'').replace(/\s+/g,' ').trim();
-    if(!day||!hours||/closed/i.test(hours))continue;
-    if(/24\s*hours/i.test(hours)){result[day]=[{open:'00:00',close:'23:59'}];continue;}
-    const parts=hours.split(/\s+(?:to|–|—|-)\s+/i);if(parts.length!==2)continue;
-    const open=toTime(parts[0]),close=toTime(parts[1]);if(open&&close)result[day]=[{open,close}];
-  }
-  return Object.keys(result).length?result as BusinessRow['opening_hours']:null;
-}
 function isDirectoryBusinessOpenNow(business:BusinessPublicView):boolean {
   if(business.is_open_24h||business.opening_hours?.is_24_7)return true;
   const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Karachi',weekday:'long',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
@@ -535,99 +495,38 @@ async function fetchGitHubBusinesses():Promise<BusinessPublicView[]> {
   const request = githubBusinessRequest;
   try{return await request;}finally{if(githubBusinessRequest===request)githubBusinessRequest=null;}
 }
-async function loadGitHubBusinesses(generation = githubBusinessCacheGeneration):Promise<BusinessPublicView[]> {
-  const basePath=import.meta.env.BASE_URL||'/',base=basePath.endsWith('/')?basePath:basePath+'/';
-  const indexResponse=await fetch(base+'data/businesses/index.json');
-  if(!indexResponse.ok)throw new Error('Unable to load the GitHub business index.');
-  const index=await indexResponse.json() as GitHubBusinessIndex;
-  const batches=await Promise.all(index.chunks.map(async(chunk)=>{
-    const {file}=chunk;
-    const response=await fetch(base+'data/businesses/'+file);
-    if(!response.ok)throw new Error('Unable to load business data: '+file);
-    if (chunk.gzipBase64) {
-      const encoded = await response.text();
-      const binary = atob(encoded.trim());
-      const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
-      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-      const decoded = await new Response(stream).json() as {businesses:GitHubBusinessRecord[]};
-      return decoded.businesses || [];
-    }
-    return (await response.json() as {businesses:GitHubBusinessRecord[]}).businesses||[];
-  }));
-  const byKey=new Map<string,GitHubBusinessRecord>();
-  for(const record of batches.flat()){
-    const name=(record.title||'').trim().toLowerCase().replace(/\s+/g,' ');
-    const address=(record.address||'').trim().toLowerCase().replace(/\s+/g,' ');
-    const key=name+'|'+address,previous=byKey.get(key);
-    if(!previous){byKey.set(key,record);continue;}
-    const merged={...previous};
-    for(const [field,value] of Object.entries(record)){
-      if(value===null||value===undefined||value==='')continue;
-      if(Array.isArray(value)&&value.length===0)continue;
-      (merged as Record<string,unknown>)[field]=value;
-    }
-    merged.imageUrl=previous.imageUrl||record.imageUrl;
-    merged.imageUrls=uniqueImageUrls([...(previous.imageUrls||[]),...(record.imageUrls||[]),previous.imageUrl,record.imageUrl]);
-    merged.galleryUrls=uniqueImageUrls([...(previous.galleryUrls||[]),...(record.galleryUrls||[]),...(previous.imageUrls||[]),...(record.imageUrls||[])]);
-    byKey.set(key,merged);
+async function fetchGitHubBusinesses():Promise<BusinessPublicView[]> {
+  if (isBrowserOffline()) {
+    const snapshot = await requireOfflineSnapshot();
+    return snapshot.businesses.map(offlineBusinessToPublicView);
   }
-  const records=[...byKey.values()];
-  const staticBusinesses=records.map((record,index)=>{
-    const name=record.title?.trim()||'Unnamed business',categoryName=record.categoryName||record['categories/0']||'Other';
-    const areaName=record.neighborhood?.trim()||'Sadiqabad',lat=Number(record['location/lat']),lng=Number(record['location/lng']);
-    const rating=Number(record.totalScore),ratingCount=Number(record.reviewsCount),placeId=record.placeId||'record-'+(index+1);
-    const categorySlug=record.categorySlug||slugifyDirectoryValue(categoryName),areaSlug=record.areaSlug||slugifyDirectoryValue(areaName);
-    const images=uniqueImageUrls([record.logoUrl,record.coverUrl,record.imageUrl,...(record.imageUrls||[]),...(record.galleryUrls||[])]);
-    const mainImage=record.logoUrl||record.imageUrl||record.coverUrl||images[0]||null,coverImage=record.coverUrl||record.imageUrl||record.logoUrl||images[0]||null;
-    const category={id:'google-category-'+categorySlug,city_id:'',parent_id:null,name_en:categoryName,name_ur:'',slug:categorySlug,
-      icon:record.categoryIcon||'Store',color:record.categoryColor||'#006948',sort_order:record.categorySortOrder??999,
-      synonyms:[],is_active:true,created_at:'',updated_at:''};
-    const area={id:'google-area-'+areaSlug,city_id:'',name_en:areaName,name_ur:'',slug:areaSlug,is_active:true,created_at:'',updated_at:''};
-    return {
-      id:record.databaseId||('github-'+(slugifyDirectoryValue(record.slug||placeId)||String(index+1))),city_id:'',owner_id:null,
-      name_en:name,name_ur:record.nameUr||null,
-      slug:record.slug||(slugifyDirectoryValue(name)||'business')+'-'+slugifyDirectoryValue(placeId).slice(-10),
-      category_id:category.id,area_id:area.id,address_en:record.address||null,address_ur:record.addressUr||null,
-      landmark_en:record.landmark||null,landmark_ur:null,lat:Number.isFinite(lat)?lat:null,lng:Number.isFinite(lng)?lng:null,
-      phone_primary:record.phone||'',phone_secondary:record.phoneSecondary||null,phone_normalized:record.phone||'',
-      whatsapp:record.whatsapp||null,email:null,website_url:record.website||null,facebook_url:record.facebook||null,
-      instagram_url:record.instagram||null,youtube_url:record.youtube||null,tiktok_url:record.tiktok||null,
-      description_en:record.description||null,description_ur:record.descriptionUr||null,services_en:record.servicesEn||[],services_ur:record.servicesUr||[],
-      logo_url:mainImage,cover_url:coverImage,owner_name:null,owner_photo_url:null,gallery_urls:images,video_urls:[],
-      opening_hours:parseDirectoryOpeningHours(record),is_open_24h:Boolean(record.isOpen24h),home_delivery:Boolean(record.homeDelivery),
-      established_year:record.establishedYear??null,status:'published',rejection_reason:null,plan_code:(record.planCode||'free') as BusinessRow['plan_code'],
-      plan_expires_at:null,is_verified:Boolean(record.isVerified),is_featured:Boolean(record.isFeatured),tags:record.tags?.length?record.tags:[categoryName,areaName],
-      meta_title_en:null,meta_description_en:null,rating_avg:Number.isFinite(rating)&&rating>0?rating:null,
-      rating_count:Number.isFinite(ratingCount)?ratingCount:0,view_count:0,call_count:0,whatsapp_count:0,
-      source:record.source||'github_directory',created_by:null,assigned_to:null,published_at:null,claimed_at:null,
-      created_at:record.createdAt||'',updated_at:record.updatedAt||'',category,area,plan:null,active_offers:[],approved_reviews:[],
-    } as unknown as BusinessPublicView;
-  });
+  if (githubBusinessCache) return githubBusinessCache;
+  const generation = githubBusinessCacheGeneration;
+  if (!githubBusinessRequest) githubBusinessRequest = loadGitHubBusinesses(generation);
+  const request = githubBusinessRequest;
+  try { return await request; }
+  finally { if (githubBusinessRequest === request) githubBusinessRequest = null; }
+}
 
+async function loadGitHubBusinesses(generation = githubBusinessCacheGeneration):Promise<BusinessPublicView[]> {
   const client = getSupabaseClient();
   if (!client) {
     if (generation === githubBusinessCacheGeneration) githubBusinessSlugAliases = new Map();
-    return cacheBusinessDirectoryResult(generation, staticBusinesses);
+    throw new Error('Live Supabase connection is required to load the public business directory.');
   }
 
-  // Supabase is the source of truth for moderated/published listings. Keep
-  // crawl-only records as supplemental directory data, but never keep a
-  // database-backed static record when it is no longer publicly published.
+  // The public business directory is Supabase-only. Never fall back to retired
+  // GitHub business snapshots or seed fixtures when live publication cannot be verified.
   const { data: databaseRows, error: databaseError } = await client
     .from('businesses')
     .select('id,city_id,owner_id,name_en,name_ur,slug,category_id,area_id,address_en,address_ur,map_url,landmark_en,landmark_ur,lat,lng,phone_primary,phone_secondary,phone_normalized,whatsapp,email,website_url,facebook_url,instagram_url,youtube_url,tiktok_url,description_en,description_ur,services_en,services_ur,logo_url,cover_url,owner_name,owner_photo_url,gallery_urls,video_urls,opening_hours,is_open_24h,home_delivery,established_year,status,plan_code,plan_expires_at,is_verified,is_featured,tags,meta_title_en,meta_description_en,rating_avg,rating_count,view_count,call_count,whatsapp_count,source,published_at,created_at,updated_at')
     .eq('status', 'published');
-
-  if (databaseError || !databaseRows) {
-    // Do not show stale database-backed listings when publication status cannot
-    // be verified. Crawl-only supplemental records remain available.
+  if (databaseError) {
     if (generation === githubBusinessCacheGeneration) githubBusinessSlugAliases = new Map();
-    return cacheBusinessDirectoryResult(generation, staticBusinesses.filter((business) =>
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(business.id)
-    ));
+    throw databaseError;
   }
+  if (!databaseRows) throw new Error('Published business records could not be verified.');
 
-  const rows = databaseRows as BusinessRow[];
   const [categoryResult, areaResult, planResult, offerResult, reviewResult] = await Promise.all([
     client.from('categories').select('*'),
     client.from('areas').select('*'),
@@ -635,7 +534,6 @@ async function loadGitHubBusinesses(generation = githubBusinessCacheGeneration):
     client.from('offers').select('*').eq('status', 'active').lte('valid_from', todayDateStr()).gte('valid_to', todayDateStr()),
     client.from('reviews').select('*').eq('status', 'approved'),
   ]);
-
   const categoryById = new Map(((categoryResult.data ?? []) as CategoryRow[]).map((item) => [item.id, item]));
   const areaById = new Map(((areaResult.data ?? []) as AreaRow[]).map((item) => [item.id, item]));
   const planByCode = new Map(((planResult.data ?? []) as PlanRow[]).map((item) => [item.code, item]));
@@ -652,44 +550,28 @@ async function loadGitHubBusinesses(generation = githubBusinessCacheGeneration):
     reviewsByBusiness.set(review.business_id, current);
   }
 
-  const staticById = new Map(staticBusinesses.map((business) => [business.id, business]));
-  const databaseBusinessViews = rows.map((row) => {
-    const fallback = staticById.get(row.id);
-    return {
-      ...(fallback ?? {}),
-      ...row,
-      rejection_reason: null,
-      created_by: null,
-      assigned_to: null,
-      claimed_at: null,
-      category: categoryById.get(row.category_id) ?? fallback?.category ?? null,
-      area: row.area_id ? areaById.get(row.area_id) ?? fallback?.area ?? null : null,
-      plan: planByCode.get(row.plan_code) ?? null,
-      active_offers: offersByBusiness.get(row.id) ?? [],
-      approved_reviews: reviewsByBusiness.get(row.id) ?? [],
-    } as BusinessPublicView;
-  });
+  const rows = databaseRows as BusinessRow[];
+  const businesses = rows.map((row) => ({
+    ...row,
+    rejection_reason: null,
+    created_by: null,
+    assigned_to: null,
+    claimed_at: null,
+    category: categoryById.get(row.category_id) ?? null,
+    area: row.area_id ? areaById.get(row.area_id) ?? null : null,
+    plan: planByCode.get(row.plan_code) ?? null,
+    active_offers: offersByBusiness.get(row.id) ?? [],
+    approved_reviews: reviewsByBusiness.get(row.id) ?? [],
+  } as BusinessPublicView));
 
-  // Preserve historical public slugs only as aliases to currently published rows.
   if (generation === githubBusinessCacheGeneration) {
-    githubBusinessSlugAliases = buildBusinessSlugAliasMap([...records, ...VERIFIED_LEGACY_BUSINESS_SLUGS], databaseBusinessViews);
+    githubBusinessSlugAliases = buildBusinessSlugAliasMap(VERIFIED_LEGACY_BUSINESS_SLUGS, businesses);
   }
-
-  const databaseIds = new Set(rows.map((business) => business.id));
-  const crawlOnlyBusinesses = staticBusinesses.filter((business) =>
-    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(business.id) &&
-    !databaseIds.has(business.id)
-  );
-
-  return cacheBusinessDirectoryResult(generation, [...databaseBusinessViews, ...crawlOnlyBusinesses]);
+  return cacheBusinessDirectoryResult(generation, businesses);
 }
 export async function fetchBusinessesForOfflineDownload(): Promise<BusinessPublicView[]> {
   const client = getSupabaseClient();
   if (!client) throw new Error('A live public database connection is required for a complete offline download.');
-
-  // Count the rows visible to the anonymous public role first. If the normal
-  // directory loader falls back to crawl-only records because its live query
-  // fails, the count comparison prevents saving an incomplete snapshot.
   const { count, error } = await client
     .from('businesses')
     .select('id', { count: 'exact', head: true })
@@ -697,12 +579,8 @@ export async function fetchBusinessesForOfflineDownload(): Promise<BusinessPubli
   if (error || count === null) {
     throw new Error('Published business records could not be verified. No new offline package was saved.');
   }
-
   const businesses = await loadGitHubBusinesses();
-  const liveCount = businesses.filter((business) =>
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(business.id)
-  ).length;
-  if (liveCount !== count) {
+  if (businesses.length !== count) {
     throw new Error('The complete published business set could not be verified. No new offline package was saved.');
   }
   return businesses;
@@ -1131,7 +1009,7 @@ function hashOfflineVersionValue(value: string): string {
 
 export async function getPublicOfflineContentVersion(): Promise<string> {
   const client = getSupabaseClient();
-  if (!client) return 'seed-public-v1';
+  if (!client) return 'supabase-directory-only-v2';
   const queries = await Promise.all([
     client.from('businesses').select('id,updated_at').eq('status', 'published').order('id'),
     client.from('business_products').select('id,updated_at').eq('is_active', true).order('id'),
@@ -1158,26 +1036,9 @@ export async function getPublicOfflineContentVersion(): Promise<string> {
     return names[index] + ':' + JSON.stringify(result.data ?? []);
   }).join('|');
 
-  // Crawler-only directory listings live in static JSON chunks, not solely in
-  // Supabase. Include each chunk's HTTP validator so those updates also trigger
-  // the homepage's offline-download notification.
-  const basePath = import.meta.env.BASE_URL || '/';
-  const base = basePath.endsWith('/') ? basePath : basePath + '/';
-  const indexResponse = await fetch(base + 'data/businesses/index.json', { cache: 'no-store' });
-  if (!indexResponse.ok) throw new Error('The public business dataset version could not be checked.');
-  const staticIndex = await indexResponse.json() as GitHubBusinessIndex;
-  const staticChunkVersions = await Promise.all(staticIndex.chunks.map(async ({ file }) => {
-    const response = await fetch(base + 'data/businesses/' + file, { method: 'HEAD', cache: 'no-store' });
-    if (!response.ok) throw new Error('The public business dataset version could not be checked.');
-    let validator = response.headers.get('etag') || response.headers.get('last-modified') || response.headers.get('content-length');
-    if (!validator) {
-      const fallback = await fetch(base + 'data/businesses/' + file, { cache: 'no-store' });
-      if (!fallback.ok) throw new Error('The public business dataset version could not be checked.');
-      validator = await fallback.text();
-    }
-    return file + ':' + validator;
-  }));
-  return hashOfflineVersionValue(signature + '|static_index:' + JSON.stringify(staticIndex) + '|static_chunks:' + staticChunkVersions.join('|'));
+  // Bump this source contract whenever public business data sources change.
+  // This prompts visitors with an older offline snapshot to download the Supabase-only directory.
+  return hashOfflineVersionValue('supabase-directory-only-v2|' + signature);
 }
 
 export async function fetchActiveAds(placement?: AdPlacement): Promise<AdRow[]> {
