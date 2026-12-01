@@ -993,3 +993,13 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 - Owner production/browser acceptance is pending. The Government Schemes broken preview from the screenshot must be retested after deployment.
 - This is only the first repair slice. Continue searching for remaining raw image rendering, test the real R2/Supabase media delivery paths, and verify browser/service-worker cache behavior before declaring site-wide image reliability complete. The remaining raw <img> usages include local category SVGs, SDK Jobs' own error-handled poster component, generated QR code previews, and any not-yet-migrated screens discovered by a fresh main-branch search.
 - D8 Government Schemes poster upload manual acceptance remains pending; do not edit the five pre-existing published scheme records. Use only the clearly labelled non-public test Draft already specified in the D8 checklist and archive it after testing.
+
+
+## Site-wide image reliability — Owner first-slice acceptance and follow-up
+
+- Owner explicitly confirmed all manual checks from the first site-wide image reliability release passed. Covered Government Schemes preview, Government Jobs, News, homepage and Owner Portal images. This accepts the first repair slice only.
+- Current first-slice release: app commit 3a9b92af6f0315df00aa89094cde1ad8c891ca06; CI 46612781452 passed; Pages deployment a702360a-6ddc-41dd-81ea-d588096adf5d succeeded for that exact commit.
+- Fresh main-branch source audit found three remaining dynamic image placements outside the shared fallback: News listing cover, Admin Government Jobs poster preview and Admin SDK Jobs private poster preview. Static local category SVGs and the SDK Jobs public poster's dedicated error-handled component are intentionally retained.
+- Follow-up changes migrate those three placements to ImageWithFallback and add an explicit fit=contain option to preserve poster layouts. Regression coverage is added to npm test.
+- D8 Government Schemes upload lifecycle manual acceptance remains pending separately; the first-slice image-display test result does not accept D8 upload/save/reopen behavior. Do not edit the five existing published scheme records; use only the designated test Draft and archive it after testing.
+- After follow-up CI/deployment, continue with production R2/Supabase delivery checks and Service Worker v2 cache-upgrade/mobile verification. Do not claim all-site image reliability complete until those checks pass.

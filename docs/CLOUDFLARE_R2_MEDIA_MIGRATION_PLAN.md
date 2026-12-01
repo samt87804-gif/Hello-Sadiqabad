@@ -678,7 +678,10 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 - [x] GitHub CI run 46612781452 passed TypeScript, automated tests, production build and Edge Function type-check for final first-slice commit 3a9b92af6f0315df00aa89094cde1ad8c891ca06.
 - [x] Cloudflare Pages deployment a702360a-6ddc-41dd-81ea-d588096adf5d succeeded for exact commit 3a9b92af6f0315df00aa89094cde1ad8c891ca06; canonical alias https://hellosadiqabad.com is active.
 - [x] Shared ImageWithFallback now tries the original R2/Supabase public URL first and then the allowlisted same-origin /image proxy if direct delivery fails; Google-hosted images continue using the proxy-first path.
-- [ ] Owner production/browser acceptance remains pending.
-- [ ] Continue audit of remaining direct `<img>` usages and other image delivery paths; this first slice does not prove every image placement has been migrated or every upstream source is healthy.
-- [ ] D8 poster workflow manual acceptance remains pending; the reported broken preview is recorded as a failure to re-test after this repair.
-- [ ] Do not mark all-site image reliability complete until the remaining image paths, service-worker upgrade behavior, live R2/Supabase URLs and mobile/browser journeys are checked.
+- [x] Owner confirmed the first-slice production manual checks passed across Government Schemes preview, Government Jobs, News, Home and Owner Portal image placements (1 December 2026). This accepts the first repair slice only; it does not prove every media URL or every remaining screen is healthy.
+- [x] Fresh main-branch audit identified three remaining dynamic image elements outside the shared fallback: News listing cover, Admin Government Jobs poster preview and Admin SDK Jobs private poster preview. Local category SVG icons and the SDK Jobs public poster component already have appropriate static/error-handled behavior and are intentionally retained.
+- [x] Migrated those three dynamic placements to ImageWithFallback; added explicit fit=contain support for poster previews so their existing layout is preserved.
+- [x] Added regression tests for the three migrated placements and shared contain/cover behavior; added the test file to npm test.
+- [ ] Verify new commit CI, exact Pages deployment, and production image delivery/cache behavior before considering this follow-up released.
+- [ ] D8 Government Schemes poster upload lifecycle manual acceptance remains pending separately; do not edit the five pre-existing published scheme records. Use only the clearly labelled non-public test Draft already specified in the D8 checklist and archive it after testing.
+- [ ] Continue checking actual R2/Supabase public media retrieval, Service Worker v2 upgrade/cache behavior and mobile/browser journeys. Do not declare all-site image reliability complete until these checks are verified.

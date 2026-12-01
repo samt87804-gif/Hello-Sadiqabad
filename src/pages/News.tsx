@@ -185,7 +185,7 @@ export function News() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {filteredItems.map(item => (
               <Card key={item.id} className="overflow-hidden">
-                {item.cover_image_url && <img src={item.cover_image_url} alt={item.title_en} className="w-full aspect-[16/9] object-cover" loading="lazy" />}
+                {item.cover_image_url && <ImageWithFallback src={item.cover_image_url} alt={item.title_en} className="w-full aspect-[16/9] object-cover" fallbackLabel="Image unavailable" />}
                 <div className="p-4 space-y-2">
                   {item.is_featured && <span className="text-[10px] uppercase tracking-wider font-bold text-primary">Featured</span>}
                   <p className="text-[11px] text-on-surface-variant">{formatDateShort(item.published_at ?? item.created_at, lang)}</p>

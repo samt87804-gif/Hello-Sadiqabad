@@ -14,8 +14,10 @@ This is the live application project checklist. Update it on `main` whenever a t
 - [x] CI run 46612781452 passed for commit `3a9b92af6f0315df00aa89094cde1ad8c891ca06`.
 - [x] Cloudflare Pages deployment `a702360a-6ddc-41dd-81ea-d588096adf5d` succeeded for that exact commit; canonical production alias is active.
 - [x] Shared fallback retries allowlisted R2 and legacy Supabase public image URLs through the same-origin proxy after direct delivery fails.
-- [ ] Owner production/manual acceptance pending; D8 poster preview failure must be retested.
+- [x] Owner confirmed the first-slice production manual checks passed across Government Schemes preview, Government Jobs, News, Home and Owner Portal image placements (1 December 2026). D8 upload lifecycle acceptance remains a separate checklist.
 - [ ] Audit and migrate remaining direct image-rendering paths before declaring site-wide reliability complete.
+- [x] Fresh main-branch audit found three remaining dynamic image placements; News listing, Admin Government Jobs preview and Admin SDK Jobs private preview have been migrated to ImageWithFallback with poster contain fit preserved.
+- [ ] Verify follow-up CI, exact production deployment, R2/Supabase image retrieval and Service Worker v2 behavior; all-site reliability is not yet declared complete.
 
 ## Owner-approved business registration workflow redesign — 26 November 2026
 

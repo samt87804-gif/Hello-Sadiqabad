@@ -5,6 +5,7 @@ interface ImageWithFallbackProps {
   src?: string | null;
   alt: string;
   className?: string;
+  fit?: 'cover' | 'contain';
   fallbackIcon?: React.ReactNode;
   fallbackLabel?: string;
   onReportBroken?: () => void;
@@ -39,6 +40,7 @@ export function ImageWithFallback({
   src,
   alt,
   className = '',
+  fit = 'cover',
   fallbackIcon,
   fallbackLabel,
   onReportBroken,
@@ -88,7 +90,7 @@ export function ImageWithFallback({
       decoding="async"
       referrerPolicy="strict-origin-when-cross-origin"
       onError={() => setAttempt((current) => current + 1)}
-      className={'object-cover ' + className}
+      className={'object-' + fit + ' ' + className}
     />
   );
 }

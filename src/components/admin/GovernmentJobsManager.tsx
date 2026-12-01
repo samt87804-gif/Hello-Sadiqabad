@@ -6,6 +6,7 @@ import { getGovernmentPublicationErrors } from '../../lib/governmentPublication'
 import type { GovernmentJobRow } from '../../types/database';
 import { Badge, Card } from '../ui/Surface';
 import { Button } from '../ui/Button';
+import { ImageWithFallback } from '../ui/ImageWithFallback';
 import { useToast } from '../ui/Toast';
 import { getSupabaseClient } from '../../lib/supabase';
 import { compressImageFile } from '../../lib/imageCompression';
@@ -212,7 +213,7 @@ export function GovernmentJobsManager({actorId}:{actorId:string}) {
      <p className="text-xs text-on-surface-variant">Upload the official advertisement poster as JPG, PNG, WebP or AVIF (maximum 5 MB). New publications require a poster. Existing published legacy records remain editable.</p>
      <label className="block space-y-1"><span className="text-xs font-semibold">Choose job poster</span><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={imageUploading} onChange={event=>{void uploadJobImage(event.target.files?.[0]??null);event.currentTarget.value="";}} className="block w-full text-sm text-on-surface-variant file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-2 file:text-xs file:font-bold file:text-on-primary"/></label>
      {imageUploading&&<p className="text-xs text-on-surface-variant">Uploading image…</p>}
-     {form.image_url&&<div className="flex flex-wrap items-center gap-3"><img src={form.image_url} alt="Job poster preview" className="h-28 w-40 rounded-xl border border-outline-variant object-contain bg-surface"/><div className="space-y-2"><p className="text-xs text-on-surface-variant break-all">Image uploaded. Save this job to link it.</p><Button type="button" size="sm" variant="outline" onClick={()=>update("image_url","")}>Remove image</Button></div></div>}
+     {form.image_url&&<div className="flex flex-wrap items-center gap-3"><ImageWithFallback src={form.image_url} alt="Job poster preview" className="h-28 w-40 rounded-xl border border-outline-variant bg-surface" fit="contain" fallbackLabel="Poster unavailable"/><div className="space-y-2"><p className="text-xs text-on-surface-variant break-all">Image uploaded. Save this job to link it.</p><Button type="button" size="sm" variant="outline" onClick={()=>update("image_url","")}>Remove image</Button></div></div>}
     </div>
     <div className="space-y-3 rounded-xl border border-outline-variant/40 p-3"><h4 className="text-sm font-bold">Official source verification</h4>
      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
