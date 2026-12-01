@@ -100,9 +100,21 @@ export async function onRequestOptions({ request }) {
   return new Response(null, { status: 204, headers });
 }
 
-export async function onRequestPost({ request, env }) {
+async function handleMigration({ request, env }) {
   const headers = cors(request);
   if (!headers) return json({ ok: false, error: "Origin not allowed" }, 403);
+  const requestId = crypto.randomUUID();
+  let stage = "request_validation";
+  const fail = (message, status, code, retryable = false, extra = {}) => {
+    console.error("legacy_media_migration_failure", JSON.stringify({
+      request_id: requestId, stage, status, code, retryable,
+      ...extra,
+    }));
+    const responseHeaders = new Headers(headers);
+    responseHeaders.set("X-Migration-Request-Id", requestId);
+    responseHeaders.set("X-Migration-Stage", stage);
+    return json({ ok: false, error: message, error_code: code, stage, request_id: requestId, retryable, ...extra }, status, responseHeaders);
+  };
   if (env?.LEGACY_MEDIA_MIGRATION_COPY_ENABLED !== "true") {
     return json({ ok: false, error: "Legacy media copying is locked until the separate Owner copy approval checkpoint" }, 423, headers);
   }
@@ -140,7 +152,7 @@ export async function onRequestPost({ request, env }) {
       body: JSON.stringify({ source_bucket: sourceBucket, object_path: objectPath }),
     });
   } catch {
-    return json({ ok: false, error: "Legacy media authorization service is unavailable" }, 503, headers);
+    return fail("Legacy media authorization service is unavailable", 503, "source_authorization_unavailable", true);
   }
 
   const authorizationPayload = await authorizationResponse.json().catch(() => null);
@@ -154,52 +166,57 @@ export async function onRequestPost({ request, env }) {
   }
 
   const source = authorizationPayload.data;
+  stage = "source_metadata_validation";
   const expectedVisibility = sourceBucket === PUBLIC_SOURCE_BUCKET ? "public" : "private";
   if (source?.source_bucket !== sourceBucket || source?.object_path !== objectPath ||
       source?.source_visibility !== expectedVisibility ||
       !Number.isSafeInteger(source?.size_bytes) || source.size_bytes <= 0 ||
       source.size_bytes > MAX_SOURCE_BYTES || !ALLOWED_MIME_TYPES.has(source?.content_type)) {
-    return json({ ok: false, error: "Legacy media authorization returned invalid object metadata" }, 502, headers);
+    return fail("Legacy media authorization returned invalid object metadata", 502, "invalid_source_metadata");
   }
 
   let signedUrl;
+  stage = "signed_url_validation";
   try {
     signedUrl = new URL(source.signed_url);
     if (signedUrl.origin !== new URL(baseUrl).origin ||
         !signedUrl.pathname.includes("/storage/v1/object/sign/")) {
-      return json({ ok: false, error: "Legacy source URL failed origin validation" }, 502, headers);
+      return fail("Legacy source URL failed origin validation", 502, "signed_url_origin_rejected");
     }
   } catch {
-    return json({ ok: false, error: "Legacy source URL is invalid" }, 502, headers);
+    return fail("Legacy source URL is invalid", 502, "signed_url_invalid");
   }
 
   let sourceResponse;
+  stage = "source_download";
   try {
-    sourceResponse = await fetch(signedUrl.toString(), { method: "GET", redirect: "error" });
+    sourceResponse = await fetch(signedUrl.toString(), { method: "GET", redirect: "error", signal: AbortSignal.timeout(25_000) });
   } catch {
-    return json({ ok: false, error: "Legacy media bytes could not be downloaded" }, 502, headers);
+    return fail("Legacy media bytes could not be downloaded", 502, "source_download_network_error", true);
   }
-  if (!sourceResponse.ok) return json({ ok: false, error: "Legacy media download failed" }, 502, headers);
+  if (!sourceResponse.ok) return fail("Legacy media download failed", sourceResponse.status >= 500 || sourceResponse.status === 429 ? 503 : 502, "source_download_http_error", sourceResponse.status >= 500 || sourceResponse.status === 429, { upstream_status: sourceResponse.status });
 
+  stage = "source_content_validation";
   const responseType = (sourceResponse.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
   if (responseType !== source.content_type) {
-    return json({ ok: false, error: "Legacy media content type changed during download" }, 415, headers);
+    return fail("Legacy media content type changed during download", 415, "source_content_type_mismatch");
   }
   const downloaded = await readBounded(sourceResponse, source.size_bytes);
-  if (downloaded.error) return json({ ok: false, error: "Legacy media byte count did not match its Storage manifest" }, 409, headers);
+  if (downloaded.error) return fail("Legacy media byte count did not match its Storage manifest", 409, downloaded.error);
   const bytes = downloaded.bytes;
   if (!matchesImageSignature(bytes, source.content_type)) {
     return json({ ok: false, error: "Legacy media bytes do not match the declared image type" }, 415, headers);
   }
 
   const destination = getLegacyMigrationDestination(sourceBucket, objectPath, source.content_type);
+  stage = "r2_destination_validation";
   if (!destination) return json({ ok: false, error: "Legacy source is not eligible for R2 migration" }, 400, headers);
   const pathHash = await sha256Hex(sourceBucket + String.fromCharCode(0) + objectPath);
   const contentHash = await sha256Hex(bytes);
   const destinationKey = destination.objectKeyPrefix + pathHash + "." + destination.extension;
   const bucket = env?.[destination.bucketBinding];
   if (!bucket || typeof bucket.head !== "function" || typeof bucket.put !== "function") {
-    return json({ ok: false, error: "The matching R2 destination bucket is not configured" }, 503, headers);
+    return fail("The matching R2 destination bucket is not configured", 503, "r2_bucket_not_configured");
   }
 
   try {
@@ -208,7 +225,7 @@ export async function onRequestPost({ request, env }) {
       const same = existing.size === bytes.byteLength &&
         existing.customMetadata?.source_path_sha256 === pathHash &&
         existing.customMetadata?.source_sha256 === contentHash;
-      if (!same) return json({ ok: false, error: "An R2 destination collision needs manual reconciliation" }, 409, headers);
+      if (!same) return fail("An R2 destination collision needs manual reconciliation", 409, "r2_destination_collision");
       return json({
         ok: true,
         data: {
@@ -224,7 +241,7 @@ export async function onRequestPost({ request, env }) {
       }, 200, headers);
     }
 
-    await bucket.put(destinationKey, bytes, {
+    stage = "r2_upload";\n    await bucket.put(destinationKey, bytes, {
       httpMetadata: {
         contentType: source.content_type,
         cacheControl: destination.visibility === "public"
@@ -240,11 +257,11 @@ export async function onRequestPost({ request, env }) {
       },
     });
 
-    const verified = await bucket.head(destinationKey);
+    stage = "r2_post_upload_verification";\n    const verified = await bucket.head(destinationKey);
     if (!verified || verified.size !== bytes.byteLength ||
         verified.customMetadata?.source_path_sha256 !== pathHash ||
         verified.customMetadata?.source_sha256 !== contentHash) {
-      return json({ ok: false, error: "R2 object was written but post-write verification failed; do not retry blindly" }, 502, headers);
+      return fail("R2 object was written but post-write verification failed; a safe retry will reconcile it by hash", 503, "r2_post_upload_verification_failed", true);
     }
 
     return json({
