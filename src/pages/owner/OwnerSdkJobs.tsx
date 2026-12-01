@@ -309,7 +309,7 @@ export function OwnerSdkJobs() {
     <label className="block"><span className={labelClass}>{label}{required ? ' *' : ''}</span><input className={fieldClass} type={type} value={value} onChange={(e) => set(e.target.value)} required={required} maxLength={maxLength} /></label>
   );
   const textarea = (label: string, value: string, set: (v: string) => void, required = false, maxLength = 12000, minLength = 0, showMinLengthError = false) => (
-    <label className="block"><span className={labelClass}>{label}{required ? ' *' : ''}</span><textarea className={fieldClass + ' min-h-24 resize-y'} value={value} onChange={(e) => set(e.target.value)} required={required} maxLength={maxLength} minLength={minLength || undefined} aria-invalid={showMinLengthError && value.trim().length < minLength} />{showMinLengthError && value.trim().length < minLength && <span className="mt-1 block text-xs text-danger" role="alert">English description kam az kam {minLength} characters ki honi chahiye. Abhi {value.trim().length} characters hain.</span>}</label>
+    <label className="block"><span className={labelClass}>{label}{required ? ' *' : ''}</span><textarea className={fieldClass + ' min-h-24 resize-y'} value={value} onChange={(e) => set(e.target.value)} required={required} maxLength={maxLength} aria-invalid={showMinLengthError && value.trim().length < minLength} />{showMinLengthError && value.trim().length < minLength && <span className="mt-1 block text-xs text-danger" role="alert">English description kam az kam {minLength} characters ki honi chahiye. Abhi {value.trim().length} characters hain.</span>}</label>
   );
 
   return (
