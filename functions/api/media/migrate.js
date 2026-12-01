@@ -103,6 +103,9 @@ export async function onRequestOptions({ request }) {
 export async function onRequestPost({ request, env }) {
   const headers = cors(request);
   if (!headers) return json({ ok: false, error: "Origin not allowed" }, 403);
+  if (env?.LEGACY_MEDIA_MIGRATION_COPY_ENABLED !== "true") {
+    return json({ ok: false, error: "Legacy media copying is locked until the separate Owner copy approval checkpoint" }, 423, headers);
+  }
   const authorization = request.headers.get("authorization") ?? "";
   const userToken = authorization.toLowerCase().startsWith("bearer ") ? authorization.slice(7).trim() : "";
   if (!userToken) return json({ ok: false, error: "Super Admin login is required" }, 401, headers);
