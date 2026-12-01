@@ -11,8 +11,9 @@ This is the live application project checklist. Update it on `main` whenever a t
 - [x] Stop caching failed/placeholder image responses in the Pages image proxy; preserve cache for valid upstream images.
 - [x] Service Worker media cache v2 no longer stores marked placeholder responses.
 - [x] Apply shared image fallback to Government Schemes Admin/public, Government Jobs posters, News article images, homepage banners/header, photo lightbox/gallery, Owner product/offer/payment images, Admin campaign/advertisement and profile/review/site-settings previews.
-- [x] CI run 46612520831 passed for commit `95eba74157ee63476e97ddea2dd3c57be1e3b2d5`.
-- [x] Cloudflare Pages deployment `9d15a369-b2d2-41cb-b845-f6f3e71c519f` succeeded for that exact commit; canonical production alias is active.
+- [x] CI run 46612781452 passed for commit `3a9b92af6f0315df00aa89094cde1ad8c891ca06`.
+- [x] Cloudflare Pages deployment `a702360a-6ddc-41dd-81ea-d588096adf5d` succeeded for that exact commit; canonical production alias is active.
+- [x] Shared fallback retries allowlisted R2 and legacy Supabase public image URLs through the same-origin proxy after direct delivery fails.
 - [ ] Owner production/manual acceptance pending; D8 poster preview failure must be retested.
 - [ ] Audit and migrate remaining direct image-rendering paths before declaring site-wide reliability complete.
 
