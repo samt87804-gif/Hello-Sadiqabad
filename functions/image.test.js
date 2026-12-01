@@ -53,19 +53,27 @@ test('image proxy rejects lookalike R2 hosts and non-HTTPS R2 URLs', async () =>
   });
 });
 
-test('image proxy returns a 200 SVG placeholder when the upstream image is missing', async () => {
-  await withImageMocks(async () => new Response('not found', { status: 404 }), {}, async () => {
+test('image proxy returns a non-cacheable placeholder when the upstream image is missing', async () => {
+  let cacheWrites = 0;
+  await withImageMocks(async () => new Response('not found', { status: 404 }), { put: async () => { cacheWrites += 1; } }, async () => {
     const response = await onRequestGet(request());
     assert.equal(response.status, 200);
     assert.match(response.headers.get('content-type') || '', /^image\/svg\+xml/);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    assert.equal(response.headers.get('x-image-placeholder'), '1');
     assert.match(await response.text(), /Image unavailable/);
+    assert.equal(cacheWrites, 0);
   });
 });
 
-test('image proxy returns a placeholder when upstream fetch times out', async () => {
-  await withImageMocks(async () => { throw new DOMException('Timed out', 'TimeoutError'); }, {}, async () => {
+test('image proxy returns a non-cacheable placeholder when upstream fetch times out', async () => {
+  let cacheWrites = 0;
+  await withImageMocks(async () => { throw new DOMException('Timed out', 'TimeoutError'); }, { put: async () => { cacheWrites += 1; } }, async () => {
     const response = await onRequestGet(request());
     assert.equal(response.status, 200);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    assert.equal(response.headers.get('x-image-placeholder'), '1');
+    assert.equal(cacheWrites, 0);
     assert.match(response.headers.get('content-type') || '', /^image\/svg\+xml/);
   });
 });
