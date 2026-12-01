@@ -79,3 +79,11 @@ Owner manual acceptance must remain pending until the Owner confirms the device 
 - Cloudflare Pages deployments succeeded for the alias commit (`4d841d15-bbcc-48fa-b2bb-117dfb5ade7f`), test commit (`98905f55-7023-4fa7-9f10-3d1177e1129e`) and latest documentation commit (`09b0ed21-4697-46a2-82c9-cfba649afd78`). The latest deployment is aliased to `https://hellosadiqabad.com`.
 - Production Googlebot rendering confirms the 301 and canonical destination. No Google indexing/ranking result is claimed.
 - GitHub CI remains unverified because the connected GitHub status endpoint returned no check/status entries; this is not represented as a pass.
+
+
+## Static dataset retirement compatibility update — 2 December 2026
+
+- The public static dataset has now been retired. Its 123 stable historical slug + database ID pairs from the three JSON chunks were moved into a minimal compatibility registry, together with the two previously explicit aliases (125 total).
+- The registry stores no business listing content, address, phone, images, ratings or SEO profile. Browser and crawler aliases only resolve when the exact ID is still currently published in Supabase; ambiguous and unpublished mappings remain unavailable.
+- Crawler redirect code no longer requests `/data/businesses/index.json` or chunk files.
+- Automated and production checks for this update are pending. The old QR/slug behavior must be re-tested after deployment.
