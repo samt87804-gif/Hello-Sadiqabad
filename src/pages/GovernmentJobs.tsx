@@ -13,6 +13,7 @@ import { AppShell } from '../components/layout/AppShell';
 import { EmptyState, Skeleton } from '../components/ui/Feedback';
 import { Button } from '../components/ui/Button';
 import { Badge, Card, Container, SectionHeading } from '../components/ui/Surface';
+import { ImageWithFallback } from '../components/ui/ImageWithFallback';
 
 function formatJobDate(value: string | null, lang: string): string {
  if (!value) return lang === 'ur' ? 'درج نہیں' : 'Not specified';
@@ -115,7 +116,7 @@ export function GovernmentJobs() {
      <h1 className="text-2xl sm:text-3xl font-extrabold text-on-surface">{bilingualText(lang,job.title_en,job.title_ur)}</h1>
      {lang==='en'&&urduHints&&job.title_ur&&<p className="font-urdu text-lg text-primary leading-[2]" dir="rtl">{job.title_ur}</p>}
      <p className="text-sm font-semibold text-on-surface-variant">{job.department_name}</p>
-     {job.image_url&&<img src={job.image_url} alt={job.title_en+" job poster"} className="w-full max-h-[520px] rounded-2xl border border-outline-variant/50 object-contain bg-surface" loading="lazy"/>}
+     {job.image_url&&<ImageWithFallback src={job.image_url} alt={job.title_en+" job poster"} fallbackLabel="Poster unavailable" className="w-full max-h-[520px] rounded-2xl border border-outline-variant/50 object-contain bg-surface"/>}
      <p className="flex items-center gap-2 text-sm text-on-surface-variant"><MapPin className="w-4 h-4"/>{job.location_text}</p>
      {job.sadiqabad_relevance===true&&<Badge variant="primary">Sadiqabad / Rahim Yar Khan eligible (as stated in advertisement)</Badge>}
     </div>
