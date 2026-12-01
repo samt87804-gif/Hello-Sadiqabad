@@ -240,3 +240,13 @@ Read-only design proposal: [`SDK_JOBS_PHASE5_PRIVACY_SECURITY_DESIGN.md`](SDK_JO
 - Detailed step-by-step test and release checklist: `docs/SDK_JOBS_D2_R2_LIFECYCLE_CHECKLIST.md`.
 - D9 Authority Profile manual acceptance was separately confirmed by Owner as All Test Pass on 2 December 2026; see `docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md`.
 - Full D2 private R2 upload → Admin preview → approve/promote → public retrieval → rejection/cleanup acceptance remains pending.
+
+
+## Owner submission validation fix — 2 December 2026
+
+- [x] Added shared validation for the live database rule: trimmed English job description must be 20–12,000 characters; no database constraint, RLS, trigger, authorization or production data was changed.
+- [x] Owner submit handler now blocks descriptions under 20 characters and shows a clear field-level message; the existing database constraint remains the final authority.
+- [x] Added focused regression tests for 19 characters, 20 characters and whitespace trimming.
+- Application commits: helper `e4c5ee3e7f0f563f1522b18bc14397dc35adf1d6`, tests `22c91e190d03f2bc003d18ffef479aeb56e8a769`, UI `c6df3b222eb9a37b2cda698810bda66ba9b48e64` with follow-up form-handler correction `47a1fba3cb975f9e6710b53f2eadbfd0f111fc87`.
+- [ ] TypeScript, full automated tests, production build, CI and exact-commit Pages deployment verification.
+- [ ] Owner production submission test and complete D2 R2 lifecycle acceptance remain pending.
