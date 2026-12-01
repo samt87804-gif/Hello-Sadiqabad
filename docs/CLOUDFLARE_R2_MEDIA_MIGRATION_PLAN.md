@@ -684,6 +684,7 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 - [x] Added regression tests for the three migrated placements and shared contain/cover behavior; added the test file to npm test.
 - [x] GitHub CI run 46614268330 passed both build and edge-functions jobs for exact commit ab9cf5a1a316bded4a6b964e1b7d415846c1a4f6 (TypeScript, automated tests, production build and Edge Function type-check).
 - [x] Cloudflare Pages deployment eab98f01-590f-4929-97c9-a29fdb8c4403 completed all stages successfully for exact commit ab9cf5a1a316bded4a6b964e1b7d415846c1a4f6; canonical alias https://hellosadiqabad.com is active.
-- [ ] Production browser/device checks for the three newly migrated placements and live image delivery/cache behavior remain pending Owner confirmation.
+- [x] Owner confirmed the three newly migrated placements passed production manual checks: News listing covers, Admin Government Jobs poster preview, and Admin SDK Jobs private poster preview (1 December 2026).
+- [ ] Independent live R2/Supabase image-delivery, Service Worker v2 cache-upgrade and mobile/device verification remain pending; the three placement checks do not close these broader checks.
 - [ ] D8 Government Schemes poster upload lifecycle manual acceptance remains pending separately; do not edit the five pre-existing published scheme records. Use only the clearly labelled non-public test Draft already specified in the D8 checklist and archive it after testing.
 - [ ] Continue checking actual R2/Supabase public media retrieval, Service Worker v2 upgrade/cache behavior and mobile/browser journeys. Do not declare all-site image reliability complete until these checks are verified.
