@@ -12,6 +12,7 @@ import { Button } from '../ui/Button';
 import { Input, Textarea } from '../ui/FormFields';
 import { Modal } from '../ui/Modal';
 import { useToast } from '../ui/Toast';
+import { ImageWithFallback } from '../ui/ImageWithFallback';
 
 type ProfileDraft = Partial<AuthorityProfileRow> & {
   name_en: string;
@@ -140,7 +141,7 @@ export function AuthorityProfilesManager({
         {profiles.map((profile) => (
           <Card key={profile.id} className="p-4 flex gap-3">
             <div className="w-20 h-20 rounded-2xl bg-surface-container overflow-hidden shrink-0 flex items-center justify-center">
-              {profile.photo_url ? <img src={profile.photo_url} alt={profile.name_en} className="w-full h-full object-cover" /> : <UserRound className="w-8 h-8 text-outline" />}
+              {profile.photo_url ? <ImageWithFallback src={profile.photo_url} alt={profile.name_en} className="w-full h-full object-cover"/> : <UserRound className="w-8 h-8 text-outline" />}
             </div>
             <div className="min-w-0 flex-1 space-y-1.5">
               <div className="flex items-start justify-between gap-2">
@@ -169,7 +170,7 @@ export function AuthorityProfilesManager({
             <div className="flex items-center gap-2"><UserRound className="w-4 h-4 text-primary" /><h3 className="text-sm font-extrabold">Person & identity</h3></div>
             <div className="flex items-center gap-3">
               <div className="w-20 h-20 rounded-2xl overflow-hidden bg-surface-container shrink-0 flex items-center justify-center">
-                {form.photo_url ? <img src={form.photo_url} alt="Profile preview" className="w-full h-full object-cover" /> : <Camera className="w-7 h-7 text-outline" />}
+                {form.photo_url ? <ImageWithFallback src={form.photo_url} alt="Profile preview" className="w-full h-full object-cover"/> : <Camera className="w-7 h-7 text-outline" />}
               </div>
               <div className="min-w-0 flex-1 space-y-1">
                 <label className="text-xs font-bold text-on-surface">Profile photo (auto-compressed WebP · max 15 MB original)</label>
