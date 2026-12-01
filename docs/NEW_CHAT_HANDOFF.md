@@ -1343,3 +1343,39 @@ Production deployment `b33c4109-84d5-43a7-bacd-00ca7e711f83` succeeded for commi
 - Smart Tiered Cache is currently off. Regional Tiered Cache is unavailable on the current Free Website plan. Do not enable Smart Shield/add-ons without verifying price and obtaining Owner approval.
 - Next manual check: open a newly uploaded R2 WebP in browser DevTools → Network, inspect Cache-Control and CF-Cache-Status, then reload with browser cache disabled and check whether the second edge request is a HIT. Do not report a cache-hit ratio until this is observed.
 - No legacy object copy, DB URL/path cutover, source deletion or broad legacy cleanup has been performed or authorized.
+
+
+## Current workstream — Owner-approved Supabase Storage image purge (2 December 2026)
+
+### Owner decision and scope
+- Owner explicitly approved permanently deleting every image object from both Supabase Storage buckets and clearing only matching Supabase image references.
+- Exact buckets: public \`Hello Sadiqabad\`, private \`hs-pending-business-media\`.
+- Latest live pre-purge inventory: 1,379 public + 11 private = 1,390 images, 74,783,545 bytes; zero non-image objects.
+- Preserve both bucket definitions/policies, R2 objects, external URLs, all business/Ad/Owner/Authority/News/Government/SDK Jobs/profile/submission rows, Auth and RLS. No image-byte backup is made because Owner explicitly waived preservation of the old images.
+- This decision supersedes earlier notes saying no Supabase source-object deletion was authorized. The separate legacy copy-data migration remains abandoned and must not be restarted.
+
+### Implementation and production state
+- Applied migrations: \`20261201234538_purge_legacy_supabase_media_references\`, \`20261201234749_service_role_plan_trigger_context\`, \`20261201234814_fix_generated_owner_photo_url_purge\`, \`20261201234900_secure_media_purge_rpc\`.
+- Ad \`image_url\` and legacy \`business_media_assets.bucket_id/storage_path\` are nullable; rows remain. The one legacy published media-asset row is marked unpublished and its bucket/path references cleared when the RPC executes. Generated \`owner_public_profiles.public_photo_url\` follows \`photo_url\`; do not update it directly.
+- Cleanup RPC is SECURITY DEFINER with empty search_path, checks the signed \`service_role\` JWT claim, and is executable only by service_role. Authenticated/anon execute checks are false. Existing RLS policies were not modified.
+- Existing SECURITY DEFINER business plan trigger now recognizes the signed service-role JWT claim for trusted backend updates. This is the intended server-only bypass; normal Owner/Staff plan and field checks remain.
+- Synthetic JSON smoke test passed: only this project's Supabase Storage URLs were removed; external URLs and existing JSON nulls remained.
+- Full reference-cleanup RPC ran in a transaction and was rolled back. It reported 1,102 affected rows/references: 543 business logos, 544 covers, 3 business gallery rows, 1 Ad image, 2 Authority photos, 2 News covers, 3 Owner public-profile photos, 3 site-settings JSON rows, and 1 legacy media asset. No data changes persisted. Post-rollback inventory still has all 1,390 images and original DB references; no purge audit row was retained.
+- Deployed Edge Functions: \`purge-legacy-supabase-media\` v2 (\`verify_jwt=true\)); \`create-business-media-upload\` v8 (R2-only); \`create-sdk-job-poster-upload\` v3 (R2-only); \`review-business-media\` v11 (\`verify_jwt=true\`, cleared asset guard).
+- New Admin page is \`Admin → Supabase Media Cleanup\`. It loads a server-generated fingerprint and count, blocks non-image/unknown-metadata objects, requires exact phrase \`PURGE SUPABASE IMAGES\`, clears DB references via the service-role RPC, then deletes only the two approved Supabase buckets through Storage API batches.
+- R2 baseline rechecked and unchanged: public 23 objects / 2,572,634 bytes; private 3 objects / 1,685,589 bytes (2 images + existing JSON manifest). Purge function contains no R2 bucket references or R2 requests.
+- **No Supabase Storage image has been deleted yet. No DB image reference has been cleared yet.** Do not mark purge complete.
+
+### Mandatory pre-purge staff action
+Supabase signed upload URLs remain valid for two hours. Close all old Hello Sadiqabad tabs on every staff/admin device, complete or abort any in-progress uploads, sign out/in after deployment, and wait at least two hours before purge. A signed upload whose final request started before expiry may still complete after expiry. Source: https://supabase.com/docs/guides/storage/uploads/faq
+
+### Next steps
+1. Verify latest exact-main commit CI and Cloudflare Pages production deployment; do not claim production UI is live until exact deployment success is confirmed.
+2. Owner/staff close old tabs, sign out/in, wait the two-hour token window, and test a new Admin upload to confirm the R2 media domain.
+3. Owner opens Admin → Supabase Media Cleanup, refreshes inventory, checks exact public/private counts and zero non-image/invalid objects.
+4. Owner enters \`PURGE SUPABASE IMAGES\` and starts the already-approved permanent deletion.
+5. Independently verify both Supabase buckets have zero objects, all approved DB Supabase image references are cleared, and R2 object counts/URLs are unchanged.
+6. Verify Data Quality → Missing Logo includes businesses whose old Supabase logo references were cleared; existing R2/external logo URLs remain untouched.
+7. Disable the one-time purge endpoint after success, update this handoff/R2 plan/roadmap with exact verification evidence, and wait for Owner manual acceptance.
+
+Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove buckets/policies, touch Auth/RLS, delete R2 objects, or restart the legacy copy-data migration.
