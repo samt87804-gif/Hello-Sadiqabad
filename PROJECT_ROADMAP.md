@@ -1868,3 +1868,14 @@ No database migration, RLS/grant change or existing production data mutation was
 - [x] Expanded public schema sweep across media-related and ancillary URL columns; no additional legacy/R2 URL references found beyond the private manifest.
 - [x] Identified remaining legacy signed-upload response issuers: create-business-media-upload ACTIVE v7 and create-sdk-job-poster-upload ACTIVE v2. Legacy response removal is still blocked on old-client compatibility review.
 - [ ] Classify 205 public and 10 private unmatched Supabase source objects, 11 stale private DB path references and 6 public R2 objects without DB URL references. No deletion/overwrite.
+
+
+### Cloudflare R2 legacy media migration — reconciliation checkpoint (2 December 2026)
+- [x] Reopened the private Phase E manifest and completed read-only unmatched-object aggregation.
+- [x] Classified 205 unmatched public Supabase objects (17,352,036 bytes): 193 business-media, 5 businesses, 1 government-jobs, 2 site-media, 4 root; 201 WebP and 4 PNG.
+- [x] Classified 10 unmatched private Supabase objects (791,114 bytes), all pending/; kept them unresolved/private.
+- [x] Identified 6 public R2 objects without scanned DB URL references (1 businesses, 2 government-jobs, 3 government-schemes); no overwrite/delete.
+- [x] Identified 24 historical-only public object references and 11 stale private DB paths (10 approved_published, 1 unpublished); no DB changes.
+- [ ] Complete semantic ownership/retention review for unmatched groups and stale private paths.
+- [ ] Resolve old-client signed-upload compatibility and complete full D2 R2 lifecycle acceptance.
+- [ ] Dry-run/pilot proposal; fresh approval required before any copy. DB URL cutover and source deletion remain separate approval gates.
