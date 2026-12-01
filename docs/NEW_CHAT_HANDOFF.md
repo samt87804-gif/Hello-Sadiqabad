@@ -1193,3 +1193,11 @@ Read first in a new chat: Master Project Instructions, docs/PROJECT_WORKING_RULE
 - The Owner's “All Test Pass” confirmation currently recorded for D2 covers only the submission-description validation fix. Full D2 R2 poster lifecycle acceptance remains pending until the Owner explicitly confirms private upload, Admin preview/approval, public retrieval, rejection/retry and scoped cleanup.
 - No media bytes copied, no DB URL/path changed, no Supabase source object deleted. Supabase read gate is hard-disabled and Cloudflare Pages copy-enable variable is absent.
 - Next safe work: finish D2 manual lifecycle acceptance and remaining read-only ownership/retention + old-client checks; then present dry-run/pilot candidates. **Fresh explicit approval is mandatory before pilot/full copy.** Database URL cutover and source deletion each require separate later approval.
+
+
+### Old-client compatibility audit — 2 December 2026
+
+- Current Owner SDK Jobs and Add Business upload clients use scoped R2 capabilities and `/api/media/upload`; current SDK client fails closed without R2 capability. No active application `uploadToSignedUrl` call was found (only a regression-test assertion).
+- The two compatibility Edge Functions still issue legacy signed-upload responses. The service worker intentionally does not use `skipWaiting()`, so old open tabs may remain on the previous app shell.
+- Last 24-hour Supabase log sample: 10 POST calls to `create-business-media-upload`, 1 POST to `create-sdk-job-poster-upload`, 7 signed-upload URL operations, and no Storage object-write operation observed. This does not prove all old tabs are closed.
+- Keep compatibility responses until a controlled sunset plan and further telemetry justify removal. No code/config/data was changed.
