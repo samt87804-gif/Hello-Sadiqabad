@@ -1029,3 +1029,39 @@ The private Phase E manifest was re-opened directly from the private R2 bucket a
 - Legacy signed-upload compatibility remains enabled for older open clients. This does not prevent a non-cutover copy if a final delta inventory is taken before any later DB URL cutover; it remains a required cutover safeguard.
 - **Execution constraint:** the copy endpoint and source-read Edge Function remain intentionally locked. Opening them requires the separately approved copy checkpoint and an authenticated active Super Admin user JWT. The connected Cloudflare/Supabase tools do not expose the Owner's browser session; no password, service-role key or token will be requested in chat. A user-authenticated trigger (existing local runner with a correctly supplied user session JWT, or a secure Admin-triggered workflow) is required to authorize actual object reads.
 - No media bytes copied, no database URL/path updated, no source object deleted, and no migration gate enabled during this recheck.
+
+
+## Owner approval and authenticated copy console — 2 December 2026
+
+**Owner approval:** The Owner explicitly approved copying all inventoried legacy media objects to R2, with no database URL changes and no Supabase source deletion. This is a copy-only authorization; it does not approve a DB cutover or source cleanup.
+
+### Fresh pre-copy validation
+- [x] Rechecked live `storage.objects` inventory: public bucket `Hello Sadiqabad` = 1,379 objects / 73,969,329 bytes; private bucket `hs-pending-business-media` = 11 objects / 814,216 bytes; total = 1,390 objects / 74,783,545 bytes.
+- [x] Maximum object size is 2,497,041 bytes in the public source and 340,254 bytes in the private source; no object exceeds the 10 MiB per-object migration limit.
+- [x] No zero/missing-size objects, missing MIME types, or unsupported MIME types found; all 1,390 objects are JPEG, PNG or WebP.
+- [x] Preserve all source objects including 205 public and 10 private objects with no current DB URL/path reference; no ownership inference, discard or visibility change.
+- [x] Preserve historical-only referenced objects and all existing R2 objects. Existing R2 object names are not overwritten.
+
+### Secure execution workflow
+- [x] Extended `create-legacy-media-migration-read` with a Super Admin-only, rate-limited, recursive manifest action. It still validates JWT using `auth.getUser`, requires active `profiles.role=super_admin`, validates bucket visibility and uses short-lived (120-second) signed source URLs for individual reads.
+- [x] Deployed Supabase Edge Function version 5 with `verify_jwt=true`. The source-read gate is temporarily open under the Owner's copy-only approval; every manifest/read request still requires an active Super Admin session.
+- [x] Added a temporary Super Admin-only production Admin console at `/admin/media-migration`. It uses the logged-in Supabase session; no token/password is requested or stored in chat.
+- [x] Console loads the complete source manifest, validates eligibility, copies objects sequentially below the 120/minute user rate limit, supports pause/resume, remembers verified source-path hashes for the current browser tab and reports failures.
+- [x] Existing Pages migration endpoint still performs per-object source URL origin validation, exact byte count, MIME/signature checks, SHA-256, deterministic destination key, no-overwrite collision check and post-write R2 HEAD verification.
+- [x] Public source objects map only to `sadiqabad-media-public`; private source objects map only to `sadiqabad-media-private`. Public cache metadata is immutable for one year; private objects are `private, no-store`.
+- [x] Cloudflare Pages production project setting `LEGACY_MEDIA_MIGRATION_COPY_ENABLED=true` has been added while preserving all existing production variables and both R2 bindings. It is not yet present in the already-completed deployment; a subsequent main-branch deployment is required to activate it in the Pages runtime.
+- [x] GitHub CI build and Edge Function checks passed for commit `6efcb91f54cd1d86d660d70c67f2e589a186c9df`; Cloudflare Pages deployment `86f8bdc8-6622-4949-b52c-ca35f96bc519` succeeded with the Admin console code. The production environment flag was added after that deployment and needs the next deployment.
+- [ ] Deploy the Pages production environment flag and verify it is attached to the exact active deployment.
+- [ ] Owner opens `https://hellosadiqabad.com/admin/media-migration` while signed in as active Super Admin, refreshes inventory, confirms expected counts, and clicks **Start / Resume copy**. Keep the tab open until completion; pause/resume is safe.
+- [ ] Verify destination object counts, bytes, per-object source path hashes/content hashes and private/public visibility after the run.
+- [ ] Re-lock both migration gates after final verification: Pages copy flag false/removed and Supabase source-read function hard-disabled. Do not leave temporary migration access open.
+- [ ] Update this plan, roadmap and handoff with actual copied/already-present/failed counts and independent verification results.
+
+### Explicitly outside this approval
+- No database URL or storage-path updates.
+- No Auth, RLS, business, media asset, submission or other database row changes.
+- No Supabase Storage object/bucket deletion.
+- No R2 overwrite or deletion.
+- Database URL cutover and Supabase source deletion remain separate future approval checkpoints.
+
+**Current copy status:** Source-read function v5 is deployed and Super Admin gated. Pages project copy-enable setting is configured, but not yet active in a deployment. No legacy media bytes have been copied yet.
