@@ -3,6 +3,7 @@ import { useRealtimeRefreshKey } from '../../hooks/useRealtimeRefreshKey';
 import { AlertCircle, CheckCircle2, Clock3, EyeOff, Mail, MapPin, RefreshCw, ShieldCheck, XCircle } from 'lucide-react';
 import { getSupabaseClient } from '../../lib/supabase';
 import { BUSINESS_APPROVAL_FIELD_GROUPS, buildBusinessFieldDecisions, canDeleteBusinessSubmission, countApprovedCoreFields, getApprovableBusinessMediaIds, shouldActivateDirectOwner, shouldProcessOwnerInvitation } from '../../lib/businessApproval';
+import { buildBusinessReviewQueueView, type BusinessReviewQueueFilter } from '../../lib/businessReviewQueue';
 import type { AreaRow, CategoryRow } from '../../types/database';
 import { Card } from '../ui/Surface';
 import { Button } from '../ui/Button';
@@ -132,6 +133,11 @@ export function BusinessFieldReviewQueue({
     lastHandledRealtimeKeyRef.current = realtimeRefreshKeyRef.current;
   };
   const [submissions, setSubmissions] = useState<BusinessSubmission[]>([]);
+  const [readSubmissionIds, setReadSubmissionIds] = useState<Set<string>>(() => new Set());
+  const [submissionFilter, setSubmissionFilter] = useState<BusinessReviewQueueFilter>('all');
+  const previewGenerationRef = useRef(0);
+  const previewObjectUrlsRef = useRef<string[]>([]);
+  const readUpdatesInFlightRef = useRef(new Set<string>());
   const [fields, setFields] = useState<FieldReview[]>([]);
   const [media, setMedia] = useState<BusinessMedia[]>([]);
   const [ownerRequests, setOwnerRequests] = useState<LinkedOwnerRequest[]>([]);
@@ -181,6 +187,10 @@ export function BusinessFieldReviewQueue({
     () => new Map(ownerRequests.map((request) => [request.submission_id, request])),
     [ownerRequests]
   );
+  const queueView = useMemo(
+    () => buildBusinessReviewQueueView(submissions, readSubmissionIds, submissionFilter),
+    [submissions, readSubmissionIds, submissionFilter]
+  );
 
   const activeSubmission = submissions.find((item) => item.id === activeSubmissionId) ?? null;
   const activeFields = activeSubmissionId
@@ -216,9 +226,15 @@ export function BusinessFieldReviewQueue({
       setLoading(false);
       return;
     }
+
+    const previewGeneration = ++previewGenerationRef.current;
+    previewObjectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    previewObjectUrlsRef.current = [];
+    setMedia((current) => current.map((asset) => ({ ...asset, preview_url: undefined })));
     setLoading(true);
     setLoadError('');
     setLoadWarning('');
+
     try {
       const { data: rows, error: submissionError } = await client.from('submissions')
         .select('id,payload,contact_name,contact_phone,submitted_by,status,created_at,business_id')
@@ -229,7 +245,7 @@ export function BusinessFieldReviewQueue({
       if (submissionError) throw submissionError;
       const ids = (rows ?? []).map((row) => row.id);
 
-      const [reviewResult, mediaResult, ownerResult, privateNotesResult, passwordRequestResult] = await Promise.all([
+      const [reviewResult, mediaResult, ownerResult, privateNotesResult, passwordRequestResult, readResult] = await Promise.all([
         ids.length
           ? client.from('business_field_reviews')
             .select('id,submission_id,field_key,field_value,status,admin_note')
@@ -254,6 +270,11 @@ export function BusinessFieldReviewQueue({
           .eq('status', 'pending')
           .order('requested_at', { ascending: true })
           .limit(50),
+        ids.length
+          ? client.from('admin_business_submission_reads')
+            .select('submission_id,read_at')
+            .in('submission_id', ids)
+          : Promise.resolve({ data: [], error: null }),
       ]);
       if (reviewResult.error) throw reviewResult.error;
 
@@ -262,40 +283,9 @@ export function BusinessFieldReviewQueue({
       if (ownerResult.error) optionalWarnings.push('Linked Owner invitation details could not be loaded; invitation actions may be unavailable.');
       if (privateNotesResult.error) optionalWarnings.push('Private Admin notes could not be loaded; no note content is being displayed.');
       if (passwordRequestResult.error) optionalWarnings.push('Owner password-change requests could not be loaded.');
+      if (readResult.error) optionalWarnings.push('Saved Read/Unread status could not be loaded; try Refresh to retry.');
 
       const mediaAssets = mediaResult.error ? [] : (mediaResult.data ?? []) as BusinessMedia[];
-      const legacyAssets = mediaAssets.filter((asset) => asset.bucket_id !== 'sadiqabad-media-private');
-      const mediaPaths = legacyAssets.map((asset) => asset.storage_path);
-      let signedRows: Array<{ path: string; signedUrl?: string | null }> = [];
-      if (mediaPaths.length) {
-        const { data, error } = await client.storage.from('hs-pending-business-media').createSignedUrls(mediaPaths, 900);
-        if (error) optionalWarnings.push('Legacy private image previews could not be loaded; request cards remain available.');
-        else signedRows = (data ?? []) as Array<{ path: string; signedUrl?: string | null }>;
-      }
-      const signedUrlByPath = new Map(
-        (signedRows ?? []).flatMap((item) => item.signedUrl ? [[item.path, item.signedUrl] as const] : [])
-      );
-      const r2PreviewById = new Map<string, string>();
-      const r2Assets = mediaAssets.filter((asset) => asset.bucket_id === 'sadiqabad-media-private');
-      for (const asset of r2Assets) {
-        try {
-          const { data: preview, error: previewError } = await client.functions.invoke('review-business-media', {
-            body: { asset_id: asset.id, action: 'preview' },
-          });
-          if (previewError || !preview?.ok || typeof preview.capability !== 'string' || typeof preview.preview_url !== 'string') {
-            throw new Error('Private preview permission could not be issued');
-          }
-          const response = await fetch(preview.preview_url, {
-            method: 'POST',
-            headers: { 'X-Media-Capability': preview.capability },
-          });
-          if (!response.ok) throw new Error('Private preview could not be loaded');
-          r2PreviewById.set(asset.id, URL.createObjectURL(await response.blob()));
-        } catch {
-          optionalWarnings.push('One or more private R2 image previews could not be loaded.');
-        }
-      }
-
       const privateNoteBySubmission = new Map(
         ((privateNotesResult.error ? [] : privateNotesResult.data ?? []) as Array<{ submission_id: string; admin_note: string | null }>)
           .map((item) => [item.submission_id, item.admin_note] as const)
@@ -322,15 +312,93 @@ export function BusinessFieldReviewQueue({
         return hasOutstandingMedia || hasOutstandingInvitation || hasOutstandingDirectActivation;
       });
       const activeIds = new Set(activeRows.map((submission) => submission.id));
+
       setSubmissions(activeRows);
       setFields(fieldRows.filter((field) => activeIds.has(field.submission_id)));
-      setMedia(mediaAssets.map((asset) => ({
-        ...asset,
-        preview_url: asset.bucket_id === 'sadiqabad-media-private' ? r2PreviewById.get(asset.id) : signedUrlByPath.get(asset.storage_path) ?? undefined,
-      })));
+      setMedia(mediaAssets);
       setOwnerRequests(linkedOwnerRows.filter((item) => activeIds.has(item.submission_id)));
       setPasswordChangeRequests((passwordRequestResult.error ? [] : passwordRequestResult.data ?? []) as PasswordChangeRequest[]);
+      if (!readResult.error) {
+        setReadSubmissionIds(new Set(
+          ((readResult.data ?? []) as Array<{ submission_id: string; read_at: string | null }>)
+            .filter((item) => item.read_at !== null)
+            .map((item) => item.submission_id)
+        ));
+      }
       setLoadWarning(optionalWarnings.join(' '));
+
+      const appendPreviewWarning = (message: string) => {
+        if (previewGenerationRef.current !== previewGeneration) return;
+        setLoadWarning((current) => current.includes(message) ? current : [current, message].filter(Boolean).join(' '));
+      };
+
+      // Request cards are usable now. Image previews are loaded separately.
+      const legacyAssets = mediaAssets.filter((asset) => asset.bucket_id !== 'sadiqabad-media-private');
+      if (legacyAssets.length) {
+        void client.storage.from('hs-pending-business-media')
+          .createSignedUrls(legacyAssets.map((asset) => asset.storage_path), 900)
+          .then(({ data, error }) => {
+            if (previewGenerationRef.current !== previewGeneration) return;
+            if (error) {
+              appendPreviewWarning('Legacy private image previews could not be loaded; request cards remain available.');
+              return;
+            }
+            const signedUrlByPath = new Map(
+              (data ?? []).flatMap((item) => item.signedUrl ? [[item.path, item.signedUrl] as const] : [])
+            );
+            setMedia((current) => current.map((asset) => {
+              const previewUrl = signedUrlByPath.get(asset.storage_path);
+              return previewUrl ? { ...asset, preview_url: previewUrl } : asset;
+            }));
+          })
+          .catch(() => appendPreviewWarning('Legacy private image previews could not be loaded; request cards remain available.'));
+      }
+
+      const r2Assets = mediaAssets.filter((asset) => asset.bucket_id === 'sadiqabad-media-private');
+      if (r2Assets.length) {
+        void (async () => {
+          const batchSize = 4;
+          for (let offset = 0; offset < r2Assets.length; offset += batchSize) {
+            const batch = r2Assets.slice(offset, offset + batchSize);
+            const results = await Promise.all(batch.map(async (asset) => {
+              try {
+                const { data: preview, error: previewError } = await client.functions.invoke('review-business-media', {
+                  body: { asset_id: asset.id, action: 'preview' },
+                });
+                if (previewError || !preview?.ok || typeof preview.capability !== 'string' || typeof preview.preview_url !== 'string') {
+                  throw new Error('Private preview permission could not be issued');
+                }
+                const response = await fetch(preview.preview_url, {
+                  method: 'POST',
+                  headers: { 'X-Media-Capability': preview.capability },
+                });
+                if (!response.ok) throw new Error('Private preview could not be loaded');
+                return { id: asset.id, url: URL.createObjectURL(await response.blob()) };
+              } catch {
+                return { id: asset.id, url: null };
+              }
+            }));
+
+            if (previewGenerationRef.current !== previewGeneration) {
+              results.forEach((item) => { if (item.url) URL.revokeObjectURL(item.url); });
+              return;
+            }
+
+            const previewById = new Map(results.flatMap((item) => item.url ? [[item.id, item.url] as const] : []));
+            const createdUrls = [...previewById.values()];
+            previewObjectUrlsRef.current.push(...createdUrls);
+            if (previewById.size) {
+              setMedia((current) => current.map((asset) => {
+                const previewUrl = previewById.get(asset.id);
+                return previewUrl ? { ...asset, preview_url: previewUrl } : asset;
+              }));
+            }
+            if (results.some((item) => !item.url)) {
+              appendPreviewWarning('One or more private R2 image previews could not be loaded.');
+            }
+          }
+        })().catch(() => appendPreviewWarning('One or more private R2 image previews could not be loaded.'));
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Could not load business field reviews.';
       setLoadError(message);
@@ -342,6 +410,12 @@ export function BusinessFieldReviewQueue({
 
   useEffect(() => { void reload(); }, [reload]);
 
+  useEffect(() => () => {
+    previewGenerationRef.current += 1;
+    previewObjectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    previewObjectUrlsRef.current = [];
+  }, []);
+
   useEffect(() => {
     if (realtimeRefreshKey === 0 || realtimeRefreshKey <= lastHandledRealtimeKeyRef.current) return;
     if (loading || busy || busyMediaId || hasUnsavedChanges) return;
@@ -349,7 +423,45 @@ export function BusinessFieldReviewQueue({
     void reload();
   }, [realtimeRefreshKey, loading, busy, busyMediaId, hasUnsavedChanges, reload]);
 
+  const updateSubmissionReadStatus = async (submissionId: string, isRead: boolean) => {
+    if (readUpdatesInFlightRef.current.has(submissionId)) return;
+    if (readSubmissionIds.has(submissionId) === isRead) return;
+
+    const client = getSupabaseClient();
+    if (!client) {
+      showToast('Read/Unread status could not be saved because the connection is unavailable.', 'error');
+      return;
+    }
+
+    readUpdatesInFlightRef.current.add(submissionId);
+    try {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      const userId = sessionData.session?.user.id;
+      if (!userId) throw new Error('Your Admin session has expired. Sign in again and retry.');
+
+      const { error } = await client.from('admin_business_submission_reads').upsert({
+        user_id: userId,
+        submission_id: submissionId,
+        read_at: isRead ? new Date().toISOString() : null,
+      }, { onConflict: 'user_id,submission_id' });
+      if (error) throw error;
+
+      setReadSubmissionIds((current) => {
+        const next = new Set(current);
+        if (isRead) next.add(submissionId);
+        else next.delete(submissionId);
+        return next;
+      });
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Read/Unread status could not be saved.', 'error');
+    } finally {
+      readUpdatesInFlightRef.current.delete(submissionId);
+    }
+  };
+
   const openReview = (submission: BusinessSubmission) => {
+    void updateSubmissionReadStatus(submission.id, true);
     const ownerRequest = ownerRequestBySubmission.get(submission.id);
     setActiveSubmissionId(submission.id);
     setApprovedFieldKeys([]);
@@ -793,13 +905,28 @@ export function BusinessFieldReviewQueue({
           </div>
         ))}
       </Card>
+      {!loading && submissions.length > 0 && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <p className="text-xs text-on-surface-variant">Unread requests are shown first. Opening a request marks it Read for your Admin account.</p>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant={submissionFilter === 'all' ? 'primary' : 'outline'} onClick={() => setSubmissionFilter('all')}>All ({queueView.totalCount})</Button>
+            <Button size="sm" variant={submissionFilter === 'unread' ? 'primary' : 'outline'} onClick={() => setSubmissionFilter('unread')}>Unread ({queueView.unreadCount})</Button>
+            <Button size="sm" variant={submissionFilter === 'read' ? 'primary' : 'outline'} onClick={() => setSubmissionFilter('read')}>Read ({queueView.readCount})</Button>
+          </div>
+        </div>
+      )}
       {loading ? (
-        <Card className="p-6 text-sm text-on-surface-variant">Loading business requests…</Card>
+        <Card className="p-6 text-sm text-on-surface-variant">Loading request records…</Card>
       ) : loadError && submissions.length === 0 ? null : submissions.length === 0 ? (
-        <Card className="p-6 text-sm text-on-surface-variant">No new Business Registration requests are waiting for review.</Card>
+        <Card className="p-6 text-sm text-on-surface-variant">No active Business Registration requests are waiting for review.</Card>
+      ) : queueView.items.length === 0 ? (
+        <Card className="p-6 text-sm text-on-surface-variant">
+          {submissionFilter === 'unread' ? 'There are no unread requests.' : 'There are no read requests.'}
+        </Card>
       ) : (
         <div className="space-y-3">
-          {submissions.map((submission) => {
+          {queueView.items.map((submission) => {
+            const isRead = readSubmissionIds.has(submission.id);
             const submissionFields = (fieldsBySubmission.get(submission.id) ?? []).filter((field) => field.field_key !== 'owner_name');
             const pendingCount = submissionFields.filter((field) => field.status === 'pending_review').length;
             const approvedCount = submissionFields.filter((field) => field.status === 'approved_published').length;
@@ -849,9 +976,15 @@ export function BusinessFieldReviewQueue({
                     )}
                   </div>
                   <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                    <span className={`text-[11px] font-bold rounded-full px-2.5 py-1 inline-flex items-center gap-1 ${isRead ? 'bg-surface-container-high text-on-surface-variant' : 'bg-warning/15 text-warning'}`}>
+                      {isRead ? 'READ' : 'NEW · UNREAD'}
+                    </span>
                     <span className="text-[11px] font-bold rounded-full px-2.5 py-1 bg-secondary-container text-on-secondary-container inline-flex items-center gap-1">
                       <Clock3 className="w-3 h-3" /> {submission.status}
                     </span>
+                    {isRead && (
+                      <Button size="sm" variant="ghost" onClick={() => void updateSubmissionReadStatus(submission.id, false)}>Mark unread</Button>
+                    )}
                     <Button size="sm" onClick={() => openReview(submission)}>View Details</Button>
                     {canDeleteBusinessSubmission(
                       submission.status,
