@@ -12,6 +12,7 @@ import { OwnerNav } from '../../components/owner/OwnerNav';
 import { Badge, Card } from '../../components/ui/Surface';
 import { Button } from '../../components/ui/Button';
 import { useToast } from '../../components/ui/Toast';
+import { getSdkJobDescriptionEnValidationError, SDK_JOB_DESCRIPTION_EN_MIN_LENGTH } from '../../lib/sdkJobDescriptionValidation';
 
 type SdkJobStatus = 'draft' | 'pending_review' | 'changes_requested' | 'rejected' | 'published' | 'unpublished' | 'closed' | 'expired' | 'archived';
 interface OwnerSdkJob {
@@ -90,6 +91,7 @@ export function OwnerSdkJobs() {
   const [summaryEn, setSummaryEn] = useState('');
   const [summaryUr, setSummaryUr] = useState('');
   const [descriptionEn, setDescriptionEn] = useState('');
+  const [showDescriptionEnError, setShowDescriptionEnError] = useState(false);
   const [descriptionUr, setDescriptionUr] = useState('');
   const [category, setCategory] = useState('');
   const [vacancies, setVacancies] = useState('1');
@@ -143,7 +145,7 @@ export function OwnerSdkJobs() {
 
   const resetForm = () => {
     setTitleEn(''); setTitleUr(''); setSummaryEn(''); setSummaryUr('');
-    setDescriptionEn(''); setDescriptionUr(''); setCategory(''); setVacancies('1');
+    setDescriptionEn(''); setDescriptionUr(''); setShowDescriptionEnError(false); setCategory(''); setVacancies('1');
     setJobType('Full-time'); setAreaId(''); setLocationEn(''); setLocationUr('');
     setSalaryMin(''); setSalaryMax(''); setSalaryDisclosed(false);
     setDutiesEn(''); setDutiesUr(''); setQualificationsEn(''); setQualificationsUr('');
@@ -233,6 +235,13 @@ export function OwnerSdkJobs() {
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!user) return;
+    const descriptionError = getSdkJobDescriptionEnValidationError(descriptionEn);
+    if (descriptionError) {
+      setShowDescriptionEnError(true);
+      showToast(descriptionError, 'error');
+      return;
+    }
+    setShowDescriptionEnError(false);
     if (!selectedBusiness) {
       showToast('Select one of your published businesses first.', 'error');
       return;
@@ -299,8 +308,8 @@ export function OwnerSdkJobs() {
   const input = (label: string, value: string, set: (v: string) => void, required = false, type = 'text', maxLength?: number) => (
     <label className="block"><span className={labelClass}>{label}{required ? ' *' : ''}</span><input className={fieldClass} type={type} value={value} onChange={(e) => set(e.target.value)} required={required} maxLength={maxLength} /></label>
   );
-  const textarea = (label: string, value: string, set: (v: string) => void, required = false, maxLength = 12000) => (
-    <label className="block"><span className={labelClass}>{label}{required ? ' *' : ''}</span><textarea className={fieldClass + ' min-h-24 resize-y'} value={value} onChange={(e) => set(e.target.value)} required={required} maxLength={maxLength} /></label>
+  const textarea = (label: string, value: string, set: (v: string) => void, required = false, maxLength = 12000, minLength = 0, showMinLengthError = false) => (
+    <label className="block"><span className={labelClass}>{label}{required ? ' *' : ''}</span><textarea className={fieldClass + ' min-h-24 resize-y'} value={value} onChange={(e) => set(e.target.value)} required={required} maxLength={maxLength} minLength={minLength || undefined} aria-invalid={showMinLengthError && value.trim().length < minLength} />{showMinLengthError && value.trim().length < minLength && <span className="mt-1 block text-xs text-danger" role="alert">English description kam az kam {minLength} characters ki honi chahiye. Abhi {value.trim().length} characters hain.</span>}</label>
   );
 
   return (
@@ -327,7 +336,7 @@ export function OwnerSdkJobs() {
                     <label className="block"><span className={labelClass}>Job type *</span><select className={fieldClass} value={jobType} onChange={(e)=>setJobType(e.target.value)}>{JOB_TYPES.map((type)=><option key={type}>{type}</option>)}</select></label>
                     {input('Number of vacancies',vacancies,setVacancies,true,'number')}{input('Closing date',closingDate,setClosingDate,false,'date')}
                   </div>
-                  <div className="grid sm:grid-cols-2 gap-3">{textarea('Short summary (English)',summaryEn,setSummaryEn,true,360)}{textarea('Short summary (Urdu)',summaryUr,setSummaryUr,false,360)}{textarea('Full job description (English)',descriptionEn,setDescriptionEn,true)}{textarea('Full job description (Urdu)',descriptionUr,setDescriptionUr)}</div>
+                  <div className="grid sm:grid-cols-2 gap-3">{textarea('Short summary (English)',summaryEn,setSummaryEn,true,360)}{textarea('Short summary (Urdu)',summaryUr,setSummaryUr,false,360)}{textarea('Full job description (English)',descriptionEn,setDescriptionEn,true,12000,SDK_JOB_DESCRIPTION_EN_MIN_LENGTH,showDescriptionEnError)}{textarea('Full job description (Urdu)',descriptionUr,setDescriptionUr)}</div>
                 </section>
                 <section className="space-y-3 border-t border-outline-variant/40 pt-4"><h2 className="font-bold">Location & compensation</h2>
                   <div className="grid sm:grid-cols-2 gap-3"><label className="block"><span className={labelClass}>Area</span><select className={fieldClass} value={areaId} onChange={(e)=>setAreaId(e.target.value)}><option value="">Select area (optional)</option>{areas.map((area)=><option key={area.id} value={area.id}>{area.name_en}</option>)}</select></label>{input('Work location (English)',locationEn,setLocationEn)}{input('Work location (Urdu)',locationUr,setLocationUr)}{input('Minimum salary (PKR)',salaryMin,setSalaryMin,false,'number')}{input('Maximum salary (PKR)',salaryMax,setSalaryMax,false,'number')}</div>
