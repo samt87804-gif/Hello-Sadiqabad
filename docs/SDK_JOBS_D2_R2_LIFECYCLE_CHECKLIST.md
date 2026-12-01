@@ -1,0 +1,81 @@
+# SDK Jobs D2 — R2 Lifecycle & Submission Troubleshooting Checklist
+
+**Updated:** 2 December 2026  
+**Branch:** `main` only  
+**Active application:** https://hellosadiqabad.com  
+**Related plans:** `docs/SDK_JOBS_RECRUITMENT_PLAN.md`, `docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md`
+
+## Status snapshot
+
+- [ ] Owner Portal job submission succeeds with valid required fields.
+- [ ] Owner can upload a compressed WebP poster to private R2.
+- [ ] Admin can privately preview the pending poster.
+- [ ] Admin can approve the poster and promote it to public R2.
+- [ ] Approved poster is publicly retrievable.
+- [ ] Poster approval alone does not publish the job.
+- [ ] Rejected poster can be replaced; scoped temporary-object cleanup is verified.
+- [ ] Full D2 R2 lifecycle Owner acceptance is complete.
+
+**Important:** Earlier Phase 4 acceptance and public poster-display checks do not equal acceptance of the complete R2 D2 lifecycle.
+
+## 1. Confirmed Owner Portal submission blocker — 2 December 2026
+
+- [x] Read current `src/pages/owner/OwnerSdkJobs.tsx` submission payload and validation.
+- [x] Read live `public.sdk_jobs` schema, constraints, RLS policies and triggers without changing them.
+- [x] Inspect recent production Postgres logs for the failed submissions.
+- [x] Confirm the database error: `violates check constraint sdk_jobs_description_en_length` (SQLSTATE `23514`).
+- [x] Confirm the live constraint requires `description_en` length between 20 and 12,000 characters.
+- [x] Confirm the current Owner form's English description textarea is required but does not declare `minLength=20`; submit handler also has no explicit matching client-side check.
+- [ ] Add client-side minimum-length validation and a clear bilingual/helpful field-level message, retaining the database constraint as the final authority.
+- [ ] Add regression tests for 19-character rejection and 20-character acceptance.
+- [ ] Run typecheck, full tests, production build, CI and exact-commit Pages deployment verification.
+- [ ] Owner re-tests a valid job submission and confirms it appears in their private request list with `pending_review`.
+
+**Temporary workaround (until the UI fix is deployed):** English job description must contain at least 20 characters (not 20 words). Do not relax or remove the database constraint.
+
+## 2. D2 private poster upload
+
+- [ ] Start from a designated test vacancy only; never use a real production business vacancy as dummy data.
+- [ ] Submit valid required job details and confirm the row appears as `pending_review`.
+- [ ] Select a JPEG/PNG/WebP poster no larger than 5 MiB.
+- [ ] Confirm the shared image compressor produces WebP and the result is smaller than the original; upload must block if not smaller.
+- [ ] Confirm the Owner UI obtains a scoped capability from `create-sdk-job-poster-upload`.
+- [ ] Confirm upload uses `POST /api/media/upload` and writes to the private R2 pending prefix.
+- [ ] Confirm the Owner list reports poster uploaded / Admin review pending and exposes no public URL.
+- [ ] Confirm unsupported types, oversized images and invalid capabilities are rejected.
+- [ ] Confirm a failed attachment triggers only the scoped cleanup capability; no broad delete permission.
+
+## 3. Admin private review and approval
+
+- [ ] Open Admin → SDK Jobs with Super Admin or explicit `sdk_jobs.manage`.
+- [ ] Confirm the linked Owner/business details are visible only to authorized Admin.
+- [ ] Confirm pending poster preview is a short-lived private signed read.
+- [ ] Approve a valid test poster.
+- [ ] Confirm server verifies actual image signature and size before promotion.
+- [ ] Confirm the object is copied to the public R2 bucket only after approval.
+- [ ] Confirm pending private object cleanup succeeds and pending path is cleared.
+- [ ] Confirm poster approval does not publish the job; job remains pending Admin publication.
+- [ ] Confirm public poster URL returns the expected image bytes and MIME type.
+
+## 4. Rejection and retry
+
+- [ ] Reject a test pending poster.
+- [ ] Confirm the private pending path is cleared.
+- [ ] Upload a replacement poster and confirm Admin can preview it.
+- [ ] Confirm rejected/temporary private media never becomes publicly accessible.
+- [ ] Confirm only the intended test object's cleanup is performed.
+
+## 5. Data and security guardrails
+
+- [ ] Never create fake candidate records, CVs, referrals or fee entries (Phase 5).
+- [ ] Never publish a dummy vacancy.
+- [ ] Do not delete or alter existing production jobs, businesses or media.
+- [ ] Do not weaken RLS, grants, owner eligibility checks, moderation or server-side image validation.
+- [ ] Keep private pending media in `sadiqabad-media-private`; never attach it to the public media domain.
+- [ ] Keep database URL changes and Supabase source deletion out of this checklist; they require separate explicit approvals under Phase E.
+
+## 6. Owner manual acceptance record
+
+- D9 Authority Profile: **Owner confirmed All Test Pass on 2 December 2026**; recorded separately in the R2 migration plan.
+- D2 SDK Jobs: **not accepted**; Owner reports the Owner Portal submission fails with “Job Couldn't Post”. Production logs identify the English description minimum-length constraint.
+- Manual acceptance can be marked complete only after the Owner explicitly confirms all applicable D2 steps pass.
