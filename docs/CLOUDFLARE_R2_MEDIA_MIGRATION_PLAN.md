@@ -972,3 +972,27 @@ The private Phase E manifest was reopened directly from `sadiqabad-media-private
 ### Next safe action
 
 Perform a semantic ownership/retention review of the unmatched groups using the existing business/media records and audit history, while preserving all originals. Separately resolve the 11 stale private paths and old-client signed-upload compatibility. Keep copy gates locked. After blockers are cleared, present a dry-run and pilot candidate list, then obtain fresh explicit approval before any copy. DB URL cutover and Supabase source deletion remain separate approvals.
+
+
+## 2 December 2026 — semantic ownership review (read-only)
+
+The private Phase E manifest was re-opened directly from the private R2 bucket and checked against the exact current/historical database-reference values and live database records. This was read-only; no object bytes, database rows, URLs, R2 objects, Storage policies or gates were changed.
+
+- Reconfirmed the exact unmatched source set: **205 public Supabase objects** and **10 private Supabase objects**. The private object with a matching live private-path reference is excluded from the 10. The 11 stale private DB path references are a separate issue.
+- Public unmatched breakdown: 193 `business-media/`, 5 `businesses/`, 1 `government-jobs/`, 2 `site-media/`, and 4 root-level objects.
+- The 193 `business-media/` paths follow the current Admin uploader's key pattern (`business-media/{adminUserId}/{randomUUID}-{logo|cover}.webp`); the folder identity resolves to the Super Admin profile. The 193 filename UUIDs do not match current `business_media_assets.id` rows, and no current/historical URL reference was found. This identifies the upload path family, **not** the business/retention owner of each object. Keep all 193 unresolved.
+- The 5 `businesses/` path-folder UUIDs do not match a current `businesses.id` record in the live database. Do not infer that these objects are disposable; historical ownership/retention remains unresolved.
+- The remaining 1 Government Jobs object, 2 site-media objects and 4 root-level objects have no exact current/historical URL reference in the manifest. Their purpose/retention cannot be established from path names alone.
+- The 10 unmatched private objects are all under the private `pending/` prefix. They remain private and unresolved; do not copy them to the public bucket or delete them.
+- Existing 6 public R2 objects without URL references remain unresolved and must not be overwritten or deleted.
+- The 11 stale private `business_media_assets` path references remain unresolved (10 rows marked `approved_published`, 1 `unpublished`). No row was rewritten and no object was recreated.
+- Old-client compatibility remains open: the two upload Edge Functions still issue legacy signed-upload responses for older open clients. Keep these responses until the compatibility window and old-client risk are resolved.
+- **No media bytes copied; no DB URL/path updated; no source object deleted; no public/private access changed.** The Supabase source-read and Pages copy gates remain locked.
+
+### Next safe actions
+
+1. Complete the designated test Owner's full D2 R2 poster lifecycle acceptance. The Owner's earlier confirmation covered the 20-character submission validation fix only; it did not confirm private poster upload, Admin private preview/approval, public promotion, rejection/retry and cleanup.
+2. Continue read-only retention/ownership investigation for the 205 public and 10 private unmatched source objects, the 6 unreferenced public R2 objects, and the 11 stale private DB paths. Do not classify by prefix alone.
+3. Resolve old-client signed-upload compatibility and verify that old open sessions cannot unexpectedly continue writing legacy Storage objects.
+4. Prepare the final dry-run/pilot candidate list and checksum/rollback evidence. Obtain a **fresh explicit Owner approval before any pilot or full copy**.
+5. Keep database URL cutover and Supabase Storage source deletion as separate later approvals.
