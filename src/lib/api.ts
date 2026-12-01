@@ -489,17 +489,6 @@ async function fetchGitHubBusinesses():Promise<BusinessPublicView[]> {
     const snapshot = await requireOfflineSnapshot();
     return snapshot.businesses.map(offlineBusinessToPublicView);
   }
-  if(githubBusinessCache)return githubBusinessCache;
-  const generation = githubBusinessCacheGeneration;
-  if(!githubBusinessRequest)githubBusinessRequest=loadGitHubBusinesses(generation);
-  const request = githubBusinessRequest;
-  try{return await request;}finally{if(githubBusinessRequest===request)githubBusinessRequest=null;}
-}
-async function fetchGitHubBusinesses():Promise<BusinessPublicView[]> {
-  if (isBrowserOffline()) {
-    const snapshot = await requireOfflineSnapshot();
-    return snapshot.businesses.map(offlineBusinessToPublicView);
-  }
   if (githubBusinessCache) return githubBusinessCache;
   const generation = githubBusinessCacheGeneration;
   if (!githubBusinessRequest) githubBusinessRequest = loadGitHubBusinesses(generation);
