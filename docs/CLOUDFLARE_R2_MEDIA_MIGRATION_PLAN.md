@@ -652,3 +652,30 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 - Cloudflare Pages deployment ca994104-1b0b-4803-a3f9-73ecd72a1cb1 — all stages successful; canonical production alias https://hellosadiqabad.com.
 - No scheme poster upload or existing scheme record/object mutation was performed by the deployment. Owner manual acceptance remains pending.
 - Existing successful uploads are not automatically deleted if the Admin later cancels a form or clears/replaces the image before saving. Exact-object cleanup is attempted only when the upload transport/response fails before the URL is handed to the caller; no bulk cleanup/delete UI was added.
+
+
+## Site-wide image reliability repair — 1 December 2026
+
+**Owner-reported production defect:** Government Schemes Admin poster upload reported success but the preview rendered a broken-image icon. The Owner asked that broken images be fixed consistently across the website. This is a separate reliability repair; it does not close D8 poster manual acceptance or authorize the next Authority-profile migration.
+
+### Root-cause findings
+- [x] The same-origin `/image` Pages Function cached SVG placeholders returned for upstream 404/invalid content and fetch timeouts. This could preserve a transient failure as a cached successful (HTTP 200) image response.
+- [x] The Service Worker cached any successful response with an `image/*` content type, including the proxy's SVG placeholder.
+- [x] Government Schemes Admin preview used a raw `<img>` without the shared fallback component.
+- [x] Public Government Schemes, Government Jobs, News article images and the public photo lightbox also had direct image rendering paths.
+
+### Implemented first repair slice
+- [x] Image proxy no longer caches timeout, 404 or invalid-content placeholders; placeholders now carry `Cache-Control: no-store` and `X-Image-Placeholder: 1`.
+- [x] Successful upstream images retain edge caching, with bounded browser/CDN freshness instead of the previous long stale cache window.
+- [x] Service Worker public media cache namespace advanced to v2 and explicitly refuses to cache marked placeholders. Existing v1 cache is left untouched; v2 naturally avoids reusing stale v1 entries.
+- [x] Government Schemes Admin preview, public scheme poster, Government Jobs poster, News cover/gallery and shared Lightbox now use `ImageWithFallback`.
+- [x] Homepage hero and collaboration banners use the shared fallback. No source URLs or database records were rewritten.
+- [x] Added regression assertions that upstream 404/timeouts return no-store placeholders and never write them to edge cache.
+
+### Verification and remaining acceptance
+- [x] GitHub CI run 46612069282 passed TypeScript, automated tests, production build and Edge Function type-check for commit 824b62342e42dd64f6b42cd2bc09b6283676f1d2.
+- [ ] Cloudflare Pages production deployment for commit 824b62342e42dd64f6b42cd2bc09b6283676f1d2 — in progress at time of this update; do not report live until deployment stages and canonical alias are verified.
+- [ ] Owner production/browser acceptance remains pending.
+- [ ] Continue audit of remaining direct `<img>` usages and other image delivery paths; this first slice does not prove every image placement has been migrated or every upstream source is healthy.
+- [ ] D8 poster workflow manual acceptance remains pending; the reported broken preview is recorded as a failure to re-test after this repair.
+- [ ] Do not mark all-site image reliability complete until the remaining image paths, service-worker upgrade behavior, live R2/Supabase URLs and mobile/browser journeys are checked.
