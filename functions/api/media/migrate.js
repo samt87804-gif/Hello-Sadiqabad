@@ -139,6 +139,7 @@ async function handleMigration({ request, env }) {
   }
 
   const baseUrl = supabaseUrl.replace(/\/$/, "");
+  stage = "source_authorization";
   let authorizationResponse;
   try {
     authorizationResponse = await fetch(baseUrl + "/functions/v1/create-legacy-media-migration-read", {
@@ -159,10 +160,7 @@ async function handleMigration({ request, env }) {
   if (!authorizationResponse.ok || authorizationPayload?.ok !== true) {
     const status = [401, 403, 404, 415, 429].includes(authorizationResponse.status)
       ? authorizationResponse.status : 503;
-    return json({
-      ok: false,
-      error: authorizationPayload?.error || "Legacy media read authorization failed",
-    }, status, headers);
+    return fail(authorizationPayload?.error || "Legacy media read authorization failed", status, "source_authorization_rejected", status === 429 || status >= 500);
   }
 
   const source = authorizationPayload.data;
@@ -205,12 +203,12 @@ async function handleMigration({ request, env }) {
   if (downloaded.error) return fail("Legacy media byte count did not match its Storage manifest", 409, downloaded.error);
   const bytes = downloaded.bytes;
   if (!matchesImageSignature(bytes, source.content_type)) {
-    return json({ ok: false, error: "Legacy media bytes do not match the declared image type" }, 415, headers);
+    return fail("Legacy media bytes do not match the declared image type", 415, "image_signature_mismatch");
   }
 
   const destination = getLegacyMigrationDestination(sourceBucket, objectPath, source.content_type);
   stage = "r2_destination_validation";
-  if (!destination) return json({ ok: false, error: "Legacy source is not eligible for R2 migration" }, 400, headers);
+  if (!destination) return fail("Legacy source is not eligible for R2 migration", 400, "source_not_eligible");
   const pathHash = await sha256Hex(sourceBucket + String.fromCharCode(0) + objectPath);
   const contentHash = await sha256Hex(bytes);
   const destinationKey = destination.objectKeyPrefix + pathHash + "." + destination.extension;
@@ -220,6 +218,7 @@ async function handleMigration({ request, env }) {
   }
 
   try {
+    stage = "r2_existing_object_check";
     const existing = await bucket.head(destinationKey);
     if (existing) {
       const same = existing.size === bytes.byteLength &&
@@ -241,7 +240,8 @@ async function handleMigration({ request, env }) {
       }, 200, headers);
     }
 
-    stage = "r2_upload";\n    await bucket.put(destinationKey, bytes, {
+    stage = "r2_upload";
+    await bucket.put(destinationKey, bytes, {
       httpMetadata: {
         contentType: source.content_type,
         cacheControl: destination.visibility === "public"
@@ -257,7 +257,8 @@ async function handleMigration({ request, env }) {
       },
     });
 
-    stage = "r2_post_upload_verification";\n    const verified = await bucket.head(destinationKey);
+    stage = "r2_post_upload_verification";
+    const verified = await bucket.head(destinationKey);
     if (!verified || verified.size !== bytes.byteLength ||
         verified.customMetadata?.source_path_sha256 !== pathHash ||
         verified.customMetadata?.source_sha256 !== contentHash) {
@@ -277,7 +278,17 @@ async function handleMigration({ request, env }) {
         public_url: destination.visibility === "public" ? "https://media.hellosadiqabad.com/" + destinationKey : null,
       },
     }, 201, headers);
-  } catch {
-    return json({ ok: false, error: "R2 legacy media copy failed" }, 503, headers);
+  } catch (error) {
+    return fail("R2 legacy media copy failed", 503, "r2_operation_failed", true, { error_type: error instanceof Error ? error.name : "UnknownError" });
+  }
+}
+
+export async function onRequestPost(context) {
+  try {
+    return await handleMigration(context);
+  } catch (error) {
+    const requestId = crypto.randomUUID();
+    console.error("legacy_media_migration_unhandled_error", JSON.stringify({ request_id: requestId, error_type: error instanceof Error ? error.name : "UnknownError" }));
+    return json({ ok: false, error: "Migration endpoint encountered an unexpected internal error", error_code: "unhandled_endpoint_error", request_id: requestId, retryable: true }, 503, new Headers({ "Cache-Control": "no-store", "X-Migration-Request-Id": requestId }));
   }
 }
