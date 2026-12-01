@@ -58,6 +58,7 @@ import { useToast } from '../ui/Toast';
 import { DemoModeNotice } from '../ui/DemoModeNotice';
 import { DEFAULT_PLAN_PAYMENT_SETTINGS, type DirectoryImageUrls, type PlanPaymentMethodKey, type PlanPaymentSettings } from '../../lib/siteSettings';
 import { AdminImageUpload } from './AdminImageUpload';
+import { ImageWithFallback } from '../ui/ImageWithFallback';
 
 export function TaxonomyManager({
   mode,
@@ -1617,7 +1618,7 @@ export function SettingsManager({
           <p className="text-xs text-on-surface-variant mt-1">Paste a public Supabase Storage image URL. Saving updates the homepage banner without a code deployment.</p>
         </div>
         {heroBannerDraft && (
-          <img src={heroBannerDraft} alt="Homepage hero banner preview" className="w-full max-h-56 rounded-xl border border-outline-variant/40 object-cover object-center" />
+          <ImageWithFallback src={heroBannerDraft} alt="Homepage hero banner preview" className="w-full max-h-56 rounded-xl border border-outline-variant/40 object-cover object-center"/>
         )}
         <div className="flex flex-col sm:flex-row gap-2">
           <input
@@ -1667,7 +1668,7 @@ export function SettingsManager({
                       <div className="w-full aspect-video rounded-lg overflow-hidden border border-outline-variant/40 bg-surface-container-low flex">
                         <div className="w-2/5 shrink-0 bg-surface-container flex items-center justify-center overflow-hidden">
                           {value
-                            ? <img src={value} alt={`${item.label} preview`} className="w-full h-full object-cover" loading="lazy" />
+                            ? <ImageWithFallback src={value} alt={`${item.label} preview`} className="w-full h-full object-cover"/>
                             : <ImageIcon className="w-8 h-8 text-outline" />}
                         </div>
                         <div className="w-3/5 min-w-0 p-3 flex flex-col justify-between">
@@ -1718,7 +1719,7 @@ export function SettingsManager({
           const titleKey = 'payment:' + methodKey + ':account_title';
           const numberKey = 'payment:' + methodKey + ':account_number';
           return <div key={methodKey} className="rounded-xl border border-outline-variant/50 p-3 space-y-3">
-            <div className="flex items-center gap-3">{method.icon_url ? <img src={method.icon_url} alt={method.label + ' icon'} className="w-10 h-10 rounded-lg object-contain border border-outline-variant/40"/> : <div className="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-xs font-bold">{method.label.slice(0,3)}</div>}<div><p className="text-sm font-bold">{method.label}</p><p className="text-[10px] text-on-surface-variant">Owner Portal payment option</p></div></div>
+            <div className="flex items-center gap-3">{method.icon_url ? <ImageWithFallback src={method.icon_url} alt={method.label + ' icon'} className="w-10 h-10 rounded-lg object-contain border border-outline-variant/40"/> : <div className="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-xs font-bold">{method.label.slice(0,3)}</div>}<div><p className="text-sm font-bold">{method.label}</p><p className="text-[10px] text-on-surface-variant">Owner Portal payment option</p></div></div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3"><Input label="Account Title" value={draftValues[titleKey] ?? method.account_title} onChange={(event)=>setDraftValues((previous)=>({...previous,[titleKey]:event.target.value}))}/><Input label="Account Number" value={draftValues[numberKey] ?? method.account_number} onChange={(event)=>setDraftValues((previous)=>({...previous,[numberKey]:event.target.value}))}/>{methodKey==='ubl'&&<Input label="IBAN" value={draftValues['payment:ubl:iban'] ?? method.iban ?? ''} onChange={(event)=>setDraftValues((previous)=>({...previous,'payment:ubl:iban':event.target.value}))}/>}</div>
             <div className="flex flex-wrap items-center justify-between gap-2"><AdminImageUpload purpose="payment" label="Upload payment icon" onUploaded={(url)=>savePaymentIcon(methodKey,url)}/><Button size="sm" variant="outline" onClick={()=>savePaymentMethod(methodKey)}>Save account details</Button></div>
           </div>;
