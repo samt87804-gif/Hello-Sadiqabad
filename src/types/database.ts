@@ -563,7 +563,7 @@ export interface AdRow {
   business_id: string;
   title: string;
   placement: AdPlacement;
-  image_url: string;
+  image_url: string | null;
   target_url: string | null;
   start_date: string;
   end_date: string;
