@@ -35,6 +35,11 @@ type CopyResponse = {
   ok: boolean;
   data?: { status: "copied" | "already_present"; destination_key: string; size_bytes: number; sha256: string };
   error?: string;
+  error_code?: string;
+  stage?: string;
+  request_id?: string;
+  retryable?: boolean;
+  upstream_status?: number;
 };
 
 type RunStats = { copied: number; alreadyPresent: number; failed: number; skipped: number; processed: number };
