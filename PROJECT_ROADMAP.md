@@ -1827,3 +1827,5 @@ No database migration, RLS/grant change or existing production data mutation was
 
 - [x] Keep both migration execution gates locked: Edge Function source-read switch hard-coded off; Cloudflare Pages copy-enable variable absent from production and preview.
 - [ ] Do not enable either gate until the Owner separately approves the copy/pilot checkpoint.
+
+- [x] Deploy locked migration endpoint to canonical Pages site (deployment `b30a09ce-c49b-455d-bd90-bbb82056b4f1`); Supabase source-read Edge Function ACTIVE v4, JWT required and hard-disabled.
