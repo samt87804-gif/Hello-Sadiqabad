@@ -22,7 +22,7 @@ export type Database = {
           created_by: string | null
           end_date: string
           id: string
-          image_url: string
+          image_url: string | null
           impressions: number
           notes: string | null
           placement: string
@@ -40,7 +40,7 @@ export type Database = {
           created_by?: string | null
           end_date: string
           id?: string
-          image_url: string
+          image_url?: string | null
           impressions?: number
           notes?: string | null
           placement: string
@@ -58,7 +58,7 @@ export type Database = {
           created_by?: string | null
           end_date?: string
           id?: string
-          image_url?: string
+          image_url?: string | null
           impressions?: number
           notes?: string | null
           placement?: string
