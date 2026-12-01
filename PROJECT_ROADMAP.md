@@ -1891,3 +1891,14 @@ No database migration, RLS/grant change or existing production data mutation was
 - [ ] Resolve legacy signed-upload compatibility for older open clients.
 - [ ] Prepare dry-run/pilot candidate report and obtain fresh explicit approval before any object copy.
 - **Safety state:** zero legacy media bytes copied; zero DB URL/path updates; zero Supabase source deletions. Source-read and R2 copy gates remain disabled. DB cutover and source deletion require separate approvals.
+
+
+## Cloudflare R2 media migration — Owner D2 acceptance update (2 December 2026)
+
+- [x] Owner explicitly confirmed all D2 SDK Jobs manual tests passed; record full private poster upload, Admin private preview/approval, public promotion/retrieval, rejection/retry/scoped cleanup and vacancy-remains-unpublished lifecycle acceptance.
+- [x] D2 full lifecycle pre-copy manual gate is cleared based on Owner confirmation (not independent assistant browser verification).
+- [ ] Resolve ownership/retention of 205 unmatched public and 10 unmatched private Supabase objects; do not infer orphan status from paths.
+- [ ] Reconcile 6 existing public R2 objects without URL references and 11 stale private DB path references.
+- [ ] Complete a safe old-client compatibility sunset assessment for legacy signed-upload responses.
+- [ ] Prepare final dry-run/pilot candidate report and obtain the required fresh explicit approval before any pilot/full copy.
+- **Safety state unchanged:** no legacy media bytes copied, no database URL/path changed, no Supabase source object deleted; migration read/copy gates remain locked. DB URL cutover and source deletion require separate approvals.
