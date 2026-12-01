@@ -1130,3 +1130,11 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 - Commits on `main`: `e4c5ee3e7f0f563f1522b18bc14397dc35adf1d6` (helper), `22c91e190d03f2bc003d18ffef479aeb56e8a769` (tests), `c6df3b222eb9a37b2cda698810bda66ba9b48e64` and `47a1fba3cb975f9e6710b53f2eadbfd0f111fc87` (Owner UI and validation follow-up).
 - Automated checks, CI and exact Pages deployment are not yet verified; do not call the fix production-live until those checks are confirmed.
 - Owner must manually retry a legitimate intended job submission after deployment. D2 private R2 upload/Admin approval/promotion/rejection-cleanup acceptance remains pending. No legacy Supabase media copy, URL cutover or source deletion is authorized.
+
+## Latest checkpoint — 2 December 2026 (SDK Jobs D2 + R2 migration)
+
+- Owner confirmed all targeted manual tests for the SDK Jobs English-description validation fix passed. A description under 20 trimmed characters is blocked with a clear message; a valid 20+ character description submits and appears in the Owner request list.
+- The D2 **submission validation fix** is accepted. The full D2 R2 lifecycle is NOT yet accepted: private poster upload, Admin private preview/approval, public R2 promotion, rejection/retry and scoped cleanup remain pending. Do not conflate these two acceptance scopes.
+- D9 Authority Profile manual acceptance is passed.
+- Phase E next work: complete the read-only, paginated Supabase Storage + R2 object manifest and exact database-reference reconciliation; verify old-client compatibility, authenticated Super Admin migration endpoint behavior and the dry-run runner. No object copy/pilot is authorized by this update. Fresh approval is required before any copy; DB URL cutover and Supabase source deletion each remain separate approval checkpoints.
+- The previous secure migration tooling remains hard-locked for copying. Do not set `LEGACY_MEDIA_MIGRATION_COPY_ENABLED=true` or open the Edge Function read gate during preflight.
