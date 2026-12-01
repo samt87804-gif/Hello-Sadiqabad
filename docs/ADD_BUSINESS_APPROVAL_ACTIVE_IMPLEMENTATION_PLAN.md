@@ -246,3 +246,17 @@ Owner-approved enhancement to the existing public Add Business form; it does not
 - [x] Existing published R2 Logo object checked directly: HTTP 200, `image/webp`. A separate published R2-backed profile was also visible in production Browser Rendering. The designated test profile route did not complete a reliable Browser Rendering check; do not claim full-page production acceptance based on that attempt.
 - [x] GitHub CI run `46478755760` passed build and Edge Function checks; public-form smoke run `46478755786` passed. Cloudflare Pages deployment `7f4ccf61-e929-4fc1-8dda-cd9cdb7d888b` is active for functional code commit `24370979176a773b83a61e1fdf69ac7b8c61ce5e`.
 - [ ] Owner manual acceptance remains pending: confirm a Free-plan Add Business submission with Logo and Cover is privately previewed, approved/published, Owner activated and both images visibly render publicly. Confirm no approved image remains stuck in `approved_pending_promotion` when its business/plan conditions are satisfied.
+
+
+## 12. Admin Business Field Approval queue performance and Read/Unread tracking — 1 December 2026
+
+- [x] Confirmed the queue's critical-path delay: private R2 image previews were being requested and downloaded one at a time before the request cards were rendered.
+- [x] Request records now render independently of image previews. Legacy private Storage previews are signed in one batch; private R2 previews load in background batches of four, update progressively, and no longer hold the queue loading state. Object URLs are revoked on refresh/unmount and stale preview batches are ignored.
+- [x] Added persistent, per-Admin Read/Unread state in `public.admin_business_submission_reads`. Opening a request marks it Read; Admin can mark it Unread again. The queue has All / Unread / Read filters, unread-first ordering and newest-first ordering within each group.
+- [x] Migration `20261201164548_admin_business_submission_read_tracking` is applied to the existing Supabase project. RLS restricts each Admin to their own read markers and requires Super Admin or `moderation.review`; anon has no access. No submissions, field decisions, owner records, business records or media were changed.
+- [x] Backfilled 9 evidence-backed read markers from existing `business_field_reviews.reviewed_by` history. Previous opens with no recorded field decision cannot be inferred and correctly remain Unread rather than inventing history.
+- [x] Added queue ordering/filter regression tests; the three focused helper tests passed in the local Node test run.
+- [x] Cloudflare Pages deployment `89e362c1-8c1c-4355-a8da-f13b465f157e` succeeded for exact app commit `b843eff60b2ef241120dbeeb44d3389e8ae42118`; canonical `https://hellosadiqabad.com` alias is attached.
+- [ ] GitHub Actions CI status for the app commit is not exposed by the connected GitHub status lookup; Pages build/deploy success is verified, but full TypeScript/test/Edge Function CI is not claimed.
+- [ ] Owner production manual acceptance: confirm the cards appear before previews finish, previews fill in afterwards, unread/read filters and counts work, opening a card marks it Read, Mark unread reverses it, and the state survives Refresh and sign-out/sign-in.
+- [ ] Authenticated production browser timing and mobile viewport measurements remain unverified. No numeric speed improvement is claimed.
