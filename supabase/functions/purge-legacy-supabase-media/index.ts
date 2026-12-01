@@ -1,5 +1,4 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { corsHeaders as supabaseCorsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL");
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -14,14 +13,9 @@ const PRIVATE_BUCKET = "hs-pending-business-media";
 const MAX_OBJECTS = 5_000;
 const DELETE_BATCH_SIZE = 100;
 const CONFIRMATION_PHRASE = "PURGE SUPABASE IMAGES";
-const ALLOWED_ORIGINS = new Set([
-  "https://hellosadiqabad.com",
-  "https://www.hellosadiqabad.com",
-  "https://hello-sadiqabad-2bs.pages.dev",
-  "http://localhost:3000",
-  "http://localhost:5173",
-  "http://127.0.0.1:5173",
-]);
+const ALLOWED_ORIGINS = new Set((Deno.env.get("ALLOWED_ORIGINS") ??
+  "https://hello-sadiqabad-2bs.pages.dev,https://hellosadiqabad.com,https://www.hellosadiqabad.com,http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173")
+  .split(",").map((value) => value.trim()).filter(Boolean));
 
 type StorageImage = {
   bucket_id: string;
@@ -50,10 +44,14 @@ function response(req: Request, payload: unknown, status = 200) {
       headers: { "Cache-Control": "no-store", "Vary": "Origin" },
     });
   }
-  const headers = new Headers(supabaseCorsHeaders);
-  headers.set("Access-Control-Allow-Origin", origin || "https://hellosadiqabad.com");
-  headers.set("Cache-Control", "no-store");
-  headers.set("Vary", "Origin");
+  const headers = new Headers({
+    "Access-Control-Allow-Origin": origin || "https://hellosadiqabad.com",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Max-Age": "86400",
+    "Cache-Control": "no-store",
+    "Vary": "Origin",
+  });
   return Response.json(payload, { status, headers });
 }
 
