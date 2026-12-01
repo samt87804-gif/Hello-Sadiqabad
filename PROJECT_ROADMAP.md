@@ -1879,3 +1879,15 @@ No database migration, RLS/grant change or existing production data mutation was
 - [ ] Complete semantic ownership/retention review for unmatched groups and stale private paths.
 - [ ] Resolve old-client signed-upload compatibility and complete full D2 R2 lifecycle acceptance.
 - [ ] Dry-run/pilot proposal; fresh approval required before any copy. DB URL cutover and source deletion remain separate approval gates.
+
+
+## Cloudflare R2 media migration — 2 December 2026 checkpoint
+
+- [x] Re-opened the private Phase E manifest and performed a read-only semantic ownership review of unmatched source paths against current code patterns and live business/media records.
+- [x] Reconfirmed 205 unmatched public Supabase objects and 10 unmatched private Supabase objects; grouped the public set into 193 Admin-uploader-pattern files, 5 business-prefixed paths with no current business row, 1 Government Jobs object, 2 site-media objects and 4 root-level objects.
+- [ ] Ownership/retention of all unmatched objects remains unresolved; no object is approved for deletion or copy solely from its path pattern.
+- [ ] Reconcile 6 public R2 objects without DB URL references and 11 stale private DB path references.
+- [ ] Complete full D2 private poster upload/Admin review/public promotion/rejection/cleanup manual acceptance; the earlier Owner confirmation covered submission validation only.
+- [ ] Resolve legacy signed-upload compatibility for older open clients.
+- [ ] Prepare dry-run/pilot candidate report and obtain fresh explicit approval before any object copy.
+- **Safety state:** zero legacy media bytes copied; zero DB URL/path updates; zero Supabase source deletions. Source-read and R2 copy gates remain disabled. DB cutover and source deletion require separate approvals.
