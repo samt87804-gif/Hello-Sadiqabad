@@ -12,6 +12,8 @@ const PUBLIC_BUCKET = "Hello Sadiqabad";
 const PRIVATE_BUCKET = "hs-pending-business-media";
 const ALLOWED_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_SOURCE_BYTES = 10 * 1024 * 1024;
+// Hard-coded off until the Owner separately approves the pilot/full-copy checkpoint.
+const LEGACY_MEDIA_MIGRATION_READ_ENABLED = false;
 const ALLOWED_ORIGINS = new Set([
   "https://hellosadiqabad.com",
   "https://www.hellosadiqabad.com",
@@ -68,7 +70,7 @@ async function allowRateLimit(key: string, limit: number): Promise<boolean> {
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return response(req, { ok: true });
   if (req.method !== "POST") return response(req, { ok: false, error: "Method not allowed" }, 405);
-  if (Deno.env.get("LEGACY_MEDIA_MIGRATION_READ_ENABLED") !== "true") {
+  if (!LEGACY_MEDIA_MIGRATION_READ_ENABLED) {
     return response(req, { ok: false, error: "Legacy media reads are locked until the separate Owner copy approval checkpoint" }, 423);
   }
 
