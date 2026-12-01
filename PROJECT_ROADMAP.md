@@ -2025,7 +2025,7 @@ The production Pages deployment containing the migration console and `LEGACY_MED
 - [x] Deployed \`purge-legacy-supabase-media\` v2 with \`verify_jwt=true\`, active Super Admin check, exact bucket allow-list, image-only inventory, fresh fingerprint/count check, exact phrase and Storage API batch deletion. Not yet executed.
 - [x] Disabled legacy Supabase signed-upload issuance: \`create-business-media-upload\` v8 and \`create-sdk-job-poster-upload\` v3 now issue R2 capabilities only. \`review-business-media\` v11 now requires JWT and returns 410 for cleared legacy asset references.
 - [x] R2 preservation rechecked: public 23 objects / 2,572,634 bytes; private 3 objects / 1,685,589 bytes (2 images + JSON manifest). No R2 objects were changed.
-- [ ] Verify latest exact-commit CI and Cloudflare Pages production deployment for the Admin cleanup UI.
+- [x] Verify exact-commit CI and Cloudflare Pages production deployment for the Admin cleanup UI: CI run `46773998876` passed on `a15076437336be1b6181bbc1c9be9e5f4efecc22`; Pages deployment `66771dde-a442-4566-b941-c64c64c6fff0` succeeded.
 - [ ] Owner/staff close old tabs, sign out/in, finish any in-progress upload, and wait at least two hours for pre-existing Supabase signed upload tokens to expire.
 - [ ] Owner tests one new Admin upload and confirms R2 destination.
 - [ ] Owner uses Admin → Supabase Media Cleanup to inspect the fresh inventory and start the approved permanent deletion.
