@@ -29,8 +29,8 @@ interface BusinessMedia {
   submission_id: string | null;
   business_id: string | null;
   media_field: 'logo' | 'cover' | 'gallery';
-  storage_path: string;
-  bucket_id?: string;
+  storage_path: string | null;
+  bucket_id?: string | null;
   status: MediaStatus;
   created_at: string;
   admin_note: string | null;
@@ -316,7 +316,7 @@ export function BusinessFieldReviewQueue({
 
       setSubmissions(activeRows);
       setFields(fieldRows.filter((field) => activeIds.has(field.submission_id)));
-      setMedia(mediaAssets.map((asset) => ({ ...asset, preview_loading: true })));
+      setMedia(mediaAssets.map((asset) => ({ ...asset, preview_loading: Boolean(asset.bucket_id && asset.storage_path) })));
       setOwnerRequests(linkedOwnerRows.filter((item) => activeIds.has(item.submission_id)));
       setPasswordChangeRequests((passwordRequestResult.error ? [] : passwordRequestResult.data ?? []) as PasswordChangeRequest[]);
       if (!readResult.error) {
@@ -334,7 +334,9 @@ export function BusinessFieldReviewQueue({
       };
 
       // Request cards are usable now. Image previews are loaded separately.
-      const legacyAssets = mediaAssets.filter((asset) => asset.bucket_id !== 'sadiqabad-media-private');
+      const legacyAssets = mediaAssets.filter((asset): asset is BusinessMedia & { bucket_id: string; storage_path: string } =>
+        Boolean(asset.bucket_id && asset.storage_path && asset.bucket_id !== 'sadiqabad-media-private')
+      );
       if (legacyAssets.length) {
         void client.storage.from('hs-pending-business-media')
           .createSignedUrls(legacyAssets.map((asset) => asset.storage_path), 900)
@@ -366,7 +368,9 @@ export function BusinessFieldReviewQueue({
           });
       }
 
-      const r2Assets = mediaAssets.filter((asset) => asset.bucket_id === 'sadiqabad-media-private');
+      const r2Assets = mediaAssets.filter((asset): asset is BusinessMedia & { bucket_id: string; storage_path: string } =>
+        asset.bucket_id === 'sadiqabad-media-private' && Boolean(asset.storage_path)
+      );
       if (r2Assets.length) {
         void (async () => {
           const batchSize = 4;
