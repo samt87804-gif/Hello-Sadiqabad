@@ -805,8 +805,6 @@ export function Home() {
               src="https://efwohfzqitevkuybnyif.supabase.co/storage/v1/object/public/Hello%20Sadiqabad/Hello%20Sadiqabad%20Collaboration%20Banner.png"
               alt="A Collaborative Project By AP KI AWAZ and INSPIRE ACADEMY"
               className="block h-auto w-full rounded-2xl"
-              loading="lazy"
-              decoding="async"
             />
           </Container>
         </section>
