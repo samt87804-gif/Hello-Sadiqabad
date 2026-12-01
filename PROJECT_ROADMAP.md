@@ -1988,3 +1988,15 @@ The production Pages deployment containing the migration console and `LEGACY_MED
 - [ ] Only after pilot verification, resume and reconcile all 1,390 objects / 74,783,545 source bytes; then lock both migration gates.
 - **Safety:** full batch remains paused. Copy-only approval excludes DB URL/path changes, Auth/RLS changes, source deletion and overwrites. Source manifest baseline is historical, not a fresh post-failure inventory.
 - Active plan: `docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md`; new-chat instructions: `docs/NEW_CHAT_HANDOFF.md`.
+
+
+## Cloudflare R2 — Owner stops legacy copy; remaining phases continue (2 December 2026)
+
+- [x] Owner tested Admin → Businesses → Edit on an existing legacy-image business: new Logo and Cover uploads succeeded; the displayed Logo URL used the media.hellosadiqabad.com/business-media/...-logo.webp custom domain. Owner supplied the exact Logo URL in the active handoff. This is evidence for the tested Admin Business Editor path only.
+- [x] Owner decision: abandon legacy Supabase Storage copy-data migration in favor of team re-uploading locally retained business images through the Admin editor.
+- [ ] Close and verify both legacy-copy execution gates: Pages production LEGACY_MEDIA_MIGRATION_COPY_ENABLED and Supabase create-legacy-media-migration-read source-read gate. Do not run the migration console. Documentation change alone does not alter runtime settings.
+- [ ] Phase E legacy copy is Owner-deferred/abandoned, not complete. No legacy bytes copied (last independently recorded destination inventory had zero migration-tagged objects); no DB URL/path cutover or Supabase source deletion authorized.
+- [ ] Audit remaining Phase C–D upload/read/private-preview/approval/cleanup paths against current main: public Add Business, Owner business media/gallery, Authority Profile, Government Jobs/Schemes, SDK Jobs and PWA Service Worker. Reuse accepted D5 Admin Logo/Cover and D6 Admin shared-gallery R2 work.
+- [ ] Complete Phase F public-media cache/performance verification without caching private media or authenticated responses.
+- [ ] Complete Phase G security, regression, exact-commit CI/deployment and Owner manual acceptance checks.
+- Active detailed plan: docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md; new-chat starting point: docs/NEW_CHAT_HANDOFF.md.
