@@ -2,6 +2,16 @@
 
 # Hello Sadiqabad — Project Roadmap
 
+## Admin Business Field Approval queue performance and Read/Unread — 1 December 2026
+
+- [x] Move legacy/R2 private image preview loading off the request-card critical path; R2 previews now run in small parallel batches and update progressively.
+- [x] Add per-Admin persistent Read/Unread markers, automatic Read on opening a request, Mark unread action, All/Unread/Read filters and unread-first/newest-first ordering.
+- [x] Apply and verify additive Supabase migration `20261201164548_admin_business_submission_read_tracking`; RLS remains scoped to the signed-in Admin with `moderation.review` or Super Admin authority. Nine historical reads with a recorded reviewer were safely backfilled.
+- [x] Three focused queue helper tests passed locally; Cloudflare Pages deployment `89e362c1-8c1c-4355-a8da-f13b465f157e` succeeded for exact app commit `b843eff60b2ef241120dbeeb44d3389e8ae42118`.
+- [ ] GitHub Actions CI is unverified because no commit status was returned by the connected GitHub status lookup. Owner authenticated production/mobile acceptance and before/after timing evidence remain pending.
+- Historical requests opened without any recorded field decision cannot be identified retrospectively; those requests start Unread for that Admin.
+
+
 This is the live application project checklist. Update it on `main` whenever a task is verified complete. A phase is checked only after implementation and verification.
 
 **Domain, security and SEO work is tracked separately in [docs/DOMAIN_SECURITY_SEO_MASTER_PLAN.md](docs/DOMAIN_SECURITY_SEO_MASTER_PLAN.md). New-chat continuity and the website owner's Google/Supabase checklist are in [docs/NEW_CHAT_HANDOFF.md](docs/NEW_CHAT_HANDOFF.md).**
