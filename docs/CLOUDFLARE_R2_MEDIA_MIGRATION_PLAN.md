@@ -1016,3 +1016,16 @@ The private Phase E manifest was re-opened directly from the private R2 bucket a
 - This is Owner-reported manual acceptance; no independent assistant-run authenticated browser test is claimed.
 - Other Phase E blockers remain: 205 unmatched public and 10 unmatched private Supabase objects; 6 unreferenced public R2 objects; 11 stale private DB paths; and legacy signed-upload compatibility for older open clients.
 - No migration gate was enabled. No legacy media bytes copied; no database URL/path changed; no Supabase source object deleted.
+
+
+## Read-only recheck — private R2 references and connected access (2 December 2026)
+
+- Fresh Cloudflare connection check succeeded. Both approved R2 buckets are present: `sadiqabad-media-public` and `sadiqabad-media-private`. The account-level standalone Worker Scripts list is empty; the migration route is implemented as a Cloudflare Pages Function in the existing `hello-sadiqabad` project, so a separate standalone Worker is not required for this flow.
+- The private R2 bucket inventory contains the protected Phase E manifest and the two private pending-promotion poster objects. No object was changed.
+- Rechecked the 11 `business_media_assets` rows whose recorded private R2 paths no longer exist: 10 are `approved_published` (7 logo + 3 cover) and each row's business is published with the corresponding current business logo/cover field pointing to the public R2 media host. These are stale private-path metadata after promotion, not missing live public source images.
+- The remaining one row is an `unpublished` gallery asset. Its business exists and is published, but there is no current public gallery URL represented by that asset row. Preserve this historical row; do not recreate or delete the object based on the stale path.
+- This read-only review resolves the 11 stale private paths as **not active Supabase-source copy candidates**. No DB row or URL was changed.
+- The 205 unmatched public and 10 unmatched private Supabase source objects remain without DB URL/path matches. For a preservation-only copy, the safe destination mapping remains source-public → public R2 and source-private → private R2; do not infer ownership, alter visibility, rewrite DB records, or delete originals. They can be retained in the copy set as unreferenced objects rather than discarded.
+- Legacy signed-upload compatibility remains enabled for older open clients. This does not prevent a non-cutover copy if a final delta inventory is taken before any later DB URL cutover; it remains a required cutover safeguard.
+- **Execution constraint:** the copy endpoint and source-read Edge Function remain intentionally locked. Opening them requires the separately approved copy checkpoint and an authenticated active Super Admin user JWT. The connected Cloudflare/Supabase tools do not expose the Owner's browser session; no password, service-role key or token will be requested in chat. A user-authenticated trigger (existing local runner with a correctly supplied user session JWT, or a secure Admin-triggered workflow) is required to authorize actual object reads.
+- No media bytes copied, no database URL/path updated, no source object deleted, and no migration gate enabled during this recheck.
