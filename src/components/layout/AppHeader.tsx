@@ -5,6 +5,7 @@ import { useTheme } from '../../lib/theme';
 import { useI18n } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth';
 import { LanguageMenu } from './LanguageMenu';
+import { ImageWithFallback } from '../ui/ImageWithFallback';
 
 const BRAND_LOGO_URL = 'https://efwohfzqitevkuybnyif.supabase.co/storage/v1/object/public/Hello%20Sadiqabad/186747.png';
 
@@ -58,14 +59,7 @@ export function AppHeader() {
       {/* Main Nav Row */}
       <div className="max-w-6xl mx-auto h-14 sm:h-16 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-3 min-w-0">
         <Link to="/" className="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink">
-          <img
-            src={BRAND_LOGO_URL}
-            alt="Hello Sadiqabad"
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-contain shrink-0"
-            width={40}
-            height={40}
-            fetchPriority="high"
-          />
+          <ImageWithFallback src={BRAND_LOGO_URL} alt="Hello Sadiqabad" className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-contain shrink-0" fallbackLabel="HS"/>
           <div className="flex flex-col leading-none min-w-0">
             <div
               dir="ltr"
