@@ -1006,3 +1006,13 @@ The private Phase E manifest was re-opened directly from the private R2 bucket a
 - Read-only Supabase logs for 30 November 2026 21:45 UTC through 1 December 2026 21:45 UTC showed 10 POST requests to `create-business-media-upload`, 1 POST to `create-sdk-job-poster-upload`, and 7 `storage.object.sign_upload_url` operations. No Storage object-write operation appeared in that 24-hour log window. This is useful evidence that no legacy Storage upload was observed during that window, but it is not proof that all old tabs are closed or that future legacy writes are impossible.
 - Decision: keep both legacy signed-upload responses for now. A safe retirement needs an explicit compatibility sunset plan and continued telemetry; do not remove the responses based only on this one-day log sample.
 - No Edge Function, client, service worker, Storage setting or database object was changed during this audit.
+
+
+## Owner confirmation — full D2 SDK Jobs R2 lifecycle passed (2 December 2026)
+
+- [x] Owner explicitly confirmed: “D2 SDK Job Waly manual test pass Hain.”
+- [x] This confirmation answers the immediately preceding clarification asking whether the complete D2 manual sequence passed; record full D2 lifecycle acceptance, not only the earlier description-length validation test.
+- [x] D2 pre-copy manual acceptance gate is cleared: private poster upload, Admin private preview/approval, approved public retrieval, rejection/replacement/scoped cleanup, and confirmation that poster approval does not publish the job are recorded as Owner-confirmed.
+- This is Owner-reported manual acceptance; no independent assistant-run authenticated browser test is claimed.
+- Other Phase E blockers remain: 205 unmatched public and 10 unmatched private Supabase objects; 6 unreferenced public R2 objects; 11 stale private DB paths; and legacy signed-upload compatibility for older open clients.
+- No migration gate was enabled. No legacy media bytes copied; no database URL/path changed; no Supabase source object deleted.
