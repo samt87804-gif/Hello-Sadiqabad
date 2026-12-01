@@ -311,3 +311,14 @@ Implementation is committed to main and deployed to the production alias. This e
 - [x] Production Browser Rendering test saved a fresh package with **748 businesses, 29 categories, 315 areas and 12 emergency contacts**. It cached **953 images** and reported **235 unavailable/unsupported images** without blocking the package save.
 - [x] Browser offline-emulation smoke (390×844) explicitly set `navigator.onLine=false` and network offline, then verified homepage, categories (29 category links), emergency contacts and a business detail page from the saved snapshot. No page-level JavaScript errors were recorded.
 - [ ] Physical Android/iOS/desktop airplane-mode testing and worker update/rollback acceptance remain open. The browser-emulation test is not a physical-device test and does not close overall offline Phase 1–4 acceptance.
+
+
+### Supabase-only public business directory — 2 December 2026
+
+- Owner-approved scope: retire only the public 382-record GitHub static business dataset; keep demo fixtures and do not touch Supabase.
+- The five files under `public/data/businesses/` (index + four chunks) have been removed from current `main`. The public online loader no longer reads them and fails closed rather than falling back to crawl-only records when Supabase is unavailable.
+- `fetchBusinessesForOfflineDownload()` now validates and returns the complete published Supabase business set only.
+- The offline content-version signature now includes the `supabase-directory-only-v2` source contract. Existing visitor snapshots are not erased; when online they are detected as stale and prompted to download a new package. Existing atomic snapshot replacement keeps the old verified package until the new package saves successfully.
+- Visitors using a previously saved package may still see its old records while offline until they reconnect and complete a fresh Offline Data download. This is intentional preservation of existing local data, not a current online GitHub fallback.
+- Demo fixtures in `src/lib/seedData.ts` remain untouched.
+- Pending: full CI/build/deploy and visitor offline refresh acceptance. Active plan: `docs/GITHUB_STATIC_BUSINESS_DATASET_RETIREMENT_PLAN.md`.
