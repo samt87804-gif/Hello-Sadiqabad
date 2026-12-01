@@ -1071,3 +1071,10 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 - App implementation commits: alias registry `4a9b3d625d78a2a4c90a6b1ccd955c17c125ee2d`; Supabase-only loader `9a22f447796c3bba1ff1f3143fa1b5674cc18a47`; crawler `ea9b9a9d1fb4ecd47b50d50adae83414e6bfb70a`; crawler tests `287a53286c68c9a2dac55111052d93fd49116e2f`; dataset deletion final data commit `4122b8de912ff777b78991bca16882d817aed195`.
 - Documentation commit: roadmap `0c840dc6355e6c2d229a3c1ace34c4cc9bbc4724`; plan `03d3122fc0e010a819f49584948efec5f11d14ce`.
 - Remaining: TypeScript/full tests/build, exact commit CI, exact commit Pages deployment, production route/QR/sitemap/offline-update smoke tests, and Owner manual acceptance. Do not claim completion until these pass.
+
+
+### Verification update — GitHub static business dataset retirement (2 December 2026)
+- Fixed duplicate loader declaration after inspecting the first Pages build failure logs. Final app commit `e9a936276dd362c78e1be9a35341c24be38a131a` passed Cloudflare Pages build and deploy; deployment `74548381-5f4d-4cfc-8dd9-69cac816ec9f` has canonical alias `https://hellosadiqabad.com`.
+- Production homepage returned HTTP 200 and expected title. Additional Browser Rendering checks were rate-limited, so do not claim static-file 404, sitemap, legacy QR or client-side listing checks as passed.
+- GitHub combined status endpoint returned no statuses. Full TypeScript/test suite and GitHub CI remain unverified.
+- Owner manual acceptance remains pending. Continue with production smoke tests when Browser Rendering quota is available, then provide Owner numbered tests. Supabase remains untouched.
