@@ -106,22 +106,10 @@ async function fetchPublishedBusiness(env, slug) {
 }
 
 async function fetchLegacyPublishedBusiness(env, legacySlug) {
-  const indexResponse = await fetchWithTimeout(new URL('/data/businesses/index.json', SITE_ORIGIN), { headers: { Accept: 'application/json' } }, 8000);
-  if (!indexResponse.ok) throw new Error('Legacy business index request failed (' + indexResponse.status + ').');
-  const index = await indexResponse.json();
-  const chunks = Array.isArray(index.chunks) ? index.chunks.filter((chunk) => chunk && chunk.file && !chunk.gzipBase64) : [];
-  const matches = await Promise.all(chunks.map(async (chunk) => {
-    const response = await fetchWithTimeout(new URL('/data/businesses/' + encodeURIComponent(chunk.file), SITE_ORIGIN), { headers: { Accept: 'application/json' } }, 8000);
-    if (!response.ok) throw new Error('Legacy business chunk request failed (' + response.status + ').');
-    const payload = await response.json();
-    const records = Array.isArray(payload.businesses) ? payload.businesses : [];
-    const match = records.find((record) => record.slug === legacySlug && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(record.databaseId || '')));
-    return match?.databaseId || null;
-  }));
-  const verifiedIds = VERIFIED_LEGACY_BUSINESS_SLUGS
+  const matches = VERIFIED_LEGACY_BUSINESS_SLUGS
     .filter((record) => record.slug === legacySlug && record.databaseId)
     .map((record) => record.databaseId);
-  const ids = [...new Set([...matches.filter(Boolean), ...verifiedIds])];
+  const ids = [...new Set(matches)];
   if (ids.length !== 1) return null;
   return fetchPublishedBusinessByColumn(env, 'id', ids[0]);
 }
