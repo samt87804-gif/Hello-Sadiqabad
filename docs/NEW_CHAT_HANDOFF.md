@@ -1275,3 +1275,46 @@ Production deployment `b33c4109-84d5-43a7-bacd-00ca7e711f83` succeeded for commi
 - Last independent R2 check: zero legacy/supabase- keys in both public and private buckets. No legacy source objects are yet verified copied.
 - **Owner's next action:** sign in as active Super Admin, open https://hellosadiqabad.com/admin/media-migration, refresh inventory and confirm 1,390 total / 1,379 public / 11 private / 0 ineligible, then click **Test one object** only. Leave the tab open and report whether it says Copied or Already verified, or share the exact stage/error code/reference. Do not start the full batch until the assistant independently verifies the pilot object in the correct R2 bucket.
 - After pilot passes, proceed with **Start / Resume copy**. Keep DB URLs/paths unchanged and never delete Supabase source objects; independently reconcile all 1,390 objects before locking both gates.
+
+
+## Current continuation — R2 legacy media migration 502 (2 December 2026)
+
+**Read these current source-of-truth files before continuing:** Master Project Instructions (provided in Project Sources), `docs/PROJECT_WORKING_RULES.md`, `PROJECT_ROADMAP.md`, `docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md`, and current migration endpoint/console/tests:
+- `functions/api/media/migrate.js`
+- `src/components/admin/LegacyMediaMigration.tsx`
+- `functions/api/media/migrate.test.js`
+
+### Latest owner-reported failure
+- Admin migration console reports one recent failure: `Hello Sadiqabad / 156305.jpg`.
+- UI text: `Migration endpoint ne HTTP 502 return kiya.`
+- Cloudflare Ray ID: `a635a7134bf0f9ef-MCT`.
+- The reported response was generic; no stage, error code or app request ID was supplied.
+- Root cause remains unconfirmed. A Ray ID is for request correlation, not a diagnosis. Establish whether the request reached the Pages Function and correlate it with Cloudflare request/Worker logs before changing code.
+- This is one failed object attempt; do not conclude all 1,390 objects will fail.
+
+### Current safe state and boundaries
+- **Do not start/resume the full batch yet.** First diagnose the Ray ID and retry a one-object pilot only after evidence supports the next step.
+- Existing approved copy-only scope: 1,379 public Supabase objects → public R2; 11 private Supabase objects → private R2.
+- Recorded source baseline: 1,390 objects / 74,783,545 bytes. This is the last recorded manifest, not a fresh post-error inventory.
+- Preserve original Supabase objects. No DB URL/path or row changes, no Auth/RLS changes, no bucket visibility changes, no deletes and no overwrites.
+- Do not paste JWTs, signed URLs, passwords, API tokens or secret values into chat.
+- Do not mark a failed item completed. Idempotent SHA-256/no-overwrite behavior must remain intact.
+
+### Recovery code previously verified
+- Recovery code commit: `2689f70878779ab8b6a76f6276be61ecde776bd7`.
+- GitHub Actions CI run `46762826840` passed for that exact commit (Edge Function checks, TypeScript, automated tests and production build).
+- Cloudflare Pages production deployment `00d048f5-111a-4880-832b-dddd2b6dff6a` succeeded for that exact commit; canonical alias and both R2 bindings/copy flag were recorded as active.
+- Console includes **Test one object**, bounded retries and stage/error/request-reference diagnostics. The currently reported generic 502 needs correlation to establish why no structured diagnostic was shown.
+- Later documentation-only commits may be newer than this code commit. Re-check current `main`, latest CI and exact Pages deployment before any further code edit or Owner retry.
+
+### Next-chat exact investigation sequence
+1. Re-read the master rules and all current files listed above; inspect latest `main` head and relevant diff. Do not rely on this handoff alone.
+2. Establish the failure's timestamp and timezone from the Owner/browser context if available, then correlate Ray ID `a635a7134bf0f9ef-MCT` with Cloudflare Pages/Workers logs.
+3. Determine whether the request reached `/api/media/migrate`. If it did, find the structured `request_id`, stage and safe error category. If it did not, investigate edge/routing/deployment response before changing application code.
+4. Do not infer source download or R2 write failure without log evidence. Do not expose signed URL/JWT/secret values.
+5. If a code fix is justified, keep it narrow, add regression coverage, commit directly to `main`, verify CI and the exact Pages deployment.
+6. Only after the endpoint response is diagnosable, ask the Owner to refresh the source manifest and click **Test one object** (not Start/Resume). Independently verify destination key, bytes, SHA-256 and bucket visibility.
+7. Only after pilot verification may the Owner be asked to start/resume the full copy. Independently reconcile all 1,390 source objects and bytes/hashes/visibility before locking migration gates.
+8. DB cutover and Supabase source deletion remain separate future approvals; neither is included in the copy approval.
+
+**Manual action currently required from Owner:** none until the assistant has correlated the Ray ID and confirmed the correct next safe test. Do not ask the Owner to repeat a full migration attempt.
