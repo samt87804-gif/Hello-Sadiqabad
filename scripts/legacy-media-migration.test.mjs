@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, mkdtemp, writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
 
 const root = new URL("../", import.meta.url);
 const read = (path) => readFile(new URL(path, root), "utf8");
@@ -48,4 +51,52 @@ test("legacy migration scope is fixed by source bucket and never accepts a clien
   assert.match(pages, /sourceBucket === PRIVATE_SOURCE_BUCKET/);
   assert.match(pages, /destination\.bucketBinding/);
   assert.doesNotMatch(pages, /body\?\.destination|body\?\.target_bucket|body\?\.destination_key/);
+});
+
+
+test("migration CLI dry-run validates a sample manifest without making network calls", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "hello-sadiqabad-r2-dry-run-"));
+  const manifestPath = join(directory, "manifest.json");
+  try {
+    await writeFile(manifestPath, JSON.stringify({
+      objects: [{
+        bucket_id: "Hello Sadiqabad",
+        name: "sample/logo.webp",
+        metadata: { size: 1234, mimetype: "image/webp" },
+      }],
+    }));
+    const runnerPath = new URL("../scripts/legacy-supabase-r2-migrate.mjs", import.meta.url);
+    const result = spawnSync(process.execPath, [runnerPath.pathname, "--manifest=" + manifestPath, "--limit=1"], {
+      encoding: "utf8",
+      env: { ...process.env, SUPABASE_ACCESS_TOKEN: "" },
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /"mode": "dry-run"/);
+    assert.match(result.stdout, /no network request was made/);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("migration CLI refuses copy mode without a local access token before making network calls", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "hello-sadiqabad-r2-no-token-"));
+  const manifestPath = join(directory, "manifest.json");
+  try {
+    await writeFile(manifestPath, JSON.stringify({
+      objects: [{
+        bucket_id: "Hello Sadiqabad",
+        name: "sample/logo.webp",
+        metadata: { size: 1234, mimetype: "image/webp" },
+      }],
+    }));
+    const runnerPath = new URL("../scripts/legacy-supabase-r2-migrate.mjs", import.meta.url);
+    const result = spawnSync(process.execPath, [runnerPath.pathname, "--manifest=" + manifestPath, "--limit=1", "--execute"], {
+      encoding: "utf8",
+      env: { ...process.env, SUPABASE_ACCESS_TOKEN: "" },
+    });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /SUPABASE_ACCESS_TOKEN/);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });
