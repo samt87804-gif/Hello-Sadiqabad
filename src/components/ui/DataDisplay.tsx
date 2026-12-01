@@ -13,6 +13,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { buildTelUrl, buildWhatsAppUrl } from '../../lib/phone';
+import { ImageWithFallback } from './ImageWithFallback';
 
 export function StarRating({
   rating,
@@ -261,14 +262,13 @@ export function Lightbox({
           </button>
         )}
 
-        <img
+        <ImageWithFallback
           src={images[index]}
           alt={`Gallery item ${index + 1}`}
-          referrerPolicy="no-referrer"
-          onClick={() => setZoomed((z) => !z)}
           className={`max-h-[68vh] max-w-[90vw] object-contain rounded-xl shadow-2xl transition-transform duration-200 cursor-zoom-in ${
             zoomed ? 'scale-125 cursor-zoom-out' : 'scale-100'
           }`}
+          fallbackLabel="Photo unavailable"
         />
 
         <span className="pointer-events-none absolute bottom-3 px-3 py-1 rounded-full bg-black/55 backdrop-blur-xs text-[11px] text-white/85">
