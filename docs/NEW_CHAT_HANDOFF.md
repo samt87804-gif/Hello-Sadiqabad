@@ -1201,3 +1201,11 @@ Read first in a new chat: Master Project Instructions, docs/PROJECT_WORKING_RULE
 - The two compatibility Edge Functions still issue legacy signed-upload responses. The service worker intentionally does not use `skipWaiting()`, so old open tabs may remain on the previous app shell.
 - Last 24-hour Supabase log sample: 10 POST calls to `create-business-media-upload`, 1 POST to `create-sdk-job-poster-upload`, 7 signed-upload URL operations, and no Storage object-write operation observed. This does not prove all old tabs are closed.
 - Keep compatibility responses until a controlled sunset plan and further telemetry justify removal. No code/config/data was changed.
+
+
+### R2 migration — Owner D2 lifecycle acceptance update (2 December 2026)
+
+- Owner explicitly confirmed: “D2 SDK Job Waly manual test pass Hain.” This answers the prior clarification about the full D2 SDK Jobs lifecycle; treat private poster upload, Admin private preview/approval, public promotion/retrieval, rejection/replacement/scoped cleanup, and vacancy-remains-unpublished tests as Owner-passed.
+- This is Owner-reported manual acceptance, not an independent assistant-run authenticated browser test.
+- D2 is no longer a pre-copy blocker. Remaining blockers: 205 unmatched public + 10 unmatched private Supabase objects, 6 unreferenced public R2 objects, 11 stale private DB path references, and legacy signed-upload compatibility for older open clients.
+- No media bytes copied, DB URL/path changed, or Supabase source object deleted. Read/copy gates remain locked. Fresh explicit approval is still required before pilot/full copy; DB cutover and source deletion are separate approvals.
