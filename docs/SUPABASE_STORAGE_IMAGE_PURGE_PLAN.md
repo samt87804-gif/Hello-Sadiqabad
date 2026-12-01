@@ -86,7 +86,7 @@ The two remaining compatibility issuers (\`create-business-media-upload\` and \`
   - 1 legacy business-media asset row; zero linked image-change request rows
   - 3 completed submission payloads had embedded `payment_icon_url` values; the final RPC removes only those URL values
   - zero current matches in the other allowlisted image fields
-- Independent post-rollback verification confirms no data was changed: 1,379 public + 11 private Supabase images remain; the legacy media asset still has its original path/status; the purge audit-log row count is zero.
+- Independent post-rollback verification confirms no data was changed: 1,379 public + 11 private Supabase images remain; the legacy media asset still has its original path/status; no new purge audit-log row was retained by the rollback.
 - The one Ad image column and the two legacy media-asset storage-reference columns are now nullable. Database rows are retained. The legacy media asset will be marked \`unpublished\` and have \`bucket_id\`/\`storage_path\` cleared when the purge runs.
 - Deployed Edge Functions: \`purge-legacy-supabase-media\` v2 (\`verify_jwt=true\)); \`create-business-media-upload\` v8 (R2-only response); \`create-sdk-job-poster-upload\` v3 (R2-only response); \`review-business-media\` v11 (\`verify_jwt=true\`, returns 410 for a cleared legacy asset).
 - Existing R2 inventory was rechecked and is unchanged: public 23 objects / 2,572,634 bytes; private 3 objects / 1,685,589 bytes (2 private images and the existing JSON manifest). The purge function contains no R2 bucket IDs and performs no R2 requests.
