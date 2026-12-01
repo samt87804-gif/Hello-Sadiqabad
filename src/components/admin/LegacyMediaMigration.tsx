@@ -120,19 +120,21 @@ export function LegacyMediaMigration() {
     }
   };
 
-  const copyAll = async () => {
+  const copyAll = async (maxObjects?: number) => {
     if (!authorized || !client || !manifest.length || !summary || summary.ineligible_objects > 0 || running) return;
     stopRequested.current = false;
     setRunning(true);
     setErrors([]);
     const completedHashes = readCompleted();
-    const pending = manifest.filter((item) => item.eligible && !completedHashes.has(item.path_hash));
+    const pendingAll = manifest.filter((item) => item.eligible && !completedHashes.has(item.path_hash));
+    const pending = typeof maxObjects === "number" ? pendingAll.slice(0, maxObjects) : pendingAll;
+    const alreadyCompleted = manifest.length - pendingAll.length;
     const nextStats: RunStats = {
       copied: 0,
       alreadyPresent: 0,
       failed: 0,
-      skipped: manifest.length - pending.length,
-      processed: manifest.length - pending.length,
+      skipped: alreadyCompleted,
+      processed: alreadyCompleted,
     };
     setStats({ ...nextStats });
     setProgress(nextStats.processed);
@@ -226,6 +228,8 @@ export function LegacyMediaMigration() {
         setMessage("Migration pause kar di gayi. Resume karne par verified objects skip honge.");
       } else if (nextStats.failed > 0) {
         setMessage("Batch khatam hui, lekin kuch objects fail hue. Error list dekh kar Retry/Resume karein.");
+      } else if (typeof maxObjects === "number" && pending.length < pendingAll.length && nextStats.failed === 0) {
+        setMessage("One-object pilot successfully copied and verified by the endpoint. Full migration abhi start nahi hui; independent R2 check ke baad hi full batch chalayein.");
       } else if (completedHashes.size >= manifest.length) {
         setMessage("Tamam manifest objects copy ya pehle se verified present hain. Final independent R2 inventory verification abhi baqi hai.");
       } else if (nextStats.processed < manifest.length) {
@@ -262,7 +266,12 @@ export function LegacyMediaMigration() {
           className="rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-on-primary disabled:opacity-50">
           {loadingManifest ? "Inventory load ho rahi hai..." : "Refresh source inventory"}
         </button>
-        <button type="button" onClick={copyAll}
+        <button type="button" onClick={() => copyAll(1)}
+          disabled={running || !manifest.length || !summary || summary.ineligible_objects > 0}
+          className="rounded-xl border border-outline px-4 py-2.5 text-sm font-bold disabled:opacity-50">
+          Test one object
+        </button>
+        <button type="button" onClick={() => copyAll()}
           disabled={running || !manifest.length || !summary || summary.ineligible_objects > 0}
           className="rounded-xl border border-primary px-4 py-2.5 text-sm font-bold text-primary disabled:opacity-50">
           {running ? "Copy chal rahi hai..." : "Start / Resume copy"}
