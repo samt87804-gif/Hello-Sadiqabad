@@ -55,7 +55,6 @@ if (!supabaseUrl || !serviceRoleKey) throw new Error("Missing Supabase service c
 const db = createClient(supabaseUrl, serviceRoleKey, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
-const bucket = "hs-pending-business-media";
 const allowedOrigins = (Deno.env.get("ALLOWED_ORIGINS") ??
   "https://hello-sadiqabad-2bs.pages.dev,https://hellosadiqabad.com,https://www.hellosadiqabad.com,http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173")
   .split(",").map((value) => value.trim()).filter(Boolean);
@@ -137,7 +136,6 @@ Deno.serve(async (req: Request) => {
     }
 
     const extension = mime === "image/jpeg" ? "jpg" : mime === "image/png" ? "png" : "webp";
-    let storagePath: string;
     let submissionSessionHash = "";
     let ownerUserId = "";
 
@@ -205,7 +203,6 @@ Deno.serve(async (req: Request) => {
       if (!await limited(`business-media:owner:${ownerKey}`, 5, 3_600)) {
         return response(req, { ok: false, error: "Too many image-change attempts. Please try again later." }, 429);
       }
-      storagePath = `owners/${auth.user.id}/${crypto.randomUUID()}.${extension}`;
     } else {
       if (typeof sessionId !== "string" || sessionId.length < 8 || sessionId.length > 128) {
         return response(req, { ok: false, error: "Invalid upload session" }, 400);
@@ -215,17 +212,9 @@ Deno.serve(async (req: Request) => {
       if (!await limited(`business-media:v2:session:${sessionKey}`, 4, 3_600)) {
         return response(req, { ok: false, error: "Too many image uploads for this session. Please try again later." }, 429);
       }
-      storagePath = `pending/${sessionKey}/${crypto.randomUUID()}/${field}.${extension}`;
     }
 
-    // Keep the legacy signed-upload response for existing Owner image-change
-    // clients. Public Add Business receives an additional narrowly-scoped R2
-    // capability; it never receives storage credentials.
-    const { data, error } = await db.storage.from(bucket).createSignedUploadUrl(storagePath, { upsert: false });
-    if (error || !data?.token || !data?.signedUrl) {
-      return response(req, { ok: false, error: "A secure image upload could not be prepared" }, 503);
-    }
-
+    // Legacy Supabase signed-upload issuance is disabled. All new uploads must use R2.
     let r2: Record<string, string> | null = null;
     if (mode === "submission") {
       const r2Path = `r2-business/pending/${submissionSessionHash}/${crypto.randomUUID()}/${field}.${extension}`;
@@ -263,7 +252,7 @@ Deno.serve(async (req: Request) => {
 
     return response(req, {
       ok: true,
-      data: { path: storagePath, token: data.token, signed_url: data.signedUrl, r2 },
+      data: { r2 },
     });
   } catch {
     return response(req, { ok: false, error: "Could not prepare image upload" }, 500);
