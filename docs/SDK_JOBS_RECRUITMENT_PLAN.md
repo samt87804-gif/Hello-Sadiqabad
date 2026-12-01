@@ -228,3 +228,15 @@ Read-only design proposal: [`SDK_JOBS_PHASE5_PRIVACY_SECURITY_DESIGN.md`](SDK_JO
 - [x] Added a regression test and included it in npm test.
 - [x] GitHub CI run 46494984183 passed edge-functions and build, including TypeScript, automated tests and production build. Cloudflare Pages deployment 36a2550b-02b7-43c5-8064-dd2279a3418b succeeded for exact main commit 9fba83c3136fb9cb35b15d66486391ebcb5181c0 and is active on the canonical domain.
 - [x] Owner confirmed the post-deployment SDK Jobs listing-card and detail-page poster checks passed on their device. Full R2 D2 lifecycle acceptance remains separate and pending.
+
+
+## D2 R2 lifecycle acceptance / Owner submission issue — 2 December 2026
+
+- Owner Portal submission is currently reported failing with “Job Couldn't Post”.
+- Read-only production Postgres log investigation found repeated SQLSTATE `23514`: `sdk_jobs_description_en_length`.
+- Live DB constraint requires `description_en` to contain 20–12,000 characters. Current Owner form's English description textarea is required but has no matching client-side `minLength=20` and the submit handler does not validate that lower bound before insert.
+- Do not remove/relax the database constraint. Proposed narrow fix: add client-side 20-character validation, helpful field-level error, and regression tests for 19/20 characters.
+- Implementation is not started pending Owner approval. Temporary workaround is an English description of at least 20 characters.
+- Detailed step-by-step test and release checklist: `docs/SDK_JOBS_D2_R2_LIFECYCLE_CHECKLIST.md`.
+- D9 Authority Profile manual acceptance was separately confirmed by Owner as All Test Pass on 2 December 2026; see `docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md`.
+- Full D2 private R2 upload → Admin preview → approve/promote → public retrieval → rejection/cleanup acceptance remains pending.
