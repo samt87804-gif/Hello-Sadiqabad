@@ -68,3 +68,6 @@ verify_jwt = true
 
 [functions.create-legacy-media-migration-read]
 verify_jwt = true
+
+[functions.purge-legacy-supabase-media]
+verify_jwt = true
