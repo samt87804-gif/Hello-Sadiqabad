@@ -1975,3 +1975,16 @@ The production Pages deployment containing the migration console and `LEGACY_MED
 - [ ] Owner runs the one-object pilot; assistant independently verifies that object's destination key, size, SHA-256 and correct visibility.
 - [ ] Only after pilot verification, Owner resumes the full 1,390-object copy; assistant verifies complete count/bytes/hash/visibility reconciliation and re-locks both gates.
 - **No-cutover safety:** DB URLs/paths unchanged; Auth/RLS untouched; Supabase source objects retained.
+
+
+## Cloudflare R2 legacy media copy — 502 recovery checkpoint (2 December 2026)
+
+- [x] Record Owner-reported failed object: `Hello Sadiqabad / 156305.jpg`; generic HTTP 502; Cloudflare Ray ID `a635a7134bf0f9ef-MCT`.
+- [x] Preserve the prior verified recovery-release evidence: code commit `2689f70878779ab8b6a76f6276be61ecde776bd7`, CI run `46762826840` passed, and Pages deployment `00d048f5-111a-4880-832b-dddd2b6dff6a` succeeded for that exact code commit.
+- [ ] Correlate the new Ray ID with Cloudflare Pages/Workers request logs and determine whether the request reached the migration Pages Function.
+- [ ] Confirm the actual failure stage/error code; exact root cause remains unknown.
+- [ ] After any evidence-based fix, verify CI and the exact production deployment, then repeat a one-object pilot only.
+- [ ] Independently verify the pilot object's R2 key, size, SHA-256 and public/private bucket placement.
+- [ ] Only after pilot verification, resume and reconcile all 1,390 objects / 74,783,545 source bytes; then lock both migration gates.
+- **Safety:** full batch remains paused. Copy-only approval excludes DB URL/path changes, Auth/RLS changes, source deletion and overwrites. Source manifest baseline is historical, not a fresh post-failure inventory.
+- Active plan: `docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md`; new-chat instructions: `docs/NEW_CHAT_HANDOFF.md`.
