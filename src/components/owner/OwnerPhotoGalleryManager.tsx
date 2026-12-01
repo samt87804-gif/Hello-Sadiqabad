@@ -18,7 +18,7 @@ interface GalleryAsset {
   status: string;
   created_at: string;
   mime_type: string;
-  bucket_id: string;
+  bucket_id: string | null;
 }
 
 export function OwnerPhotoGalleryManager({ business, plans }: { business: BusinessPublicView; plans: PlanRow[] }) {
@@ -214,10 +214,12 @@ export function OwnerPhotoGalleryManager({ business, plans }: { business: Busine
         ) : assets.map((asset) => {
           const extension = asset.mime_type === 'image/jpeg' ? 'jpg' : asset.mime_type === 'image/png' ? 'png' : 'webp';
           const publicPath = `businesses/${business.id}/gallery/${asset.id}.${extension}`;
-          const legacyPublicUrl = asset.bucket_id === 'sadiqabad-media-private'
+          const legacyPublicUrl = !asset.bucket_id || asset.bucket_id === 'sadiqabad-media-private'
             ? null
             : getSupabaseClient()?.storage.from('Hello Sadiqabad').getPublicUrl(publicPath).data.publicUrl;
-          const publicUrl = getApprovedBusinessMediaUrl(asset.bucket_id, publicPath, legacyPublicUrl);
+          const publicUrl = asset.bucket_id
+            ? getApprovedBusinessMediaUrl(asset.bucket_id, publicPath, legacyPublicUrl)
+            : null;
           const published = asset.status === 'approved_published';
           return (
             <div key={asset.id} className="flex items-center gap-3 rounded-xl border border-outline-variant/30 p-2">
