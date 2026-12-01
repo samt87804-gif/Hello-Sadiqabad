@@ -100,6 +100,12 @@ Deno.serve(async (req: Request) => {
     }
 
     const sourceBucket = String(bucketId);
+    const expectedPublic = sourceBucket === PUBLIC_BUCKET;
+    const { data: bucketConfig, error: bucketConfigError } = await db.storage.getBucket(sourceBucket);
+    if (bucketConfigError || bucketConfig?.public !== expectedPublic) {
+      return response(req, { ok: false, error: "Legacy Storage bucket visibility does not match the approved migration mapping" }, 409);
+    }
+
     const slash = objectPath.lastIndexOf("/");
     const folder = slash >= 0 ? objectPath.slice(0, slash) : "";
     const fileName = slash >= 0 ? objectPath.slice(slash + 1) : objectPath;
