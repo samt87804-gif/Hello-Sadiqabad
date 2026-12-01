@@ -1253,3 +1253,15 @@ Production deployment `b33c4109-84d5-43a7-bacd-00ca7e711f83` succeeded for commi
 - GitHub status lookup returned no statuses; exact-commit CI is not confirmed. Direct OPTIONS probe from assistant runtime could not resolve the Supabase hostname, so Owner browser retest is required.
 - No copy started; no DB URL/path, Auth/RLS, R2 object or Supabase source object changed.
 - Next: Owner signs in as active Super Admin, opens `https://hellosadiqabad.com/admin/media-migration`, clicks **Refresh source inventory** once and confirms 1,390 total / 1,379 public / 11 private / 0 ineligible. Only after these exact counts load should Owner click **Start / Resume copy**. If Refresh still fails, report the new exact message/status; never share a JWT/password.
+
+
+## Current workstream — R2 legacy media copy recovery (2 December 2026)
+
+- Owner started /admin/media-migration; reported UI result: Copied 0 / Already verified 0 / Failed 31 / Previously completed 0, with generic HTTP 502 for each failed item.
+- Supabase read-only logs for 1 December 2026 22:25–22:45 UTC show Edge Function authorization calls and signed URL creation returning HTTP 200. Available logs do not prove whether the subsequent signed-image download or R2 write failed. Exact root cause remains unconfirmed.
+- Latest code changes add server-side stage/error-code/request-ID diagnostics, privacy-safe structured logs, a catch-all error response, and up to five bounded exponential-backoff retries for retryable 502/503/504 responses. The Admin console continues sequential processing and only remembers objects after the endpoint confirms copied/already-present with SHA-256 verification.
+- Added migration endpoint tests for source download and R2 write failures.
+- Latest code/test commits are on main; confirm CI and Pages deployment for the final docs/test commit before asking Owner to retry.
+- **Do not ask Owner to retry yet** until CI is green, matching production deployment is active, and one authenticated pilot copy has succeeded.
+- Copy-only scope remains: source-public → public R2; source-private → private R2. No database URL/path changes, Auth/RLS changes, source deletion, or R2 overwrite.
+- Once safe to resume, Owner signs in as active Super Admin, opens https://hellosadiqabad.com/admin/media-migration, refreshes inventory (1,390 total / 1,379 public / 11 private / 0 ineligible), then starts/resumes. Assistant must independently verify all destination keys, byte counts and SHA-256 metadata and lock both gates only after full reconciliation.
