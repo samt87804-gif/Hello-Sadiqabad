@@ -1207,3 +1207,11 @@ This section is the current, explicit Owner decision and supersedes earlier stat
 - Cloudflare Pages production deployment \`66771dde-a442-4566-b941-c64da72c1368\` succeeded for the same application commit. The new Admin cleanup page is included in the production bundle.
 - An earlier CI attempt found a nullable Ad image type mismatch; the type was corrected and the complete subsequent CI passed.
 - No deletion has run. The two Supabase buckets still contain all 1,390 images; all original DB references remain. Owner/staff session expiry, new-upload acceptance, purge click and post-purge verification remain open.
+
+
+### Submission snapshot and audit-history refinement — 2 December 2026
+
+- A database-wide read-only scan across public text, array and JSON/JSONB columns found 3 additional \`submissions.payload.payment_icon_url\` values. The cleanup RPC now removes only those embedded Supabase image URL values while preserving each submission row and all non-image payload data. Migrations \`20261201235625\` and \`20261201235728\` add and report this cleanup.
+- The final full RPC rollback test reports 1,105 affected rows/references, including the 3 submission payload rows. The transaction was rolled back; these references remain until Owner runs the purge.
+- The same scan found 133 \`audit_logs.details\` rows containing historical URL snapshots. These audit records are intentionally preserved unchanged to protect audit history; they are not active media URL references. The \`owner_public_profile_directory\` view is derived from \`owner_public_profiles.photo_url\` and will reflect the cleared base field.
+- Post-purge global scans should therefore expect historical audit-log snapshots to remain; the acceptance criterion is zero active media-field, site-setting, submission-payload and storage-path references, not rewriting immutable audit history.
