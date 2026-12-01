@@ -1016,3 +1016,9 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 - Production browser/device acceptance of these three newly migrated placements and live R2/Supabase/Service Worker cache delivery checks remain pending.
 - D8 Government Schemes poster upload lifecycle manual acceptance is still separate and pending. Do not edit the five pre-existing published schemes; use only the labelled non-public test Draft and archive it after the D8 checklist.
 - After these acceptance checks, continue the active R2 plan in order. Authority profile image migration remains gated by D8 manual acceptance.
+
+
+## Site-wide image reliability follow-up — Owner acceptance (1 December 2026)
+- [x] Owner confirmed the three follow-up production checks passed: News listing cover images, Admin → Government Jobs poster preview, and Admin → SDK Jobs private poster preview.
+- This confirmation applies only to these three placements. Independent live R2/Supabase delivery, Service Worker v2 cache-upgrade and mobile/device verification remain pending.
+- D8 Government Schemes poster upload lifecycle manual acceptance remains a separate gate. Use only the clearly labelled non-public test Draft in the D8 checklist; do not edit the five existing published schemes. D9 Authority profile image migration starts only after D8 manual acceptance is explicitly confirmed.
