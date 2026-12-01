@@ -250,3 +250,9 @@ Read-only design proposal: [`SDK_JOBS_PHASE5_PRIVACY_SECURITY_DESIGN.md`](SDK_JO
 - Application commits: helper `e4c5ee3e7f0f563f1522b18bc14397dc35adf1d6`, tests `22c91e190d03f2bc003d18ffef479aeb56e8a769`, UI `c6df3b222eb9a37b2cda698810bda66ba9b48e64` with follow-up form-handler correction `47a1fba3cb975f9e6710b53f2eadbfd0f111fc87`.
 - [ ] TypeScript, full automated tests, production build, CI and exact-commit Pages deployment verification.
 - [ ] Owner production submission test and complete D2 R2 lifecycle acceptance remain pending.
+
+## Owner submission validation — manual acceptance (2 December 2026)
+
+- [x] Owner confirmed all targeted submission validation tests passed: a description below 20 characters is blocked with a clear field-level message, and a valid description of 20+ characters submits successfully and appears in the Owner request list.
+- The live database constraint `sdk_jobs_description_en` remains unchanged; no RLS, trigger, authorization or production data changes were made for this fix.
+- This acceptance covers only the submission validation fix. It does **not** mark the full D2 R2 poster lifecycle accepted; private upload, Admin preview/approval, public promotion, rejection and cleanup remain pending in `docs/SDK_JOBS_D2_R2_LIFECYCLE_CHECKLIST.md`.
