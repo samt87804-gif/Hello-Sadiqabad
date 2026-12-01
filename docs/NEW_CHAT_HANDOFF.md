@@ -1388,3 +1388,11 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - Cloudflare Pages production deployment \`66771dde-a442-4566-b941-c64c64c6fff0\` completed successfully for that exact application commit. The production bundle includes \`SupabaseMediaPurge\`.
 - The previous CI run failed only on an Ad nullable-image type mismatch; \`upsertAd\` and Ad types were corrected before the successful run.
 - Production manual interaction and purge execution are still unverified. All 1,390 Supabase images and DB image references remain intact at this checkpoint.
+
+
+### Database-wide media-reference scan refinement
+
+- Read-only scan across public text/array/JSON/JSONB columns found 3 additional \`submissions.payload.payment_icon_url\` values. Cleanup RPC now strips only this project's Supabase Storage URL values from those payloads; all submission rows and non-image fields remain. Applied migrations \`20261201235625\` and \`20261201235728\`.
+- Final rollback-only cleanup RPC test reports 1,105 affected rows/references. No changes persisted.
+- Global scan found 133 historical \`audit_logs.details\` snapshots containing old Storage URLs. Preserve these logs unchanged; they are historical audit records, not active media URLs. \`owner_public_profile_directory.photo_url\` is a view derived from \`owner_public_profiles.photo_url\`, so it follows the base-field cleanup.
+- Expected post-purge check: zero active business/ad/authority/news/owner/profile/site-settings/submission payload and legacy storage-path references. Historical audit-log snapshots may remain and must not be rewritten without separate Owner approval.
