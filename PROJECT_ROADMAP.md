@@ -1789,3 +1789,10 @@ No database migration, RLS/grant change or existing production data mutation was
 - [ ] D9 authenticated production upload/browser journey and Owner manual acceptance.
 - [ ] D9 Owner manual acceptance: R2 URL, compressed WebP smaller than original, direct URL, save/reopen and legacy profile photo compatibility.
 - Active plan: `docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md`. Full SDK Jobs D2 lifecycle acceptance and broader site-wide image cache/device checks remain separate.
+
+## GitHub static business dataset retirement — verification checkpoint (2 December 2026)
+- [x] Fixed duplicate public loader declaration identified in the first Pages build; final app build/deploy succeeded for `e9a936276dd362c78e1be9a35341c24be38a131a` (Pages deployment `74548381-5f4d-4cfc-8dd9-69cac816ec9f`, canonical alias attached).
+- [x] Production homepage returned HTTP 200; GitHub main has no retired dataset files or runtime static-data path references; demo fixtures remain.
+- [ ] GitHub Actions combined status unavailable; TypeScript and full test suite not yet verified.
+- [ ] Production checks for static-file 404, sitemap, legacy QR redirects and client-side search/listing remain pending due Browser Rendering rate limit.
+- [ ] Owner manual acceptance pending. See `docs/GITHUB_STATIC_BUSINESS_DATASET_RETIREMENT_PLAN.md`.
