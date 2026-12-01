@@ -1162,3 +1162,9 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 4. Only then present a dry-run/pilot proposal. Fresh explicit approval is required before copying; DB URL cutover and source deletion each require separate approvals.
 
 Read first in a new chat: Master Project Instructions, docs/PROJECT_WORKING_RULES.md, this handoff, PROJECT_ROADMAP.md, docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md, and docs/SDK_JOBS_D2_R2_LIFECYCLE_CHECKLIST.md.
+
+
+### Expanded reconciliation notes — 2 December 2026
+- Complete media-related schema sweep found no additional legacy/R2 references in ancillary website/social/map/apply/source-document/link URL fields; public profile/job views are derived from base tables already included in the private manifest.
+- The 205 unmatched public source objects break down into 193 business-media, 5 businesses, 1 government-jobs, 2 site-media and 4 root-level assets. Ten private pending objects are unmatched. Six public R2 objects without DB URL references are 1 business, 2 Government Jobs and 3 Government Schemes objects. These remain unresolved, not deletion candidates.
+- Legacy signed-upload compatibility remains in two live Edge Functions only: create-business-media-upload ACTIVE v7 (verify_jwt=false but manually validates session) and create-sdk-job-poster-upload ACTIVE v2 (verify_jwt=true). New current frontends use R2; do not remove the legacy responses yet.

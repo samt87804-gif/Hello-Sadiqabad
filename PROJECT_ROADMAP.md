@@ -1862,3 +1862,9 @@ No database migration, RLS/grant change or existing production data mutation was
 - [x] Sample CLI dry-run completed with no network request/copy; migration execution gates remain locked.
 - [ ] Full D2 R2 lifecycle manual acceptance; this remains a Phase E pre-copy gate.
 - [ ] Fresh explicit Owner approval before pilot/full copy. DB URL cutover and source deletion remain separate approvals.
+
+
+## Phase E compatibility and orphan-review detail — 2 December 2026
+- [x] Expanded public schema sweep across media-related and ancillary URL columns; no additional legacy/R2 URL references found beyond the private manifest.
+- [x] Identified remaining legacy signed-upload response issuers: create-business-media-upload ACTIVE v7 and create-sdk-job-poster-upload ACTIVE v2. Legacy response removal is still blocked on old-client compatibility review.
+- [ ] Classify 205 public and 10 private unmatched Supabase source objects, 11 stale private DB path references and 6 public R2 objects without DB URL references. No deletion/overwrite.
