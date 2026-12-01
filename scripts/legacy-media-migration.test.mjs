@@ -28,11 +28,13 @@ test("migration source authorization is Super Admin-only and issues only short-l
   assert.match(issuer, /profile\?\.role !== "super_admin"/);
   assert.match(issuer, /profile\.is_active !== true/);
   assert.match(issuer, /check_rate_limit/);
+  assert.match(issuer, /LEGACY_MEDIA_MIGRATION_READ_ENABLED/);
   assert.match(issuer, /createSignedUrl\(objectPath, 120\)/);
   assert.match(issuer, /Hello Sadiqabad/);
   assert.match(issuer, /hs-pending-business-media/);
   assert.match(config, /\[functions\.create-legacy-media-migration-read\]\s*verify_jwt = true/);
   assert.match(pages, /redirect: "error"/);
+  assert.match(pages, /LEGACY_MEDIA_MIGRATION_COPY_ENABLED/);
   assert.match(pages, /source_path_sha256/);
   assert.match(pages, /source_sha256/);
   assert.match(pages, /private, no-store, max-age=0/);
