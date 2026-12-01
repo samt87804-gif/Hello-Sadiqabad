@@ -344,7 +344,7 @@ export function BusinessFieldReviewQueue({
             if (previewGenerationRef.current !== previewGeneration) return;
             if (error) {
               const legacyPaths = new Set(legacyAssets.map((asset) => asset.storage_path));
-              setMedia((current) => current.map((asset) => legacyPaths.has(asset.storage_path)
+              setMedia((current) => current.map((asset) => Boolean(asset.storage_path && legacyPaths.has(asset.storage_path))
                 ? { ...asset, preview_loading: false }
                 : asset));
               appendPreviewWarning('Legacy private image previews could not be loaded; request cards remain available.');
@@ -355,13 +355,13 @@ export function BusinessFieldReviewQueue({
             );
             const legacyPaths = new Set(legacyAssets.map((asset) => asset.storage_path));
             setMedia((current) => current.map((asset) => {
-              if (!legacyPaths.has(asset.storage_path)) return asset;
+              if (!Boolean(asset.storage_path && legacyPaths.has(asset.storage_path))) return asset;
               return { ...asset, preview_url: signedUrlByPath.get(asset.storage_path) ?? undefined, preview_loading: false };
             }));
           })
           .catch(() => {
             const legacyPaths = new Set(legacyAssets.map((asset) => asset.storage_path));
-            setMedia((current) => current.map((asset) => legacyPaths.has(asset.storage_path)
+            setMedia((current) => current.map((asset) => Boolean(asset.storage_path && legacyPaths.has(asset.storage_path))
               ? { ...asset, preview_loading: false }
               : asset));
             appendPreviewWarning('Legacy private image previews could not be loaded; request cards remain available.');
