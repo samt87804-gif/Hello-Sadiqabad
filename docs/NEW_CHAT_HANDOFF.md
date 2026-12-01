@@ -1318,3 +1318,15 @@ Production deployment `b33c4109-84d5-43a7-bacd-00ca7e711f83` succeeded for commi
 8. DB cutover and Supabase source deletion remain separate future approvals; neither is included in the copy approval.
 
 **Manual action currently required from Owner:** none until the assistant has correlated the Ray ID and confirmed the correct next safe test. Do not ask the Owner to repeat a full migration attempt.
+
+
+## Current R2 workstream — Owner stopped legacy copy; proceed with remaining phases (2 December 2026)
+
+- Owner has explicitly abandoned the legacy Supabase Storage **copy-data migration**. Do not retry the 502 pilot, open /admin/media-migration, copy any legacy bytes, or ask the Owner to resume the 1,390-object batch unless they separately request it.
+- Owner production test: on an existing business with old Supabase images, replaced Logo and Cover through Admin → Businesses → Edit. The application showed this Logo URL: https://media.hellosadiqabad.com/business-media/38ea8bc7-688c-408a-9e82-a148969be04d/e11de2b1-6013-4c59-b4f3-6ca5ced541b0-logo.webp . Owner reports Cover upload also succeeded. This confirms the tested Admin Business Editor Logo path uses the R2 custom domain; do not generalize it to every uploader.
+- Owner plans to have team members re-upload locally available business images via Admin → Businesses → Edit. Use separate Staff accounts and least privilege; preserve local originals until each listing's saved images and public page are checked.
+- **Immediate next task:** security closeout of the legacy-copy execution gates. Inspect and disable the Pages production LEGACY_MEDIA_MIGRATION_COPY_ENABLED flag and the Supabase create-legacy-media-migration-read source-read gate, then verify both are disabled. The documentation commit alone does not disable runtime gates. Do not delete the migration console, functions, manifests, buckets, objects, DB rows or source files without separate review/approval.
+- Keep all old Supabase URLs and Storage objects intact. No database URL/path cutover or source deletion is approved. Phase E must be recorded as Owner-deferred/abandoned, not complete; last known verified legacy-copy count is zero, and the old 1,390-object inventory is historical rather than a fresh count.
+- After gate closeout, continue remaining non-copy phases in order: audit Phases C–D integrations against current source (Government Jobs/Schemes, Authority Profile, public Add Business, Owner business media/gallery, SDK Jobs and PWA Service Worker); then Phase F caching/performance; then Phase G security/regression/release. Reuse accepted D5 Admin Logo/Cover and D6 shared Admin gallery integrations; do not redo them.
+- Read the active R2 plan, canonical rules, roadmap and this handoff before each phase. Update all three documents with verified evidence. Do not claim every upload path is on R2 based on the one Admin test.
+- Current gate state is **not yet re-verified after the Owner's stop decision**. Until closed, do not use the migration console or invoke the source-read endpoint.
