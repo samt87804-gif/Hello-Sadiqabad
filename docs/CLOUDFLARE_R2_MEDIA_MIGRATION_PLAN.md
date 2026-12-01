@@ -1199,3 +1199,11 @@ This section is the current, explicit Owner decision and supersedes earlier stat
 - Purge utility: Admin → Supabase Media Cleanup. It is not yet run. Owner must refresh and inspect the inventory, enter \`PURGE SUPABASE IMAGES\`, and start the already-approved deletion. Afterward independently verify zero objects/references and unchanged R2 inventory, then disable the one-time purge endpoint.
 - No image-byte backup is made, per the Owner's explicit instruction. Re-upload locally retained originals through the R2-backed Admin workflows after deletion.
 - Keep Phase E copy-data migration marked abandoned/deferred. No legacy bytes are to be copied to R2.
+
+
+### Build/deployment checkpoint — 2 December 2026
+
+- GitHub CI run \`46773998876\` passed for application commit \`a15076437336be1b6181bbc1c9be9e5f4efecc22\`: TypeScript type-check, 66 automated tests, production build and Supabase Edge Function type-check all passed.
+- Cloudflare Pages production deployment \`66771dde-a442-4566-b941-c64da72c1368\` succeeded for the same application commit. The new Admin cleanup page is included in the production bundle.
+- An earlier CI attempt found a nullable Ad image type mismatch; the type was corrected and the complete subsequent CI passed.
+- No deletion has run. The two Supabase buckets still contain all 1,390 images; all original DB references remain. Owner/staff session expiry, new-upload acceptance, purge click and post-purge verification remain open.
