@@ -1116,3 +1116,15 @@ The production deployment and Pages copy flag are now active (deployment `b33c41
 - [x] Final read-only R2 inventory still shows 0 objects under legacy/supabase- in both destination buckets; no legacy source copy has been verified yet.
 - [ ] Owner must run **Test one object** first and report its result. Do not click **Start / Resume copy** for the full 1,390-object batch until the pilot succeeds and its destination hash/visibility is independently checked.
 - No database URLs/paths, DB rows, Auth/RLS or Supabase source objects were changed/deleted. Both migration gates remain enabled under the existing copy-only approval and must be re-locked only after all objects are independently reconciled.
+
+
+### Owner-reported 502 after one-object pilot attempt — 2 December 2026
+
+- Owner reported the migration console's Recent failures list contains: `Hello Sadiqabad / 156305.jpg` — generic `Migration endpoint ne HTTP 502 return kiya`; Cloudflare Ray ID: `a635a7134bf0f9ef-MCT`.
+- This is a failed object attempt, not evidence that the whole 1,390-object inventory is failing. The UI did not provide a structured `stage`, `error_code` or migration `request_id` in the reported message; only the Cloudflare Ray ID is available.
+- Exact root cause is **not confirmed**. The Ray ID is a correlation handle for Cloudflare-side request investigation; it does not, by itself, identify whether the failure occurred before the Pages Function, during Supabase signed-source download, during R2 write, or in a network/upstream hop.
+- The recovery endpoint already has stage-specific JSON diagnostics, privacy-safe request logging, catch-all handling, and bounded retries for retryable 502/503/504 responses. Because the observed UI error is still generic, first determine whether this Ray ID reached the deployed Pages Function and whether its diagnostic response/log was produced. Do not assume the earlier fix failed or invent a root cause.
+- **Pause condition:** do not run the full batch. Keep the existing copy-only scope; do not change DB URLs/paths, database rows, Auth/RLS, source objects, or bucket visibility. Do not delete, overwrite, or manually recreate `156305.jpg`.
+- Next safe investigation: correlate the Ray ID and timestamp/timezone with Cloudflare Pages/Workers request logs; check whether a matching Pages Function invocation/request ID and stage log exists. If no invocation exists, investigate the Cloudflare edge/deployment/routing layer. If an invocation exists, use its stage/error code to isolate source fetch vs R2 operation. Keep signed URLs, JWTs and secrets out of chat/log excerpts.
+- After root-cause evidence, make only a narrowly scoped fix if required, add a regression test, run CI and verify the exact production Pages deployment. Then repeat **Test one object** and independently inspect the resulting object in the correct R2 bucket (key, size, SHA-256 metadata and public/private visibility) before authorizing the full batch.
+- Current source inventory baseline remains 1,390 objects (1,379 public + 11 private; 74,783,545 bytes). This is the last recorded manifest baseline, not a fresh inventory taken after this failure.
