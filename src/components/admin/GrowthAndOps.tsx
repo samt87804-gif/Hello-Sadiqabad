@@ -1088,7 +1088,7 @@ export function AdsManager({
     setTitle(ad.title);
     setBusinessId(ad.business_id);
     setPlacement(ad.placement);
-    setImageUrl(ad.image_url);
+    setImageUrl(ad.image_url ?? '');
     setTargetUrl(ad.target_url ?? '');
     setNotes(ad.notes ?? '');
     setStartDate(ad.start_date);
