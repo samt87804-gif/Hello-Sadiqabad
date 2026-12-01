@@ -1179,3 +1179,23 @@ The production deployment and Pages copy flag are now active (deployment `b33c41
 - [x] Reconfirmed private media is served through authenticated capability-scoped no-store reads; the private R2 bucket has no public custom domain.
 - [x] Current exact commit CI and Pages deployment passed as recorded above; Edge Function source-read gate is hard-locked.
 - [ ] Remaining acceptance: Owner confirms public R2 image cache headers/cache-hit behavior in browser. No additional database migration or broad legacy cleanup is planned.
+
+
+## Owner-approved Supabase image purge and R2-only upload sunset — 2 December 2026
+
+This section is the current, explicit Owner decision and supersedes earlier statements in this plan that no Supabase source-object deletion had been authorized. It does **not** restart the abandoned legacy copy-data migration.
+
+- Owner explicitly approved permanent deletion of every image object in the two Supabase Storage buckets and clearing only matching Supabase image references.
+- Exact approved buckets: public \`Hello Sadiqabad\` and private \`hs-pending-business-media\`. The latest live pre-purge inventory is 1,379 public + 11 private = 1,390 images, 74,783,545 bytes, with zero non-image objects.
+- Keep both bucket definitions and all Storage policies/RLS. Do not drop buckets, alter bucket visibility, or delete unrelated Storage records.
+- Preserve all business, Ad, Owner, Authority, News, Government, SDK Jobs, profile, submission, Auth and other database rows. Only approved image URL/path references are cleared. Existing external URLs and R2 URLs are preserved.
+- The Ad image URL and legacy \`business_media_assets.bucket_id/storage_path\` fields are nullable so their rows remain intact when references are cleared. One legacy published gallery-media row is marked unpublished and has its Supabase bucket/path cleared; its record remains.
+- The nested \`site_settings\` cleaner removes only this project's Supabase Storage URL strings from the hero, directory image maps and payment-method icon metadata. A synthetic SQL smoke test confirmed external URLs and existing JSON nulls remain intact.
+- The cleanup RPC is service-role-only, SECURITY DEFINER with empty search_path, and checks the signed \`service_role\` JWT claim. The purge Edge Function independently validates the caller's active Super Admin profile and requires JWT verification. It targets only the two exact Supabase buckets, refuses non-image/unknown-metadata objects, compares a fresh inventory fingerprint and exact count, and deletes through the Supabase Storage API in batches. It never calls R2.
+- The SQL cleanup function passed a full transaction rollback test and reported 1,102 affected database rows/references. The transaction was rolled back; independent checks confirm all 1,390 Supabase images and all original references remain at this checkpoint.
+- The last legacy Supabase signed-upload issuers were sunset: \`create-business-media-upload\` v8 and \`create-sdk-job-poster-upload\` v3 now return R2 capability details only. Existing app clients already consume the R2 capability response. \`review-business-media\` v11 is JWT-verified and rejects purged asset references with HTTP 410.
+- Existing R2 inventory remains unchanged: public 23 objects / 2,572,634 bytes; private 3 objects / 1,685,589 bytes, including the existing JSON manifest. Preserve all these objects.
+- Supabase signed upload URLs are valid for two hours. Staff must close old browser tabs, sign out/in after deployment, ensure no upload is in progress, then wait at least two hours before purge. Supabase notes an upload may still finish after expiry if its final request began before expiry: https://supabase.com/docs/guides/storage/uploads/faq
+- Purge utility: Admin → Supabase Media Cleanup. It is not yet run. Owner must refresh and inspect the inventory, enter \`PURGE SUPABASE IMAGES\`, and start the already-approved deletion. Afterward independently verify zero objects/references and unchanged R2 inventory, then disable the one-time purge endpoint.
+- No image-byte backup is made, per the Owner's explicit instruction. Re-upload locally retained originals through the R2-backed Admin workflows after deletion.
+- Keep Phase E copy-data migration marked abandoned/deferred. No legacy bytes are to be copied to R2.
