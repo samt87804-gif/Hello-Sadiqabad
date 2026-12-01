@@ -51,6 +51,7 @@ import { Input, Textarea } from '../ui/FormFields';
 import { ConfirmDialog, Modal } from '../ui/Modal';
 import { LineChartSvg } from '../ui/Charts';
 import { useToast } from '../ui/Toast';
+import { ImageWithFallback } from '../ui/ImageWithFallback';
 import { fetchPublicSiteSettings, submitPlanUpgradeRequest } from '../../lib/api';
 import { DEFAULT_PLAN_PAYMENT_SETTINGS, type PlanPaymentMethodKey, type PlanPaymentSettings } from '../../lib/siteSettings';
 
@@ -170,7 +171,7 @@ export function ProductCatalogueManager({
           {products.map((product) => (
             <Card key={product.id} className="p-4 flex flex-col gap-3">
               {product.image_url && (
-                <img src={product.image_url} alt={product.name_en} loading="lazy" className="w-full h-36 object-cover rounded-xl bg-surface-container-low" />
+                <ImageWithFallback src={product.image_url} alt={product.name_en} className="w-full h-36 object-cover rounded-xl bg-surface-container-low" fallbackLabel="Image unavailable"/>
               )}
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-bold text-sm text-on-surface">{product.name_en}</h3>
@@ -229,7 +230,7 @@ export function ProductCatalogueManager({
           <Textarea label="Description (English)" rows={3} value={descriptionEn} onChange={(event) => setDescriptionEn(event.target.value)} />
           <Textarea label="Description (Urdu)" rows={3} value={descriptionUr} onChange={(event) => setDescriptionUr(event.target.value)} />
           <Input label="Price in PKR (optional)" type="number" min="0" step="0.01" value={price} onChange={(event) => setPrice(event.target.value)} />
-          <div className="rounded-xl bg-surface-container-low p-3 space-y-2"><p className="text-xs font-semibold text-on-surface">Product image</p>{imageUrl ? <img src={imageUrl} alt={nameEn || 'Product image'} className="w-full max-h-36 rounded-lg object-cover" /> : <p className="text-xs text-on-surface-variant">Product images are managed by Hello Sadiqabad Admin. Existing images will remain unchanged when you edit product details.</p>}</div>
+          <div className="rounded-xl bg-surface-container-low p-3 space-y-2"><p className="text-xs font-semibold text-on-surface">Product image</p>{imageUrl ? <ImageWithFallback src={imageUrl} alt={nameEn || 'Product image'} className="w-full max-h-36 rounded-lg object-cover" fallbackLabel="Image unavailable"/> : <p className="text-xs text-on-surface-variant">Product images are managed by Hello Sadiqabad Admin. Existing images will remain unchanged when you edit product details.</p>}</div>
           <label className="flex items-center gap-2 text-sm text-on-surface">
             <input type="checkbox" checked={isActive} onChange={(event) => setIsActive(event.target.checked)} className="accent-primary" />
             Show this product on my public business profile
@@ -509,11 +510,7 @@ export function OffersManager({
                   </div>
 
                   {offer.image_url && (
-                    <img
-                      src={offer.image_url}
-                      alt={offer.title}
-                      className="w-full h-28 object-cover rounded-xl mt-2.5 border border-outline-variant/30"
-                    />
+                    <ImageWithFallback src={offer.image_url} alt={offer.title} className="w-full h-28 object-cover rounded-xl mt-2.5 border border-outline-variant/30" fallbackLabel="Image unavailable"/>
                   )}
                   <h3 className="text-base font-bold text-on-surface mt-2">{offer.title}</h3>
                   {offer.description && (
@@ -606,7 +603,7 @@ export function OffersManager({
             value={desc}
             onChange={(e) => setDesc(e.target.value)}
           />
-          <div className="rounded-xl bg-surface-container-low p-3 space-y-2"><p className="text-xs font-semibold text-on-surface">Offer banner image</p>{imageUrl ? <img src={imageUrl} alt={title || 'Offer banner'} className="w-full max-h-36 rounded-lg object-cover" /> : <p className="text-xs text-on-surface-variant">Offer images are managed by Hello Sadiqabad Admin. Existing images will remain unchanged when you edit offer details.</p>}</div>
+          <div className="rounded-xl bg-surface-container-low p-3 space-y-2"><p className="text-xs font-semibold text-on-surface">Offer banner image</p>{imageUrl ? <ImageWithFallback src={imageUrl} alt={title || 'Offer banner'} className="w-full max-h-36 rounded-lg object-cover" fallbackLabel="Image unavailable"/> : <p className="text-xs text-on-surface-variant">Offer images are managed by Hello Sadiqabad Admin. Existing images will remain unchanged when you edit offer details.</p>}</div>
           <div className="grid grid-cols-2 gap-3">
             <Input
               label="Valid From"
@@ -1199,8 +1196,8 @@ export function PlanCard({ business, plans, requests, onReload }: { business: Bu
     <Modal open={Boolean(selectedPlan)} onClose={()=>{if(!sending)setSelectedPlan(null);}} title="Plan Payment & Confirmation" maxWidthClass="max-w-2xl">{selectedPlan&&<form onSubmit={submitRequest} className="space-y-4">
       <div className="rounded-xl bg-primary/5 border border-primary/20 p-3"><p className="text-sm font-bold">{selectedPlan.toUpperCase()} Plan</p><p className="text-xl font-extrabold text-primary">Rs. {selectedPlan==='basic'?'700':'1,500'} / month</p><p className="text-xs text-on-surface-variant">Transfer the exact amount. Your plan will start only after Admin verifies the payment.</p></div>
       <p className="text-xs text-on-surface-variant">{paymentSettings.instructions_en}</p><p className="font-urdu text-xs text-on-surface-variant" dir="rtl">{paymentSettings.instructions_ur}</p>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">{methodKeys.map((key)=>{const method=paymentSettings.methods[key];const active=paymentMethod===key;return <button key={key} type="button" onClick={()=>setPaymentMethod(key)} className={'rounded-xl border p-3 text-left space-y-2 '+(active?'border-primary bg-primary/5 ring-1 ring-primary':'border-outline-variant hover:border-primary/50')}><div className="flex items-center gap-2">{method.icon_url?<img src={method.icon_url} alt="" className="w-8 h-8 rounded-lg object-contain"/>:<span className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-xs font-bold">{key==='ubl'?'UBL':key==='jazzcash'?'JC':'EP'}</span>}<strong className="text-xs">{method.label}</strong></div><span className="text-[10px] text-on-surface-variant">{active?'Selected payment method':'Select this method'}</span></button>;})}</div>
-      <div className="rounded-xl border border-outline-variant/50 p-3 space-y-1"><div className="flex items-center gap-2">{selectedMethod.icon_url&&<img src={selectedMethod.icon_url} alt="" className="w-7 h-7 rounded object-contain"/>}<strong className="text-sm">{selectedMethod.label}</strong></div><p className="text-xs">Account Title: <strong>{selectedMethod.account_title}</strong></p><p className="text-xs">Account Number: <strong dir="ltr">{selectedMethod.account_number}</strong></p>{selectedMethod.iban&&<p className="text-xs">IBAN: <strong dir="ltr">{selectedMethod.iban}</strong></p>}</div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">{methodKeys.map((key)=>{const method=paymentSettings.methods[key];const active=paymentMethod===key;return <button key={key} type="button" onClick={()=>setPaymentMethod(key)} className={'rounded-xl border p-3 text-left space-y-2 '+(active?'border-primary bg-primary/5 ring-1 ring-primary':'border-outline-variant hover:border-primary/50')}><div className="flex items-center gap-2">{method.icon_url?<ImageWithFallback src={method.icon_url} alt="Payment method icon" className="w-8 h-8 rounded-lg object-contain"/>:<span className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-xs font-bold">{key==='ubl'?'UBL':key==='jazzcash'?'JC':'EP'}</span>}<strong className="text-xs">{method.label}</strong></div><span className="text-[10px] text-on-surface-variant">{active?'Selected payment method':'Select this method'}</span></button>;})}</div>
+      <div className="rounded-xl border border-outline-variant/50 p-3 space-y-1"><div className="flex items-center gap-2">{selectedMethod.icon_url&&<ImageWithFallback src={selectedMethod.icon_url} alt="Payment method icon" className="w-7 h-7 rounded object-contain"/>}<strong className="text-sm">{selectedMethod.label}</strong></div><p className="text-xs">Account Title: <strong>{selectedMethod.account_title}</strong></p><p className="text-xs">Account Number: <strong dir="ltr">{selectedMethod.account_number}</strong></p>{selectedMethod.iban&&<p className="text-xs">IBAN: <strong dir="ltr">{selectedMethod.iban}</strong></p>}</div>
       <Input label="Transaction / Payment Reference Number" required minLength={4} maxLength={120} value={transactionReference} onChange={(event)=>setTransactionReference(event.target.value)} placeholder="Enter the receipt / transaction reference"/>
       <Textarea label="Optional payment note" rows={2} value={requestNote} onChange={(event)=>setRequestNote(event.target.value)} placeholder="Any extra detail for Admin"/>
       <label className="flex items-start gap-2 rounded-xl border border-outline-variant/50 p-3 text-xs"><input type="checkbox" checked={ownerConfirmedPaid} onChange={(event)=>setOwnerConfirmedPaid(event.target.checked)} className="mt-0.5 accent-primary"/><span><strong>I confirm that I have paid the full amount.</strong><br/>Admin will independently verify the payment before activating this plan.</span></label>
