@@ -1379,3 +1379,12 @@ Supabase signed upload URLs remain valid for two hours. Close all old Hello Sadi
 7. Disable the one-time purge endpoint after success, update this handoff/R2 plan/roadmap with exact verification evidence, and wait for Owner manual acceptance.
 
 Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove buckets/policies, touch Auth/RLS, delete R2 objects, or restart the legacy copy-data migration.
+
+
+### CI / production deployment confirmation
+
+- Application commit: \`a15076437336be1b6181bbc1c9be9e5f4efecc22\`.
+- GitHub CI run \`46773998876\` completed successfully: TypeScript type-check, all 66 automated tests, production build and Supabase Edge Function type-check passed.
+- Cloudflare Pages production deployment \`66771dde-a442-4566-b941-c64c64c6fff0\` completed successfully for that exact application commit. The production bundle includes \`SupabaseMediaPurge\`.
+- The previous CI run failed only on an Ad nullable-image type mismatch; \`upsertAd\` and Ad types were corrected before the successful run.
+- Production manual interaction and purge execution are still unverified. All 1,390 Supabase images and DB image references remain intact at this checkpoint.
