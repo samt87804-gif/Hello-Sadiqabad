@@ -32,7 +32,7 @@ test("migration source authorization is Super Admin-only and issues only short-l
   assert.match(issuer, /profile\.is_active !== true/);
   assert.match(issuer, /check_rate_limit/);
   assert.match(issuer, /LEGACY_MEDIA_MIGRATION_READ_ENABLED = (?:true|false)/);
-  assert.match(issuer, /body\\?\\.action === "manifest"/);
+  assert.match(issuer, /body\?\.action === "manifest"/);
   assert.match(issuer, /listAllObjects/);
   assert.match(issuer, /path_hash/);
   assert.match(issuer, /createSignedUrl\(objectPath, 120\)/);
