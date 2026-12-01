@@ -1940,3 +1940,13 @@ No database migration, RLS/grant change or existing production data mutation was
 - After the UI reports completion, independently reconcile R2 destination counts, bytes and per-object SHA-256 metadata. Then disable both migration gates. DB URLs, database records, Auth/RLS and Supabase source objects remain untouched.
 
 The production Pages deployment containing the migration console and `LEGACY_MEDIA_MIGRATION_COPY_ENABLED=true` is live: `b33c4109-84d5-43a7-bacd-00ca7e711f83` for commit `2d5e4383761b487b61f7a4cd9d5a8bf4d67dbfa0`, canonical alias attached. Pre-copy R2 inventory is 21 public / 3 private objects; no legacy migration objects exist yet. Owner must authenticate as active Super Admin and start `/admin/media-migration`; then verify counts/hashes and re-lock both gates. No DB changes or source deletions.
+
+## Cloudflare R2 migration — Edge Function CORS repair (2 December 2026)
+
+- [x] Investigated the reported Edge Function request failure; Supabase logs showed OPTIONS preflight requests but no POST reaching the authenticated function handler.
+- [x] Replaced the migration Edge Function's four-header hard-coded CORS allow-list with the SDK-maintained `corsHeaders` export from `@supabase/supabase-js@2/cors`, retaining the explicit allowed-origin security boundary and no-store response policy.
+- [x] Source committed to `main`: `405ae64bb3ebbf3790ed172da3818b2f545f2ad4`.
+- [x] Supabase Edge Function `create-legacy-media-migration-read` deployed ACTIVE v6 with `verify_jwt=true`; active Super Admin check, rate limits and copy-only guard remain unchanged.
+- [ ] Exact-commit GitHub CI result not yet available (status lookup returned no entries).
+- [ ] Owner browser retest of source inventory request and count confirmation remains pending; direct assistant OPTIONS probe was blocked by runtime DNS resolution.
+- **Safety:** no migration started; no R2 object, database URL/path, Auth/RLS setting or Supabase source object changed. Do not start copying until the fresh manifest loads and expected counts match.
