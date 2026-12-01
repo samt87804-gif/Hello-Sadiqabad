@@ -1102,3 +1102,6 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 - No manifest finalized, no authenticated copy request, no object copied, no URL cutover, no deletion.
 - Remaining pre-copy blockers: D9 Authority Profile manual acceptance and full D2 SDK Jobs lifecycle acceptance; exact paginated object/reference manifest and old-client compatibility freeze; migration runner authenticated Super Admin/dry-run verification.
 - Active detailed record: `docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md`.
+
+- Additional safety lock: Edge Function `create-legacy-media-migration-read` is ACTIVE v4 / `verify_jwt=true`, but its source-read gate is hard-coded false. Pages `/api/media/migrate` requires `LEGACY_MEDIA_MIGRATION_COPY_ENABLED=true`; Cloudflare production and preview both have that variable absent. No signed source read or copy can start until the separate Owner copy approval is received and the gates are deliberately enabled.
+- Added dry-run CLI regression tests and a server-side default-locked copy regression test. GitHub CI combined status still has no entries; tests are not claimed passed.
