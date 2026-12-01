@@ -140,7 +140,7 @@ export function LegacyMediaMigration() {
         let lastError = "Copy request fail ho gayi.";
         let fatal = false;
 
-        for (let attempt = 1; attempt <= 3; attempt += 1) {
+        for (let attempt = 1; attempt <= 5; attempt += 1) {
           try {
             const { data: sessionData, error: sessionError } = await client.auth.getSession();
             if (sessionError || !sessionData.session?.access_token) {
@@ -163,7 +163,7 @@ export function LegacyMediaMigration() {
               result = payload;
               break;
             }
-            lastError = payload?.error || "Migration endpoint ne HTTP " + response.status + " return kiya.";
+            const rayId = response.headers.get("cf-ray");\n            const requestId = payload?.request_id || response.headers.get("X-Migration-Request-Id");\n            lastError = payload?.error\n              ? payload.error + (payload.stage ? " [Stage: " + payload.stage + "]" : "") + (payload.error_code ? " [" + payload.error_code + "]" : "") + (requestId ? " [Ref: " + requestId + "]" : "") + (payload.upstream_status ? " [Upstream HTTP " + payload.upstream_status + "]" : "")\n              : "Migration endpoint ne HTTP " + response.status + " return kiya." + (rayId ? " [Cloudflare Ray: " + rayId + "]" : "") + (requestId ? " [Ref: " + requestId + "]" : "");
             if ([401, 403, 423].includes(response.status)) {
               fatal = true;
               break;
@@ -184,7 +184,7 @@ export function LegacyMediaMigration() {
               fatal = true;
               break;
             }
-            if (attempt < 3) await sleep(attempt * 2_000);
+            if (attempt < 5) await sleep(Math.min(20_000, 2_000 * (2 ** (attempt - 1))));
           }
         }
 
