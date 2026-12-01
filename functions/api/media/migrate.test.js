@@ -183,7 +183,7 @@ test("an existing destination with a different source hash is never overwritten"
     const response = await onRequestPost({
       request: request({ source_bucket: "hs-pending-business-media", object_path: path }),
       env: {
-        ...envBase,
+        ...enabledEnv,
         MEDIA_PRIVATE: {
           head: async () => ({ size: bytes.length, customMetadata: { source_path_sha256: "different", source_sha256: "different" } }),
           put: async () => { putCount += 1; },
