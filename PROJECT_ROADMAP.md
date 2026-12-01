@@ -1796,3 +1796,13 @@ No database migration, RLS/grant change or existing production data mutation was
 - [ ] GitHub Actions combined status unavailable; TypeScript and full test suite not yet verified.
 - [ ] Production checks for static-file 404, sitemap, legacy QR redirects and client-side search/listing remain pending due Browser Rendering rate limit.
 - [ ] Owner manual acceptance pending. See `docs/GITHUB_STATIC_BUSINESS_DATASET_RETIREMENT_PLAN.md`.
+
+
+## Supabase Cached Egress and legacy R2 media migration plan — 2 December 2026
+
+- [x] Read-only audit refreshed the live Supabase Free organization and Storage metadata: 1,379 public objects (73,969,329 bytes) and 11 private objects (814,216 bytes), total 1,390 objects / 74,783,545 bytes.
+- [x] Confirmed Cloudflare R2 public/private buckets exist; latest read-only listing returned 19 public and 2 private objects. Existing R2 objects must be reconciled before any copy.
+- [x] Recorded Supabase Free backup limitation and safe backup approach in the active R2 migration plan: logical database dump is separate from Storage binary objects.
+- [ ] Owner approval required for the staged Phase E legacy media migration plan before any migration tooling, object copy or database URL cutover begins.
+- [ ] D9 Authority Profile manual acceptance and D2 SDK Jobs lifecycle acceptance remain pending; preserve these separate acceptance gates.
+- [ ] No Supabase object deletion is authorized. Original files and old URLs must remain available for rollback unless the Owner later approves a separate deletion plan.
