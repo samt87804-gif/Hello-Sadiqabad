@@ -1044,3 +1044,14 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 - No existing Authority Profile row/photo URL or legacy Supabase Storage object was changed. Existing legacy photos remain supported.
 - Owner manual acceptance remains pending. Use a clearly labelled hidden test profile only; do not replace a real public profile's portrait solely for testing and do not delete the test profile or legacy objects.
 - Follow the D9 checklist in docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md.
+
+
+## Current workstream — Admin Business Field Approval queue loading + Read/Unread (1 December 2026)
+
+- Active implementation plan: `docs/ADD_BUSINESS_APPROVAL_ACTIVE_IMPLEMENTATION_PLAN.md`, section 12.
+- Root cause: private R2 preview capabilities and image bytes were requested sequentially before cards were rendered. The current queue renders request records first, then loads legacy previews in one signed-URL batch and R2 previews in background batches of four. Preview failures do not block cards; stale batches are ignored and object URLs are cleaned up.
+- Persistent per-Admin state is stored in `public.admin_business_submission_reads`. Migration `20261201164548_admin_business_submission_read_tracking` is applied; RLS permits only the current authenticated Super Admin / staff with `moderation.review` to read or change their own markers. No direct delete grant exists; Mark unread sets `read_at` to null.
+- Nine existing read markers were backfilled only where a reviewer is explicitly recorded in `business_field_reviews.reviewed_by`. Historical opens without a field decision cannot be reconstructed; they remain Unread.
+- App commit `b843eff60b2ef241120dbeeb44d3389e8ae42118` is deployed successfully to Cloudflare Pages as deployment `89e362c1-8c1c-4355-a8da-f13b465f157e` with canonical alias `https://hellosadiqabad.com`.
+- Focused queue helper tests: 3 passed locally. GitHub combined commit status returned no checks; full CI is unverified. Pages build and deploy stages succeeded for the exact app commit.
+- Remaining: Owner must manually test the authenticated production queue on desktop/mobile: records appear before image previews finish, previews load progressively, All/Unread/Read counts and filters work, opening marks Read, Mark unread reverses it, and state survives Refresh and a new login session. Capture real load timing before claiming a measured speedup.
