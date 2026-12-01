@@ -11,15 +11,28 @@ interface ImageWithFallbackProps {
 }
 
 function imageCandidates(source: string): string[] {
-  const optimized = source.replace(/=w\d+-h\d+(?:-[a-z0-9-]+)?$/i, '=w800-h600-k-no');
-  const isGoogleImage = /^https:\/\/[^/]*googleusercontent\.com\//i.test(source);
+  const optimized = source.replace(/=w\\d+-h\\d+(?:-[a-z0-9-]+)?$/i, '=w800-h600-k-no');
+  let isGoogleImage = false;
+  let isProxyEligible = false;
+  try {
+    const url = new URL(source);
+    isGoogleImage = /^https:\/\/[^/]*googleusercontent\\.com\//i.test(source);
+    const isSupabasePublicImage = url.hostname === 'efwohfzqitevkuybnyif.supabase.co' &&
+      url.pathname.startsWith('/storage/v1/object/public/Hello%20Sadiqabad/');
+    const isR2PublicImage = url.hostname === 'media.hellosadiqabad.com' &&
+      !url.username && !url.password && !url.port;
+    isProxyEligible = url.protocol === 'https:' && (isGoogleImage || isSupabasePublicImage || isR2PublicImage);
+  } catch {
+    return [source];
+  }
+
   const direct = [source, ...(optimized !== source ? [optimized] : [])];
-  if (!isGoogleImage || !import.meta.env.PROD) return direct;
-  return [
-    '/image?url=' + encodeURIComponent(source),
-    ...(optimized !== source ? ['/image?url=' + encodeURIComponent(optimized)] : []),
-    ...direct,
-  ];
+  if (!isProxyEligible || !import.meta.env.PROD) return direct;
+  const proxy = '/image?url=' + encodeURIComponent(source);
+  const optimizedProxy = optimized !== source ? ['/image?url=' + encodeURIComponent(optimized)] : [];
+  return isGoogleImage
+    ? [proxy, ...optimizedProxy, ...direct]
+    : [...direct, proxy, ...optimizedProxy];
 }
 
 export function ImageWithFallback({
