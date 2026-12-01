@@ -26,8 +26,8 @@
 - [x] Confirm the database error: `violates check constraint sdk_jobs_description_en_length` (SQLSTATE `23514`).
 - [x] Confirm the live constraint requires `description_en` length between 20 and 12,000 characters.
 - [x] Confirm the current Owner form's English description textarea is required but does not declare `minLength=20`; submit handler also has no explicit matching client-side check.
-- [ ] Add client-side minimum-length validation and a clear bilingual/helpful field-level message, retaining the database constraint as the final authority.
-- [ ] Add regression tests for 19-character rejection and 20-character acceptance.
+- [x] Added shared trimmed-length validation (minimum 20 characters), submit-handler guard and Owner-visible field-level error; database constraint remains unchanged.
+- [x] Added regression tests for 19-character rejection, 20-character acceptance and whitespace trimming.
 - [ ] Run typecheck, full tests, production build, CI and exact-commit Pages deployment verification.
 - [ ] Owner re-tests a valid job submission and confirms it appears in their private request list with `pending_review`.
 
