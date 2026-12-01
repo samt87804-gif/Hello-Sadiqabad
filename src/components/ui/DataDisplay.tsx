@@ -301,7 +301,7 @@ export function Lightbox({
                   idx === index ? 'border-primary-fixed scale-105' : 'border-transparent opacity-60 hover:opacity-100'
                 }`}
               >
-                <img src={url} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                <ImageWithFallback src={url} alt="Gallery thumbnail" className="w-full h-full object-cover" fallbackLabel="Unavailable"/>
               </button>
             ))}
           </div>
