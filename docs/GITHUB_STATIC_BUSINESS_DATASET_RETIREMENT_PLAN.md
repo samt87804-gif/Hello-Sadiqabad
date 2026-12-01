@@ -48,3 +48,15 @@
 ## Final evidence
 
 Pending CI, deployment and production checks. Owner manual acceptance remains pending until confirmed.
+
+
+## Verification checkpoint — 2 December 2026
+
+- [x] Fixed the duplicate `fetchGitHubBusinesses` declaration identified by the first Pages build logs; no duplicate remains in current source.
+- [x] Cloudflare Pages build and deploy succeeded for exact app commit `e9a936276dd362c78e1be9a35341c24be38a131a`; deployment `74548381-5f4d-4cfc-8dd9-69cac816ec9f` is attached to canonical `https://hellosadiqabad.com`.
+- [x] Production homepage returned HTTP 200 through Browser Rendering and retained the expected homepage title.
+- [x] Current GitHub main confirms the retired dataset index is absent; `src/lib/api.ts` and crawler handler no longer contain `/data/businesses/` references; the 5 dataset files are absent and `src/lib/seedData.ts` remains present.
+- [x] No Supabase tools or writes were used during implementation. No migration or database operation was run.
+- [ ] GitHub combined CI statuses are not returned by the connected status endpoint; TypeScript and full automated tests remain unverified.
+- [ ] Browser Rendering rate-limited the additional production checks after the homepage request; static asset 404, sitemap, legacy QR redirect and client-side directory/search behavior remain unverified.
+- [ ] Owner manual acceptance remains pending.
