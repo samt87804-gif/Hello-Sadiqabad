@@ -194,3 +194,44 @@ test("an existing destination with a different source hash is never overwritten"
     assert.equal(putCount, 0);
   });
 });
+
+
+test("source download failures return a retryable stage-specific diagnostic without exposing the signed URL", async () => {
+  const payload = sourcePayload("hs-pending-business-media", "pending/retry.webp", "private");
+  await withFetch(async (url) => {
+    if (String(url).includes("/functions/v1/create-legacy-media-migration-read")) {
+      return new Response(JSON.stringify(payload), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    throw new Error("simulated upstream network failure");
+  }, async () => {
+    const response = await onRequestPost({
+      request: request({ source_bucket: "hs-pending-business-media", object_path: "pending/retry.webp" }),
+      env: { ...enabledEnv, MEDIA_PRIVATE: { head: async () => null, put: async () => {} } },
+    });
+    const result = await response.json();
+    assert.equal(response.status, 502);
+    assert.equal(result.error_code, "source_download_network_error");
+    assert.equal(result.stage, "source_download");
+    assert.equal(result.retryable, true);
+    assert.ok(result.request_id);
+    assert.equal(JSON.stringify(result).includes("short-lived"), false);
+    assert.equal(response.headers.get("X-Migration-Request-Id"), result.request_id);
+  });
+});
+
+test("R2 upload exceptions return a retryable diagnostic and keep the destination key server-side", async () => {
+  const payload = sourcePayload("hs-pending-business-media", "pending/r2-retry.webp", "private");
+  await withFetch(signedFetch(payload), async () => {
+    const response = await onRequestPost({
+      request: request({ source_bucket: "hs-pending-business-media", object_path: "pending/r2-retry.webp" }),
+      env: { ...enabledEnv, MEDIA_PRIVATE: { head: async () => null, put: async () => { throw new Error("simulated R2 failure"); } } },
+    });
+    const result = await response.json();
+    assert.equal(response.status, 503);
+    assert.equal(result.error_code, "r2_operation_failed");
+    assert.equal(result.stage, "r2_upload");
+    assert.equal(result.retryable, true);
+    assert.equal(result.error_type, "Error");
+    assert.equal(JSON.stringify(result).includes("pending/r2-retry.webp"), false);
+  });
+});
