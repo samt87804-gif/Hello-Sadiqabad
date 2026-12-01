@@ -997,17 +997,77 @@ export async function upsertAuthorityProfile(
   return data as AuthorityProfileRow;
 }
 
+const AUTHORITY_PROFILE_MAX_ORIGINAL_BYTES = 15 * 1024 * 1024;
+const AUTHORITY_PROFILE_MAX_COMPRESSED_BYTES = 8 * 1024 * 1024;
+const AUTHORITY_PROFILE_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
+const AUTHORITY_PROFILE_R2_BASE_URL = 'https://media.hellosadiqabad.com';
+const AUTHORITY_PROFILE_UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 export async function uploadAuthorityProfilePhoto(file: File): Promise<string> {
   const client = getSupabaseClient();
-  if (!client) throw new Error('Photo upload requires the live database.');
-  const compressed = await compressImageFile(file, { maxDimension: 900, quality: 0.84, maxInputBytes: 5 * 1024 * 1024, maxOutputBytes: 4 * 1024 * 1024 });
-  const path = `authority-profiles/${crypto.randomUUID()}.webp`;
-  const { data, error } = await client.storage.from('Hello Sadiqabad').upload(path, compressed.file, {
-    cacheControl: '3600', contentType: 'image/webp', upsert: false,
+  if (!client) throw new Error('Authority profile photo upload requires the live Admin session.');
+  if (!AUTHORITY_PROFILE_IMAGE_TYPES.has(file.type)) throw new Error('JPG, PNG, WebP ya AVIF image select karein.');
+  if (file.size <= 0 || file.size > AUTHORITY_PROFILE_MAX_ORIGINAL_BYTES) {
+    throw new Error('Original profile photo 15 MB se chhoti honi chahiye.');
+  }
+  if (typeof createImageBitmap === 'undefined') {
+    throw new Error('Is browser mein image compression supported nahi. Updated Chrome/Edge use karein.');
+  }
+
+  const compressed = await compressImageFile(file, {
+    maxDimension: 900, quality: 0.86,
+    maxInputBytes: AUTHORITY_PROFILE_MAX_ORIGINAL_BYTES,
+    maxOutputBytes: AUTHORITY_PROFILE_MAX_COMPRESSED_BYTES,
   });
-  if (error) throw error;
-  const { data: publicUrl } = client.storage.from('Hello Sadiqabad').getPublicUrl(data.path);
-  return publicUrl.publicUrl;
+  if (compressed.file.type !== 'image/webp' || compressed.compressedBytes <= 0 ||
+      compressed.compressedBytes >= compressed.originalBytes ||
+      compressed.compressedBytes > AUTHORITY_PROFILE_MAX_COMPRESSED_BYTES) {
+    throw new Error('Profile photo WebP compression original se size kam nahi kar saki. Doosri image select karein.');
+  }
+
+  const { data: authData, error: authError } = await client.auth.getUser();
+  if (authError || !authData.user) throw new Error('Profile photo upload ke liye Super Admin login dobara verify karein.');
+
+  const { data: authorization, error: authorizationError } = await client.functions.invoke('create-admin-authority-profile-photo-upload', {
+    body: { action: 'upload', mime_type: compressed.file.type, file_size_bytes: compressed.file.size },
+  });
+  const upload = authorization?.data;
+  if (authorizationError || authorization?.ok !== true ||
+      typeof upload?.path !== 'string' || typeof upload?.capability !== 'string' ||
+      typeof upload?.cleanup_capability !== 'string') {
+    throw new Error(authorization?.error || authorizationError?.message || 'Secure Authority Profile R2 upload permission could not be prepared.');
+  }
+
+  const pathParts = upload.path.split('/');
+  const validPath = pathParts.length === 3 && pathParts[0] === 'authority-profiles' &&
+    pathParts[1] === authData.user.id && pathParts[2].endsWith('.webp') &&
+    AUTHORITY_PROFILE_UUID_PATTERN.test(pathParts[2].slice(0, -5));
+  const expectedPublicUrl = AUTHORITY_PROFILE_R2_BASE_URL + '/' + upload.path;
+  if (!validPath) throw new Error('Authority Profile upload returned an invalid R2 object path.');
+
+  try {
+    const response = await fetch('/api/media/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': compressed.file.type, 'X-Media-Capability': upload.capability },
+      body: compressed.file,
+    });
+    const result = await response.json().catch(() => null);
+    if (!response.ok || result?.ok !== true || result?.data?.object_key !== upload.path ||
+        result?.data?.public_url !== expectedPublicUrl) {
+      throw new Error(result?.error || 'Cloudflare R2 Authority Profile photo upload failed.');
+    }
+    return expectedPublicUrl;
+  } catch (error) {
+    let cleaned = false;
+    try {
+      const cleanup = await fetch('/api/media/ops', {
+        method: 'POST', headers: { 'X-Media-Capability': upload.cleanup_capability },
+      });
+      cleaned = cleanup.ok;
+    } catch { cleaned = false; }
+    if (!cleaned) throw new Error('R2 upload fail hui aur temporary image cleanup confirm nahi ho saki. Admin support se rabta karein.');
+    throw error;
+  }
 }
 
 export async function fetchAnnouncements(activeOnly = true): Promise<AnnouncementRow[]> {

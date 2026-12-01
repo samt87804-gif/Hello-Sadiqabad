@@ -626,7 +626,7 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 - [x] No schema migration, RLS/Storage policy change, existing scheme record mutation, old object copy/deletion, or Authority profile changes.
 - [x] GitHub CI run 46510706608 passed TypeScript, automated tests, production build and Supabase Edge Function type-check: https://github.com/samt87804-gif/Hello-Sadiqabad/actions/runs/46510706608.
 - [x] Dedicated Edge Function is ACTIVE v1 with verify_jwt=true. Cloudflare Pages deployment ca994104-1b0b-4803-a3f9-73ecd72a1cb1 succeeded for exact app commit 30b34edd053866e84f633528344573f80a9da71f and has the canonical https://hellosadiqabad.com alias.
-- [ ] Owner manual acceptance remains pending until the production checklist below is confirmed.
+- [x] Owner explicitly confirmed all D8 production manual tests passed: test-only Draft poster upload, WebP/R2 URL and compression, direct URL, save/reopen, five existing published scheme checks, permission boundary where available, and archiving the test Draft (1 December 2026).
 
 ### D8 owner manual acceptance checklist (after release)
 **Safety:** The live audit found five published schemes and no existing Draft rows. Do not edit any of the five published schemes. Create one clearly labelled non-public test Draft using title/slug beginning TEST-ONLY-DO-NOT-PUBLISH; do not enter fabricated public programme details or publish it. After testing, change that same test record to Archived (do not delete it).
@@ -650,13 +650,13 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 - Final GitHub CI run 46510706608 — success; build and edge-functions jobs passed.
 - Supabase Edge Function create-admin-government-scheme-poster-upload — ACTIVE version 1, verify_jwt=true.
 - Cloudflare Pages deployment ca994104-1b0b-4803-a3f9-73ecd72a1cb1 — all stages successful; canonical production alias https://hellosadiqabad.com.
-- No scheme poster upload or existing scheme record/object mutation was performed by the deployment. Owner manual acceptance remains pending.
+- No scheme poster upload or existing scheme record/object mutation was performed by the deployment. Owner later completed the designated test-Draft lifecycle and explicitly confirmed all D8 manual checks passed (1 December 2026).
 - Existing successful uploads are not automatically deleted if the Admin later cancels a form or clears/replaces the image before saving. Exact-object cleanup is attempted only when the upload transport/response fails before the URL is handed to the caller; no bulk cleanup/delete UI was added.
 
 
 ## Site-wide image reliability repair — 1 December 2026
 
-**Owner-reported production defect:** Government Schemes Admin poster upload reported success but the preview rendered a broken-image icon. The Owner asked that broken images be fixed consistently across the website. This is a separate reliability repair; it does not close D8 poster manual acceptance or authorize the next Authority-profile migration.
+**Owner-reported production defect:** Government Schemes Admin poster upload reported success but the preview rendered a broken-image icon. The Owner asked that broken images be fixed consistently across the website. This is a separate reliability repair; it does not close D8 poster manual acceptance.
 
 ### Root-cause findings
 - [x] The same-origin `/image` Pages Function cached SVG placeholders returned for upstream 404/invalid content and fetch timeouts. This could preserve a transient failure as a cached successful (HTTP 200) image response.
@@ -686,5 +686,38 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 - [x] Cloudflare Pages deployment eab98f01-590f-4929-97c9-a29fdb8c4403 completed all stages successfully for exact commit ab9cf5a1a316bded4a6b964e1b7d415846c1a4f6; canonical alias https://hellosadiqabad.com is active.
 - [x] Owner confirmed the three newly migrated placements passed production manual checks: News listing covers, Admin Government Jobs poster preview, and Admin SDK Jobs private poster preview (1 December 2026).
 - [ ] Independent live R2/Supabase image-delivery, Service Worker v2 cache-upgrade and mobile/device verification remain pending; the three placement checks do not close these broader checks.
-- [ ] D8 Government Schemes poster upload lifecycle manual acceptance remains pending separately; do not edit the five pre-existing published scheme records. Use only the clearly labelled non-public test Draft already specified in the D8 checklist and archive it after testing.
+- [x] Owner confirmed D8 Government Schemes poster upload lifecycle manual acceptance passed on 1 December 2026. The designated test Draft was archived; the five pre-existing published scheme records were not edited.
 - [ ] Continue checking actual R2/Supabase public media retrieval, Service Worker v2 upgrade/cache behavior and mobile/browser journeys. Do not declare all-site image reliability complete until these checks are verified.
+
+
+## Phase D9 — Authority Profile photo R2 upload migration (1 December 2026)
+
+**Scope:** Move new Admin Authority Profile photo uploads to a dedicated capability-scoped public R2 workflow under `authority-profiles/{adminUid}/{uuid}.webp`. Preserve `authority_profiles.photo_url`, public profile pages, existing Super Admin-only profile CRUD, existing Storage/RLS policies, and legacy Supabase photo URLs. No database migration, bulk copy, record rewrite, or old-object deletion is included.
+
+### Read-only audit
+- [x] Live `authority_profiles` table has RLS enabled, two profile rows and two non-empty `photo_url` values. Both current URLs are legacy Supabase Storage URLs; no current profile photo URL is R2-backed.
+- [x] Existing table INSERT/UPDATE/DELETE policies require `private.is_super_admin()`; public SELECT is limited to active profiles. These policies remain unchanged.
+- [x] Existing Storage policies for `authority-profiles/` in the legacy public bucket also require Super Admin. They remain unchanged.
+- [x] Current Admin screen used shared AdminImageUpload purpose=profile, which wrote new photos through generic `site-media/{uid}/profile/` capabilities. A stale direct-Supabase helper existed in `src/lib/api.ts` but had no active caller.
+- [x] Live legacy Storage inventory found five objects under the combined `authority-profiles/` and `site-media/*/profile/` prefixes. These objects are not deleted or bulk-migrated by D9.
+- [x] No database schema, profile record, RLS policy, Storage policy, existing media object, or Auth setting needs to change for the new-upload migration.
+
+### D9 implementation
+- [x] Added dedicated `create-admin-authority-profile-photo-upload` Edge Function. It verifies JWT/user, requires an active Super Admin (not the generic Admin permission union), rate-limits by IP/user, and issues five-minute single-use upload plus exact-object cleanup capabilities.
+- [x] New object key is `authority-profiles/{adminUid}/{uuid}.webp`; upload uses the existing public R2 media endpoint and immutable one-year public cache metadata.
+- [x] Authority profile photo compression preserves the profile-specific 900px maximum dimension, uses WebP quality 0.86, allows up to 15 MB original / 8 MB compressed and blocks upload unless compressed output is strictly smaller.
+- [x] Rewired the actual Authority Profiles Admin screen to the dedicated uploader. Existing `photo_url` field and legacy Supabase image rendering remain compatible.
+- [x] Added a regression test for the UI call path, compression guard, exact R2 key, Super Admin authorization, capability cleanup, and JWT config.
+- [x] No DB migration, RLS/Storage policy change, existing photo copy/delete, or existing Authority Profile row update.
+- [ ] GitHub CI, Supabase Edge Function deployment, exact Cloudflare Pages deployment and production verification pending.
+
+### D9 owner manual acceptance (after release)
+1. Super Admin login → Admin → Authority Profiles → Add Profile. Use a clearly labelled hidden test profile if a new record is needed; do not publish fabricated public details.
+2. Upload a suitable JPG/PNG photo to that hidden test profile. Do not replace a real public profile's current photo solely for testing.
+3. Confirm the URL begins `https://media.hellosadiqabad.com/authority-profiles/` and ends `.webp`.
+4. Confirm compressed WebP is smaller than original, direct URL opens, and preview appears.
+5. Save the hidden test profile, refresh Admin, reopen it and confirm the R2 photo remains linked.
+6. Confirm existing public Authority Profile pages and their legacy Supabase photos still load.
+7. Do not delete existing Supabase objects or the test profile without separate approval.
+
+**D9 compatibility note:** Successful upload objects are not automatically deleted if the Admin later cancels the form or replaces/clears the URL before saving. Exact cleanup is attempted only for upload transport/response failure before the URL is handed to the UI. Legacy Supabase objects remain untouched.

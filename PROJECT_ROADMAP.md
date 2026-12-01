@@ -1739,7 +1739,7 @@ No database migration, RLS/grant change or existing production data mutation was
 - [x] D7 Government Jobs poster R2 implementation, CI, Supabase Edge Function deployment, exact Pages deployment and Owner manual tests are confirmed passed.
 - [ ] D8 Government Schemes poster upload migration: dedicated capability issuer, strict WebP compression, existing image_url compatibility, Admin permission preservation and regression tests.
 - [ ] D8 CI, Edge Function deployment and exact Pages deployment.
-- [ ] D8 Owner manual acceptance: use a clearly labelled non-public test Draft only; never edit the five existing published schemes.
+- [x] D8 Owner manual acceptance passed: Owner confirmed the labelled test Draft upload, WebP/R2 URL, compression, direct URL, save/reopen, existing published-scheme integrity and test-Draft archiving (1 December 2026).
 - Next workflow after D8 acceptance: Authority profile images. Full SDK Jobs D2 lifecycle acceptance remains separately pending.
 - Active phase plan: docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md.
 
@@ -1754,3 +1754,12 @@ No database migration, RLS/grant change or existing production data mutation was
 - [ ] D8 Owner manual acceptance: use a clearly labelled non-public test Draft only; never edit the five existing published schemes.
 - Next workflow after D8 acceptance: Authority profile images. Full SDK Jobs D2 lifecycle acceptance remains separately pending.
 - Active phase plan: docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md.
+
+
+## Cloudflare R2 media migration — D8 accepted, D9 Authority Profiles (1 December 2026)
+- [x] Owner explicitly confirmed the D8 Government Schemes poster lifecycle manual tests passed; the labelled test Draft was archived and the five pre-existing published scheme records were left unchanged.
+- [x] D9 read-only audit: two live Authority Profiles have legacy Supabase photo URLs; Super Admin-only profile CRUD and existing Storage policies were verified and will remain unchanged.
+- [x] D9 dedicated Super Admin-only R2 photo uploader implemented with strict WebP compression, exact object-key validation, upload-failure cleanup and legacy URL compatibility.
+- [ ] D9 GitHub CI, Edge Function deployment and exact Pages deployment verification.
+- [ ] D9 Owner manual acceptance: R2 URL, compressed WebP smaller than original, direct URL, save/reopen and legacy profile photo compatibility.
+- Active plan: `docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md`. Full SDK Jobs D2 lifecycle acceptance and broader site-wide image cache/device checks remain separate.

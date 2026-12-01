@@ -1022,3 +1022,15 @@ Do not mark this follow-up manually accepted until the Owner confirms the result
 - [x] Owner confirmed the three follow-up production checks passed: News listing cover images, Admin → Government Jobs poster preview, and Admin → SDK Jobs private poster preview.
 - This confirmation applies only to these three placements. Independent live R2/Supabase delivery, Service Worker v2 cache-upgrade and mobile/device verification remain pending.
 - D8 Government Schemes poster upload lifecycle manual acceptance remains a separate gate. Use only the clearly labelled non-public test Draft in the D8 checklist; do not edit the five existing published schemes. D9 Authority profile image migration starts only after D8 manual acceptance is explicitly confirmed.
+
+
+## Cloudflare R2 migration — D8 accepted; D9 Authority Profiles in progress (1 December 2026)
+- Owner explicitly confirmed all D8 Government Schemes manual tests passed: labelled non-public test Draft, R2 WebP URL, compression smaller than original, direct URL, save/reopen, five existing published schemes unchanged, and test Draft archived.
+- D9 read-only production audit: two Authority Profile rows; both currently reference legacy Supabase photo URLs. Profile table RLS is enabled; public SELECT is limited to active profiles; Super Admin-only INSERT/UPDATE/DELETE policies remain unchanged.
+- Existing legacy Storage policies for the `authority-profiles/` prefix remain unchanged. Five objects were found across the combined legacy Authority Profile and shared `site-media/*/profile/` prefixes; no object is copied/deleted by this D9 new-upload slice.
+- The Admin Authority Profiles screen previously used generic AdminImageUpload purpose=profile; a stale direct-Supabase helper existed in `src/lib/api.ts` but had no active caller.
+- D9 switches the screen to a dedicated Super Admin-only Edge Function and R2 key `authority-profiles/{adminUid}/{uuid}.webp`; retains `photo_url`, legacy URL display and existing database/RLS behavior.
+- Compression: 900px maximum, WebP quality 0.86, max original 15 MB, max compressed 8 MB, strict smaller-than-original check.
+- New uploads use the existing `/api/media/upload` and exact-object `/api/media/ops` cleanup capability. No R2 keys/service credentials are exposed to the browser.
+- CI, Edge Function deployment, exact Pages deployment and Owner D9 manual acceptance are pending. Follow the D9 checklist in the active R2 plan.
+- Separate outstanding work: full SDK Jobs D2 lifecycle manual acceptance; independent site-wide R2/Supabase delivery and Service Worker v2/mobile cache verification.

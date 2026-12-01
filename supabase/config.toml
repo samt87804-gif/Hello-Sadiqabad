@@ -62,3 +62,6 @@ verify_jwt = true
 
 [functions.create-admin-government-scheme-poster-upload]
 verify_jwt = true
+
+[functions.create-admin-authority-profile-photo-upload]
+verify_jwt = true

@@ -1,12 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Camera, Link2, Plus, Search, ShieldCheck, UserRound } from 'lucide-react';
+import { Camera, Link2, Plus, Search, ShieldCheck, UploadCloud, UserRound } from 'lucide-react';
 import type { AuthorityProfileRow } from '../../types/database';
 import type { BusinessPublicView } from '../../types/directory';
 import { slugify } from '../../lib/format';
 import { isValidHttpsUrl } from '../../lib/phone';
-import { upsertAuthorityProfile } from '../../lib/api';
-import { AdminImageUpload } from './AdminImageUpload';
+import { uploadAuthorityProfilePhoto, upsertAuthorityProfile } from '../../lib/api';
 import { Badge, Card } from '../ui/Surface';
 import { Button } from '../ui/Button';
 import { Input, Textarea } from '../ui/FormFields';
@@ -60,6 +59,7 @@ export function AuthorityProfilesManager({
   const [businessQuery, setBusinessQuery] = useState('');
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const photoInputRef = useRef<HTMLInputElement>(null);
 
   const update = (key: keyof ProfileDraft, value: unknown) =>
     setForm((current) => ({ ...current, [key]: value }) as ProfileDraft);
@@ -84,6 +84,20 @@ export function AuthorityProfilesManager({
   const toggleBusiness = (id: string) => {
     const current = form.business_ids ?? [];
     update('business_ids', current.includes(id) ? current.filter((value) => value !== id) : [...current, id]);
+  };
+  const uploadPhoto = async (file?: File) => {
+    if (!file) return;
+    setUploading(true);
+    try {
+      const url = await uploadAuthorityProfilePhoto(file);
+      update('photo_url', url);
+      showToast('Profile photo WebP mein compress ho kar Cloudflare R2 par upload ho gayi.', 'success');
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Profile photo upload nahi ho saki.', 'error');
+    } finally {
+      setUploading(false);
+      if (photoInputRef.current) photoInputRef.current.value = '';
+    }
   };
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -174,7 +188,13 @@ export function AuthorityProfilesManager({
               </div>
               <div className="min-w-0 flex-1 space-y-1">
                 <label className="text-xs font-bold text-on-surface">Profile photo (auto-compressed WebP · max 15 MB original)</label>
-                <AdminImageUpload purpose="profile" disabled={saving} onUploadingChange={setUploading} onUploaded={(url) => update('photo_url', url)} label="Upload profile photo" />
+                <input ref={photoInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif"
+                  className="sr-only" disabled={saving || uploading}
+                  onChange={(event) => { void uploadPhoto(event.target.files?.[0]); }} />
+                <Button type="button" size="sm" variant="outline" disabled={saving || uploading}
+                  onClick={() => photoInputRef.current?.click()} leftIcon={<UploadCloud className="w-4 h-4" />}>
+                  {uploading ? 'Compressing & uploading…' : 'Upload profile photo'}
+                </Button>
                 {uploading && <p className="text-xs text-primary">Compressing and uploading photo…</p>}
               </div>
             </div>
