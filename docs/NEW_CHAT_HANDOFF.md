@@ -1209,3 +1209,13 @@ Read first in a new chat: Master Project Instructions, docs/PROJECT_WORKING_RULE
 - This is Owner-reported manual acceptance, not an independent assistant-run authenticated browser test.
 - D2 is no longer a pre-copy blocker. Remaining blockers: 205 unmatched public + 10 unmatched private Supabase objects, 6 unreferenced public R2 objects, 11 stale private DB path references, and legacy signed-upload compatibility for older open clients.
 - No media bytes copied, DB URL/path changed, or Supabase source object deleted. Read/copy gates remain locked. Fresh explicit approval is still required before pilot/full copy; DB cutover and source deletion are separate approvals.
+
+
+### R2 migration — read-only stale-path and access recheck (2 December 2026)
+
+- Fresh Cloudflare connection check succeeded; both approved R2 buckets exist. The migration route is a Pages Function in the existing Pages project; there is no requirement for a separate standalone Worker.
+- Read-only Supabase review found 10 stale private `approved_published` asset paths (7 logo, 3 cover); all 10 corresponding businesses are published and their current matching logo/cover URL fields already point to the public R2 host. One stale `unpublished` gallery path has no current public gallery URL. Preserve all 11 metadata rows; do not recreate/delete objects or rewrite DB.
+- Keep the 205 unmatched public and 10 unmatched private source objects in their existing public/private destination class if copied; do not discard or change visibility based on inferred ownership.
+- Legacy signed-upload compatibility remains for old tabs. A final delta inventory is required before a future DB URL cutover; this is not permission to cut over.
+- Actual copy remains locked. The source-read Edge Function requires an authenticated active Super Admin user JWT, which the connected tools cannot extract from the Owner's browser session. Do not paste any secret into chat; use a secure authenticated trigger or a locally supplied user session JWT when the Owner performs the authorized copy step.
+- No media bytes copied, no database URL/path changed, no source object deleted and no migration gate enabled.
