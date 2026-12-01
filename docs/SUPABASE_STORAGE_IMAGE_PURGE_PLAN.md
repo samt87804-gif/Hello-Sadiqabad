@@ -27,7 +27,7 @@ The reference cleaner targets only this project's \`https://efwohfzqitevkuybnyif
 - \`site_settings.hero_banner_url\`, nested \`directory_image_urls\`, and nested payment-method \`icon_url\` values
 - Legacy \`business_media_assets\` rows: keep the row and request history, set \`bucket_id\` and \`storage_path\` null, and mark active legacy media as \`unpublished\`.
 
-External URLs, R2 URLs, non-image business fields, account/payment details, business rows, ad rows, owner rows, submissions, Auth and RLS are preserved. The one legacy Ad image field is made nullable so its Ad row can remain intact after clearing the old image URL.
+External URLs, R2 URLs, non-image business fields, account/payment details, business rows, ad rows, owner rows, submission rows and their non-image payload fields, Auth and RLS are preserved. Historical `audit_logs.details` snapshots are intentionally not rewritten; they are immutable audit history, not active media references. The one legacy Ad image field is made nullable so its Ad row can remain intact after clearing the old image URL.
 
 ## Safety and execution design
 
@@ -79,11 +79,12 @@ The two remaining compatibility issuers (\`create-business-media-upload\` and \`
   - \`20261201234814_fix_generated_owner_photo_url_purge\` — generated \`owner_public_profiles.public_photo_url\` is not directly updated; it follows the base \`photo_url\`.
   - \`20261201234900_secure_media_purge_rpc\` — final cleanup RPC is SECURITY DEFINER, requires \`auth.role() = 'service_role'\`, and is executable only by \`service_role\`; anon/authenticated execute checks are false.
 - Synthetic JSON cleaner test passed: this project's Supabase Storage URL strings were removed from nested objects/arrays while external URLs and pre-existing JSON null values remained.
-- Full cleanup RPC was exercised in a transaction with a simulated service-role JWT and then rolled back. It completed and reported 1,102 affected database rows/references:
+- Full cleanup RPC was exercised in a transaction with a simulated service-role JWT and then rolled back. It completed and reported 1,105 affected database rows/references:
   - 543 business logos; 544 covers; 3 business gallery rows
   - 1 Ad image; 2 Authority profile photos; 2 News cover images
-  - 3 Owner public-profile photo rows; 3 site-settings JSON rows
+  - 3 Owner public-profile photo rows; 3 site-settings JSON rows; 3 submission payload rows
   - 1 legacy business-media asset row; zero linked image-change request rows
+  - 3 completed submission payloads had embedded `payment_icon_url` values; the final RPC removes only those URL values
   - zero current matches in the other allowlisted image fields
 - Independent post-rollback verification confirms no data was changed: 1,379 public + 11 private Supabase images remain; the legacy media asset still has its original path/status; the purge audit-log row count is zero.
 - The one Ad image column and the two legacy media-asset storage-reference columns are now nullable. Database rows are retained. The legacy media asset will be marked \`unpublished\` and have \`bucket_id\`/\`storage_path\` cleared when the purge runs.
@@ -113,3 +114,8 @@ Supabase signed upload URLs remain valid for two hours. Close all old Hello Sadi
 - Cloudflare Pages production deployment \`66771dde-a442-4566-b941-c64da72c1368\` succeeded for that exact application commit. The production bundle contains the new \`SupabaseMediaPurge\` Admin page.
 - The earlier CI attempt caught a nullable Ad image type mismatch; it was corrected in the application commit above, and the full subsequent CI run passed.
 - Production UI behavior and the actual destructive purge remain pending Owner manual acceptance. The Supabase inventory is still 1,390 images and all database references remain unchanged.
+
+
+### Database-wide reference scan refinement
+
+A read-only scan across every text, array and JSON/JSONB column found 3 additional \`submissions.payload.payment_icon_url\` references; these are now included in the cleanup RPC. The final rollback test reports 1,105 affected rows/references, including those 3 payload rows. The same scan found 133 \`audit_logs.details\` rows containing historical URL snapshots. Those audit records are intentionally preserved unchanged to protect audit history; they are not used as live media URLs. The \`owner_public_profile_directory\` view is derived from \`owner_public_profiles.photo_url\`, so it updates automatically when the base field is cleared.
