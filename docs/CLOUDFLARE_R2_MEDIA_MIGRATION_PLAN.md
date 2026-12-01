@@ -733,3 +733,90 @@ Do not mark D5 Owner-accepted until the Owner confirms these production checks p
 - Cloudflare Pages deployment: 4f800fa2-055c-4334-9411-0144df5df63d — all queued, initialize, clone, build and deploy stages succeeded for the exact app commit; canonical alias https://hellosadiqabad.com.
 - No live Authority Profile row, photo URL or legacy Storage object was changed by the implementation or deployment.
 - Authenticated browser upload and device-level behavior remain unverified pending Owner manual acceptance.
+
+
+## Phase E — Legacy Supabase media migration execution proposal (2 December 2026)
+
+**Status: PLAN ONLY — awaiting explicit Owner approval. No legacy object has been copied, no database URL has been changed, and no Supabase object has been deleted by this proposal.**
+
+### Fresh live baseline (read-only)
+
+- Supabase organization subscription: Free.
+- Owner-reported Cached Egress: 5.79 GB used against 5 GB included; 0.79 GB overage. Supabase warned that projects may be restricted from 1 January 2027 if the organization remains over quota.
+- Live Storage metadata query on 2 December 2026:
+  - Public bucket `Hello Sadiqabad`: 1,379 objects; 73,969,329 bytes (about 70.5 MiB).
+  - Private bucket `hs-pending-business-media`: 11 objects; 814,216 bytes (about 0.78 MiB).
+  - Total: 1,390 objects; 74,783,545 bytes (about 71.3 MiB).
+- Cloudflare R2 buckets are present. Read-only object listing returned 19 objects in `sadiqabad-media-public` and 2 in `sadiqabad-media-private` at this checkpoint. Existing R2 objects must be detected and skipped/reconciled, never blindly overwritten.
+- These are current metadata counts, not a validated migration manifest. Every object must be reconciled with database references and classified before any copy.
+- The original Phase A inventory was 1,213 objects; it is superseded by this refreshed snapshot.
+
+### Backup answer and mandatory safeguards
+
+- Supabase Free Plan does not include automatic daily database backups. Supabase recommends that Free projects regularly create off-site logical exports with the Supabase CLI `db dump`: https://supabase.com/docs/guides/platform/backups and https://supabase.com/docs/reference/cli/supabase-db-dump.
+- A PostgreSQL dump does **not** contain the binary objects stored through Supabase Storage. Storage objects require a separate manifest and byte-for-byte copy/verification.
+- A full database dump is recommended as an additional safety measure, but it is not a technical prerequisite for copying image files. Before changing any URL reference, export the exact affected rows and a reversible old-URL/new-URL mapping.
+- No password, service-role key, Supabase S3 secret or Cloudflare R2 secret may be pasted into chat or committed to GitHub. If a local runner is required, credentials must be entered only into local environment variables/secure secret storage.
+- Do not change Auth, RLS, Storage policies, business content, ownership, plan entitlements or moderation state.
+- Do not recompress legacy objects during copy. Preserve original bytes, content type and metadata; compression rules continue to apply to new uploads.
+- Never copy private/pending media into the public bucket. Do not rewrite externally hosted URLs.
+- Keep every original Supabase object and old database URL until migration verification is complete and the Owner separately approves any deletion proposal.
+
+### Proposed execution stages (each stage has a stop/checkpoint)
+
+1. **Preflight and blockers**
+   - Complete D9 Authority Profile manual acceptance and outstanding D2 SDK Jobs lifecycle acceptance, or explicitly record any owner-approved exception.
+   - Re-read current upload call sites and confirm no remaining production image upload path writes new objects to Supabase Storage.
+   - Reconcile the refreshed object inventory with live table/column references, including business logo/cover/gallery, products, offers, ads, news, profiles, authority profiles, jobs, schemes and any other discovered references.
+   - Confirm public/private bucket visibility, current R2 bindings, custom domain, and existing R2 object collision behavior.
+   - Stop on any unexplained object, conflicting reference, missing private access path or unexpected source/destination count.
+
+2. **Manifest and backup (read-only)**
+   - Produce a complete paginated source-object manifest with bucket, key, byte size, MIME type, timestamps, metadata and checksum/ETag where available.
+   - Produce a database-reference manifest mapping exact source URLs/paths to table, primary key, column and current value.
+   - Classify every object: referenced public, referenced private, pending/moderation, orphaned/unreferenced, externally hosted or unknown.
+   - Export affected database rows and old URL mapping to an Owner-controlled local/private artifact; do not commit business/owner identifiers or private paths to the public repository.
+   - Provide the optional full logical database dump instructions and confirm its output exists before the first database URL update.
+
+3. **Secure migration mechanism**
+   - Preferred design: a temporary, narrowly scoped, Super Admin-authorized batched migration runner using the existing Pages R2 bindings and existing Supabase server-side authorization. Public source objects are fetched from their exact source URLs; private source objects require short-lived authenticated read authorization. No long-lived R2 S3 key is exposed to the browser.
+   - If the connected infrastructure cannot securely access the source bytes, stop and use a local Node.js migration runner with credentials stored locally only. Do not silently weaken RLS or request secrets in chat.
+   - Runner must support dry-run, resumable batches, retries, idempotency, per-object result logs and a hard allow-list of source buckets and destination buckets.
+
+4. **Dry-run and pilot copy (no database changes)**
+   - Dry-run the entire manifest and show counts/bytes by classification and destination.
+   - Copy a small pilot batch spanning public and private categories to their matching R2 buckets.
+   - Use collision-safe keys such as a dedicated legacy namespace; never overwrite an existing R2 object unless exact checksum/identity proves it is the same object.
+   - Verify byte count, checksum where applicable, MIME type, cache metadata, access control and actual HTTP retrieval.
+   - Confirm private objects are not publicly retrievable and public objects are retrievable from `https://media.hellosadiqabad.com`.
+   - Stop for Owner review before the full copy if pilot verification is incomplete.
+
+5. **Full resumable copy**
+   - Copy all approved public objects to `sadiqabad-media-public` and all private/pending objects to `sadiqabad-media-private`.
+   - Do not publish pending media, copy unknown objects into the public bucket or mutate business records during this stage.
+   - Produce a final report of copied, already-present, skipped, failed and unresolved objects plus total bytes.
+   - Retry only failed objects after diagnosis; preserve the manifest and per-object checksums.
+
+6. **Reference cutover (separate approval checkpoint)**
+   - Only after every corresponding R2 object is verified, prepare an exact database update manifest.
+   - Update only confirmed Supabase Storage URLs; retain external URLs and already-correct R2 URLs.
+   - Use a narrowly scoped server-side operation with explicit Super Admin authorization, exact table/row/column allow-list and audit results. No RLS policy weakening.
+   - Keep old URLs in the rollback mapping. Test a small approved batch first, verify production pages, then continue in batches.
+   - Rollback means restoring the exact old Supabase URLs from the mapping; original Supabase files remain available.
+
+7. **Production verification and monitoring**
+   - Test representative published business logo/cover/gallery images, product/offer/news/ad images, authority profiles and public service images.
+   - Test private pending previews and SDK Jobs moderation paths without making private media public.
+   - Verify direct media URLs, Cloudflare cache headers/cache hits, Service Worker v2, mobile layout and legacy URL fallback.
+   - Monitor Supabase Cached Egress after URL cutover; historical overage is not retroactively reversed by migration.
+   - Keep legacy Supabase objects and the rollback manifest intact. Any later deletion requires a separate explicit approval, backup/recovery explanation and fresh inventory.
+
+### Execution ownership and feasibility
+
+- The assistant can inspect Supabase metadata, prepare code/docs, inspect Cloudflare R2 and deploy approved narrowly scoped tooling through connected integrations.
+- The currently connected Supabase tools expose SQL/project metadata but do not provide a direct Storage binary download operation. Therefore, actual byte transfer must first be proven through the proposed server-side R2-bound runner; otherwise the local runner fallback is required. Do not claim assistant-executed copying until object bytes have actually been transferred and verified.
+- No migration runner, manifest, copy, database URL cutover or deletion has been started in this planning-only checkpoint.
+
+### Approval requested
+
+Approve or reject the complete staged Phase E plan before implementation. Approval to create this plan does not authorize copying, database URL updates, production deployment of migration tooling, or deletion of any existing Supabase object. Each material stage will stop for verification; destructive deletion remains separately gated.
