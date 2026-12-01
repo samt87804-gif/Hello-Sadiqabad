@@ -68,6 +68,9 @@ async function allowRateLimit(key: string, limit: number): Promise<boolean> {
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return response(req, { ok: true });
   if (req.method !== "POST") return response(req, { ok: false, error: "Method not allowed" }, 405);
+  if (Deno.env.get("LEGACY_MEDIA_MIGRATION_READ_ENABLED") !== "true") {
+    return response(req, { ok: false, error: "Legacy media reads are locked until the separate Owner copy approval checkpoint" }, 423);
+  }
 
   try {
     const token = bearer(req);
