@@ -160,3 +160,11 @@ This section supersedes the earlier pre-purge checkpoints and any statements abo
 - Current Cloudflare zone cache rules are scoped to `hellosadiqabad.com`; there is no explicit Cache Everything rule for `media.hellosadiqabad.com`. Do not add an override without measured need; the R2 custom domain and public object Cache-Control metadata are already configured.
 - Existing Supabase Storage bucket definitions and RLS policies remain unchanged. Current website upload workflows use R2, but existing policies still permit matching authenticated direct Storage API writes. This closeout does not claim to globally disable direct Storage writes.
 - The abandoned legacy copy-data migration remains abandoned. Do not run its Admin console or reopen either copy gate.
+
+### Endpoint retirement release verification — 2 December 2026
+
+- [x] Latest documentation/source commit `c754b26a80fc0267c5db3c1546bf783733823a0b` was built and deployed successfully by Cloudflare Pages deployment `8cc025a4-fe7c-4520-ab36-edf53e692dd1`; the canonical `https://hellosadiqabad.com` alias is attached.
+- [x] That exact Pages deployment reports successful queued, initialize, clone, build and deploy stages.
+- [x] Supabase purge Edge Function version 3 is ACTIVE with `verify_jwt=true`; deployed source is the permanent HTTP 410 handler with no destructive code.
+- [ ] GitHub Actions workflow-run/status lookup returned no run/status records for the new code/documentation commits, so CI is not independently marked passed. Pages build/deploy success is recorded separately and is not substituted for the automated test suite.
+- [ ] Owner browser cache test and final manual R2 acceptance remain pending.
