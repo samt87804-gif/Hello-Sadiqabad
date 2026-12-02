@@ -1411,3 +1411,15 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - Existing Storage RLS INSERT policies remain unchanged for selected authenticated Admin/Staff prefixes in the two legacy buckets (business media, authority profiles, Government Jobs/Schemes and site media).
 - Repository-wide upload-call search found no active direct Supabase Storage \`.upload()\` or \`createSignedUploadUrl()\` calls. Current website upload flows use R2 capabilities; the two remaining compatibility issuers now return R2 only.
 - Because the Owner explicitly requires RLS preservation, this work does not remove or alter those Storage policies. A separately written authenticated client with a matching role/prefix could still upload directly to Supabase Storage. Absolute database-policy enforcement of R2-only writes would require a separate, explicitly approved RLS policy change. Do not describe the existing RLS layer as a complete direct-API upload lockout.
+
+
+## Latest R2 closeout state — 2 December 2026
+
+- Owner confirmed the approved Supabase Storage image purge completed and Admin inventory showed zero objects. Independent live SQL confirms both buckets are empty: `Hello Sadiqabad` 0 objects/0 bytes and `hs-pending-business-media` 0 objects/0 bytes.
+- Independent read-only scan of 19 active media-reference locations returned zero Supabase Storage URL/path references. 133 historical `audit_logs.details` URL snapshots remain intentionally unchanged as audit history.
+- Cloudflare live inventory: public R2 bucket 23 objects / 2,572,634 bytes; private bucket 5 objects / 2,156,757 bytes. Preserve all R2 objects. Public image Cache-Control is one-year immutable; private image metadata is private/no-store.
+- Cloudflare confirms `media.hellosadiqabad.com` ownership/SSL active on the public bucket; private bucket has no custom domain. No explicit cache rule targets the media subdomain.
+- One-time `purge-legacy-supabase-media` Edge Function is deployed as version 3 with `verify_jwt=true` and permanent HTTP 410 behavior; its deletion logic is removed. Admin → Supabase Media Cleanup is now read-only and no longer invokes it. The UI commit still needs CI and exact Pages deployment verification.
+- Phase E legacy Supabase-to-R2 copy remains abandoned. Do not use the migration console or reopen either copy gate.
+- Remaining R2 closeout: Owner uses browser DevTools on an R2 WebP to inspect `Cache-Control` and repeat request until `CF-Cache-Status: HIT` is observed; then report result. Do not claim edge cache HIT or performance uplift until observed.
+- Existing Supabase Storage RLS policies remain unchanged by design. Current website uploads use R2, but matching authenticated direct Storage API writes are not globally blocked by this policy-preserving work.
