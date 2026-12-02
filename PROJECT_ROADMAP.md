@@ -5,7 +5,8 @@
 - [x] Homepage bottom banner now reads a public setting instead of the retired hard-coded Supabase Storage URL; header reads the configurable public logo and falls back to `/site-logo.png`.
 - [x] Added an additive settings-only migration; no table schema, RLS, Auth, or existing records are changed.
 - [x] Supabase migration applied and both public settings rows verified.
-- [ ] CI/build/deployment and live Owner acceptance verification.
+- [x] Cloudflare Pages production build/deployment succeeded for exact `main` commit `1a377c5ac658ec526da149ce44909d137d710783` (deployment `c9c9feec-f20a-4fc0-be28-eb6235481c11`); canonical alias attached.
+- [ ] GitHub CI status unavailable for the exact commit; Owner manual upload acceptance pending.
 - Active plan: `docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md`.
 
 > **Owner acceptance audit — 26 November 2026:** This roadmap contains legacy unchecked entries. An unchecked box is not, by itself, proof that a feature is still incomplete. Do not bulk-close or bulk-reopen items. Verify old work with the owner using practical manual steps and record only the owner's explicit confirmation. The Business Registration & Admin Approval module has already been manually tested and accepted by the owner. The new monthly Owner Plan & Payment workflow is deployed but awaits owner acceptance; see `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md`. Historical plans and audits are retained under `docs/archive/`.
