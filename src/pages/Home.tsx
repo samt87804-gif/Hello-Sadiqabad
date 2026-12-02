@@ -85,6 +85,7 @@ export function Home() {
   const [ads, setAds] = useState<AdRow[]>([]);
   const [adsEnabled, setAdsEnabled] = useState(true);
   const [heroBannerUrl, setHeroBannerUrl] = useState(DEFAULT_HERO_BANNER_URL);
+  const [homepageFooterBannerUrl, setHomepageFooterBannerUrl] = useState('');
   const [directoryImageUrls, setDirectoryImageUrls] = useState<DirectoryImageUrls>(EMPTY_DIRECTORY_IMAGE_URLS);
   const [offers, setOffers] = useState<Array<OfferRow & { business: BusinessPublicView | null }>>([]);
   const [recentItems, setRecentItems] = useState<RecentViewedItem[]>([]);
@@ -148,6 +149,7 @@ export function Home() {
         setOffers(activeOffers.slice(0, 4));
         setAdsEnabled(settings.ads_enabled);
         setHeroBannerUrl(settings.hero_banner_url || DEFAULT_HERO_BANNER_URL);
+        setHomepageFooterBannerUrl(settings.homepage_footer_banner_url || '');
         setDirectoryImageUrls(settings.directory_image_urls || EMPTY_DIRECTORY_IMAGE_URLS);
       })
       .catch(() => {
@@ -799,15 +801,13 @@ export function Home() {
           </Container>
         </section>
 
-        <section aria-label="A Collaborative Project By AP KI AWAZ and INSPIRE ACADEMY">
-          <Container>
-            <ImageWithFallback
-              src="https://efwohfzqitevkuybnyif.supabase.co/storage/v1/object/public/Hello%20Sadiqabad/Hello%20Sadiqabad%20Collaboration%20Banner.png"
-              alt="A Collaborative Project By AP KI AWAZ and INSPIRE ACADEMY"
-              className="block h-auto w-full rounded-2xl"
-            />
-          </Container>
-        </section>
+        {homepageFooterBannerUrl && (
+          <section aria-label="Homepage bottom banner">
+            <Container>
+              <ImageWithFallback src={homepageFooterBannerUrl} alt="Hello Sadiqabad collaboration banner" className="block h-auto w-full rounded-2xl" />
+            </Container>
+          </section>
+        )}
       </div>
     </AppShell>
   );
