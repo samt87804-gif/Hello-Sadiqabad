@@ -2054,3 +2054,11 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [ ] Owner browser test confirms public image `Cache-Control` and a repeat-request `CF-Cache-Status: HIT`. No cache-hit ratio or speed gain may be claimed before evidence.
 - [ ] Final Owner R2 closeout acceptance pending.
 - **Preserve:** Phase E legacy copy-data migration remains abandoned; Supabase Auth/Postgres/RLS and bucket definitions remain untouched; 133 audit snapshots remain; all R2 objects remain.
+
+### Endpoint retirement release verification — 2 December 2026
+
+- [x] Latest documentation/source commit `c754b26a80fc0267c5db3c1546bf783733823a0b` was built and deployed successfully by Cloudflare Pages deployment `8cc025a4-fe7c-4520-ab36-edf53e692dd1`; the canonical `https://hellosadiqabad.com` alias is attached.
+- [x] That exact Pages deployment reports successful queued, initialize, clone, build and deploy stages.
+- [x] Supabase purge Edge Function version 3 is ACTIVE with `verify_jwt=true`; deployed source is the permanent HTTP 410 handler with no destructive code.
+- [ ] GitHub Actions workflow-run/status lookup returned no run/status records for the new code/documentation commits, so CI is not independently marked passed. Pages build/deploy success is recorded separately and is not substituted for the automated test suite.
+- [ ] Owner browser cache test and final manual R2 acceptance remain pending.
