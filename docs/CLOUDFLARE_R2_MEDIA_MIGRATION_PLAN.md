@@ -1259,3 +1259,16 @@ This addendum is the latest verified operational state and supersedes stale hist
 - [x] Supabase purge Edge Function version 3 is ACTIVE with `verify_jwt=true`; deployed source is the permanent HTTP 410 handler with no destructive code.
 - [ ] GitHub Actions workflow-run/status lookup returned no run/status records for the new code/documentation commits, so CI is not independently marked passed. Pages build/deploy success is recorded separately and is not substituted for the automated test suite.
 - [ ] Owner browser cache test and final manual R2 acceptance remain pending.
+
+
+## Homepage bottom banner and website header logo — 2 December 2026
+
+- [x] Added Admin upload controls directly below the existing Homepage Hero Banner section in **Admin → Settings & Pages** for the homepage bottom banner and website header logo.
+- [x] Both controls use the shared Admin image pipeline: resize/re-encode to WebP, require output smaller than source, obtain the existing permission-checked single-use R2 capability, and upload to the public R2 bucket through `/api/media/upload`.
+- [x] Added narrowly scoped purposes `footer-banner` and `site-logo` to both client and server allow-lists. Logo images are limited to 512px; footer banners use the 1920px banner dimension limit.
+- [x] Added public `site_settings` keys `homepage_footer_banner_url` and `site_logo_url` without changing table schema, RLS, Auth, or existing settings.
+- [x] Homepage now renders the configurable bottom banner instead of the retired hard-coded Supabase Storage URL. The header reads the public logo setting and falls back to the existing local `/site-logo.png` asset.
+- [x] Applied migration `20261202090000_homepage_branding_image_settings`; production rows verified after apply.
+- [ ] GitHub CI, TypeScript, full tests, production build, exact Pages deployment and live upload checks.
+- [ ] Owner manually uploads a test footer banner and logo, verifies both appear, then confirms acceptance.
+- **Preserve:** Existing hero banner, current site settings, existing public media objects, and default static logo remain intact. No old R2 object is deleted when a branding image is replaced or removed.
