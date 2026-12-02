@@ -136,3 +136,27 @@ A read-only scan across every text, array and JSON/JSONB column found 3 addition
 - Existing Storage RLS INSERT policies remain unchanged for selected authenticated Admin/Staff prefixes in the two legacy buckets (business media, authority profiles, Government Jobs/Schemes and site media).
 - Repository-wide upload-call search found no active direct Supabase Storage \`.upload()\` or \`createSignedUploadUrl()\` calls. Current website upload flows use R2 capabilities; the two remaining compatibility issuers now return R2 only.
 - Because the Owner explicitly requires RLS preservation, this work does not remove or alter those Storage policies. A separately written authenticated client with a matching role/prefix could still upload directly to Supabase Storage. Absolute database-policy enforcement of R2-only writes would require a separate, explicitly approved RLS policy change. Do not describe the existing RLS layer as a complete direct-API upload lockout.
+
+
+## Final post-purge verification and endpoint retirement — 2 December 2026
+
+This section supersedes the earlier pre-purge checkpoints and any statements above that say the 1,390 images remain or that the purge has not run.
+
+- [x] Owner completed the already-approved image purge and confirmed the Admin inventory shows zero objects.
+- [x] Independent live Storage SQL inventory confirms public bucket `Hello Sadiqabad`: 0 objects / 0 bytes; private bucket `hs-pending-business-media`: 0 objects / 0 bytes.
+- [x] Independent read-only scan of 19 active image-reference locations returned zero matching Supabase Storage URL/path references, including business, Ads, Authority, Government Jobs/Schemes, News, Offers, profiles, SDK Jobs, site settings, submission payloads and legacy media paths.
+- [x] Historical 133 `audit_logs.details` URL snapshots remain unchanged by design. They are audit history, not active media references.
+- [x] R2 inventory is preserved and currently reads public 23 objects / 2,572,634 bytes and private 5 objects / 2,156,757 bytes. The private count is higher than the earlier 3-object baseline because new private media was subsequently uploaded; no R2 objects were deleted.
+- [x] Public R2 objects carry `Cache-Control: public, max-age=31536000, immutable`; private image objects carry `Cache-Control: private, no-store, max-age=0`.
+- [x] One-time purge Edge Function source has been replaced with a permanent HTTP 410 response; no service-role client, inventory, reference-cleanup RPC or Storage deletion logic remains. `verify_jwt=true` is retained. Supabase reports deployed function version 3, ACTIVE, JWT verification enabled.
+- [x] Admin → Supabase Media Cleanup has been converted to a read-only completion notice and no longer invokes the purge endpoint.
+- [ ] GitHub CI for the endpoint-retirement/UI commit and its matching Pages production deployment must pass before reporting the UI release as live.
+- [ ] Browser DevTools verification of the public R2 object's response `Cache-Control` and repeat-request `CF-Cache-Status: HIT` remains pending. A direct runtime HTTP probe could not resolve `media.hellosadiqabad.com`; R2 object metadata and custom-domain configuration were verified through Cloudflare API.
+- [ ] Owner manual cache test and final R2 closeout acceptance remain pending.
+
+### Current R2 boundary and preservation notes
+
+- Cloudflare confirms `media.hellosadiqabad.com` is enabled on `sadiqabad-media-public`, with ownership and SSL active; the private bucket has no custom domain.
+- Current Cloudflare zone cache rules are scoped to `hellosadiqabad.com`; there is no explicit Cache Everything rule for `media.hellosadiqabad.com`. Do not add an override without measured need; the R2 custom domain and public object Cache-Control metadata are already configured.
+- Existing Supabase Storage bucket definitions and RLS policies remain unchanged. Current website upload workflows use R2, but existing policies still permit matching authenticated direct Storage API writes. This closeout does not claim to globally disable direct Storage writes.
+- The abandoned legacy copy-data migration remains abandoned. Do not run its Admin console or reopen either copy gate.
