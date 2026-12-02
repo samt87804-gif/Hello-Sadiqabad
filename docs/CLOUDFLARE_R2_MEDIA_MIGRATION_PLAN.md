@@ -1215,3 +1215,10 @@ This section is the current, explicit Owner decision and supersedes earlier stat
 - The final full RPC rollback test reports 1,105 affected rows/references, including the 3 submission payload rows. The transaction was rolled back; these references remain until Owner runs the purge.
 - The same scan found 133 \`audit_logs.details\` rows containing historical URL snapshots. These audit records are intentionally preserved unchanged to protect audit history; they are not active media URL references. The \`owner_public_profile_directory\` view is derived from \`owner_public_profiles.photo_url\` and will reflect the cleared base field.
 - Post-purge global scans should therefore expect historical audit-log snapshots to remain; the acceptance criterion is zero active media-field, site-setting, submission-payload and storage-path references, not rewriting immutable audit history.
+
+
+### RLS boundary note — preserve existing policies
+
+- Existing Storage RLS INSERT policies remain unchanged for selected authenticated Admin/Staff prefixes in the two legacy buckets (business media, authority profiles, Government Jobs/Schemes and site media).
+- Repository-wide upload-call search found no active direct Supabase Storage \`.upload()\` or \`createSignedUploadUrl()\` calls. Current website upload flows use R2 capabilities; the two remaining compatibility issuers now return R2 only.
+- Because the Owner explicitly requires RLS preservation, this work does not remove or alter those Storage policies. A separately written authenticated client with a matching role/prefix could still upload directly to Supabase Storage. Absolute database-policy enforcement of R2-only writes would require a separate, explicitly approved RLS policy change. Do not describe the existing RLS layer as a complete direct-API upload lockout.
