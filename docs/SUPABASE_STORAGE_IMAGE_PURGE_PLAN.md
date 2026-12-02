@@ -98,7 +98,7 @@ Supabase signed upload URLs remain valid for two hours. Close all old Hello Sadi
 
 ### Remaining acceptance
 
-- [ ] Exact latest main commit CI and Pages production deployment verified.
+- [x] Exact application and latest main documentation commit CI/Pages deployments verified.
 - [ ] Owner/staff confirm old sessions closed and two-hour signed-upload window elapsed.
 - [ ] Owner verifies a new Admin media upload writes to \`media.hellosadiqabad.com\` / R2.
 - [ ] Owner opens Admin → Supabase Media Cleanup, refreshes inventory and confirms the exact two-bucket image counts.
@@ -119,3 +119,13 @@ Supabase signed upload URLs remain valid for two hours. Close all old Hello Sadi
 ### Database-wide reference scan refinement
 
 A read-only scan across every text, array and JSON/JSONB column found 3 additional \`submissions.payload.payment_icon_url\` references; these are now included in the cleanup RPC. The final rollback test reports 1,105 affected rows/references, including those 3 payload rows. The same scan found 133 \`audit_logs.details\` rows containing historical URL snapshots. Those audit records are intentionally preserved unchanged to protect audit history; they are not used as live media URLs. The \`owner_public_profile_directory\` view is derived from \`owner_public_profiles.photo_url\`, so it updates automatically when the base field is cleared.
+
+
+### Latest-main verification — 2 December 2026
+
+- Latest main documentation/handoff commit at this checkpoint: \`378db689dc680eba000e578b5a252bf693793ca0\`.
+- GitHub CI run \`46774806548\` succeeded for that exact commit.
+- Cloudflare Pages production deployment \`4a5645c2-88a4-4259-b11a-2c951627f7ec\` succeeded for that exact commit.
+- The latest implementation/test commit \`3c85e0f38246613536bd575b00ecf040e2b234f5\` passed CI run \`46774691562\`: 220/220 automated tests, TypeScript check, Edge Function type-check and production build.
+- The deployed purge UI is present in the build output as \`SupabaseMediaPurge-DCHaseAt.js\`.
+- The purge has not been executed; the two Supabase buckets still contain 1,390 images and all live references remain unchanged.
