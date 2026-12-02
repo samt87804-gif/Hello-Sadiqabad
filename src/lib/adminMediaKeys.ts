@@ -6,6 +6,8 @@ export const ADMIN_IMAGE_PURPOSES = [
   'campaign',
   'gallery',
   'payment',
+  'footer-banner',
+  'site-logo',
 ] as const;
 
 export type AdminImagePurpose = (typeof ADMIN_IMAGE_PURPOSES)[number];
