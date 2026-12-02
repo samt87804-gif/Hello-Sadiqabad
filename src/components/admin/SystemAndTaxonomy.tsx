@@ -1551,7 +1551,8 @@ export function SettingsManager({
   };
 
   const saveBrandingImage = async (key: 'homepage_footer_banner_url' | 'site_logo_url', url: string) => {
-    if (url && (!url.startsWith('https://media.hellosadiqabad.com/') || !isValidHttpsUrl(url))) {
+    const isDefaultLogo = key === 'site_logo_url' && url === '/site-logo.png';
+    if (url && !isDefaultLogo && (!url.startsWith('https://media.hellosadiqabad.com/') || !isValidHttpsUrl(url))) {
       showToast('Image ko Admin upload button se R2 par upload karein.', 'error');
       return;
     }
