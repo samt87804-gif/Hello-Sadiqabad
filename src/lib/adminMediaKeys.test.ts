@@ -10,6 +10,13 @@ test('allows only the established Admin image purposes', () => {
   for (const purpose of ['other', '../gallery', '', null, 4]) assert.equal(isAdminImagePurpose(purpose), false);
 });
 
+test('allows homepage branding image purposes and builds their scoped keys', () => {
+  assert.equal(isAdminImagePurpose('footer-banner'), true);
+  assert.equal(isAdminImagePurpose('site-logo'), true);
+  assert.equal(buildAdminMediaObjectKey(userId, 'footer-banner', objectId), `site-media/${userId}/footer-banner/${objectId}.webp`);
+  assert.equal(buildAdminMediaObjectKey(userId, 'site-logo', objectId), `site-media/${userId}/site-logo/${objectId}.webp`);
+});
+
 test('builds an exact public site-media key for the authenticated Admin and purpose', () => {
   assert.equal(
     buildAdminMediaObjectKey(userId, 'gallery', objectId),
