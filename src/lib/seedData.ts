@@ -2052,7 +2052,9 @@ export const SEED_PAGES: PageRow[] = [
 ];
 
 export const SEED_SITE_SETTINGS: SiteSettingRow[] = [
-  { key: 'hero_banner_url', value: 'https://efwohfzqitevkuybnyif.supabase.co/storage/v1/object/public/Hello%20Sadiqabad/Sadiqabad%20Phone%20Directory%20Landmark%20Banner.png', description: 'Homepage hero banner image URL', is_public: true },
+  { key: 'hero_banner_url', value: 'https://media.hellosadiqabad.com/site-media/38ea8bc7-688c-408a-9e82-a148969be04d/banner/f82d3a27-b26b-47ae-9fec-4fa5c46c12fe.webp', description: 'Homepage hero banner image URL', is_public: true },
+  { key: 'homepage_footer_banner_url', value: '', description: 'Homepage bottom collaboration banner image URL', is_public: true },
+  { key: 'site_logo_url', value: '/site-logo.png', description: 'Website header brand logo image URL', is_public: true },
   { key: 'directory_image_urls', value: { categories: {}, areas: {}, helplines: {}, businesses: {}, offers: {}, ads: {} }, description: 'Public image URL registry for directory content', is_public: true },
   { key: 'plan_payment_methods', value: { instructions_en: 'Select your plan, transfer the exact monthly amount to one of the accounts below, then enter the transaction/reference number and confirm that payment has been made. Your plan changes only after Admin verifies the payment.', instructions_ur: 'اپنا پلان منتخب کریں، نیچے دیے گئے اکاؤنٹ میں مکمل ماہانہ رقم جمع کروائیں، پھر ٹرانزیکشن/حوالہ نمبر درج کریں اور ادائیگی کی تصدیق کریں۔ ایڈمن کی تصدیق کے بعد ہی پلان تبدیل ہوگا۔', methods: { jazzcash: { label: 'JazzCash', account_title: 'Adeel Khalid', account_number: '03283212342', icon_url: null }, easypaisa: { label: 'Easypaisa', account_title: 'Adeel Khalid', account_number: '03283212342', icon_url: null }, ubl: { label: 'UBL Bank Transfer', account_title: 'Adil Khalid', account_number: '2318422716936', iban: 'PK57UNIL0109000422716936', icon_url: null } } }, description: 'Public monthly plan payment instructions and accounts', is_public: true },
   { key: 'site_name', value: 'Hello Sadiqabad', description: 'Directory title', is_public: true },
