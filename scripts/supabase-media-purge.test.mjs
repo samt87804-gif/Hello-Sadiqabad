@@ -4,39 +4,22 @@ import testCase from "node:test";
 
 const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
 
-testCase("legacy Supabase purge is Super Admin-only, inventory-bound and image-only", async () => {
-  const [edge, config, migration, triggerMigration, ui] = await Promise.all([
+testCase("completed legacy Supabase purge endpoint is permanently disabled", async () => {
+  const [edge, config, ui] = await Promise.all([
     read("supabase/functions/purge-legacy-supabase-media/index.ts"),
     read("supabase/config.toml"),
-    read("supabase/migrations/20261201235728_fix_submission_payload_count_return.sql"),
-    read("supabase/migrations/20261201234749_service_role_plan_trigger_context.sql"),
     read("src/components/admin/SupabaseMediaPurge.tsx"),
   ]);
 
   assert.match(config, /\[functions\.purge-legacy-supabase-media\]\s*verify_jwt = true/);
-  assert.match(edge, /PUBLIC_BUCKET = "Hello Sadiqabad"/);
-  assert.match(edge, /PRIVATE_BUCKET = "hs-pending-business-media"/);
-  assert.match(edge, /profile\?\.role !== "super_admin"/);
-  assert.match(edge, /profile\.is_active !== true/);
-  assert.match(edge, /contentType\.startsWith\("image\/"\)/);
-  assert.match(edge, /expected_fingerprint/);
-  assert.match(edge, /CONFIRMATION_PHRASE/);
-  assert.match(edge, /purge_legacy_supabase_media_references/);
-  assert.doesNotMatch(edge, /sadiqabad-media-public|sadiqabad-media-private/);
-  assert.match(migration, /alter column image_url drop not null/);
-  assert.match(migration, /strip_legacy_supabase_media_urls/);
-  assert.match(migration, /revoke all on function public\.purge_legacy_supabase_media_references/);
-  assert.match(migration, /security definer/);
-  assert.match(migration, /coalesce\(auth\.role\(\),''\) <> 'service_role'/);
-  assert.doesNotMatch(migration, /set public_photo_url = null/);
-  assert.match(migration, /update public\.submissions/);
-  assert.doesNotMatch(migration, /update public\.audit_logs/);
-  assert.match(triggerMigration, /coalesce\(auth\.role\(\),''\)='service_role'/);
-  assert.match(ui, /confirmation_phrase/);
-  assert.match(ui, /expected_fingerprint/);
+  assert.match(edge, /permanently disabled/i);
+  assert.match(edge, /}, 410\)/);
+  assert.doesNotMatch(edge, /SUPABASE_SERVICE_ROLE_KEY|\.storage\.from\(|purge_legacy_supabase_media_references/);
+  assert.match(ui, /independently\s+verified empty/i);
+  assert.doesNotMatch(ui, /functions\.invoke|PURGE SUPABASE IMAGES|Permanently delete Supabase images/);
 });
 
-testCase("legacy business and SDK poster upload issuers no longer issue Supabase signed uploads", async () => {
+testCase("legacy business and SDK poster upload issuers use R2 capabilities, not Supabase signed uploads", async () => {
   const [businessUpload, sdkUpload] = await Promise.all([
     read("supabase/functions/create-business-media-upload/index.ts"),
     read("supabase/functions/create-sdk-job-poster-upload/index.ts"),
