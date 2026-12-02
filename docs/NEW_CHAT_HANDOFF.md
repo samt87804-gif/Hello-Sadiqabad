@@ -1396,3 +1396,11 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - Final rollback-only cleanup RPC test reports 1,105 affected rows/references. No changes persisted.
 - Global scan found 133 historical \`audit_logs.details\` snapshots containing old Storage URLs. Preserve these logs unchanged; they are historical audit records, not active media URLs. \`owner_public_profile_directory.photo_url\` is a view derived from \`owner_public_profiles.photo_url\`, so it follows the base-field cleanup.
 - Expected post-purge check: zero active business/ad/authority/news/owner/profile/site-settings/submission payload and legacy storage-path references. Historical audit-log snapshots may remain and must not be rewritten without separate Owner approval.
+
+
+### Latest main verification — 2 December 2026
+
+- Latest main commit: \`378db689dc680eba000e578b5a252bf693793ca0\`; GitHub CI run \`46774806548\` passed and Cloudflare Pages production deployment \`4a5645c2-88a4-4259-b11a-2c951627f7ec\` succeeded for that exact commit.
+- Latest implementation/test commit \`3c85e0f38246613536bd575b00ecf040e2b234f5\` passed CI run \`46774691562\`: 220/220 tests, TypeScript, Edge Function type-check and production build.
+- Build output includes \`SupabaseMediaPurge-DCHaseAt.js\`.
+- Supabase purge remains unexecuted. Current live Storage still has 1,390 images and all active DB references remain. 133 historical audit-log snapshots are intentionally preserved.
