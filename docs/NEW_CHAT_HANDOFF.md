@@ -1440,3 +1440,6 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - Additive migration: `20261202190108_homepage_branding_image_settings.sql`; applied in production. No table schema/RLS/Auth changes.
 - Manual acceptance pending: upload both images in Admin → Settings & Pages, verify homepage bottom and site header reflect the new images, refresh, and confirm persistence.
 - Replacing/removing images does not delete prior R2 objects; this is intentional data preservation.
+
+- Release evidence: Supabase migration `20261202190108` applied and both public settings rows verified; Edge Function `create-admin-site-media-upload` ACTIVE v2 with JWT verification enabled; Pages deployment `c9c9feec-f20a-4fc0-be28-eb6235481c11` succeeded for commit `1a377c5ac658ec526da149ce44909d137d710783` with canonical alias attached.
+- GitHub Actions status lookup returned no runs/status entries for that commit. CI is not marked passed. Owner manual tests remain pending.
