@@ -1486,6 +1486,10 @@ export function SettingsManager({
   };
   const heroBannerSetting = settings.find((setting) => setting.key === 'hero_banner_url');
   const heroBannerDraft = draftValues.hero_banner_url ?? String(heroBannerSetting?.value ?? '');
+  const footerBannerSetting = settings.find((setting) => setting.key === 'homepage_footer_banner_url');
+  const footerBannerDraft = draftValues.homepage_footer_banner_url ?? String(footerBannerSetting?.value ?? '');
+  const siteLogoSetting = settings.find((setting) => setting.key === 'site_logo_url');
+  const siteLogoDraft = draftValues.site_logo_url ?? String(siteLogoSetting?.value ?? '/site-logo.png');
   const paymentSetting = settings.find((setting) => setting.key === 'plan_payment_methods');
   const storedPaymentSettings = paymentSetting?.value && typeof paymentSetting.value === 'object' ? paymentSetting.value as PlanPaymentSettings : DEFAULT_PLAN_PAYMENT_SETTINGS;
   const paymentMethods = { ...DEFAULT_PLAN_PAYMENT_SETTINGS.methods, ...(storedPaymentSettings.methods ?? {}) };
@@ -1543,6 +1547,16 @@ export function SettingsManager({
     await updateSiteSetting('directory_image_urls', next, actorId);
     showToast(url ? 'Image URL saved and published.' : 'Image URL cleared.', 'success');
     setDirectoryImageDrafts((previous) => { const copy = { ...previous }; delete copy[draftKey]; return copy; });
+    await onReload();
+  };
+
+  const saveBrandingImage = async (key: 'homepage_footer_banner_url' | 'site_logo_url', url: string) => {
+    if (url && (!url.startsWith('https://media.hellosadiqabad.com/') || !isValidHttpsUrl(url))) {
+      showToast('Image ko Admin upload button se R2 par upload karein.', 'error');
+      return;
+    }
+    await updateSiteSetting(key, url, actorId);
+    showToast(key === 'site_logo_url' ? 'Website header logo saved.' : 'Homepage bottom banner saved.', 'success');
     await onReload();
   };
 
@@ -1615,7 +1629,7 @@ export function SettingsManager({
       <Card className="p-5 space-y-4">
         <div>
           <h2 className="text-base font-bold text-on-surface">Homepage Hero Banner</h2>
-          <p className="text-xs text-on-surface-variant mt-1">Paste a public Supabase Storage image URL. Saving updates the homepage banner without a code deployment.</p>
+          <p className="text-xs text-on-surface-variant mt-1">Upload a banner image to Cloudflare R2, or paste an existing public HTTPS image URL. Saving updates the homepage banner without a code deployment.</p>
         </div>
         {heroBannerDraft && (
           <ImageWithFallback src={heroBannerDraft} alt="Homepage hero banner preview" className="w-full max-h-56 rounded-xl border border-outline-variant/40 object-cover object-center"/>
@@ -1635,8 +1649,32 @@ export function SettingsManager({
       </Card>
       <Card className="p-5 space-y-4">
         <div>
+          <h2 className="text-base font-bold text-on-surface">Homepage Bottom Banner</h2>
+          <p className="text-xs text-on-surface-variant mt-1">Homepage ke bilkul aakhir mein dikhne wali banner image. Upload karte hi R2 par WebP compress ho kar save hogi.</p>
+        </div>
+        {footerBannerDraft && <ImageWithFallback src={footerBannerDraft} alt="Homepage bottom banner preview" className="w-full max-h-56 rounded-xl border border-outline-variant/40 object-cover"/>}
+        <div className="flex flex-wrap items-center gap-2">
+          <AdminImageUpload purpose="footer-banner" label="Upload bottom banner" onUploaded={async (url) => { setDraftValues((previous) => ({ ...previous, homepage_footer_banner_url: url })); await saveBrandingImage('homepage_footer_banner_url', url); }} />
+          {footerBannerDraft && <Button size="sm" variant="outline" onClick={() => { setDraftValues((previous) => ({ ...previous, homepage_footer_banner_url: '' })); void saveBrandingImage('homepage_footer_banner_url', ''); }}>Remove banner</Button>}
+        </div>
+      </Card>
+      <Card className="p-5 space-y-4">
+        <div>
+          <h2 className="text-base font-bold text-on-surface">Website Header Logo</h2>
+          <p className="text-xs text-on-surface-variant mt-1">Website ke header mein brand name ke saath yahi logo nazar aayega. Square ya transparent PNG behtar rahegi; upload WebP mein compress ho kar R2 par save hogi.</p>
+        </div>
+        <div className="flex items-center gap-3">
+          <ImageWithFallback src={siteLogoDraft || '/site-logo.png'} alt="Website header logo preview" className="w-16 h-16 rounded-xl border border-outline-variant/40 bg-surface object-contain" fallbackLabel="HS"/>
+          <div className="flex flex-wrap items-center gap-2">
+            <AdminImageUpload purpose="site-logo" label="Upload website logo" onUploaded={async (url) => { setDraftValues((previous) => ({ ...previous, site_logo_url: url })); await saveBrandingImage('site_logo_url', url); }} />
+            {siteLogoDraft && siteLogoDraft !== '/site-logo.png' && <Button size="sm" variant="outline" onClick={() => { setDraftValues((previous) => ({ ...previous, site_logo_url: '/site-logo.png' })); void saveBrandingImage('site_logo_url', '/site-logo.png'); }}>Restore default</Button>}
+          </div>
+        </div>
+      </Card>
+      <Card className="p-5 space-y-4">
+        <div>
           <h2 className="text-base font-bold text-on-surface">Directory Image URL Manager</h2>
-          <p className="text-xs text-on-surface-variant mt-1">Paste public Supabase Storage URLs. Save each image to publish it immediately on the website; leave a URL blank and save to remove that image.</p>
+          <p className="text-xs text-on-surface-variant mt-1">Upload directory images to Cloudflare R2. Save each image to publish it immediately on the website; external HTTPS URLs remain supported.</p>
         </div>
         {([
           { kind: 'categories' as const, title: 'Category Cards', items: categories.map((item) => ({ key: item.slug, label: item.name_en, detail: item.name_ur, phone: '' })) },
@@ -1728,7 +1766,7 @@ export function SettingsManager({
       <Card className="p-5 space-y-3">
         <h2 className="text-base font-bold text-on-surface">Site Settings &amp; Feature Flags</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {settings.filter((setting) => !['hero_banner_url','directory_image_urls','plan_payment_methods'].includes(setting.key)).map((s) => (
+          {settings.filter((setting) => !['hero_banner_url','homepage_footer_banner_url','site_logo_url','directory_image_urls','plan_payment_methods'].includes(setting.key)).map((s) => (
             <div
               key={s.key}
               className="p-3 rounded-xl bg-surface-container-low flex flex-col gap-2 text-xs"
