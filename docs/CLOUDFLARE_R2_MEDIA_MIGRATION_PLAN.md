@@ -1272,3 +1272,12 @@ This addendum is the latest verified operational state and supersedes stale hist
 - [ ] GitHub CI, TypeScript, full tests, production build, exact Pages deployment and live upload checks.
 - [ ] Owner manually uploads a test footer banner and logo, verifies both appear, then confirms acceptance.
 - **Preserve:** Existing hero banner, current site settings, existing public media objects, and default static logo remain intact. No old R2 object is deleted when a branding image is replaced or removed.
+
+
+### Homepage branding release verification — 2 December 2026
+
+- [x] Production Supabase migration version `20261202190108` is recorded; `homepage_footer_banner_url` and `site_logo_url` rows are present and `is_public=true`.
+- [x] `create-admin-site-media-upload` is ACTIVE v2 with `verify_jwt=true`; server allow-list includes `footer-banner` and `site-logo`.
+- [x] Cloudflare Pages deployment `c9c9feec-f20a-4fc0-be28-eb6235481c11` succeeded for exact `main` commit `1a377c5ac658ec526da149ce44909d137d710783`; canonical alias `https://hellosadiqabad.com` is attached.
+- [ ] GitHub Actions workflow/status lookup returned no run/status records for the exact commit; do not mark CI or automated suite as passed.
+- [ ] Owner browser checks and upload lifecycle acceptance remain pending.
