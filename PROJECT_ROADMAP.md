@@ -2040,3 +2040,17 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - Database-wide scan found 3 more image URL references in \`submissions.payload.payment_icon_url\`; the cleanup RPC now clears only those embedded URL values while preserving submission rows and all other payload fields. Applied migrations: \`20261201235625\`, \`20261201235728\`.
 - Final rollback-only RPC test reports 1,105 affected rows/references. No changes persisted; Supabase Storage still contains all 1,390 images.
 - 133 \`audit_logs.details\` rows contain historical URL snapshots. They remain untouched to preserve audit integrity and are excluded from the live-reference-zero acceptance criterion. The owner-profile directory view derives from the base photo field and updates automatically.
+
+
+## Latest Cloudflare R2 / Supabase media closeout — 2 December 2026
+
+- [x] Owner-confirmed Supabase image purge completed; independent live Storage inventory confirms both approved buckets empty (0 objects / 0 bytes each).
+- [x] Independent active-reference scan across 19 media URL/path locations returned zero Supabase Storage matches. Preserve 133 historical `audit_logs.details` URL snapshots unchanged.
+- [x] Current Cloudflare R2 inventory: public 23 objects / 2,572,634 bytes; private 5 objects / 2,156,757 bytes. No R2 objects deleted.
+- [x] Public image Cache-Control metadata is `public, max-age=31536000, immutable`; private image metadata is `private, no-store, max-age=0`.
+- [x] Public custom domain `media.hellosadiqabad.com` remains enabled with ownership/SSL active; private bucket has no custom domain.
+- [x] One-time `purge-legacy-supabase-media` Edge Function retired as version 3, JWT verification retained, all inventory/deletion logic removed and endpoint responds with HTTP 410 by implementation.
+- [x] Admin cleanup UI changed to read-only completion status; production release awaits CI and exact Pages deployment verification.
+- [ ] Owner browser test confirms public image `Cache-Control` and a repeat-request `CF-Cache-Status: HIT`. No cache-hit ratio or speed gain may be claimed before evidence.
+- [ ] Final Owner R2 closeout acceptance pending.
+- **Preserve:** Phase E legacy copy-data migration remains abandoned; Supabase Auth/Postgres/RLS and bucket definitions remain untouched; 133 audit snapshots remain; all R2 objects remain.
