@@ -50,7 +50,7 @@ export async function uploadAdminImage(
   const { data: authData, error: authError } = await client.auth.getUser();
   if (authError || !authData.user) throw new Error('Image upload ke liye admin login dobara verify karein.');
 
-  const maxDimension = purpose === 'payment' ? 256 : purpose === 'profile' ? 900 : purpose === 'banner' ? 1920 : purpose === 'directory' ? 1200 : 1600;
+  const maxDimension = purpose === 'site-logo' ? 512 : purpose === 'payment' ? 256 : purpose === 'profile' ? 900 : (purpose === 'banner' || purpose === 'footer-banner') ? 1920 : purpose === 'directory' ? 1200 : 1600;
   const quality = purpose === 'profile' ? 0.86 : purpose === 'banner' ? 0.83 : purpose === 'payment' ? 0.82 : 0.84;
   const compressed = await compressImageFile(source, {
     maxDimension,
