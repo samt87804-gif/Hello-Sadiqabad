@@ -1251,3 +1251,11 @@ This addendum is the latest verified operational state and supersedes stale hist
 - Phase E legacy copy-data migration remains Owner-abandoned; do not use its Admin console or reopen its gates.
 - Preserve Supabase Auth, Postgres records, Storage bucket definitions and existing RLS policies. Existing policies may still permit matching authenticated direct Storage API writes; do not claim an absolute R2-only lockout.
 - No R2 objects, Supabase buckets, Auth users, database rows or historical audit records were deleted as part of this closeout.
+
+### Endpoint retirement release verification — 2 December 2026
+
+- [x] Latest documentation/source commit `c754b26a80fc0267c5db3c1546bf783733823a0b` was built and deployed successfully by Cloudflare Pages deployment `8cc025a4-fe7c-4520-ab36-edf53e692dd1`; the canonical `https://hellosadiqabad.com` alias is attached.
+- [x] That exact Pages deployment reports successful queued, initialize, clone, build and deploy stages.
+- [x] Supabase purge Edge Function version 3 is ACTIVE with `verify_jwt=true`; deployed source is the permanent HTTP 410 handler with no destructive code.
+- [ ] GitHub Actions workflow-run/status lookup returned no run/status records for the new code/documentation commits, so CI is not independently marked passed. Pages build/deploy success is recorded separately and is not substituted for the automated test suite.
+- [ ] Owner browser cache test and final manual R2 acceptance remain pending.
