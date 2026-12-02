@@ -1437,6 +1437,6 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - Scope: Admin → Settings & Pages now includes Homepage Bottom Banner and Website Header Logo uploads directly below Homepage Hero Banner.
 - Both use the shared Admin image pipeline, mandatory smaller-than-original WebP compression and R2-only upload capabilities. Purposes: `footer-banner` and `site-logo`.
 - Homepage bottom banner is driven by public setting `homepage_footer_banner_url`; header logo by `site_logo_url`, defaulting to local `/site-logo.png`.
-- Additive migration: `20261202090000_homepage_branding_image_settings.sql`; applied in production. No table schema/RLS/Auth changes.
+- Additive migration: `20261202190108_homepage_branding_image_settings.sql`; applied in production. No table schema/RLS/Auth changes.
 - Manual acceptance pending: upload both images in Admin → Settings & Pages, verify homepage bottom and site header reflect the new images, refresh, and confirm persistence.
 - Replacing/removing images does not delete prior R2 objects; this is intentional data preservation.
