@@ -14,7 +14,7 @@ const allowedOrigins = (Deno.env.get("ALLOWED_ORIGINS") ??
   .split(",").map((value) => value.trim()).filter(Boolean);
 
 const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
-const ADMIN_IMAGE_PURPOSES = new Set(["directory", "banner", "profile", "news", "campaign", "gallery", "payment"]);
+const ADMIN_IMAGE_PURPOSES = new Set(["directory", "banner", "profile", "news", "campaign", "gallery", "payment", "footer-banner", "site-logo"]);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ADMIN_UPLOAD_PERMISSIONS = [
   "settings.manage",
