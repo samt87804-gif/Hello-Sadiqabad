@@ -1431,3 +1431,12 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - [x] Supabase purge Edge Function version 3 is ACTIVE with `verify_jwt=true`; deployed source is the permanent HTTP 410 handler with no destructive code.
 - [ ] GitHub Actions workflow-run/status lookup returned no run/status records for the new code/documentation commits, so CI is not independently marked passed. Pages build/deploy success is recorded separately and is not substituted for the automated test suite.
 - [ ] Owner browser cache test and final manual R2 acceptance remain pending.
+
+
+## Homepage branding image upload task — 2 December 2026
+- Scope: Admin → Settings & Pages now includes Homepage Bottom Banner and Website Header Logo uploads directly below Homepage Hero Banner.
+- Both use the shared Admin image pipeline, mandatory smaller-than-original WebP compression and R2-only upload capabilities. Purposes: `footer-banner` and `site-logo`.
+- Homepage bottom banner is driven by public setting `homepage_footer_banner_url`; header logo by `site_logo_url`, defaulting to local `/site-logo.png`.
+- Additive migration: `20261202090000_homepage_branding_image_settings.sql`; applied in production. No table schema/RLS/Auth changes.
+- Manual acceptance pending: upload both images in Admin → Settings & Pages, verify homepage bottom and site header reflect the new images, refresh, and confirm persistence.
+- Replacing/removing images does not delete prior R2 objects; this is intentional data preservation.
