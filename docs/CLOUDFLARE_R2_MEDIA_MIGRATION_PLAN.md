@@ -1222,3 +1222,32 @@ This section is the current, explicit Owner decision and supersedes earlier stat
 - Existing Storage RLS INSERT policies remain unchanged for selected authenticated Admin/Staff prefixes in the two legacy buckets (business media, authority profiles, Government Jobs/Schemes and site media).
 - Repository-wide upload-call search found no active direct Supabase Storage \`.upload()\` or \`createSignedUploadUrl()\` calls. Current website upload flows use R2 capabilities; the two remaining compatibility issuers now return R2 only.
 - Because the Owner explicitly requires RLS preservation, this work does not remove or alter those Storage policies. A separately written authenticated client with a matching role/prefix could still upload directly to Supabase Storage. Absolute database-policy enforcement of R2-only writes would require a separate, explicitly approved RLS policy change. Do not describe the existing RLS layer as a complete direct-API upload lockout.
+
+
+---
+
+## Latest live R2 closeout verification — 2 December 2026
+
+This addendum is the latest verified operational state and supersedes stale historical notes elsewhere in this plan that say the Supabase purge is pending or that R2 has only three private objects.
+
+### Supabase purge and retirement
+- [x] Owner confirmed Admin cleanup inventory reached zero.
+- [x] Independent live SQL inventory: public `Hello Sadiqabad` = 0 objects / 0 bytes; private `hs-pending-business-media` = 0 objects / 0 bytes.
+- [x] Independent active-reference scan across 19 current media-reference locations returned zero Supabase Storage URL/path matches. 133 historical `audit_logs.details` snapshots remain intentionally preserved.
+- [x] One-time `purge-legacy-supabase-media` Edge Function is now deployed as version 3 with `verify_jwt=true`; it returns HTTP 410 and contains no service-role client, Storage inventory, database cleanup RPC or deletion logic.
+- [x] Admin cleanup page is now a read-only completion notice and no longer calls the retired endpoint. Its production release awaits CI and the matching Pages deployment.
+
+### Current R2 inventory and object metadata
+- [x] Public bucket `sadiqabad-media-public`: 23 objects / 2,572,634 bytes.
+- [x] Private bucket `sadiqabad-media-private`: 5 objects / 2,156,757 bytes (one existing JSON manifest and four private media images). Preserve every object.
+- [x] Public image objects have `Cache-Control: public, max-age=31536000, immutable`.
+- [x] Private image objects have `Cache-Control: private, no-store, max-age=0`; the private bucket has no public custom domain.
+- [x] `media.hellosadiqabad.com` custom domain remains enabled on the public bucket, with ownership and SSL active and minimum TLS 1.2.
+- [x] Current zone Cache Rules contain rules for `hellosadiqabad.com` assets/data/images/HTML only; no explicit rule targets `media.hellosadiqabad.com`. No unnecessary Cache Everything override or paid cache feature was enabled.
+- [ ] Browser verification of response `Cache-Control` and repeat-request `CF-Cache-Status: HIT` remains pending. Assistant-side HTTP probe was blocked by runtime DNS resolution; Cloudflare object metadata is not proof of an observed edge cache HIT.
+- [ ] Final owner cache test and manual R2 closeout acceptance remain pending.
+
+### Safety boundaries
+- Phase E legacy copy-data migration remains Owner-abandoned; do not use its Admin console or reopen its gates.
+- Preserve Supabase Auth, Postgres records, Storage bucket definitions and existing RLS policies. Existing policies may still permit matching authenticated direct Storage API writes; do not claim an absolute R2-only lockout.
+- No R2 objects, Supabase buckets, Auth users, database rows or historical audit records were deleted as part of this closeout.
