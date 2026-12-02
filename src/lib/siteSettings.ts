@@ -1,7 +1,8 @@
 import { SEED_SITE_SETTINGS } from './seedData';
 import type { SiteSettingRow } from '../types/database';
 
-export const DEFAULT_HERO_BANNER_URL = 'https://efwohfzqitevkuybnyif.supabase.co/storage/v1/object/public/Hello%20Sadiqabad/Sadiqabad%20Phone%20Directory%20Landmark%20Banner.png';
+export const DEFAULT_HERO_BANNER_URL = 'https://media.hellosadiqabad.com/site-media/38ea8bc7-688c-408a-9e82-a148969be04d/banner/f82d3a27-b26b-47ae-9fec-4fa5c46c12fe.webp';
+export const DEFAULT_SITE_LOGO_URL = '/site-logo.png';
 
 export interface DirectoryImageUrls {
   categories: Record<string, string>;
@@ -30,6 +31,8 @@ export const DEFAULT_PLAN_PAYMENT_SETTINGS: PlanPaymentSettings = {
 };
 export interface SiteSettingsMap {
   hero_banner_url: string;
+  homepage_footer_banner_url: string;
+  site_logo_url: string;
   directory_image_urls: DirectoryImageUrls;
   site_name: string;
   contact_phone: string;
@@ -48,6 +51,8 @@ export function parseSiteSettings(rows: SiteSettingRow[] = SEED_SITE_SETTINGS): 
   const map = new Map(rows.map((r) => [r.key, r.value]));
   return {
     hero_banner_url: String(map.get('hero_banner_url') ?? DEFAULT_HERO_BANNER_URL),
+    homepage_footer_banner_url: String(map.get('homepage_footer_banner_url') ?? ''),
+    site_logo_url: String(map.get('site_logo_url') ?? DEFAULT_SITE_LOGO_URL),
     directory_image_urls: (() => {
       const value = map.get('directory_image_urls');
       if (!value || typeof value !== 'object' || Array.isArray(value)) return EMPTY_DIRECTORY_IMAGE_URLS;
