@@ -5,23 +5,25 @@
 - [x] Record future effective-dated prices: Free 6 months from publication; Basic Rs. 500/month or Rs. 4,500/year; Premium Rs. 1,200/month or Rs. 9,999/year.
 - [x] Phase 0 read-only source/schema/RLS/Owner/Finance/store/analytics/R2 audit completed and documented in [docs/BUSINESS_GROWTH_PHASE_0_READ_ONLY_AUDIT.md](docs/BUSINESS_GROWTH_PHASE_0_READ_ONLY_AUDIT.md).
 - [x] Confirmed current scale: 566 published businesses; 17 Owner profiles (15 active, 2 inactive); 11 linked businesses and 555 currently unassigned.
-- [x] Identified category cold-load issue: initial empty state renders before data resolves; category counts currently load the full published directory and related datasets.
+- [x] Identified category cold-load issue in the Phase 0 audit; the first Categories implementation slice now shows proper loading/error/empty states and uses a lightweight count query.
 - [x] Confirmed existing systems to reuse: Owner multi-listing assignment, password-change requests, Finance ledger, business QR, Owner review replies, analytics and R2 capability uploads.
-- [x] Recorded critical gaps: no project-owned login lockout or Owner heartbeat, no separate WhatsApp enable flag, no product/offer order checkout or inventory schema, product cap hard-coded at 2.
+- [x] Recorded critical gaps: no project-owned login lockout or Owner heartbeat, no separate WhatsApp enable flag, no product/offer order checkout or inventory schema, product cap hard-coded at 2. The dedicated Admin Create Owner form is now implemented; manual acceptance is pending.
 - [x] Recorded subscription conflicts: production Basic Rs. 700/month and Premium Rs. 1,500/month; current Free is forever. Preserve all existing assignments and immutable receipts.
 - [x] Recorded migration ledger divergence and Supabase Advisor warnings in the Phase 0 audit; do not replay baseline or make broad RLS/policy changes.
-- [~] Phase 1 public performance/offline correctness — underway. Categories loading/error/retry states and lightweight category-count query implemented; unit tests added; GitHub CI passed for `ffffb3eada4e3b9501634da10cdbdbadd6ad50dc`. Exact Cloudflare Pages deployment `29bbf7da-c6fa-4583-9006-6ee983fccb59` succeeded for code commit `ffffb3eada4e3b9501634da10cdbdbadd6ad50dc`; Owner manually confirmed Categories tests passed.
+- [~] Phase 1 public performance/offline correctness — partially implemented; remaining cache-first/reconnect/offline tasks are deferred to the final implementation phase at the Owner's direction (4 December 2026). Categories loading/error/retry states and lightweight count query remain deployed; the Owner confirmed the Categories manual tests passed.
 - [x] Business Profile direct published-row and related-listing query optimization; verified legacy slug fallback, bounded related rows, combined hydration, parallel product/Owner-profile requests. CI run `47203635820` passed and Pages deployment `e6c7927b-7d59-48b1-b02b-26354ab2f753` succeeded for exact code commit `83b4c946ceb420d145bf6624a7d0784d4a12819d`; Owner manual acceptance pending.
 - [ ] Persisted public cache-first rendering, freshness display and safe automatic snapshot refresh after reconnect/Admin changes.
 - [ ] Slow/absent network, interrupted refresh, storage quota and private-data exclusion verification.
-- [ ] Owner provisioning, login lockout and online/last-seen presence.
+- [~] Phase 2 — Admin Owner account provisioning and first-login password flow implemented/deployed; manual acceptance pending. Server-enforced login lockout and online/last-seen presence remain pending.
 - [ ] Admin WhatsApp business controls, configurable floating Admin WhatsApp contact and business audit metadata.
 - [ ] Effective-dated subscription pricing, Free expiry, yearly instalments and reminder/grace workflows.
 - [ ] Product/offer public pages, guest checkout, mandatory transaction ID + screenshot, Owner payment verification and read-only Admin dashboard inspection.
 - [ ] Premium inventory/accounting, QR/review enhancements and product conversion analytics.
 - [ ] SEO, CI, deployment and Owner acceptance for each authorized implementation phase.
 - **Compatibility warning:** do not rewrite historic Finance receipts, existing plan assignments or active subscription prices. Current product/gallery/video limits differ from the proposed plan matrix.
-- **Next action:** obtain Owner manual acceptance for the Business Profile query slice; then implement persisted public cache-first rendering and safe snapshot refresh.
+- [x] Phase 2A Owner provisioning implementation commit `59ca839ab1eade29670c88b6485546e0cba1472f`; GitHub CI run `47223412330` passed; Cloudflare Pages deployment `bb8cc9cd-4212-4d7b-ac57-67b1ab0ed319` succeeded; Supabase functions `admin-create-user` v8 and `complete-owner-password-change` v2 are ACTIVE with JWT verification.
+- [ ] Owner manual acceptance for Phase 2A is pending.
+- **Next action:** Owner manually tests Phase 2A Owner provisioning and first-login password flow; then continue Phase 2 login lockout and presence. Per Owner instruction, Phase 1's remaining tasks move to the very end, after Phases 2–9.
 - Umbrella plan: [docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md](docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md).
 
 ## Free WhatsApp & Business Profile mobile UX — 3 December 2026
