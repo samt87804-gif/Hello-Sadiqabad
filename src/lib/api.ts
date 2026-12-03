@@ -365,27 +365,29 @@ export async function fetchCity(): Promise<CityRow> {
 }
 
 export async function fetchCategoriesWithCounts(): Promise<CategoryWithChildren[]> {
-  const categories = await fetchAllCategories();
   const client = isBrowserOffline() ? null : getSupabaseClient();
-  let listingRows: Array<{ category_id: string | null; tags: string[] | null }>;
+  const [categories, listingRows] = await Promise.all([
+    fetchAllCategories(),
+    (async (): Promise<Array<{ category_id: string | null; tags: string[] | null }>> => {
+      if (client) {
+        // Category cards need only category IDs and tags. Avoid loading every
+        // business field, offer, review, plan and media URL just to calculate counts.
+        const { data, error } = await client
+          .from('businesses')
+          .select('category_id,tags')
+          .eq('status', 'published');
+        if (error) throw error;
+        return (data ?? []) as Array<{ category_id: string | null; tags: string[] | null }>;
+      }
 
-  if (client) {
-    // Category cards need only category IDs and tags. Avoid loading every
-    // business field, offer, review, plan and media URL just to calculate counts.
-    const { data, error } = await client
-      .from('businesses')
-      .select('category_id,tags')
-      .eq('status', 'published');
-    if (error) throw error;
-    listingRows = (data ?? []) as Array<{ category_id: string | null; tags: string[] | null }>;
-  } else {
-    // Offline and demo modes use the existing public directory source.
-    const businesses = await fetchGitHubBusinesses();
-    listingRows = businesses.map((business) => ({
-      category_id: business.category_id,
-      tags: business.tags ?? [],
-    }));
-  }
+      // Offline and demo modes use the existing public directory source.
+      const businesses = await fetchGitHubBusinesses();
+      return businesses.map((business) => ({
+        category_id: business.category_id,
+        tags: business.tags ?? [],
+      }));
+    })(),
+  ]);
 
   const counts = buildCategoryListingCounts(categories, listingRows);
   return categories
