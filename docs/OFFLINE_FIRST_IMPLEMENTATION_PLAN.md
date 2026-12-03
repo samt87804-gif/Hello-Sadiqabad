@@ -73,7 +73,7 @@ Business coordinates, filters and map/list markers can be available offline. Do 
 - [x] Add links/status to project roadmap and new-chat handoff in this documentation update.
 
 ### Phase 1 — Safe offline foundation and core directory package
-**Status: in progress — IndexedDB storage, download manager, public offline read adapters, offline write guards, build-manifest app-asset precache and browser readiness diagnostics are implemented. Automated/native-browser storage and adapter checks pass; actual airplane-mode reload/deep-link and update/rollback acceptance remain.**
+**Status: in progress — IndexedDB storage, download manager, public offline read adapters, offline write guards, build-manifest app-asset precache and browser readiness diagnostics are implemented. Business Profile and Category Detail now render the saved public snapshot first and revalidate online. Full-package automatic refresh, remaining public routes, physical airplane-mode, device and update/rollback acceptance remain open.**
 
 1. Design a versioned IndexedDB schema for public directory snapshots and download metadata. Keep current localStorage favorites/recent-history keys compatible.
 2. Add a download manager reachable from the existing public app (a dedicated offline-data screen plus a clear entry point). It must show an honest size estimate/actual bytes, progress, cancellation, success/failure and last successful download.
@@ -322,3 +322,17 @@ Implementation is committed to main and deployed to the production alias. This e
 - Visitors using a previously saved package may still see its old records while offline until they reconnect and complete a fresh Offline Data download. This is intentional preservation of existing local data, not a current online GitHub fallback.
 - Demo fixtures in `src/lib/seedData.ts` remain untouched.
 - Pending: full CI/build/deploy and visitor offline refresh acceptance. Active plan: `docs/GITHUB_STATIC_BUSINESS_DATASET_RETIREMENT_PLAN.md`.
+
+
+## Cache-first public route checkpoint — 4 December 2026
+
+- Business Profile reads its saved public IndexedDB snapshot first, renders the cached business and related listings, and then performs the existing published-only server lookup. A visible stale-data notice remains until online revalidation succeeds; offline mode keeps the notice visible.
+- Category Detail reads saved public categories, areas and category-filtered business rows first, then refreshes from the existing public read paths. Search analytics and server writes remain on the online path only.
+- Successful online business-profile revalidation refreshes only existing cached rows whose public image/media URL fingerprint is unchanged. If media URLs change, the old snapshot media references remain until a full download has cached the new assets.
+- A successful server response confirming that a business is no longer published evicts that listing from the local public snapshot. Network failures do not evict cached data.
+- Full-package save and partial public snapshot updates are serialized to prevent overlapping profile/taxonomy updates from overwriting each other. Partial updates preserve the full-package `downloaded_at` and `content_version`; they do not falsely claim the complete package is fresh.
+- Added tests for safe profile-text refresh, refusing changed media, concurrent profile/taxonomy refresh and server-confirmed local unpublish eviction.
+- No Service Worker cache namespace, cache activation/cleanup, IndexedDB schema version, Supabase schema/RLS, Auth, private data, R2 objects or Cloudflare settings changed.
+- GitHub CI lookup for the latest implementation commit did not yet return a workflow run. Cloudflare Pages deployment for the exact latest implementation commit was still queued/active when checked. Do not mark CI or deployment complete until the exact commit is confirmed.
+- Owner acceptance remains pending: verify saved profile/category content appears before slow network revalidation, stale-data notice behavior, offline display, reconnect refresh and that the full-download timestamp changes only after a full offline package download.
+- Remaining work: extend cache-first behavior to other public routes; implement automatic full-package refresh after content-version changes/reconnect using the existing downloader; test interrupted refresh, quota, stale open tabs/workers, physical devices and private-data exclusion.
