@@ -1517,5 +1517,5 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - Public snapshot mutations are serialized. Partial profile/taxonomy refreshes preserve the full-package download timestamp and content version.
 - Added automated storage tests for profile refresh, changed-media protection, concurrent updates and local unpublish eviction.
 - No schema/RLS/Auth/private-data/R2/Service Worker cache policy/Cloudflare configuration change.
-- Exact latest commit: `96dca751db8446d707445e01e8e8dcd17f2649a6`. CI lookup did not return a run. Cloudflare Pages deployment for this commit was queued/active when checked; verify exact deployment before describing this release as live.
+- Latest code commit: `0f25b0673d73afa3aa5aa4462a3b4ec9f2d79e92`. User-initiated snapshot removal is also serialized with refreshes, with a regression test preventing a cleared package from reappearing. CI lookup did not return a run; final exact-commit Pages deployment is pending verification.
 - Owner manual cache-first acceptance is pending. Test with a previously saved offline package, slow network, offline mode and reconnect.
