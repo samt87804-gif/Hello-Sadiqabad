@@ -6,7 +6,10 @@ import {
   fetchActiveAds,
   fetchAllAreas,
   fetchAllCategories,
+  fetchCachedPublicTaxonomy,
+  persistFreshPublicTaxonomy,
   searchBusinesses,
+  searchCachedPublicBusinesses,
 } from '../lib/api';
 import { useI18n } from '../lib/i18n';
 import { bilingualText } from '../lib/format';
@@ -42,6 +45,8 @@ export function CategoryDetail() {
   const [loading, setLoading] = useState(true);
   const [metaError, setMetaError] = useState(false);
   const [loadError, setLoadError] = useState(false);
+  const [cachedMetadata, setCachedMetadata] = useState(false);
+  const [cachedListings, setCachedListings] = useState(false);
   const [metaRetryKey, setMetaRetryKey] = useState(0);
   const [searchRetryKey, setSearchRetryKey] = useState(0);
 
@@ -52,18 +57,13 @@ export function CategoryDetail() {
     setQuery('');
     setMetaLoaded(false);
     setMetaError(false);
-    Promise.all([
-      fetchAllCategories(),
-      fetchAllAreas(),
-      fetchActiveAds('category_banner'),
-    ]).then(([cats, ar, catAds]) => {
-      if (!active) return;
+    setCachedMetadata(false);
+
+    const applyCategory = (cats: CategoryRow[], ar: AreaRow[]) => {
       const found = cats.find((c) => c.slug === slug) ?? null;
       setCategory(found);
       setSubcategories(found ? cats.filter((c) => c.parent_id === found.id) : []);
       setAreas(ar);
-      setAds(catAds);
-      setMetaLoaded(true);
       if (found) {
         const categoryTitle = found.slug === 'computer-it-training-institute'
           ? 'Computer & IT Training'
@@ -83,11 +83,48 @@ export function CategoryDetail() {
           },
         });
       }
-    }).catch(() => {
+      return found;
+    };
+
+    void (async () => {
+      let hasCachedCategory = false;
+      const cached = await fetchCachedPublicTaxonomy().catch(() => null);
       if (!active) return;
-      setMetaError(true);
-      setMetaLoaded(true);
-    });
+      if (cached) {
+        const cachedCategory = applyCategory(cached.categories, cached.areas);
+        if (cachedCategory) {
+          hasCachedCategory = true;
+          setMetaLoaded(true);
+          setCachedMetadata(true);
+        }
+      }
+
+      try {
+        const [cats, ar, catAds] = await Promise.all([
+          fetchAllCategories(),
+          fetchAllAreas(),
+          fetchActiveAds('category_banner'),
+        ]);
+        if (!active) return;
+        const found = applyCategory(cats, ar);
+        setAds(catAds);
+        setMetaLoaded(true);
+        setCachedMetadata(typeof navigator !== 'undefined' && !navigator.onLine);
+        if (typeof navigator === 'undefined' || navigator.onLine) {
+          void persistFreshPublicTaxonomy(cats, ar).catch(() => undefined);
+        }
+        if (!found && !hasCachedCategory) setCategory(null);
+      } catch {
+        if (!active) return;
+        if (!hasCachedCategory) {
+          setMetaError(true);
+          setMetaLoaded(true);
+        } else {
+          setCachedMetadata(true);
+        }
+      }
+    })();
+
     return () => { active = false; };
   }, [slug, metaRetryKey, realtimeRefreshKey]);
 
@@ -95,32 +132,49 @@ export function CategoryDetail() {
     const controller = new AbortController();
     setLoading(true);
     setLoadError(false);
-    searchBusinesses(
-      {
-        category: slug,
-        area: selectedArea,
-        open: openOnly,
-        q: debouncedQuery,
-      },
-      { page, limit: 20, signal: controller.signal }
-    )
-      .then((res) => {
+    setCachedListings(false);
+    const filters = {
+      category: slug,
+      area: selectedArea,
+      open: openOnly,
+      q: debouncedQuery,
+    };
+
+    void (async () => {
+      let hasCachedResults = false;
+      const cached = await searchCachedPublicBusinesses(filters, { page, limit: 20 }).catch(() => null);
+      if (controller.signal.aborted) return;
+      if (cached) {
+        hasCachedResults = true;
+        setBusinesses((previous) => page === 1
+          ? cached.items
+          : [...previous, ...cached.items.filter((item) => !previous.some((existing) => existing.id === item.id))]);
+        setTotal(cached.total);
+        setCachedListings(true);
+        setLoading(false);
+      }
+
+      try {
+        const fresh = await searchBusinesses(filters, { page, limit: 20, signal: controller.signal });
         if (controller.signal.aborted) return;
-        setBusinesses((prev) =>
-          page === 1
-            ? res.items
-            : [...prev, ...res.items.filter((item) => !prev.some((p) => p.id === item.id))]
-        );
-        setTotal(res.total);
-      })
-      .catch((error: unknown) => {
+        setBusinesses((previous) => page === 1
+          ? fresh.items
+          : [...previous, ...fresh.items.filter((item) => !previous.some((existing) => existing.id === item.id))]);
+        setTotal(fresh.total);
+        setCachedListings(typeof navigator !== 'undefined' && !navigator.onLine);
+      } catch (error) {
         if (controller.signal.aborted || (error instanceof DOMException && error.name === 'AbortError')) return;
-        setLoadError(true);
-        if (page === 1) setBusinesses([]);
-      })
-      .finally(() => {
+        if (!hasCachedResults) {
+          setLoadError(true);
+          if (page === 1) setBusinesses([]);
+        } else {
+          setCachedListings(true);
+        }
+      } finally {
         if (!controller.signal.aborted) setLoading(false);
-      });
+      }
+    })();
+
     return () => controller.abort();
   }, [slug, selectedArea, openOnly, debouncedQuery, page, searchRetryKey, realtimeRefreshKey]);
 
@@ -164,6 +218,13 @@ export function CategoryDetail() {
   return (
     <AppShell>
       <Container className="py-6 space-y-5">
+        {(cachedMetadata || cachedListings) && (
+          <div role="status" className="rounded-xl border border-amber-300/70 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-950 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-100">
+            {lang === 'ur'
+              ? 'محفوظ شدہ عوامی ڈائریکٹری دکھائی جا رہی ہے؛ تازہ سرور معلومات دستیاب نہ ہوں تو ڈیٹا پرانا ہو سکتا ہے۔'
+              : 'Showing saved public directory data. It may be out of date until the latest server copy is available.'}
+          </div>
+        )}
         <div className="space-y-2.5">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-on-surface-variant">
             <Link to="/" className="hover:text-primary font-semibold">
