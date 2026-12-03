@@ -1957,9 +1957,9 @@ export const SEED_PAGES: PageRow[] = [
     title_en: 'Advertise & Plans',
     title_ur: 'اشتہارات اور بزنس پلانز',
     body_md_en:
-      '## Grow Your Business in Sadiqabad\n\nEvery business in Sadiqabad can be listed for **free**. Owners looking for a Verified Badge, WhatsApp direct button, photo gallery, promotional offers, and higher search ranking can upgrade to **Basic Verified** or **Premium Plan**.\n\n### How It Works\nHello Sadiqabad does not process online payments in the app. Submit a plan upgrade request from your Owner Portal or contact our Sadiqabad directory desk directly.',
+      '## Grow Your Business in Sadiqabad\n\nEvery business in Sadiqabad can be listed for **free**. Owners looking for a Verified Badge, photo gallery, promotional offers, website link, and higher search ranking can upgrade to **Basic Verified** or **Premium Plan**.\n\n### How It Works\nHello Sadiqabad does not process online payments in the app. Submit a plan upgrade request from your Owner Portal or contact our Sadiqabad directory desk directly.',
     body_md_ur:
-      '## صادق آباد میں اپنا کاروبار بڑھائیں\n\nتمام مقامی دکانوں کا بنیادی اندراج بالکل مفت ہے۔ تصدیق شدہ بیج، واٹس ایپ بٹن، فوٹو گیلری اور آفرز کے لیے ہماری ٹیم سے رابطہ کریں۔',
+      '## صادق آباد میں اپنا کاروبار بڑھائیں\n\nتمام مقامی دکانوں کا بنیادی اندراج بالکل مفت ہے۔ تصدیق شدہ بیج، درست نمبر کے ساتھ واٹس ایپ رابطہ مفت ہے۔ فوٹو گیلری اور آفرز کے لیے Basic یا Premium پلان منتخب کریں۔',
     is_published: true,
     updated_by: null,
     created_at: '2026-01-01T00:00:00Z',

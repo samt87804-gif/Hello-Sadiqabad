@@ -255,7 +255,7 @@ A scheme may have a separate application portal from the department's informatio
   - Free: 0 gallery photos, 0 videos, 0 active offers; WhatsApp button included when a valid number is saved; no social links, no gallery, no full analytics. Free cover image entitlement remains enabled.
   - Basic: up to 5 photos, 1 video, 2 active offers, 3 social links, WhatsApp, cover/gallery and verified badge.
   - Premium: up to 15 photos, 3 videos, 10 active offers, expanded social links and full analytics.
-- Some Free-plan locks already exist (e.g. WhatsApp, social links and offers). The project should complete and standardise this experience rather than replace the current plan model.
+- Some Free-plan locks remain (e.g. social links, offers, gallery and videos); WhatsApp contact is available on all plans when a valid number is saved. Continue using public.plans as the single source of truth.
 
 ### 5.2 Public Add Business form redesign
 

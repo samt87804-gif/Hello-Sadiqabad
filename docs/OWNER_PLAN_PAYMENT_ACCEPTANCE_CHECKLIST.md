@@ -17,9 +17,9 @@
 3. Open **Owner Portal → Plans**. Confirm Free now shows WhatsApp Button: Included; gallery, videos, offers, social links, website URL, QR code, inquiry and other paid features remain unchanged. Basic/Premium limits and prices must remain unchanged.
 4. On a Free-plan business, open Edit Listing → Contact. Confirm WhatsApp number and Same as primary phone controls are enabled. Save a valid Pakistani mobile WhatsApp number, open the public profile and confirm the WhatsApp button appears in the profile and mobile action bar. Also test a Free business with no valid WhatsApp number; no button should appear.
 5. On a Basic or Premium test business, open Edit Listing. Add a valid HTTPS Website URL and save. Open the public business profile and confirm the Website button appears.
-5. Open **Choose / Renew Plan**. Select JazzCash, Easypaisa and UBL one at a time. Confirm each account title and number; for UBL also confirm the IBAN. Check that each method's icon appears after Admin uploads it.
-6. Do not submit a payment request with a made-up reference and do not approve a payment that was not actually received. For a real request, transfer the exact amount, enter the transaction/reference number, tick the paid confirmation and send the request.
-7. Confirm the Owner sees the request as waiting for Admin review and cannot submit a duplicate while it is pending.
+6. Open **Choose / Renew Plan**. Select JazzCash, Easypaisa and UBL one at a time. Confirm each account title and number; for UBL also confirm the IBAN. Check that each method's icon appears after Admin uploads it.
+7. Do not submit a payment request with a made-up reference and do not approve a payment that was not actually received. For a real request, transfer the exact amount, enter the transaction/reference number, tick the paid confirmation and send the request.
+8. Confirm the Owner sees the request as waiting for Admin review and cannot submit a duplicate while it is pending.
 
 ## Admin tests
 

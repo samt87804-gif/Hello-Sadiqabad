@@ -24,6 +24,7 @@
 - [x] Horizontal touch-swipe navigation, tap-to-zoom, visible counter and horizontally scrollable thumbnails.
 - [x] Background page scroll lock while viewer is open.
 - [x] Preserve keyboard navigation, bilingual close button, download, call/WhatsApp actions and gallery permissions.
+- [x] Call-only profiles do not show an empty WhatsApp placeholder in the viewer.
 - [ ] Verify actual mobile/desktop, Urdu/RTL, portrait/landscape and narrow viewports.
 
 ## Phase 3 — Mobile business sharing

@@ -2082,3 +2082,5 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Supabase purge Edge Function version 3 is ACTIVE with `verify_jwt=true`; deployed source is the permanent HTTP 410 handler with no destructive code.
 - [ ] GitHub Actions workflow-run/status lookup returned no run/status records for the new code/documentation commits, so CI is not independently marked passed. Pages build/deploy success is recorded separately and is not substituted for the automated test suite.
 - [ ] Owner browser cache test and final manual R2 acceptance remain pending.
+
+- [x] Updated fallback Advertise & Plans copy so WhatsApp is no longer described as a paid-only feature; live /advertise page was checked and contains no outdated WhatsApp upsell.

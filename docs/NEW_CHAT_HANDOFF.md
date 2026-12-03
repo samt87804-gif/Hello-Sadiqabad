@@ -1454,3 +1454,5 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - Gallery viewer updated for dynamic viewport/safe areas, separated mobile controls, swipe navigation, tap-to-zoom, horizontal thumbnails and body scroll lock. Keyboard controls and bilingual Close remain.
 - Share Sheet updated to mobile bottom sheet, clear profile URL/copy action and large WhatsApp/SMS/Facebook/VCF targets. Sharing from viewer closes it first to prevent overlay stacking.
 - CI, deployment and Owner manual acceptance pending.
+
+- Follow-up polish: mobile sheet backdrop stays horizontally centered; gallery viewer shows Call only when no WhatsApp number exists; seed Advertise & Plans fallback copy reflects Free WhatsApp entitlement; acceptance checklist numbering corrected.

@@ -34,7 +34,7 @@ export function Modal({
 
   return createPortal(
     <div
-      className={`hs-modal-backdrop fixed inset-0 z-50 flex ${mobileSheet ? "items-end sm:items-center p-0 sm:p-4" : "items-center justify-center p-3 sm:p-4"} bg-black/55 backdrop-blur-xs`}
+      className={`hs-modal-backdrop fixed inset-0 z-50 flex justify-center ${mobileSheet ? "items-end sm:items-center p-0 sm:p-4" : "items-center p-3 sm:p-4"} bg-black/55 backdrop-blur-xs`}
       role="dialog"
       aria-modal="true"
       aria-label={title}
