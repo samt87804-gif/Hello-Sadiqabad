@@ -770,10 +770,12 @@ export async function getOfflineDirectoryMetadata(): Promise<OfflineSnapshotMeta
 }
 
 export async function clearOfflineDirectorySnapshot(): Promise<void> {
-  const database = await openDatabase();
-  const transaction = database.transaction([META_STORE, SNAPSHOT_STORE], 'readwrite');
-  const done = transactionDone(transaction);
-  transaction.objectStore(META_STORE).delete(ACTIVE_SNAPSHOT_KEY);
-  transaction.objectStore(SNAPSHOT_STORE).clear();
-  await done;
+  await withSnapshotMutationLock(async () => {
+    const database = await openDatabase();
+    const transaction = database.transaction([META_STORE, SNAPSHOT_STORE], 'readwrite');
+    const done = transactionDone(transaction);
+    transaction.objectStore(META_STORE).delete(ACTIVE_SNAPSHOT_KEY);
+    transaction.objectStore(SNAPSHOT_STORE).clear();
+    await done;
+  });
 }
