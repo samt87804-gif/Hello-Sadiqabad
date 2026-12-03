@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildBusinessSlugAliasMap, resolveBusinessBySlug, VERIFIED_LEGACY_BUSINESS_SLUGS } from './businessSlugAliases';
+import { buildBusinessSlugAliasMap, findLegacyBusinessDatabaseId, resolveBusinessBySlug, VERIFIED_LEGACY_BUSINESS_SLUGS } from './businessSlugAliases';
 
 const published = [
   { id: 'business-1', slug: 'old-cafe-abc' },
@@ -52,4 +52,22 @@ test('resolves the verified Bakhtawar legacy URL only to its currently published
   assert.equal(aliases.get('bakhtawar-memorial-hospital-hkl'), 'bakhtawar-memorial-hospital-gn7');
   assert.equal(resolveBusinessBySlug(liveBusiness, 'bakhtawar-memorial-hospital-hkl', aliases)?.id, liveBusiness[0].id);
   assert.equal(buildBusinessSlugAliasMap(VERIFIED_LEGACY_BUSINESS_SLUGS, []).has('bakhtawar-memorial-hospital-hkl'), false);
+});
+
+test('returns a stable database ID for a unique legacy slug without loading the directory', () => {
+  assert.equal(
+    findLegacyBusinessDatabaseId(VERIFIED_LEGACY_BUSINESS_SLUGS, 'the-inspire-business-academy-sadiqabad-4x0'),
+    '0d14d4af-6434-4b3c-aec3-3de0bb669a51',
+  );
+});
+
+test('does not resolve an ambiguous or unknown legacy slug to a database ID', () => {
+  const records = [
+    { slug: 'shared-old-slug', databaseId: 'business-1' },
+    { slug: 'shared-old-slug', databaseId: 'business-2' },
+    { slug: 'missing-id', databaseId: null },
+  ];
+  assert.equal(findLegacyBusinessDatabaseId(records, 'shared-old-slug'), null);
+  assert.equal(findLegacyBusinessDatabaseId(records, 'missing-id'), null);
+  assert.equal(findLegacyBusinessDatabaseId(records, 'not-found'), null);
 });
