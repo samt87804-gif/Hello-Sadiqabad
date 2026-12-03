@@ -1474,3 +1474,15 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - Source commit `53aa2fb2ce1442666c491ca42f03fdc888af3ba2` raises only the Admin Business media limits to 600/hour per IP and 480/hour per user. All auth/permission, WebP compression, 8 MB and single-use R2 safeguards remain.
 - Supabase Edge Function `create-admin-business-media-upload` deployed ACTIVE v2 with `verify_jwt=true`.
 - GitHub CI run `47105376244` passed build and edge-functions; Cloudflare Pages deployment `112bed96-37de-4070-9582-d326b5008f3f` succeeded for exact source commit `53aa2fb2ce1442666c491ca42f03fdc888af3ba2`. Supabase Edge Function ACTIVE v2 with `verify_jwt=true`. Owner manual upload acceptance remains pending; do not mark complete until the Owner confirms.
+
+## Current umbrella workstream — Business Growth, Owner Operations & Store (4 December 2026)
+
+- Owner-approved requirements and confirmed decisions are recorded in [docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md](BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md).
+- Read that plan before continuing this workstream, along with the canonical rules, roadmap, relevant active feature plans and current source/schema.
+- Customer manual order payment requires **both** transaction ID/reference and screenshot. It remains Pending until the Owner explicitly verifies it.
+- New intended prices: Basic Rs. 500/month or Rs. 4,500/year; Premium Rs. 1,200/month or Rs. 9,999/year. Free validity: 6 months from publication, reminders at 10/7/3/1 days, then 7-day grace and unpublish.
+- Yearly paid plan: 40% first instalment, 30% within 1 month, final 30% within 2 months; overdue instalments receive reminders and 10-day grace, then paid features suspend while business/data remain on Free entitlements. Monthly instalments only by Admin decision per assignment.
+- **Critical existing conflict:** current production subscription workflow records Basic Rs. 700/month and Premium Rs. 1,500/month; Finance uses immutable receipts/assignments. Never rewrite old amounts, receipts, active subscriptions or historical records. Introduce new pricing only through an approved effective-dated transition.
+- Existing plans to extend rather than duplicate: `OFFLINE_FIRST_IMPLEMENTATION_PLAN.md`, Owner Direct Registration/Owner Portal plans, Admin Finance and Owner Financial Profile plans, Advanced Analytics plan and Domain/Security/SEO master plan.
+- No application implementation was performed as part of this planning task. Next action is Phase 0 read-only repository/live schema audit, followed by a narrowly scoped proposal and approval.
+
