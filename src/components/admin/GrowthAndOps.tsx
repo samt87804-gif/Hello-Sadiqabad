@@ -288,7 +288,7 @@ export function OwnersManager({
       try {
         await onReload();
       } catch {
-        showToast('Owner account is created. Refresh the Owners page to reload the list.', 'warning');
+        showToast('Owner account is created. Refresh the Owners page to reload the list.', 'info');
       }
     } catch (error) {
       showToast(error instanceof Error ? error.message : 'Owner account could not be created.', 'error');
