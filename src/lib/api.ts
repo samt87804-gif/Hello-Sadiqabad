@@ -622,6 +622,45 @@ function matchesGitHubBusiness(business:BusinessPublicView,filters:Partial<Searc
   return true;
 }
 
+export async function searchCachedPublicBusinesses(
+  filters: Partial<SearchFiltersState>,
+  options: { page?: number; limit?: number; userCoords?: { lat: number; lng: number } | null } = {},
+): Promise<{ items: BusinessPublicView[]; total: number } | null> {
+  const snapshot = await getActiveOfflineDirectorySnapshot();
+  if (!snapshot) return null;
+  const page = options.page ?? 1;
+  const limit = options.limit ?? 20;
+  const combined = snapshot.businesses
+    .map(offlineBusinessToPublicView)
+    .filter((business) => matchesGitHubBusiness(business, filters));
+
+  if (filters.sort === 'rating') {
+    combined.sort((a, b) => (b.rating_avg ?? 0) - (a.rating_avg ?? 0));
+  } else if (filters.sort === 'newest') {
+    combined.sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
+  } else if (filters.sort === 'nearest' && options.userCoords) {
+    const distance = (business: BusinessPublicView) => {
+      if (business.lat == null || business.lng == null) return Number.POSITIVE_INFINITY;
+      const rad = (value: number) => (value * Math.PI) / 180;
+      const dLat = rad(business.lat - options.userCoords!.lat);
+      const dLng = rad(business.lng - options.userCoords!.lng);
+      const h = Math.sin(dLat / 2) ** 2 +
+        Math.cos(rad(options.userCoords!.lat)) * Math.cos(rad(business.lat)) * Math.sin(dLng / 2) ** 2;
+      return 6371 * 2 * Math.asin(Math.sqrt(h));
+    };
+    combined.sort((a, b) => distance(a) - distance(b));
+  } else {
+    combined.sort((a, b) =>
+      Number(b.is_featured) - Number(a.is_featured) ||
+      (b.rating_avg ?? 0) - (a.rating_avg ?? 0) ||
+      a.name_en.localeCompare(b.name_en)
+    );
+  }
+
+  const offset = Math.max(0, (page - 1) * limit);
+  return { items: combined.slice(offset, offset + limit), total: combined.length };
+}
+
 export async function searchBusinesses(
   filters:Partial<SearchFiltersState>,
   options:{page?:number;limit?:number;userCoords?:{lat:number;lng:number}|null;logSearch?:boolean;signal?:AbortSignal}={}
