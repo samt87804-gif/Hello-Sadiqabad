@@ -10,7 +10,10 @@
 - [x] Recorded critical gaps: no project-owned login lockout or Owner heartbeat, no separate WhatsApp enable flag, no product/offer order checkout or inventory schema, product cap hard-coded at 2.
 - [x] Recorded subscription conflicts: production Basic Rs. 700/month and Premium Rs. 1,500/month; current Free is forever. Preserve all existing assignments and immutable receipts.
 - [x] Recorded migration ledger divergence and Supabase Advisor warnings in the Phase 0 audit; do not replay baseline or make broad RLS/policy changes.
-- [ ] Phase 1 public performance/offline correctness — recommended next implementation phase; requires separate Owner approval.
+- [~] Phase 1 public performance/offline correctness — underway. Categories loading/error/retry states and lightweight category-count query implemented; unit tests added; GitHub CI passed for `e90e4eadc0c5f3a15946986dfe673f554e815302`. Exact Cloudflare Pages deployment is still queued and Owner manual acceptance is pending.
+- [ ] Business Profile direct-record and related-listing query optimization.
+- [ ] Persisted public cache-first rendering, freshness display and safe automatic snapshot refresh after reconnect/Admin changes.
+- [ ] Slow/absent network, interrupted refresh, storage quota and private-data exclusion verification.
 - [ ] Owner provisioning, login lockout and online/last-seen presence.
 - [ ] Admin WhatsApp business controls, configurable floating Admin WhatsApp contact and business audit metadata.
 - [ ] Effective-dated subscription pricing, Free expiry, yearly instalments and reminder/grace workflows.
@@ -18,7 +21,7 @@
 - [ ] Premium inventory/accounting, QR/review enhancements and product conversion analytics.
 - [ ] SEO, CI, deployment and Owner acceptance for each authorized implementation phase.
 - **Compatibility warning:** do not rewrite historic Finance receipts, existing plan assignments or active subscription prices. Current product/gallery/video limits differ from the proposed plan matrix.
-- **Next action:** seek approval for the narrow Phase 1 implementation slice proposed in the Phase 0 audit.
+- **Next action:** complete deployment verification and Owner manual acceptance for the Categories first slice; then continue the remaining approved Phase 1 work.
 - Umbrella plan: [docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md](docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md).
 
 ## Free WhatsApp & Business Profile mobile UX — 3 December 2026
