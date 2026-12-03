@@ -134,7 +134,6 @@ export function BusinessProfile() {
     setLoadError(false);
     try {
       const { business: found, related: relatedBusinesses } = await fetchBusinessProfileBySlug(slug, 3);
-      setRelated(relatedBusinesses);
       if (found && found.slug !== slug) {
         navigate(`/business/${encodeURIComponent(found.slug)}`, { replace: true });
       }
@@ -174,7 +173,6 @@ export function BusinessProfile() {
           icon: found.category?.icon ?? 'Store',
           logo_url: found.logo_url,
         });
-
       }
     } catch {
       setBusiness(null);
