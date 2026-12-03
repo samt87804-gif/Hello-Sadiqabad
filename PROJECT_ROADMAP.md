@@ -2164,3 +2164,18 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [ ] Exact-commit Pages deployment and Area Detail manual acceptance remain pending.
 - [ ] Remaining: extend cache-first to other public routes and implement automatic full-package refresh on a detected content-version change/reconnect, with interruption/quota and stale-tab safeguards.
 - **Safety:** reuses existing IndexedDB and anonymous-public read paths; no schema/RLS/Auth, private data, R2 objects, or Cloudflare configuration changed.
+
+ 
+### Automatic full-package refresh — implementation checkpoint (4 December 2026)
+
+- [x] Extracted the existing full public-package downloader into a shared service so manual Offline Data downloads and automatic refresh use the same validation, public-data allowlist, image collection and atomic IndexedDB activation path.
+- [x] Public AppShell now checks the saved package's public content version on initial public-page load, reconnect, tab visibility return and the existing five-minute interval.
+- [x] When an existing saved package is stale, the app automatically starts the full refresh and displays the existing persistent progress/cancel indicator. No package is automatically created on a first visit without a saved package.
+- [x] Automatic refresh is excluded from Admin and Owner portal routes. It downloads only the same anonymous/public snapshot; no private Owner/Admin/customer/order/payment/evidence data or offline submissions are introduced.
+- [x] Reconnect forces a fresh version check and allows a retry after a prior interrupted/failed attempt. Periodic checks apply a retry cooldown to avoid repeatedly consuming bandwidth/storage after a quota or network failure.
+- [x] Concurrent app-shell triggers share one automatic refresh; the existing download controller prevents collision with a user-started download.
+- [x] The existing downloader validates that the public content version is unchanged across the download and saves through the existing atomic snapshot-generation mechanism. Fetch, validation, cancellation or IndexedDB quota/save failures leave the previous active snapshot intact.
+- [x] Area Detail owner manual acceptance: user confirmed all tests passed on 4 December 2026.
+- [ ] Latest-commit GitHub CI, exact Cloudflare Pages deployment/canonical alias, and production behavior verification remain pending at this checkpoint.
+- [ ] Owner manual acceptance for automatic refresh remains pending: changed public content, reconnect, background progress/cancel, interrupted refresh and quota-failure preservation.
+- [x] No database schema/migrations/RLS/Auth, business records, R2 objects, Service Worker cache policy or Cloudflare configuration changed.
