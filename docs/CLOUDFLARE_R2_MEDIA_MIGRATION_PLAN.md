@@ -1281,3 +1281,15 @@ This addendum is the latest verified operational state and supersedes stale hist
 - [x] Cloudflare Pages deployment `c9c9feec-f20a-4fc0-be28-eb6235481c11` succeeded for exact `main` commit `1a377c5ac658ec526da149ce44909d137d710783`; canonical alias `https://hellosadiqabad.com` is attached.
 - [ ] GitHub Actions workflow/status lookup returned no run/status records for the exact commit; do not mark CI or automated suite as passed.
 - [ ] Owner browser checks and upload lifecycle acceptance remain pending.
+
+
+
+## Admin Business image upload rate-limit fix — 3 December 2026
+
+- [x] Production logs confirmed Admin Business Editor capability requests began returning HTTP 429 after the dedicated per-user hourly rate counter crossed 120. During the observed 11:47–12:10 UTC window, 98 upload capabilities and 22 delete capabilities were issued for the Admin account; the same rate counter also counts delete/cleanup operations.
+- [x] Updated only `create-admin-business-media-upload`: IP ceiling is now 600 operations/hour and per-user ceiling is 480 operations/hour, allowing legitimate bulk business-media maintenance while retaining bounded abuse protection.
+- [x] Preserved JWT verification, active Super Admin/authorized Staff permission checks, hashed IP/user keys, rate-limit RPC, compressed WebP requirement, 8 MB maximum, R2 capability scope, five-minute single-use capabilities and server-side R2 storage.
+- [x] Supabase Edge Function `create-admin-business-media-upload` deployed ACTIVE v2 with `verify_jwt=true`.
+- [ ] GitHub CI and matching Cloudflare Pages deployment verification for the source commit.
+- [ ] Owner manually verifies logo and cover uploads from Admin Business Editor / Data Quality workflow; no Save action is needed to test the upload stage.
+- **Preserve:** No database schema, RLS, Auth, existing media object, business record, or other Admin/site upload rate limit was changed.
