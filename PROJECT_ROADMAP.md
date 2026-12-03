@@ -2103,5 +2103,5 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Production logs identified HTTP 429 from `create-admin-business-media-upload`: the dedicated 120/hour user limit was exceeded during legitimate Admin media maintenance; the same counter included upload and delete operations.
 - [x] Raised only this function's bounded limits to 600/hour per IP and 480/hour per Admin user. Authentication, role/permission checks, WebP compression, 8 MB cap, and single-use R2 capabilities remain unchanged.
 - [x] Supabase Edge Function ACTIVE v2 deployed with JWT verification enabled.
-- [ ] Exact source-commit CI and Cloudflare Pages deployment verification.
+- [x] GitHub CI run `47105376244` passed `build` and `edge-functions`; Cloudflare Pages deployment `112bed96-37de-4070-9582-d326b5008f3f` succeeded for source commit `53aa2fb2ce1442666c491ca42f03fdc888af3ba2`. Supabase Edge Function ACTIVE v2, `verify_jwt=true`.
 - [ ] Owner manual upload acceptance pending.
