@@ -606,6 +606,21 @@ export async function refreshOfflineBusinessRows(rows: OfflineBusiness[]): Promi
   return true;
 }
 
+/** Refresh only anonymous-public taxonomy rows; preserve the full-package timestamp/version. */
+export async function refreshOfflinePublicTaxonomy(
+  categories: OfflineCategory[],
+  areas: OfflineArea[],
+): Promise<boolean> {
+  const active = await readActiveStoredSnapshot();
+  if (!active) return false;
+  await saveOfflineDirectorySnapshot({
+    ...active.snapshot,
+    categories,
+    areas,
+  });
+  return true;
+}
+
 let fallbackGenerationCounter = 0;
 
 function createOfflineGenerationId(): string {
