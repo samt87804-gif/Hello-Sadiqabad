@@ -11,7 +11,7 @@ import { AppFooter } from './AppFooter';
 import { PopupAdModal } from '../directory/AdBanner';
 import { DemoModeNotice } from '../ui/DemoModeNotice';
 import { ChatbotWidget } from './ChatbotWidget';
-import { checkForOfflineContentUpdates } from '../../lib/offlineUpdates';
+import { refreshOfflinePackageIfStale } from '../../lib/offlineUpdates';
 import { cancelOfflineDownload, getOfflineDownloadState, subscribeOfflineDownloadState, type OfflineDownloadState } from '../../lib/offlineDownloadState';
 
 
@@ -81,7 +81,7 @@ export function AppShell({
 }) {
   const location = useLocation();
   const isOnline = useOnlineStatus();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [maintenanceMode, setMaintenanceMode] = useState(false);
 
   useEffect(() => {
@@ -104,15 +104,23 @@ export function AppShell({
   const isOwnerPortalPath = location.pathname === '/owner' || location.pathname.startsWith('/owner/');
   useEffect(() => {
     if (isAdminPath || isOwnerPortalPath) return;
-    const check = () => { void checkForOfflineContentUpdates(); };
+    const check = (force = false) => {
+      void refreshOfflinePackageIfStale(lang === 'ur' ? 'ur' : 'en', force);
+    };
+    const onOnline = () => check(true);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') check();
+    };
     check();
-    window.addEventListener('online', check);
-    const timer = window.setInterval(check, 5 * 60 * 1000);
+    window.addEventListener('online', onOnline);
+    document.addEventListener('visibilitychange', onVisible);
+    const timer = window.setInterval(() => check(), 5 * 60 * 1000);
     return () => {
-      window.removeEventListener('online', check);
+      window.removeEventListener('online', onOnline);
+      document.removeEventListener('visibilitychange', onVisible);
       window.clearInterval(timer);
     };
-  }, [isAdminPath, isOwnerPortalPath]);
+  }, [isAdminPath, isOwnerPortalPath, lang]);
 
   const showChatbot = !hideHeader && !isAdminPath && !isOwnerPortalPath &&
     !['/login', '/owner-register', '/forgot-password', '/reset-password', '/change-password'].includes(location.pathname);
