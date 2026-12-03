@@ -73,7 +73,7 @@ Business coordinates, filters and map/list markers can be available offline. Do 
 - [x] Add links/status to project roadmap and new-chat handoff in this documentation update.
 
 ### Phase 1 — Safe offline foundation and core directory package
-**Status: in progress — IndexedDB storage, download manager, public offline read adapters, offline write guards, build-manifest app-asset precache and browser readiness diagnostics are implemented. Business Profile and Category Detail now render the saved public snapshot first and revalidate online. Full-package automatic refresh, remaining public routes, physical airplane-mode, device and update/rollback acceptance remain open.**
+**Status: in progress — IndexedDB storage, download manager, public offline read adapters, offline write guards, build-manifest app-asset precache and browser readiness diagnostics are implemented. Business Profile, Category Detail and Area Detail render the saved public snapshot first and revalidate online. Full-package automatic refresh is implemented; remaining public routes, automatic-refresh owner acceptance, physical airplane-mode/device and update/rollback acceptance remain open.**
 
 1. Design a versioned IndexedDB schema for public directory snapshots and download metadata. Keep current localStorage favorites/recent-history keys compatible.
 2. Add a download manager reachable from the existing public app (a dedicated offline-data screen plus a clear entry point). It must show an honest size estimate/actual bytes, progress, cancellation, success/failure and last successful download.
@@ -334,7 +334,7 @@ Implementation is committed to main and deployed to the production alias. This e
 - Added tests for safe profile-text refresh, refusing changed media, concurrent profile/taxonomy refresh and server-confirmed local unpublish eviction.
 - No Service Worker cache namespace, cache activation/cleanup, IndexedDB schema version, Supabase schema/RLS, Auth, private data, R2 objects or Cloudflare settings changed.
 - GitHub CI run `47208985396` passed for deployed main commit `c4c8dd4e9ef26de61d46fbd7fb20aef4c4e9f5ba`, including Edge Function checks, dependency audit gate, TypeScript, automated tests and production build. Cloudflare Pages deployment `df7aa298-46ef-4df1-92bf-fdce487203fe` succeeded for that exact commit; canonical alias `https://hellosadiqabad.com` confirmed. Do not mark CI or deployment complete until the exact commit is confirmed.
-- Owner acceptance remains pending: verify saved profile/category content appears before slow network revalidation, stale-data notice behavior, offline display, reconnect refresh and that the full-download timestamp changes only after a full offline package download.
+- [x] Owner confirmed Business Profile and Category Detail cache-first manual tests passed on 4 December 2026.
 - Remaining work: extend cache-first behavior to other public routes; implement automatic full-package refresh after content-version changes/reconnect using the existing downloader; test interrupted refresh, quota, stale open tabs/workers, physical devices and private-data exclusion.
 
 - Final safety refinement after the checkpoint: user-initiated local snapshot removal now uses the same mutation lock as partial/full refresh. Added a regression test proving an overlapping refresh cannot resurrect a package after removal. Latest code commit: `0f25b0673d73afa3aa5aa4462a3b4ec9f2d79e92`; CI and exact-commit Pages release verification remain pending.
@@ -351,7 +351,7 @@ Implementation is committed to main and deployed to the production alias. This e
 - [ ] Exact-commit Cloudflare Pages deployment and canonical alias verification are pending at this checkpoint.
 - [x] Owner manual acceptance for Area Detail: user confirmed all tests passed on 4 December 2026.
 - [x] No database schema/RLS/Auth, private data, business records, R2 objects, Service Worker policy, or Cloudflare configuration changed.
-- [ ] Next: complete safe automatic full-package refresh on detected public-content version changes/reconnect using the existing downloader; preserve the last verified snapshot on interruption/quota failure.
+- [x] Automatic full-package refresh is implemented using the existing downloader; CI, Pages deployment and owner acceptance are tracked in the checkpoint below.
 
  
 ### Automatic full-package refresh — implementation checkpoint (4 December 2026)
