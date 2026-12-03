@@ -1518,7 +1518,7 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - Added automated storage tests for profile refresh, changed-media protection, concurrent updates and local unpublish eviction.
 - No schema/RLS/Auth/private-data/R2/Service Worker cache policy/Cloudflare configuration change.
 - Latest code commit: `0f25b0673d73afa3aa5aa4462a3b4ec9f2d79e92`. User-initiated snapshot removal is also serialized with refreshes, with a regression test preventing a cleared package from reappearing. GitHub CI run `47208985396` passed for deployed main commit `c4c8dd4e9ef26de61d46fbd7fb20aef4c4e9f5ba` (Edge Function checks, dependency audit gate, TypeScript, automated tests and production build). Cloudflare Pages production deployment `df7aa298-46ef-4df1-92bf-fdce487203fe` succeeded for that exact commit; canonical alias confirmed.
-- Owner manual cache-first acceptance is pending. Test with a previously saved offline package, slow network, offline mode and reconnect.
+- [x] Owner confirmed Business Profile and Category Detail cache-first manual tests passed on 4 December 2026.
 
 
 ## Area Detail cache-first route slice — 4 December 2026
@@ -1527,9 +1527,9 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - Matching area business cards now render from the saved public snapshot first and refresh from the existing search path. The stale-data notice remains visible until online refresh succeeds or while offline.
 - Cached results are used only if the requested area slug exists in the saved snapshot, preventing a stale package from presenting an unverified empty area.
 - Code commit: `95878ffc1c1a5dfddb8c2344f7226132dfd2bd78`; GitHub CI run `47213016434` passed TypeScript, automated tests, production build, dependency audit gate and Edge Function checks.
-- Exact Pages deployment/canonical alias and Owner manual acceptance are pending.
+- [x] Owner confirmed Area Detail manual acceptance passed on 4 December 2026. Latest automatic-refresh release Pages verification remains pending.
 - [x] Owner confirmed all Area Detail manual tests passed on 4 December 2026.
-- Next engineering slice after acceptance: automatic full-package refresh after public content-version changes/reconnect, reusing the existing downloader and preserving the previous verified package on any failed/interrupted replacement.
+- Automatic full-package refresh after public content-version changes/reconnect is implemented using the existing downloader; CI passed, latest Pages deployment and owner acceptance remain pending.
 
  
 ### Automatic full-package refresh — implementation checkpoint (4 December 2026)
