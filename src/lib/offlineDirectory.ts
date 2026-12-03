@@ -639,6 +639,23 @@ export async function refreshOfflinePublicTaxonomy(
   });
 }
 
+/** Remove a locally cached listing only after a successful public lookup confirms it is no longer published. */
+export async function removeOfflinePublicBusiness(identifier: string): Promise<boolean> {
+  return withSnapshotMutationLock(async () => {
+    const active = await readActiveStoredSnapshot();
+    if (!active) return false;
+    const businesses = active.snapshot.businesses.filter((business) =>
+      business.id !== identifier && business.slug !== identifier
+    );
+    if (businesses.length === active.snapshot.businesses.length) return false;
+    await saveOfflineDirectorySnapshotUnlocked({
+      ...active.snapshot,
+      businesses,
+    });
+    return true;
+  });
+}
+
 let fallbackGenerationCounter = 0;
 
 function createOfflineGenerationId(): string {
