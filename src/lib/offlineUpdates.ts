@@ -79,6 +79,7 @@ export async function refreshOfflinePackageIfStale(language: 'en' | 'ur' = 'en',
   if (typeof navigator !== 'undefined' && !navigator.onLine) return false;
   if (activeAutoRefresh) return activeAutoRefresh;
   const update = await checkForOfflineContentUpdates(forceCheck);
+  if (activeAutoRefresh) return activeAutoRefresh;
   if (!update.available || update.error || getOfflineDownloadController()) return false;
   if (!forceCheck && Date.now() - lastAutoAttemptAt < AUTO_RETRY_INTERVAL_MS) return false;
 
