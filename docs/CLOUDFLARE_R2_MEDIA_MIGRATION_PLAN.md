@@ -1290,6 +1290,6 @@ This addendum is the latest verified operational state and supersedes stale hist
 - [x] Updated only `create-admin-business-media-upload`: IP ceiling is now 600 operations/hour and per-user ceiling is 480 operations/hour, allowing legitimate bulk business-media maintenance while retaining bounded abuse protection.
 - [x] Preserved JWT verification, active Super Admin/authorized Staff permission checks, hashed IP/user keys, rate-limit RPC, compressed WebP requirement, 8 MB maximum, R2 capability scope, five-minute single-use capabilities and server-side R2 storage.
 - [x] Supabase Edge Function `create-admin-business-media-upload` deployed ACTIVE v2 with `verify_jwt=true`.
-- [ ] GitHub CI and matching Cloudflare Pages deployment verification for the source commit.
+- [x] GitHub CI run `47105376244` passed both `build` and `edge-functions` jobs (dependency security gate, TypeScript, automated tests, production build and Supabase Edge Function type-check). Cloudflare Pages production deployment `112bed96-37de-4070-9582-d326b5008f3f` succeeded for exact source commit `53aa2fb2ce1442666c491ca42f03fdc888af3ba2`. Supabase Edge Function is ACTIVE v2 with JWT verification enabled.
 - [ ] Owner manually verifies logo and cover uploads from Admin Business Editor / Data Quality workflow; no Save action is needed to test the upload stage.
 - **Preserve:** No database schema, RLS, Auth, existing media object, business record, or other Admin/site upload rate limit was changed.
