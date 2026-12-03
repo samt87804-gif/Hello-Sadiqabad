@@ -567,6 +567,45 @@ export async function getActiveOfflineDirectorySnapshot(): Promise<OfflineDirect
   return active?.snapshot ?? null;
 }
 
+function offlineBusinessMediaFingerprint(business: OfflineBusiness): string {
+  return JSON.stringify([
+    business.logo_url,
+    business.cover_url,
+    business.gallery_urls,
+    business.video_urls,
+    business.active_offers.map((offer) => [offer.id, offer.image_url]),
+  ]);
+}
+
+/**
+ * Refresh already-cached public business rows without changing the full-package
+ * timestamp/version. New media is deliberately not persisted here because its
+ * bytes may not exist in Cache Storage yet; a full offline download remains the
+ * only operation that advances package freshness and media coverage.
+ */
+export async function refreshOfflineBusinessRows(rows: OfflineBusiness[]): Promise<boolean> {
+  if (!rows.length) return false;
+  const active = await readActiveStoredSnapshot();
+  if (!active) return false;
+
+  const currentById = new Map(active.snapshot.businesses.map((business) => [business.id, business]));
+  for (const incoming of rows) {
+    const current = currentById.get(incoming.id);
+    if (!current || incoming.status !== 'published' ||
+        offlineBusinessMediaFingerprint(current) !== offlineBusinessMediaFingerprint(incoming)) {
+      return false;
+    }
+  }
+
+  const nextById = new Map(currentById);
+  for (const incoming of rows) nextById.set(incoming.id, incoming);
+  await saveOfflineDirectorySnapshot({
+    ...active.snapshot,
+    businesses: [...nextById.values()],
+  });
+  return true;
+}
+
 let fallbackGenerationCounter = 0;
 
 function createOfflineGenerationId(): string {
