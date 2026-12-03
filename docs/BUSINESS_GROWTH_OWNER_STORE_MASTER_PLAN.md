@@ -319,3 +319,6 @@ A phase is not complete merely because code exists or build passes. Record separ
 - [ ] Cloudflare Pages deployment for the final implementation commit is still in progress at this documentation checkpoint; verify the exact commit and canonical alias before release.
 - [ ] Owner manual cache-first acceptance, throttled-network behavior, offline route rendering, reconnect freshness and device/worker edge cases remain pending.
 - [x] No Supabase schema, RLS, Auth, business record, private data, R2 object, Service Worker cache policy or Cloudflare configuration was changed.
+
+- [x] Follow-up safety refinement: user-initiated offline snapshot removal is serialized with refresh operations; regression test covers refresh/removal overlap so a cleared package cannot reappear.
+- [ ] Latest code commit `0f25b0673d73afa3aa5aa4462a3b4ec9f2d79e92` still requires exact-commit CI and final Pages deployment verification.
