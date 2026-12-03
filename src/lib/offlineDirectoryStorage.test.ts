@@ -441,3 +441,19 @@ test('a server-confirmed unpublished business is removed only from the local pub
   assert.equal(active?.businesses.length, 0);
   assert.equal(active?.downloaded_at, '2026-11-17T13:10:00.000Z');
 });
+
+test('user-initiated snapshot removal cannot race with a partial refresh', async () => {
+  fakeIndexedDB.setQuota(Number.POSITIVE_INFINITY);
+  await saveOfflineDirectorySnapshot({
+    ...makeSnapshot('2026-11-17T13:20:00.000Z'),
+    businesses: [makeOfflineBusiness()],
+  });
+
+  await Promise.all([
+    refreshOfflineBusinessRows([makeOfflineBusiness({ name_en: 'Must Not Reappear' })]),
+    clearOfflineDirectorySnapshot(),
+  ]);
+
+  assert.equal(await getActiveOfflineDirectorySnapshot(), null);
+  assert.equal(await getOfflineDirectoryMetadata(), null);
+});
