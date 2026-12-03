@@ -4,6 +4,8 @@ import { isSafeGovernmentJobUrl } from './governmentJobs';
 import { getGovernmentPublicationErrors } from './governmentPublication';
 import {
   getActiveOfflineDirectorySnapshot,
+  refreshOfflineBusinessRows,
+  toOfflineBusiness,
   type OfflineDirectorySnapshot,
 } from './offlineDirectory';
 import {
@@ -761,6 +763,24 @@ async function hydratePublicBusinessRows(rows: BusinessRow[]): Promise<BusinessP
   } as BusinessPublicView));
 }
 
+export async function fetchCachedBusinessProfileBySlug(
+  slug: string,
+  relatedLimit = 3,
+): Promise<{ business: BusinessPublicView | null; related: BusinessPublicView[] } | null> {
+  const snapshot = await getActiveOfflineDirectorySnapshot();
+  if (!snapshot) return null;
+  const businesses = snapshot.businesses.map(offlineBusinessToPublicView);
+  const aliases = buildBusinessSlugAliasMap(VERIFIED_LEGACY_BUSINESS_SLUGS, businesses);
+  const business = resolveBusinessBySlug(businesses, slug, aliases);
+  if (!business) return null;
+  return {
+    business,
+    related: businesses
+      .filter((item) => item.id !== business.id && item.category_id === business.category_id)
+      .slice(0, Math.max(0, Math.min(Math.floor(relatedLimit), 12))),
+  };
+}
+
 export async function fetchBusinessProfileBySlug(
   slug: string,
   relatedLimit = 3,
@@ -827,6 +847,9 @@ export async function fetchBusinessProfileBySlug(
   }
 
   const hydrated = await hydratePublicBusinessRows([row, ...relatedRows]);
+  // Keep already-downloaded public profile rows fresh when their media URLs are
+  // unchanged. New/changed media waits for the visitor's full offline download.
+  void refreshOfflineBusinessRows(hydrated.map(toOfflineBusiness)).catch(() => false);
   return {
     business: hydrated[0] ?? null,
     related: hydrated.slice(1),
