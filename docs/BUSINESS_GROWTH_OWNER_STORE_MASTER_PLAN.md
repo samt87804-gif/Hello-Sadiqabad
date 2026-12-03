@@ -150,6 +150,16 @@ Each phase is a separate implementation task. Re-read the active documents and i
 - [ ] Production browser performance timings remain unmeasured; capture them during the approved Phase 1 baseline.
 
 ### Phase 1 — Public performance and offline correctness
+**Implementation checkpoint — 4 December 2026**
+- [x] Categories route now distinguishes initial loading, genuine empty/search-no-match state and request failure; it shows skeletons until the first request resolves and exposes retry on failure.
+- [x] Category listing counts now request only `category_id,tags` from published businesses instead of loading the complete business directory plus offers/reviews/plans merely to calculate counts. Offline/demo mode continues using the existing public directory source.
+- [x] Added unit coverage for primary-category counts, tag counts, duplicate category tags and malformed tags.
+- [x] GitHub CI passed for implementation commit `e90e4eadc0c5f3a15946986dfe673f554e815302` (build and edge-functions jobs).
+- [ ] Cloudflare Pages deployment for that exact commit is still queued; do not report production deployment until it completes.
+- [ ] Owner mobile/desktop manual acceptance is pending.
+- [ ] Business Profile direct single-record loading, related-listing query reduction, persisted public cache-first rendering and automatic safe snapshot refresh remain open.
+- [ ] No database schema, RLS, Auth, business records, offline snapshot format or Cloudflare configuration was changed in this checkpoint.
+
 - [ ] Continue `docs/OFFLINE_FIRST_IMPLEMENTATION_PLAN.md`; no second cache implementation.
 - [ ] Profile category/profile route waterfalls, Supabase query counts, image transfer sizes, JS work and mobile network behavior before optimizing.
 - [ ] Remove transient incorrect empty states; gate empty messages on resolved data/error state.
