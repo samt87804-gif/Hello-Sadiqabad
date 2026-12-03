@@ -418,12 +418,17 @@ export async function persistFreshPublicTaxonomy(categories: CategoryRow[], area
   await refreshOfflinePublicTaxonomy(categories.map(toOfflineCategory), areas.map(toOfflineArea));
 }
 
-export async function fetchCachedPublicTaxonomy(): Promise<{ categories: CategoryRow[]; areas: AreaRow[] } | null> {
+export async function fetchCachedPublicTaxonomy(): Promise<{
+  categories: CategoryRow[];
+  areas: AreaRow[];
+  directoryImageUrls: OfflineDirectorySnapshot['directory_image_urls'];
+} | null> {
   const snapshot = await getActiveOfflineDirectorySnapshot();
   if (!snapshot) return null;
   return {
     categories: snapshot.categories.map(offlineCategoryToRow).sort((a, b) => a.sort_order - b.sort_order || a.name_en.localeCompare(b.name_en)),
     areas: snapshot.areas.map(offlineAreaToRow).sort((a, b) => a.name_en.localeCompare(b.name_en)),
+    directoryImageUrls: snapshot.directory_image_urls,
   };
 }
 
