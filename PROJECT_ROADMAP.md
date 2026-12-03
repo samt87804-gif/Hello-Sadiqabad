@@ -1,3 +1,20 @@
+## Business Growth, Owner Operations & Store — Owner-approved planning baseline (4 December 2026)
+
+- [x] Consolidate Owner-confirmed requirements, plan matrix, subscription policy, order payment proof rules and phased implementation sequence in [docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md](docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md).
+- [x] Confirmed manual order payment requires both transaction ID/reference and screenshot; order payment remains Pending until Owner explicitly verifies it.
+- [x] Record public prices requested for future effective-dated transition: Free 6 months from publish; Basic Rs. 500/month or Rs. 4,500/year; Premium Rs. 1,200/month or Rs. 9,999/year.
+- [ ] Phase 0 read-only audit: reconcile existing source, live schema/RLS, current plans, Finance ledger, Owner account flows, offline cache, products/offers, QR/reviews and analytics.
+- [ ] Public category/profile performance and offline cache refinements; continue existing OFFLINE_FIRST plan, no duplicate cache.
+- [ ] Owner provisioning, secure first-login password flow, lockout controls and online/last-seen presence.
+- [ ] Admin WhatsApp business controls, configurable floating Admin WhatsApp contact and business audit metadata.
+- [ ] Effective-dated subscription pricing, Free expiry, yearly instalments and reminder/grace workflows; preserve historic receipts and active subscriptions.
+- [ ] Product/offer public pages, guest checkout, mandatory transaction ID + screenshot, Owner payment verification and read-only Admin dashboard inspection.
+- [ ] Premium inventory/accounting, QR/review enhancements and product conversion analytics.
+- [ ] SEO, CI, deployment and Owner acceptance for each authorized phase.
+- **Compatibility warning:** production currently has Basic Rs. 700/month and Premium Rs. 1,500/month plus immutable Finance receipts/assignments. Do not change existing history or active plans while introducing new pricing.
+- **Next action:** Phase 0 read-only audit only; implementation phases require their own approval.
+- Umbrella plan: [docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md](docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md).
+
 ## Free WhatsApp & Business Profile mobile UX — 3 December 2026
 
 - [x] Free plan database entitlement features.whatsapp=true; other Free limits remain unchanged.
