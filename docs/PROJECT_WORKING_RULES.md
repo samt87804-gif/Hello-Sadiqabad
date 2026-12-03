@@ -73,4 +73,10 @@ Last owner-confirmed: 26 November 2026. These rules apply to every future AI-ass
 5. On subscription expiry/default, preserve business/product/order/customer/financial data. Paid entitlements may be suspended and the business may continue on Free entitlements as specified in the active plan; do not delete records as an expiry action.
 6. Keep public offline cache restricted to anonymous-public data. Never cache Owner/Admin/customer/order/payment/evidence data, and never queue order/payment submissions offline.
 7. Every new business, product and offer publication must follow the applicable verified-facts SEO checklist and update the SEO work log; never claim indexing/ranking without evidence.
+8. Admin-created Owner accounts use Supabase Auth only. Admin sets a temporary password and manually shares it with the verified Owner through WhatsApp; force password change at first login. Reveal the temporary password once to the authorized Admin only. Never persist plaintext credentials in database rows, submissions, logs, audit records, analytics or browser storage.
+9. Login abuse protection must be server-enforced: five consecutive failed attempts trigger a 15-minute lock, repeated failures use progressive cooldown, and only an authorized Super Admin can reset a lock. Audit lock/reset events and keep public error messages generic.
+10. Owner presence must use an authenticated heartbeat and a 2-minute stale threshold. Presence/last-seen is private operational data; never expose it publicly or cache it in the public offline directory.
+11. Admin inspection of an Owner's business dashboard/payment records must be a clearly labelled, strictly read-only view. Enforce permission server-side, audit access and never impersonate the Owner or permit writes through the inspection view.
+12. Business audit actors/timestamps must be derived server-side. Never trust client-supplied creator/editor identity; preserve append-only history and leave unknown historical actors unknown.
+
 
