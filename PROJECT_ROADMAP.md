@@ -2,17 +2,23 @@
 
 - [x] Consolidate Owner-confirmed requirements, plan matrix, subscription policy, order payment proof rules and phased implementation sequence in [docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md](docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md).
 - [x] Confirmed manual order payment requires both transaction ID/reference and screenshot; order payment remains Pending until Owner explicitly verifies it.
-- [x] Record public prices requested for future effective-dated transition: Free 6 months from publish; Basic Rs. 500/month or Rs. 4,500/year; Premium Rs. 1,200/month or Rs. 9,999/year.
-- [ ] Phase 0 read-only audit: reconcile existing source, live schema/RLS, current plans, Finance ledger, Owner account flows, offline cache, products/offers, QR/reviews and analytics.
-- [ ] Public category/profile performance and offline cache refinements; continue existing OFFLINE_FIRST plan, no duplicate cache.
-- [ ] Owner provisioning, secure first-login password flow, lockout controls and online/last-seen presence.
+- [x] Record future effective-dated prices: Free 6 months from publication; Basic Rs. 500/month or Rs. 4,500/year; Premium Rs. 1,200/month or Rs. 9,999/year.
+- [x] Phase 0 read-only source/schema/RLS/Owner/Finance/store/analytics/R2 audit completed and documented in [docs/BUSINESS_GROWTH_PHASE_0_READ_ONLY_AUDIT.md](docs/BUSINESS_GROWTH_PHASE_0_READ_ONLY_AUDIT.md).
+- [x] Confirmed current scale: 566 published businesses; 17 Owner profiles (15 active, 2 inactive); 11 linked businesses and 555 currently unassigned.
+- [x] Identified category cold-load issue: initial empty state renders before data resolves; category counts currently load the full published directory and related datasets.
+- [x] Confirmed existing systems to reuse: Owner multi-listing assignment, password-change requests, Finance ledger, business QR, Owner review replies, analytics and R2 capability uploads.
+- [x] Recorded critical gaps: no project-owned login lockout or Owner heartbeat, no separate WhatsApp enable flag, no product/offer order checkout or inventory schema, product cap hard-coded at 2.
+- [x] Recorded subscription conflicts: production Basic Rs. 700/month and Premium Rs. 1,500/month; current Free is forever. Preserve all existing assignments and immutable receipts.
+- [x] Recorded migration ledger divergence and Supabase Advisor warnings in the Phase 0 audit; do not replay baseline or make broad RLS/policy changes.
+- [ ] Phase 1 public performance/offline correctness — recommended next implementation phase; requires separate Owner approval.
+- [ ] Owner provisioning, login lockout and online/last-seen presence.
 - [ ] Admin WhatsApp business controls, configurable floating Admin WhatsApp contact and business audit metadata.
-- [ ] Effective-dated subscription pricing, Free expiry, yearly instalments and reminder/grace workflows; preserve historic receipts and active subscriptions.
+- [ ] Effective-dated subscription pricing, Free expiry, yearly instalments and reminder/grace workflows.
 - [ ] Product/offer public pages, guest checkout, mandatory transaction ID + screenshot, Owner payment verification and read-only Admin dashboard inspection.
 - [ ] Premium inventory/accounting, QR/review enhancements and product conversion analytics.
-- [ ] SEO, CI, deployment and Owner acceptance for each authorized phase.
-- **Compatibility warning:** production currently has Basic Rs. 700/month and Premium Rs. 1,500/month plus immutable Finance receipts/assignments. Do not change existing history or active plans while introducing new pricing.
-- **Next action:** Phase 0 read-only audit only; implementation phases require their own approval.
+- [ ] SEO, CI, deployment and Owner acceptance for each authorized implementation phase.
+- **Compatibility warning:** do not rewrite historic Finance receipts, existing plan assignments or active subscription prices. Current product/gallery/video limits differ from the proposed plan matrix.
+- **Next action:** seek approval for the narrow Phase 1 implementation slice proposed in the Phase 0 audit.
 - Umbrella plan: [docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md](docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md).
 
 ## Free WhatsApp & Business Profile mobile UX — 3 December 2026
