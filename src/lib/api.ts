@@ -43,7 +43,7 @@ import {
   getOrCreateSessionId,
 } from './offlineStorage';
 import { effectivePlanCode, filterAndRankBusinesses, matchesDirectoryBusinessQuery, normalizeDirectorySearchText } from './searchFilter';
-import { buildBusinessSlugAliasMap, resolveBusinessBySlug, VERIFIED_LEGACY_BUSINESS_SLUGS } from './businessSlugAliases';
+import { buildBusinessSlugAliasMap, findLegacyBusinessDatabaseId, resolveBusinessBySlug, VERIFIED_LEGACY_BUSINESS_SLUGS } from './businessSlugAliases';
 import { normalizePkPhone } from './phone';
 import { trackSiteAnalyticsEvent } from './siteAnalytics';
 import { buildCategoryListingCounts } from './categoryListingCounts';
@@ -523,7 +523,7 @@ async function loadGitHubBusinesses(generation = githubBusinessCacheGeneration):
   // GitHub business snapshots or seed fixtures when live publication cannot be verified.
   const { data: databaseRows, error: databaseError } = await client
     .from('businesses')
-    .select('id,city_id,owner_id,name_en,name_ur,slug,category_id,area_id,address_en,address_ur,map_url,landmark_en,landmark_ur,lat,lng,phone_primary,phone_secondary,phone_normalized,whatsapp,email,website_url,facebook_url,instagram_url,youtube_url,tiktok_url,description_en,description_ur,services_en,services_ur,logo_url,cover_url,owner_name,owner_photo_url,gallery_urls,video_urls,opening_hours,is_open_24h,home_delivery,established_year,status,plan_code,plan_expires_at,is_verified,is_featured,tags,meta_title_en,meta_description_en,rating_avg,rating_count,view_count,call_count,whatsapp_count,source,published_at,created_at,updated_at')
+    .select(PUBLIC_BUSINESS_SELECT)
     .eq('status', 'published');
   if (databaseError) {
     if (generation === githubBusinessCacheGeneration) githubBusinessSlugAliases = new Map();
@@ -701,13 +701,137 @@ export async function fetchSearchSuggestions(query:string,options:{signal?:Abort
   return [...unique.values()].slice(0,10);
 }
 
-export async function fetchBusinessBySlug(slug:string):Promise<BusinessPublicView|null> {
-  const businesses = await fetchGitHubBusinesses();
-  return resolveBusinessBySlug(businesses, slug, githubBusinessSlugAliases);
+const PUBLIC_BUSINESS_SELECT = 'id,city_id,owner_id,name_en,name_ur,slug,category_id,area_id,address_en,address_ur,map_url,landmark_en,landmark_ur,lat,lng,phone_primary,phone_secondary,phone_normalized,whatsapp,email,website_url,facebook_url,instagram_url,youtube_url,tiktok_url,description_en,description_ur,services_en,services_ur,logo_url,cover_url,owner_name,owner_photo_url,gallery_urls,video_urls,opening_hours,is_open_24h,home_delivery,established_year,status,plan_code,plan_expires_at,is_verified,is_featured,tags,meta_title_en,meta_description_en,rating_avg,rating_count,view_count,call_count,whatsapp_count,source,published_at,created_at,updated_at';
+
+async function hydratePublicBusinessRows(rows: BusinessRow[]): Promise<BusinessPublicView[]> {
+  if (rows.length === 0) return [];
+  const client = getSupabaseClient();
+  if (!client) throw new Error('Live Supabase connection is required to load published business details.');
+
+  const businessIds = rows.map((row) => row.id);
+  const categoryIds = [...new Set(rows.map((row) => row.category_id).filter(Boolean))];
+  const areaIds = [...new Set(rows.map((row) => row.area_id).filter(Boolean))];
+  const planCodes = [...new Set(rows.map((row) => row.plan_code).filter(Boolean))];
+
+  const [categoryResult, areaResult, planResult, offerResult, reviewResult] = await Promise.all([
+    client.from('categories').select('*').in('id', categoryIds),
+    client.from('areas').select('*').in('id', areaIds),
+    client.from('plans').select('*').in('code', planCodes),
+    client.from('offers').select('*')
+      .in('business_id', businessIds)
+      .eq('status', 'active')
+      .lte('valid_from', todayDateStr())
+      .gte('valid_to', todayDateStr()),
+    client.from('reviews').select('*')
+      .in('business_id', businessIds)
+      .eq('status', 'approved'),
+  ]);
+
+  for (const result of [categoryResult, areaResult, planResult, offerResult, reviewResult]) {
+    if (result.error) throw result.error;
+  }
+
+  const categoryById = new Map(((categoryResult.data ?? []) as CategoryRow[]).map((item) => [item.id, item]));
+  const areaById = new Map(((areaResult.data ?? []) as AreaRow[]).map((item) => [item.id, item]));
+  const planByCode = new Map(((planResult.data ?? []) as PlanRow[]).map((item) => [item.code, item]));
+  const offersByBusiness = new Map<string, OfferRow[]>();
+  for (const offer of (offerResult.data ?? []) as OfferRow[]) {
+    const current = offersByBusiness.get(offer.business_id) ?? [];
+    current.push(offer);
+    offersByBusiness.set(offer.business_id, current);
+  }
+  const reviewsByBusiness = new Map<string, ReviewRow[]>();
+  for (const review of (reviewResult.data ?? []) as ReviewRow[]) {
+    const current = reviewsByBusiness.get(review.business_id) ?? [];
+    current.push(review);
+    reviewsByBusiness.set(review.business_id, current);
+  }
+
+  return rows.map((row) => ({
+    ...row,
+    rejection_reason: null,
+    created_by: null,
+    assigned_to: null,
+    claimed_at: null,
+    category: categoryById.get(row.category_id) ?? null,
+    area: row.area_id ? areaById.get(row.area_id) ?? null : null,
+    plan: planByCode.get(row.plan_code) ?? null,
+    active_offers: offersByBusiness.get(row.id) ?? [],
+    approved_reviews: reviewsByBusiness.get(row.id) ?? [],
+  } as BusinessPublicView));
 }
 
-export async function fetchRelatedBusinesses(businessId:string,categoryId:string,limit=6):Promise<BusinessPublicView[]> {
-  return (await fetchGitHubBusinesses()).filter((business)=>business.id!==businessId&&business.category_id===categoryId).slice(0,limit);
+export async function fetchBusinessBySlug(slug: string): Promise<BusinessPublicView | null> {
+  if (isBrowserOffline()) {
+    const businesses = await fetchGitHubBusinesses();
+    const aliases = buildBusinessSlugAliasMap(VERIFIED_LEGACY_BUSINESS_SLUGS, businesses);
+    return resolveBusinessBySlug(businesses, slug, aliases);
+  }
+
+  const client = getSupabaseClient();
+  if (!client) {
+    const businesses = await fetchGitHubBusinesses();
+    return resolveBusinessBySlug(businesses, slug, githubBusinessSlugAliases);
+  }
+
+  const { data, error } = await client
+    .from('businesses')
+    .select(PUBLIC_BUSINESS_SELECT)
+    .eq('slug', slug)
+    .eq('status', 'published')
+    .maybeSingle();
+  if (error) throw error;
+
+  let row = (data ?? null) as BusinessRow | null;
+  if (!row) {
+    // Preserve old printed/shared URLs by resolving only their verified stable ID.
+    // The follow-up query still requires the business to be currently published.
+    const legacyId = findLegacyBusinessDatabaseId(VERIFIED_LEGACY_BUSINESS_SLUGS, slug);
+    if (!legacyId) return null;
+    const legacyResult = await client
+      .from('businesses')
+      .select(PUBLIC_BUSINESS_SELECT)
+      .eq('id', legacyId)
+      .eq('status', 'published')
+      .maybeSingle();
+    if (legacyResult.error) throw legacyResult.error;
+    row = (legacyResult.data ?? null) as BusinessRow | null;
+  }
+
+  if (!row) return null;
+  return (await hydratePublicBusinessRows([row]))[0] ?? null;
+}
+
+export async function fetchRelatedBusinesses(
+  businessId: string,
+  categoryId: string,
+  limit = 6,
+): Promise<BusinessPublicView[]> {
+  const safeLimit = Math.max(0, Math.min(Math.floor(limit), 12));
+  if (safeLimit === 0) return [];
+
+  if (isBrowserOffline()) {
+    return (await fetchGitHubBusinesses())
+      .filter((business) => business.id !== businessId && business.category_id === categoryId)
+      .slice(0, safeLimit);
+  }
+
+  const client = getSupabaseClient();
+  if (!client) {
+    return (await fetchGitHubBusinesses())
+      .filter((business) => business.id !== businessId && business.category_id === categoryId)
+      .slice(0, safeLimit);
+  }
+
+  const { data, error } = await client
+    .from('businesses')
+    .select(PUBLIC_BUSINESS_SELECT)
+    .eq('status', 'published')
+    .eq('category_id', categoryId)
+    .neq('id', businessId)
+    .limit(safeLimit);
+  if (error) throw error;
+  return hydratePublicBusinessRows((data ?? []) as BusinessRow[]);
 }
 
 export async function fetchPublicOwnerProfilesForOffline(): Promise<Array<Record<string, unknown>>> {
