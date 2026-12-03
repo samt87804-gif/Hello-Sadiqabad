@@ -364,6 +364,19 @@ Implementation is committed to main and deployed to the production alias. This e
 - [x] Concurrent app-shell triggers share one automatic refresh; the existing download controller prevents collision with a user-started download.
 - [x] The existing downloader validates that the public content version is unchanged across the download and saves through the existing atomic snapshot-generation mechanism. Fetch, validation, cancellation or IndexedDB quota/save failures leave the previous active snapshot intact.
 - [x] Area Detail owner manual acceptance: user confirmed all tests passed on 4 December 2026.
-- [ ] Latest-commit GitHub CI, exact Cloudflare Pages deployment/canonical alias, and production behavior verification remain pending at this checkpoint.
-- [ ] Owner manual acceptance for automatic refresh remains pending: changed public content, reconnect, background progress/cancel, interrupted refresh and quota-failure preservation.
+- [x] GitHub CI run `47215360602` passed for main commit `ce70cb5b90bde07fe15e394d9562c208abd9df6a`, including the automatic-refresh implementation.
+- [x] Owner manual acceptance for automatic refresh: user confirmed all manual tests passed on 4 December 2026 (changed public content, reconnect, background progress/cancel, interrupted refresh and quota-failure preservation).
+- [ ] Cloudflare Pages deployment for the automatic-refresh implementation and production behavior verification remain pending; no successful deployment for the feature's final code commits was found in the current Pages history.
 - [x] No database schema/migrations/RLS/Auth, business records, R2 objects, Service Worker cache policy or Cloudflare configuration changed.
+
+
+### Categories cache-first route slice — 4 December 2026
+
+- [x] Extracted a shared category-tree/count builder so live reads and saved public snapshots use the same parent/child and primary/tag counting rules.
+- [x] Added a cached Categories read from the existing validated IndexedDB public snapshot. It derives listing counts only from saved published business rows and reuses the saved category image map.
+- [x] Categories page now renders saved categories immediately, visibly marks them as potentially stale, then revalidates the live public categories/settings/areas. Successful online refresh updates the existing snapshot taxonomy; failed refresh preserves the saved view.
+- [x] Added automated coverage for parent/child category tree construction and cached public listing counts.
+- [x] GitHub CI run `47220129923` passed for code commit `c48bbd735e5d5acc78e8c862310b2a071af2271b` (dependency audit gate, TypeScript, automated tests, production build and Edge Function checks).
+- [ ] Exact-commit Cloudflare Pages deployment and canonical alias verification remain pending.
+- [ ] Owner manual acceptance for Categories cache-first behavior remains pending.
+- **Safety:** reuses the existing IndexedDB public snapshot and anonymous public reads; no schema, migration, RLS, Auth, private data, business records, R2 objects, Service Worker policy or Cloudflare configuration changed.

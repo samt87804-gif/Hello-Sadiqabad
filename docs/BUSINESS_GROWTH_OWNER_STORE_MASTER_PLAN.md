@@ -323,3 +323,13 @@ A phase is not complete merely because code exists or build passes. Record separ
 - [x] Follow-up safety refinement: user-initiated offline snapshot removal is serialized with refresh operations; regression test covers refresh/removal overlap so a cleared package cannot reappear.
 - [x] GitHub CI run `47208985396` passed for deployed main commit `c4c8dd4e9ef26de61d46fbd7fb20aef4c4e9f5ba`: Edge Function checks, dependency audit gate, TypeScript, automated tests and production build.
 - [x] Cloudflare Pages production deployment `df7aa298-46ef-4df1-92bf-fdce487203fe` succeeded for exact main commit `c4c8dd4e9ef26de61d46fbd7fb20aef4c4e9f5ba`; canonical alias confirmed.
+
+
+### Phase 1 progress update — 4 December 2026
+
+- [x] Automatic full-package refresh owner manual acceptance: user confirmed all manual tests passed on 4 December 2026.
+- [x] GitHub CI run `47215360602` passed for main commit `ce70cb5b90bde07fe15e394d9562c208abd9df6a`.
+- [ ] Exact Cloudflare Pages deployment and production behavior verification for automatic refresh remain pending.
+- [x] Categories cache-first implementation and automated CI completed for code commit `c48bbd735e5d5acc78e8c862310b2a071af2271b`.
+- [ ] Categories Pages deployment and Owner manual acceptance remain pending.
+- **Next safe action:** verify the exact Categories deployment, then obtain Owner manual acceptance before continuing the next public route slice.

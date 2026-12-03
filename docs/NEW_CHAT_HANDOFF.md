@@ -1545,3 +1545,20 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - [ ] Latest-commit GitHub CI, exact Cloudflare Pages deployment/canonical alias, and production behavior verification remain pending at this checkpoint.
 - [ ] Owner manual acceptance for automatic refresh remains pending: changed public content, reconnect, background progress/cancel, interrupted refresh and quota-failure preservation.
 - [x] No database schema/migrations/RLS/Auth, business records, R2 objects, Service Worker cache policy or Cloudflare configuration changed.
+
+
+## Automatic full-package refresh — owner manual acceptance (4 December 2026)
+
+- [x] User confirmed all manual tests passed for changed public content, reconnect, background progress/cancel, interrupted refresh and quota-failure preservation.
+- [x] GitHub CI run `47215360602` passed for main commit `ce70cb5b90bde07fe15e394d9562c208abd9df6a`.
+- [ ] Exact Cloudflare Pages deployment for the automatic-refresh implementation and production behavior verification remain pending. Manual acceptance is recorded separately and is not a deployment claim.
+
+## Categories cache-first route slice — 4 December 2026
+
+- [x] Shared category-tree/count builder is used by both live category reads and saved public snapshots.
+- [x] Categories page reads the validated IndexedDB snapshot first, displays cached parent/child categories and counts, and shows a stale-data notice while live revalidation runs.
+- [x] Online revalidation refreshes the category/area taxonomy in the existing snapshot; a failed refresh preserves the saved view.
+- [x] CI run `47220129923` passed for code commit `c48bbd735e5d5acc78e8c862310b2a071af2271b`.
+- [ ] Cloudflare Pages deployment/canonical alias and production verification pending.
+- [ ] Owner manual acceptance for Categories cache-first behavior pending.
+- Next: wait for the Categories release, then ask the Owner to test cached-first rendering, listing counts, stale notice, online refresh and offline behavior. After acceptance, continue with the next public route slice (Home/Search) using the same snapshot architecture.

@@ -2179,3 +2179,20 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [ ] Latest-commit GitHub CI, exact Cloudflare Pages deployment/canonical alias, and production behavior verification remain pending at this checkpoint.
 - [ ] Owner manual acceptance for automatic refresh remains pending: changed public content, reconnect, background progress/cancel, interrupted refresh and quota-failure preservation.
 - [x] No database schema/migrations/RLS/Auth, business records, R2 objects, Service Worker cache policy or Cloudflare configuration changed.
+
+
+### Automatic full-package refresh — owner acceptance (4 December 2026)
+
+- [x] User confirmed all automatic-refresh manual tests passed: changed public content, reconnect, background progress/cancel, interrupted refresh and quota-failure preservation.
+- [x] GitHub CI run `47215360602` passed for main commit `ce70cb5b90bde07fe15e394d9562c208abd9df6a`.
+- [ ] Cloudflare Pages deployment for the automatic-refresh code and production behavior verification remain pending; keep release status separate from owner manual acceptance.
+
+### Categories cache-first route slice — implementation checkpoint (4 December 2026)
+
+- [x] Categories page now renders the saved public IndexedDB snapshot before live revalidation and displays a visible stale-data notice.
+- [x] Cached listing counts use only the saved published business category IDs/tags and share the same parent/child count builder as online data.
+- [x] Successful online refresh updates the existing cached taxonomy; transient refresh failure preserves the last saved public categories.
+- [x] GitHub CI run `47220129923` passed for code commit `c48bbd735e5d5acc78e8c862310b2a071af2271b`.
+- [ ] Exact-commit Pages deployment/canonical alias and production behavior verification pending.
+- [ ] Owner manual acceptance for Categories cache-first behavior pending.
+- **Safety:** no schema/RLS/Auth, private data, business records, R2 objects or Cloudflare configuration changed.
