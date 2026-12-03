@@ -2095,3 +2095,13 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [ ] Owner browser cache test and final manual R2 acceptance remain pending.
 
 - [x] Updated fallback Advertise & Plans copy so WhatsApp is no longer described as a paid-only feature; live /advertise page was checked and contains no outdated WhatsApp upsell.
+
+
+
+## Admin Business image upload reliability — 3 December 2026
+
+- [x] Production logs identified HTTP 429 from `create-admin-business-media-upload`: the dedicated 120/hour user limit was exceeded during legitimate Admin media maintenance; the same counter included upload and delete operations.
+- [x] Raised only this function's bounded limits to 600/hour per IP and 480/hour per Admin user. Authentication, role/permission checks, WebP compression, 8 MB cap, and single-use R2 capabilities remain unchanged.
+- [x] Supabase Edge Function ACTIVE v2 deployed with JWT verification enabled.
+- [ ] Exact source-commit CI and Cloudflare Pages deployment verification.
+- [ ] Owner manual upload acceptance pending.
