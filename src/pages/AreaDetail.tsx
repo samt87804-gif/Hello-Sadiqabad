@@ -75,9 +75,9 @@ export function AreaDetail() {
       const cached = await fetchCachedPublicTaxonomy().catch(() => null);
       if (!active) return;
       if (cached) {
-        hasCachedMetadata = true;
+        hasCachedMetadata = cached.areas.some((item) => item.slug === slug);
         applyMetadata(cached.areas, cached.categories, cached.directoryImageUrls ?? EMPTY_DIRECTORY_IMAGE_URLS);
-        setCachedMetadata(true);
+        setCachedMetadata(hasCachedMetadata);
       }
 
       try {
@@ -111,7 +111,11 @@ export function AreaDetail() {
 
     void (async () => {
       const filters = { area: slug, category: selectedCategory };
-      const cached = await searchCachedPublicBusinesses(filters, { page: 1, limit: 30 }).catch(() => null);
+      const cachedTaxonomy = await fetchCachedPublicTaxonomy().catch(() => null);
+      const areaExistsInSnapshot = Boolean(cachedTaxonomy?.areas.some((item) => item.slug === slug));
+      const cached = areaExistsInSnapshot
+        ? await searchCachedPublicBusinesses(filters, { page: 1, limit: 30 }).catch(() => null)
+        : null;
       if (controller.signal.aborted) return;
       if (cached) {
         hasCachedResults = true;
