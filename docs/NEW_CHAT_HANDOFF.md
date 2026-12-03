@@ -1464,3 +1464,13 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - GitHub Actions CI run 47074355774 passed build and edge-functions jobs, including dependency security gate, TypeScript, automated tests, production build and Supabase Edge Function type-check.
 - Cloudflare Pages deployment 15338db2-c136-4514-bee2-1329e4845814 succeeded for the exact final commit; canonical alias https://hellosadiqabad.com attached.
 - Manual Owner/device acceptance remains pending. Do not mark complete until the Owner confirms.
+
+
+
+## Admin Business image upload issue — 3 December 2026
+
+- Owner reported image selection failed during the compressing/uploading stage, before clicking Save.
+- Production logs identified HTTP 429 from `create-admin-business-media-upload`; live `rate_limits` showed 182 user operations against a 120/hour ceiling. The counter included upload and delete capability requests.
+- Source commit `53aa2fb2ce1442666c491ca42f03fdc888af3ba2` raises only the Admin Business media limits to 600/hour per IP and 480/hour per user. All auth/permission, WebP compression, 8 MB and single-use R2 safeguards remain.
+- Supabase Edge Function `create-admin-business-media-upload` deployed ACTIVE v2 with `verify_jwt=true`.
+- CI / exact Pages deployment verification and Owner manual upload acceptance remain pending. Do not mark complete until verified.
