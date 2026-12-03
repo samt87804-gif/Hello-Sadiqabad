@@ -6,6 +6,8 @@ import {
   getActiveOfflineDirectorySnapshot,
   getOfflineDirectoryMetadata,
   saveOfflineDirectorySnapshot,
+  refreshOfflineBusinessRows,
+  type OfflineBusiness,
   type OfflineDirectorySnapshot,
 } from './offlineDirectory';
 
@@ -260,6 +262,59 @@ function makeSnapshot(downloadedAt: string): OfflineDirectorySnapshot {
   };
 }
 
+function makeOfflineBusiness(overrides: Partial<OfflineBusiness> = {}): OfflineBusiness {
+  return {
+    id: 'business-1',
+    name_en: 'Original Business',
+    name_ur: null,
+    slug: 'original-business',
+    category_id: 'category-1',
+    area_id: null,
+    address_en: null,
+    address_ur: null,
+    landmark_en: null,
+    landmark_ur: null,
+    lat: null,
+    lng: null,
+    phone_primary: '03000000000',
+    phone_secondary: null,
+    whatsapp: null,
+    website_url: null,
+    facebook_url: null,
+    instagram_url: null,
+    youtube_url: null,
+    tiktok_url: null,
+    description_en: null,
+    description_ur: null,
+    services_en: [],
+    services_ur: [],
+    logo_url: null,
+    cover_url: null,
+    gallery_urls: [],
+    video_urls: [],
+    opening_hours: null,
+    is_open_24h: false,
+    home_delivery: false,
+    established_year: null,
+    status: 'published',
+    plan_code: 'free',
+    is_verified: false,
+    is_featured: false,
+    tags: [],
+    meta_title_en: null,
+    meta_description_en: null,
+    rating_avg: null,
+    rating_count: 0,
+    created_at: '2026-11-17T00:00:00.000Z',
+    updated_at: '2026-11-17T00:00:00.000Z',
+    category: null,
+    area: null,
+    active_offers: [],
+    approved_reviews: [],
+    ...overrides,
+  };
+}
+
 test('IndexedDB storage saves and reads a verified active snapshot', async () => {
   fakeIndexedDB.setQuota(Number.POSITIVE_INFINITY);
   await clearOfflineDirectorySnapshot();
@@ -313,4 +368,41 @@ test('concurrent snapshot saves leave one complete active generation and matchin
 
   assert.ok(active?.downloaded_at === first.downloaded_at || active?.downloaded_at === second.downloaded_at);
   assert.equal(metadata?.downloaded_at, active?.downloaded_at);
+});
+
+test('public profile refresh updates cached text without advancing full package freshness', async () => {
+  fakeIndexedDB.setQuota(Number.POSITIVE_INFINITY);
+  const downloadedAt = '2026-11-17T12:40:00.000Z';
+  await saveOfflineDirectorySnapshot({
+    ...makeSnapshot(downloadedAt),
+    content_version: 'full-package-v1',
+    businesses: [makeOfflineBusiness()],
+  });
+
+  const refreshed = await refreshOfflineBusinessRows([
+    makeOfflineBusiness({ name_en: 'Updated Business', updated_at: '2026-11-18T10:00:00.000Z' }),
+  ]);
+  const active = await getActiveOfflineDirectorySnapshot();
+
+  assert.equal(refreshed, true);
+  assert.equal(active?.businesses[0]?.name_en, 'Updated Business');
+  assert.equal(active?.downloaded_at, downloadedAt);
+  assert.equal(active?.content_version, 'full-package-v1');
+});
+
+test('public profile refresh refuses changed media until a full image download succeeds', async () => {
+  fakeIndexedDB.setQuota(Number.POSITIVE_INFINITY);
+  await saveOfflineDirectorySnapshot({
+    ...makeSnapshot('2026-11-17T12:50:00.000Z'),
+    businesses: [makeOfflineBusiness({ logo_url: 'https://media.hellosadiqabad.com/old.webp' })],
+  });
+
+  const refreshed = await refreshOfflineBusinessRows([
+    makeOfflineBusiness({ name_en: 'Updated Business', logo_url: 'https://media.hellosadiqabad.com/new.webp' }),
+  ]);
+  const active = await getActiveOfflineDirectorySnapshot();
+
+  assert.equal(refreshed, false);
+  assert.equal(active?.businesses[0]?.name_en, 'Original Business');
+  assert.equal(active?.businesses[0]?.logo_url, 'https://media.hellosadiqabad.com/old.webp');
 });
