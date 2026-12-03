@@ -139,14 +139,15 @@ All product limits apply to active/published products. Owners may create custom 
 
 Each phase is a separate implementation task. Re-read the active documents and inspect current source before beginning each phase. A phase may be split further if the audit finds risk or the change is too large.
 
-### Phase 0 — Repository and production discovery (mandatory before implementation)
-- [ ] Reconcile this plan against the latest main source, migrations, live schema, RLS, Auth flows, plan flags, existing finance ledger, current product/offer tables and active analytics.
-- [ ] Inventory existing Owner-to-business relationships and verify multi-business support.
-- [ ] Inventory existing Admin settings, WhatsApp fields, business audit metadata, QR, reviews/replies, product/offer/order tables and existing analytics events.
-- [ ] Identify any existing feature already satisfying a requirement; reuse it and mark it as existing only after evidence.
-- [ ] Build a conflict register for the old Rs. 700/Rs. 1,500 prices, current plan limits/entitlements, and any existing checkout/order schema.
-- [ ] Define test-only data and cleanup before any test record is created. No real customer/business records for tests.
-- [ ] Produce a Phase 0 audit note with exact file/migration/RPC/table references and the next narrow phase proposal.
+### Phase 0 — Repository and production discovery (read-only audit completed 4 December 2026)
+- [x] Reconcile this plan against the current main source, live schema, RLS, Auth flows, plan flags, Finance ledger, product/offer tables and analytics.
+- [x] Inventory Owner-to-business relationships and verify the one-to-many model; live aggregate shows 11 linked Owners, each currently with one business.
+- [x] Inventory Admin settings, WhatsApp fields, business audit metadata, QR, reviews/replies, product/offer/order tables and analytics events.
+- [x] Identify existing features to reuse: Owner multi-listing manager, password-change workflow, Finance ledger, review replies, business QR, public analytics and R2 capability media.
+- [x] Record conflicts: current Rs. 700/Rs. 1,500 pricing, current gallery/video/offer entitlements, hard-coded two-product cap, absent store order/inventory schemas and migration-ledger divergence.
+- [x] No test records or production business data were created or changed during this read-only audit.
+- [x] Audit note saved: [docs/BUSINESS_GROWTH_PHASE_0_READ_ONLY_AUDIT.md](BUSINESS_GROWTH_PHASE_0_READ_ONLY_AUDIT.md).
+- [ ] Production browser performance timings remain unmeasured; capture them during the approved Phase 1 baseline.
 
 ### Phase 1 — Public performance and offline correctness
 - [ ] Continue `docs/OFFLINE_FIRST_IMPLEMENTATION_PLAN.md`; no second cache implementation.
@@ -268,4 +269,4 @@ A phase is not complete merely because code exists or build passes. Record separ
 - [ ] Phase 0 repository/live production discovery has not yet been performed for this umbrella plan.
 - [ ] No implementation is authorized by this planning document alone beyond separately approved, narrowly scoped tasks.
 
-**Next safe action:** start Phase 0 read-only discovery. Report existing capabilities, duplicates, schema/price conflicts and risks; then propose one narrow implementation phase for Owner approval.
+**Next safe action:** Phase 0 read-only audit is complete. Recommended next phase is Phase 1 — Public performance and offline correctness; obtain Owner approval before changing application code.
