@@ -1504,5 +1504,18 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - Exact code commit `83b4c946ceb420d145bf6624a7d0784d4a12819d`; GitHub CI run `47203635820` passed TypeScript, automated tests, production build and Edge Function checks. Cloudflare Pages production deployment `e6c7927b-7d59-48b1-b02b-26354ab2f753` succeeded for that exact commit; canonical domain alias confirmed.
 - Added legacy slug helper tests; ambiguous and unknown aliases safely return no ID. No schema/RLS/Auth/business records/offline snapshot/R2/Cloudflare configuration changed.
 - Owner manual acceptance for the Business Profile slice remains pending; production browser behavior and numeric timings were not independently measured.
-- Remaining Phase 1 work: implement persisted public cache-first rendering, visible freshness and safe automatic refresh after reconnect/Admin edits; verify private-data exclusion, interrupted refresh, stale tabs/workers and storage quota.
-- Next action: provide Owner manual test steps for canonical and legacy Business Profile URLs, related listings and profile content; after confirmation continue persisted public cache-first rendering using the existing offline architecture.
+- Remaining Phase 1 work: extend cache-first behavior to remaining public routes; implement full-package automatic refresh after content-version changes/reconnect using the existing downloader; verify private-data exclusion, interrupted refresh, stale tabs/workers and storage quota.
+- Next action: Owner manually tests the newly deployed cache-first Business Profile and Category Detail behavior; then continue the remaining full-package refresh slice.
+
+
+## Public cache-first route checkpoint — 4 December 2026
+
+- Business Profile and Category Detail now render from the existing verified public IndexedDB snapshot before their normal online server revalidation.
+- Both routes show a visible notice while saved data is being used or when offline. Successful online revalidation clears it.
+- Profile refresh updates only cached public rows whose image/media URLs have not changed. Changed/new media waits for the full offline download.
+- A successful server lookup confirming a business is no longer published evicts it from the local snapshot; transient network errors preserve cached data.
+- Public snapshot mutations are serialized. Partial profile/taxonomy refreshes preserve the full-package download timestamp and content version.
+- Added automated storage tests for profile refresh, changed-media protection, concurrent updates and local unpublish eviction.
+- No schema/RLS/Auth/private-data/R2/Service Worker cache policy/Cloudflare configuration change.
+- Exact latest commit: `96dca751db8446d707445e01e8e8dcd17f2649a6`. CI lookup did not return a run. Cloudflare Pages deployment for this commit was queued/active when checked; verify exact deployment before describing this release as live.
+- Owner manual cache-first acceptance is pending. Test with a previously saved offline package, slow network, offline mode and reconnect.
