@@ -761,6 +761,78 @@ async function hydratePublicBusinessRows(rows: BusinessRow[]): Promise<BusinessP
   } as BusinessPublicView));
 }
 
+export async function fetchBusinessProfileBySlug(
+  slug: string,
+  relatedLimit = 3,
+): Promise<{ business: BusinessPublicView | null; related: BusinessPublicView[] }> {
+  if (isBrowserOffline()) {
+    const businesses = await fetchGitHubBusinesses();
+    const aliases = buildBusinessSlugAliasMap(VERIFIED_LEGACY_BUSINESS_SLUGS, businesses);
+    const business = resolveBusinessBySlug(businesses, slug, aliases);
+    return {
+      business,
+      related: business
+        ? businesses.filter((item) => item.id !== business.id && item.category_id === business.category_id).slice(0, relatedLimit)
+        : [],
+    };
+  }
+
+  const client = getSupabaseClient();
+  if (!client) {
+    const businesses = await fetchGitHubBusinesses();
+    const business = resolveBusinessBySlug(businesses, slug, githubBusinessSlugAliases);
+    return {
+      business,
+      related: business
+        ? businesses.filter((item) => item.id !== business.id && item.category_id === business.category_id).slice(0, relatedLimit)
+        : [],
+    };
+  }
+
+  const { data, error } = await client
+    .from('businesses')
+    .select(PUBLIC_BUSINESS_SELECT)
+    .eq('slug', slug)
+    .eq('status', 'published')
+    .maybeSingle();
+  if (error) throw error;
+
+  let row = (data ?? null) as BusinessRow | null;
+  if (!row) {
+    const legacyId = findLegacyBusinessDatabaseId(VERIFIED_LEGACY_BUSINESS_SLUGS, slug);
+    if (!legacyId) return { business: null, related: [] };
+    const legacyResult = await client
+      .from('businesses')
+      .select(PUBLIC_BUSINESS_SELECT)
+      .eq('id', legacyId)
+      .eq('status', 'published')
+      .maybeSingle();
+    if (legacyResult.error) throw legacyResult.error;
+    row = (legacyResult.data ?? null) as BusinessRow | null;
+  }
+  if (!row) return { business: null, related: [] };
+
+  const safeLimit = Math.max(0, Math.min(Math.floor(relatedLimit), 12));
+  let relatedRows: BusinessRow[] = [];
+  if (safeLimit > 0 && row.category_id) {
+    const relatedResult = await client
+      .from('businesses')
+      .select(PUBLIC_BUSINESS_SELECT)
+      .eq('status', 'published')
+      .eq('category_id', row.category_id)
+      .neq('id', row.id)
+      .limit(safeLimit);
+    if (relatedResult.error) throw relatedResult.error;
+    relatedRows = (relatedResult.data ?? []) as BusinessRow[];
+  }
+
+  const hydrated = await hydratePublicBusinessRows([row, ...relatedRows]);
+  return {
+    business: hydrated[0] ?? null,
+    related: hydrated.slice(1),
+  };
+}
+
 export async function fetchBusinessBySlug(slug: string): Promise<BusinessPublicView | null> {
   if (isBrowserOffline()) {
     const businesses = await fetchGitHubBusinesses();
