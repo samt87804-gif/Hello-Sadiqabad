@@ -51,9 +51,9 @@ export function AreaDetail() {
       setDirectoryImageUrls(images);
       if (found) {
         const areaName = found.name_en
-          .replace(/(?:,\\s*)?sadiqabad(?:,\\s*pakistan)?/gi, '')
-          .replace(/\\s+/g, ' ')
-          .replace(/^[,\\s]+|[,\\s]+$/g, '') || 'Sadiqabad';
+          .replace(/(?:,\s*)?sadiqabad(?:,\s*pakistan)?/gi, '')
+          .replace(/\s+/g, ' ')
+          .replace(/^[,\s]+|[,\s]+$/g, '') || 'Sadiqabad';
         updatePageSeo({
           title: `Businesses in ${areaName}`,
           description: `Find shops, clinics and services in ${areaName}, Sadiqabad. Browse local business profiles and contact details on Hello Sadiqabad.`,
