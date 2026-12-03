@@ -75,16 +75,16 @@ export async function downloadOfflineDirectory(options: OfflineDownloadOptions =
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
       setStatus('error');
       setMessage(isUrdu ? 'آف لائن ڈیٹا ڈاؤن لوڈ کرنے کے لیے پہلے انٹرنیٹ سے منسلک ہوں۔' : 'Connect to the internet before downloading the offline directory.');
-      return;
+      return false;
     }
     if (!isOfflineDirectorySupported()) {
       setStatus('error');
       setMessage(isUrdu ? 'یہ براؤزر آف لائن اسٹوریج کو سپورٹ نہیں کرتا۔' : 'This browser does not support the required offline storage.');
-      return;
+      return false;
     }
 
     const controller = beginOfflineDownload();
-    if (!controller) return;
+    if (!controller) return false;
     const signal = controller.signal;
     setStatus('downloading');
     setProgress(5);
