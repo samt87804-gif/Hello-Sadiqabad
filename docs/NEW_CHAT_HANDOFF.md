@@ -1473,4 +1473,4 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - Production logs identified HTTP 429 from `create-admin-business-media-upload`; live `rate_limits` showed 182 user operations against a 120/hour ceiling. The counter included upload and delete capability requests.
 - Source commit `53aa2fb2ce1442666c491ca42f03fdc888af3ba2` raises only the Admin Business media limits to 600/hour per IP and 480/hour per user. All auth/permission, WebP compression, 8 MB and single-use R2 safeguards remain.
 - Supabase Edge Function `create-admin-business-media-upload` deployed ACTIVE v2 with `verify_jwt=true`.
-- CI / exact Pages deployment verification and Owner manual upload acceptance remain pending. Do not mark complete until verified.
+- GitHub CI run `47105376244` passed build and edge-functions; Cloudflare Pages deployment `112bed96-37de-4070-9582-d326b5008f3f` succeeded for exact source commit `53aa2fb2ce1442666c491ca42f03fdc888af3ba2`. Supabase Edge Function ACTIVE v2 with `verify_jwt=true`. Owner manual upload acceptance remains pending; do not mark complete until the Owner confirms.
