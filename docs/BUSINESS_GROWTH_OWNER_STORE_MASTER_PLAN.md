@@ -164,7 +164,7 @@ Each phase is a separate implementation task. Re-read the active documents and i
 - [x] Added tests for direct lookup of a unique verified legacy slug and safe rejection of ambiguous/unknown aliases.
 - [x] GitHub CI run `47203635820` passed TypeScript, automated tests, production build and Edge Function checks for exact commit `83b4c946ceb420d145bf6624a7d0784d4a12819d`.
 - [x] Cloudflare Pages production deployment `e6c7927b-7d59-48b1-b02b-26354ab2f753` succeeded for that exact commit; canonical `https://hellosadiqabad.com` alias confirmed.
-- [ ] Owner manual acceptance of canonical/legacy profile routes, profile content and related listings remains pending.
+- [x] Owner manually confirmed all canonical/legacy profile, content and related-listing tests passed (4 December 2026).
 - [ ] Browser-based production behavior and numeric performance timings were not independently measured in this checkpoint.
 - [x] No database schema, RLS policy, Auth setting, production record, offline snapshot format, R2 object or Cloudflare configuration was changed.
 
@@ -178,7 +178,10 @@ Each phase is a separate implementation task. Re-read the active documents and i
 - [x] Owner manually confirmed Categories loading/search/empty-state tests passed (4 December 2026); see acceptance checkpoint below.
 - [x] Business Profile now loads one published business by canonical slug (or verified legacy stable ID), fetches at most three related listings, and hydrates only the relevant categories/areas/plans/offers/reviews.
 - [x] Profile and related-listing rows are hydrated together; product and public Owner-profile support requests run in parallel.
-- [ ] Persisted public cache-first rendering, visible freshness and automatic safe snapshot refresh remain open.
+- [x] First persisted cache-first route slice implemented for Business Profile and Category Detail using the existing IndexedDB snapshot; cached content is displayed before server revalidation with a visible stale-data notice.
+- [x] Successful public business revalidation refreshes already-cached rows only when media URLs are unchanged; changed/new media waits for the full offline download. Server-confirmed unpublished listings are evicted from the local public snapshot.
+- [x] Category/area public taxonomy refresh is written as one serialized snapshot mutation. Full-package timestamp/content version are preserved during partial refreshes.
+- [ ] Extend cache-first behavior to remaining public routes and implement full-package automatic refresh after version changes/reconnect; test interruption, stale tabs/workers and storage quota.
 - [x] No database schema, RLS, Auth, business records, offline snapshot format or Cloudflare configuration was changed in this checkpoint.
 
 - [ ] Continue `docs/OFFLINE_FIRST_IMPLEMENTATION_PLAN.md`; no second cache implementation.
@@ -300,4 +303,19 @@ A phase is not complete merely because code exists or build passes. Record separ
 - [x] Phase 0 repository/live production discovery completed and documented in `docs/BUSINESS_GROWTH_PHASE_0_READ_ONLY_AUDIT.md`.
 - [ ] No implementation is authorized by this planning document alone beyond separately approved, narrowly scoped tasks.
 
-**Next safe action:** continue the already Owner-approved Phase 1 work by obtaining manual acceptance of the Business Profile query optimization, then implement persisted public cache-first rendering and safe refresh using the existing offline snapshot architecture.
+**Next safe action:** continue the already Owner-approved Phase 1 work by extending cache-first behavior to remaining public routes and completing safe full-package refresh using the existing offline snapshot architecture. Business Profile manual acceptance was confirmed on 4 December 2026.
+
+
+### Public cache-first route slice — implementation checkpoint (4 December 2026)
+
+- [x] Business Profile now reads the verified IndexedDB public snapshot first and renders saved profile/related-listing content while the normal published-only Supabase lookup revalidates it.
+- [x] Category Detail now reads saved public categories, areas and matching published-business results first, then revalidates through the existing public Supabase reads.
+- [x] Cached-data notice is shown while a saved copy is being displayed or the browser is offline; successful online revalidation clears the notice.
+- [x] Successful profile reads update only already-cached public rows whose media URL fingerprint is unchanged. New/changed media is not written into the snapshot until the full offline image download succeeds.
+- [x] A successful public lookup confirming a business is no longer published removes that listing from the local public snapshot. Network errors do not evict cached data.
+- [x] Snapshot mutations (full package save, business refresh, taxonomy refresh and local unpublish eviction) are serialized to prevent concurrent partial writes from overwriting each other.
+- [x] Added storage tests for text refresh without advancing full-package freshness, changed-media protection, concurrent profile/taxonomy refresh and local unpublish eviction.
+- [ ] GitHub CI for the new implementation is not yet available in the connected workflow lookup; do not mark TypeScript/tests/CI passed until an exact-commit run is confirmed.
+- [ ] Cloudflare Pages deployment for the final implementation commit is still in progress at this documentation checkpoint; verify the exact commit and canonical alias before release.
+- [ ] Owner manual cache-first acceptance, throttled-network behavior, offline route rendering, reconnect freshness and device/worker edge cases remain pending.
+- [x] No Supabase schema, RLS, Auth, business record, private data, R2 object, Service Worker cache policy or Cloudflare configuration was changed.
