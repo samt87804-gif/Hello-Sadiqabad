@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useRealtimeRefreshKey } from '../hooks/useRealtimeRefreshKey';
 import { Link } from 'react-router-dom';
 import { ChevronRight, Search, X } from 'lucide-react';
-import { fetchCategoriesWithCounts, fetchPublicSiteSettings } from '../lib/api';
+import { fetchAllAreas, fetchCachedCategoriesWithCounts, fetchCategoriesWithCounts, fetchPublicSiteSettings, persistFreshPublicTaxonomy } from '../lib/api';
 import { useI18n } from '../lib/i18n';
 import { bilingualText } from '../lib/format';
 import { updatePageSeo } from '../lib/seo';
@@ -23,6 +23,7 @@ export function Categories() {
   const [filterText, setFilterText] = useState('');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [usingCachedSnapshot, setUsingCachedSnapshot] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
@@ -34,18 +35,47 @@ export function Categories() {
     let active = true;
     setLoading(true);
     setLoadError(false);
-    Promise.all([fetchCategoriesWithCounts(), fetchPublicSiteSettings()])
-      .then(([items, settings]) => {
+    setUsingCachedSnapshot(false);
+
+    void (async () => {
+      let hasCachedCategories = false;
+      try {
+        const cached = await fetchCachedCategoriesWithCounts();
+        if (!active) return;
+        if (cached) {
+          hasCachedCategories = true;
+          setCategories(cached.items);
+          setDirectoryImageUrls(cached.directoryImageUrls || EMPTY_DIRECTORY_IMAGE_URLS);
+          setUsingCachedSnapshot(true);
+          setLoading(false);
+        }
+      } catch {
+        // A damaged/unavailable local cache must not prevent the live request.
+      }
+
+      try {
+        const [items, settings, areas] = await Promise.all([
+          fetchCategoriesWithCounts(),
+          fetchPublicSiteSettings(),
+          fetchAllAreas(),
+        ]);
         if (!active) return;
         setCategories(items);
         setDirectoryImageUrls(settings.directory_image_urls || EMPTY_DIRECTORY_IMAGE_URLS);
-      })
-      .catch(() => {
-        if (active) setLoadError(true);
-      })
-      .finally(() => {
+        const offline = typeof navigator !== 'undefined' && !navigator.onLine;
+        setUsingCachedSnapshot(offline);
+        if (!offline) {
+          const allCategories = items.flatMap((parent) => [parent, ...parent.children]);
+          void persistFreshPublicTaxonomy(allCategories, areas).catch(() => undefined);
+        }
+      } catch {
+        if (!active) return;
+        if (!hasCachedCategories) setLoadError(true);
+        else setUsingCachedSnapshot(true);
+      } finally {
         if (active) setLoading(false);
-      });
+      }
+    })();
 
     return () => {
       active = false;
@@ -100,6 +130,14 @@ export function Categories() {
             )}
           </div>
         </div>
+
+        {usingCachedSnapshot && (
+          <div role="status" className="rounded-xl border border-amber-300/70 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-950 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-100">
+            {lang === 'ur'
+              ? 'محفوظ شدہ عوامی شعبہ جات دکھائے جا رہے ہیں؛ سرور سے تازہ معلومات ملنے تک ڈیٹا پرانا ہو سکتا ہے۔'
+              : 'Showing saved public categories. They may be out of date until the latest server copy is available.'}
+          </div>
+        )}
 
         <p className="max-w-3xl text-sm leading-7 text-on-surface-variant">Browse business categories to find local shops, clinics, schools, restaurants and service providers in Sadiqabad. Open a category to view available listings, review public business details and contact a provider using the options shown on each profile. Listing information can change, so confirm important details directly with the business.</p>
 
