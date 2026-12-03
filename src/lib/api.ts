@@ -6,6 +6,7 @@ import {
   getActiveOfflineDirectorySnapshot,
   refreshOfflineBusinessRows,
   refreshOfflinePublicTaxonomy,
+  removeOfflinePublicBusiness,
   toOfflineArea,
   toOfflineBusiness,
   toOfflineCategory,
@@ -877,7 +878,10 @@ export async function fetchBusinessProfileBySlug(
   let row = (data ?? null) as BusinessRow | null;
   if (!row) {
     const legacyId = findLegacyBusinessDatabaseId(VERIFIED_LEGACY_BUSINESS_SLUGS, slug);
-    if (!legacyId) return { business: null, related: [] };
+    if (!legacyId) {
+      void removeOfflinePublicBusiness(slug).catch(() => false);
+      return { business: null, related: [] };
+    }
     const legacyResult = await client
       .from('businesses')
       .select(PUBLIC_BUSINESS_SELECT)
@@ -887,7 +891,10 @@ export async function fetchBusinessProfileBySlug(
     if (legacyResult.error) throw legacyResult.error;
     row = (legacyResult.data ?? null) as BusinessRow | null;
   }
-  if (!row) return { business: null, related: [] };
+  if (!row) {
+    void removeOfflinePublicBusiness(findLegacyBusinessDatabaseId(VERIFIED_LEGACY_BUSINESS_SLUGS, slug) ?? slug).catch(() => false);
+    return { business: null, related: [] };
+  }
 
   const safeLimit = Math.max(0, Math.min(Math.floor(relatedLimit), 12));
   let relatedRows: BusinessRow[] = [];
@@ -939,7 +946,10 @@ export async function fetchBusinessBySlug(slug: string): Promise<BusinessPublicV
     // Preserve old printed/shared URLs by resolving only their verified stable ID.
     // The follow-up query still requires the business to be currently published.
     const legacyId = findLegacyBusinessDatabaseId(VERIFIED_LEGACY_BUSINESS_SLUGS, slug);
-    if (!legacyId) return null;
+    if (!legacyId) {
+      void removeOfflinePublicBusiness(slug).catch(() => false);
+      return null;
+    }
     const legacyResult = await client
       .from('businesses')
       .select(PUBLIC_BUSINESS_SELECT)
@@ -948,9 +958,13 @@ export async function fetchBusinessBySlug(slug: string): Promise<BusinessPublicV
       .maybeSingle();
     if (legacyResult.error) throw legacyResult.error;
     row = (legacyResult.data ?? null) as BusinessRow | null;
+    if (!row) void removeOfflinePublicBusiness(legacyId).catch(() => false);
   }
 
-  if (!row) return null;
+  if (!row) {
+    void removeOfflinePublicBusiness(slug).catch(() => false);
+    return null;
+  }
   return (await hydratePublicBusinessRows([row]))[0] ?? null;
 }
 
