@@ -26,9 +26,8 @@ import {
   Tag,
 } from 'lucide-react';
 import {
-  fetchBusinessBySlug,
+  fetchBusinessProfileBySlug,
   fetchBusinessProducts,
-  fetchRelatedBusinesses,
   fetchPublicOwnerProfile,
   trackBusinessEvent,
 } from '../lib/api';
@@ -134,11 +133,13 @@ export function BusinessProfile() {
     setLoading(true);
     setLoadError(false);
     try {
-      const found = await fetchBusinessBySlug(slug);
+      const { business: found, related: relatedBusinesses } = await fetchBusinessProfileBySlug(slug, 3);
+      setRelated(relatedBusinesses);
       if (found && found.slug !== slug) {
         navigate(`/business/${encodeURIComponent(found.slug)}`, { replace: true });
       }
       setBusiness(found);
+      setRelated(relatedBusinesses);
       setOwnerProfile(null);
       setProducts([]);
       if (found) {
@@ -173,7 +174,7 @@ export function BusinessProfile() {
           icon: found.category?.icon ?? 'Store',
           logo_url: found.logo_url,
         });
-        fetchRelatedBusinesses(found.id, found.category_id, 3).then(setRelated).catch(() => setRelated([]));
+
       }
     } catch {
       setBusiness(null);
