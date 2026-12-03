@@ -2145,7 +2145,7 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Added automated storage coverage for partial refresh, changed-media protection, concurrent mutations and local unpublish eviction.
 - [ ] Exact-commit GitHub CI result not yet available in the connected workflow lookup.
 - [ ] Exact-commit Cloudflare Pages deployment and canonical alias verification remain pending at this checkpoint.
-- [ ] Owner manual cache-first acceptance remains pending: saved data before delayed server response, stale notice, offline profile/category rendering and reconnect revalidation.
+- [x] Owner confirmed Business Profile and Category Detail cache-first manual tests passed on 4 December 2026.
 - [ ] Full-package automatic refresh, remaining public routes, storage quota, interrupted refresh, stale worker/open-tab and physical-device testing remain open.
 - **Safety:** no database schema/RLS/Auth, business records, private data, R2 objects, Service Worker cache policy or Cloudflare configuration changed.
 
@@ -2161,8 +2161,8 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Cached area image mappings are reused from the same IndexedDB snapshot. Saved data remains visibly marked stale until successful online refresh.
 - [x] If a route's area slug is not present in the saved package, cached zero-results are not presented as definitive; the route relies on the live source/error state.
 - [x] GitHub CI run `47213016434` passed for code commit `95878ffc1c1a5dfddb8c2344f7226132dfd2bd78` (TypeScript, automated tests, production build, dependency audit gate and Edge Function checks).
-- [ ] Exact-commit Pages deployment and Area Detail manual acceptance remain pending.
-- [ ] Remaining: extend cache-first to other public routes and implement automatic full-package refresh on a detected content-version change/reconnect, with interruption/quota and stale-tab safeguards.
+- [x] Owner confirmed Area Detail manual acceptance passed on 4 December 2026. Latest automatic-refresh release Pages verification remains pending.
+- [ ] Remaining: extend cache-first to other public routes; complete automatic-refresh owner acceptance, interrupted/quota/stale-tab/worker and physical-device tests.
 - **Safety:** reuses existing IndexedDB and anonymous-public read paths; no schema/RLS/Auth, private data, R2 objects, or Cloudflare configuration changed.
 
  
