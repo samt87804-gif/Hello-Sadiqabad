@@ -7,6 +7,8 @@ import {
   getOfflineDirectoryMetadata,
   saveOfflineDirectorySnapshot,
   refreshOfflineBusinessRows,
+  refreshOfflinePublicTaxonomy,
+  removeOfflinePublicBusiness,
   type OfflineBusiness,
   type OfflineDirectorySnapshot,
 } from './offlineDirectory';
@@ -405,4 +407,37 @@ test('public profile refresh refuses changed media until a full image download s
   assert.equal(refreshed, false);
   assert.equal(active?.businesses[0]?.name_en, 'Original Business');
   assert.equal(active?.businesses[0]?.logo_url, 'https://media.hellosadiqabad.com/old.webp');
+});
+
+test('concurrent public profile and taxonomy refreshes do not overwrite each other', async () => {
+  fakeIndexedDB.setQuota(Number.POSITIVE_INFINITY);
+  await saveOfflineDirectorySnapshot({
+    ...makeSnapshot('2026-11-17T13:00:00.000Z'),
+    businesses: [makeOfflineBusiness()],
+  });
+
+  await Promise.all([
+    refreshOfflineBusinessRows([makeOfflineBusiness({ name_en: 'Concurrent Updated Business' })]),
+    refreshOfflinePublicTaxonomy([], []),
+  ]);
+
+  const active = await getActiveOfflineDirectorySnapshot();
+  assert.equal(active?.businesses[0]?.name_en, 'Concurrent Updated Business');
+  assert.deepEqual(active?.categories, []);
+  assert.deepEqual(active?.areas, []);
+});
+
+test('a server-confirmed unpublished business is removed only from the local public snapshot', async () => {
+  fakeIndexedDB.setQuota(Number.POSITIVE_INFINITY);
+  await saveOfflineDirectorySnapshot({
+    ...makeSnapshot('2026-11-17T13:10:00.000Z'),
+    businesses: [makeOfflineBusiness()],
+  });
+
+  const removed = await removeOfflinePublicBusiness('original-business');
+  const active = await getActiveOfflineDirectorySnapshot();
+
+  assert.equal(removed, true);
+  assert.equal(active?.businesses.length, 0);
+  assert.equal(active?.downloaded_at, '2026-11-17T13:10:00.000Z');
 });
