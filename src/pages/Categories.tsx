@@ -9,7 +9,7 @@ import { updatePageSeo } from '../lib/seo';
 import type { CategoryWithChildren } from '../types/directory';
 import { AppShell } from '../components/layout/AppShell';
 import { CategoryIcon } from '../components/ui/CategoryIcon';
-import { EmptyState } from '../components/ui/Feedback';
+import { EmptyState, ErrorState, Skeleton } from '../components/ui/Feedback';
 import { Card, Container, SectionHeading } from '../components/ui/Surface';
 import { ImageWithFallback } from '../components/ui/ImageWithFallback';
 import { EMPTY_DIRECTORY_IMAGE_URLS, type DirectoryImageUrls } from '../lib/siteSettings';
@@ -21,6 +21,9 @@ export function Categories() {
   const [categories, setCategories] = useState<CategoryWithChildren[]>([]);
   const [directoryImageUrls, setDirectoryImageUrls] = useState<DirectoryImageUrls>(EMPTY_DIRECTORY_IMAGE_URLS);
   const [filterText, setFilterText] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
     updatePageSeo({
@@ -28,11 +31,26 @@ export function Categories() {
       description: 'Browse Sadiqabad business categories including shops, doctors, clinics, restaurants, pharmacies and local services.',
       canonicalPath: '/categories',
     });
-    Promise.all([fetchCategoriesWithCounts(), fetchPublicSiteSettings()]).then(([items, settings]) => {
-      setCategories(items);
-      setDirectoryImageUrls(settings.directory_image_urls || EMPTY_DIRECTORY_IMAGE_URLS);
-    });
-  }, [realtimeRefreshKey]);
+    let active = true;
+    setLoading(true);
+    setLoadError(false);
+    Promise.all([fetchCategoriesWithCounts(), fetchPublicSiteSettings()])
+      .then(([items, settings]) => {
+        if (!active) return;
+        setCategories(items);
+        setDirectoryImageUrls(settings.directory_image_urls || EMPTY_DIRECTORY_IMAGE_URLS);
+      })
+      .catch(() => {
+        if (active) setLoadError(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [realtimeRefreshKey, retryKey]);
 
   const q = filterText.trim().toLowerCase();
   const filtered = q
@@ -85,7 +103,32 @@ export function Categories() {
 
         <p className="max-w-3xl text-sm leading-7 text-on-surface-variant">Browse business categories to find local shops, clinics, schools, restaurants and service providers in Sadiqabad. Open a category to view available listings, review public business details and contact a provider using the options shown on each profile. Listing information can change, so confirm important details directly with the business.</p>
 
-        {filtered.length === 0 ? (
+        {loading && categories.length === 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" aria-label="Loading categories">
+            {Array.from({ length: 6 }, (_, index) => (
+              <div key={index} className="rounded-2xl border border-outline-variant/30 p-4 space-y-3">
+                <div className="flex items-center gap-3">
+                  <Skeleton className="w-20 h-20 rounded-xl shrink-0" />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-3 w-1/2" />
+                  </div>
+                </div>
+                <Skeleton className="h-7 w-full" />
+              </div>
+            ))}
+          </div>
+        ) : loadError && categories.length === 0 ? (
+          <ErrorState
+            title={lang === 'ur' ? 'شعبہ جات لوڈ نہیں ہو سکے' : 'Could not load categories'}
+            description={
+              lang === 'ur'
+                ? 'انٹرنیٹ کنکشن چیک کریں اور دوبارہ کوشش کریں۔'
+                : 'Please check your connection and try again.'
+            }
+            onRetry={() => setRetryKey((current) => current + 1)}
+          />
+        ) : filtered.length === 0 ? (
           <EmptyState
             title={lang === 'ur' ? 'کوئی متعلقہ شعبہ نہیں ملا' : 'No matching categories'}
             description={
