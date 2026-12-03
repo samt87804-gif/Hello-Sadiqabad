@@ -132,10 +132,10 @@ Deno.serve(async (req: Request) => {
 
     const ip = req.headers.get("cf-connecting-ip") ??
       req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
-    if (ip && !await limited("admin-business-media:ip:" + await hash(ip), 120, 3_600)) {
+    // Admins may process batches of existing business listings; keep a bounded hourly guard without\n    // treating normal bulk media maintenance as abuse. Authentication, role checks and one-use\n    // per-object capabilities remain the primary security boundaries.\n    if (ip && !await limited("admin-business-media:ip:" + await hash(ip), 600, 3_600)) {
       return response(req, { ok: false, error: "Too many Admin image operations. Please try again later." }, 429);
     }
-    if (!await limited("admin-business-media:user:" + await hash(auth.user.id), 120, 3_600)) {
+    if (!await limited("admin-business-media:user:" + await hash(auth.user.id), 480, 3_600)) {
       return response(req, { ok: false, error: "Too many Admin image operations. Please try again later." }, 429);
     }
 
