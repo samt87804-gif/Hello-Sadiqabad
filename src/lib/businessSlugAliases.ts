@@ -509,6 +509,20 @@ export const VERIFIED_LEGACY_BUSINESS_SLUGS: readonly LegacyBusinessSlugRecord[]
   }
 ];
 
+/** Return a stable ID only when a legacy slug maps to exactly one historical record. */
+export function findLegacyBusinessDatabaseId(
+  legacyRecords: readonly LegacyBusinessSlugRecord[],
+  requestedSlug: string,
+): string | null {
+  const ids = new Set(
+    legacyRecords
+      .filter((record) => record.slug?.trim() === requestedSlug)
+      .map((record) => record.databaseId?.trim())
+      .filter((id): id is string => Boolean(id)),
+  );
+  return ids.size === 1 ? [...ids][0] : null;
+}
+
 /** Build aliases only when a historical slug maps unambiguously to a currently published row. */
 export function buildBusinessSlugAliasMap(
   legacyRecords: readonly LegacyBusinessSlugRecord[],
