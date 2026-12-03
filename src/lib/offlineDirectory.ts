@@ -587,7 +587,7 @@ let snapshotMutationQueue: Promise<void> = Promise.resolve();
 
 async function withSnapshotMutationLock<T>(task: () => Promise<T>): Promise<T> {
   const previous = snapshotMutationQueue;
-  let release = () => undefined;
+  let release: () => void = () => {};
   snapshotMutationQueue = new Promise<void>((resolve) => { release = resolve; });
   await previous;
   try {
