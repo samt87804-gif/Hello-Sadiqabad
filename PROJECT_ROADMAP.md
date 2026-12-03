@@ -1,3 +1,12 @@
+## Free WhatsApp & Business Profile mobile UX — 3 December 2026
+
+- [x] Free plan database entitlement features.whatsapp=true; other Free limits remain unchanged.
+- [x] Public Business Profile reads the effective plan feature flag; Owner Listing Editor uses the same database feature and existing server validation.
+- [x] Gallery viewer improved for mobile safe areas, dynamic viewport, swipe, tap-to-zoom, scroll lock and accessible controls.
+- [x] Business Share Sheet uses a mobile bottom sheet with clearer copy-link action and larger share targets; desktop remains centered.
+- [ ] CI, production deployment and Owner mobile/manual acceptance.
+- Active plan: docs/FREE_WHATSAPP_AND_BUSINESS_PROFILE_MOBILE_UX_PLAN.md.
+
 ## Homepage bottom banner and website header logo uploads — 2 December 2026
 
 - [x] Added Admin → Settings & Pages upload sections below Homepage Hero Banner for the homepage bottom banner and website header logo.

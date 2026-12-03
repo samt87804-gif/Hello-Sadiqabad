@@ -1,4 +1,4 @@
-import type { AreaRow, CategoryRow, PlanRow } from '../types/database';
+import type { AreaRow, CategoryRow, PlanFeatures, PlanRow } from '../types/database';
 import type { BusinessPublicView, SearchFiltersState } from '../types/directory';
 import { getOpenStatus } from './openNow';
 import { haversineDistanceKm } from './format';
@@ -53,6 +53,10 @@ const PLAN_PRIORITY: Record<string, number> = {
   basic: 2,
   free: 1,
 };
+
+export function isPlanFeatureEnabled(features: Partial<PlanFeatures> | null | undefined, feature: keyof PlanFeatures): boolean {
+  return features?.[feature] === true;
+}
 
 export function effectivePlanCode(
   planCode: 'free' | 'basic' | 'premium',

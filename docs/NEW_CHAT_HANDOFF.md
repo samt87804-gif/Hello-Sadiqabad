@@ -1443,3 +1443,14 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 
 - Release evidence: Supabase migration `20261202190108` applied and both public settings rows verified; Edge Function `create-admin-site-media-upload` ACTIVE v2 with JWT verification enabled; Pages deployment `c9c9feec-f20a-4fc0-be28-eb6235481c11` succeeded for commit `1a377c5ac658ec526da149ce44909d137d710783` with canonical alias attached.
 - GitHub Actions status lookup returned no runs/status entries for that commit. CI is not marked passed. Owner manual tests remain pending.
+
+
+## Current workstream — Free WhatsApp & Business Profile mobile UX (3 December 2026)
+
+- Active plan: docs/FREE_WHATSAPP_AND_BUSINESS_PROFILE_MOBILE_UX_PLAN.md.
+- Live migration 20261203090140 applied: Free plans.features.whatsapp=true; Basic/Premium flags unchanged; other Free limits unchanged.
+- Public BusinessProfile reads effective_features.whatsapp (with plan feature fallback) and requires a valid Pakistani WhatsApp number.
+- Owner ListingEditor already reads activePlan.features.whatsapp, validates Pakistani numbers and saves only when enabled; database plan trigger and field-review checks remain authoritative.
+- Gallery viewer updated for dynamic viewport/safe areas, separated mobile controls, swipe navigation, tap-to-zoom, horizontal thumbnails and body scroll lock. Keyboard controls and bilingual Close remain.
+- Share Sheet updated to mobile bottom sheet, clear profile URL/copy action and large WhatsApp/SMS/Facebook/VCF targets. Sharing from viewer closes it first to prevent overlay stacking.
+- CI, deployment and Owner manual acceptance pending.

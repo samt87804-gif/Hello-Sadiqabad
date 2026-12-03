@@ -8,6 +8,7 @@ interface ModalProps {
   title: string;
   titleUr?: string;
   maxWidthClass?: string;
+  mobileSheet?: boolean;
   children: React.ReactNode;
 }
 
@@ -17,6 +18,7 @@ export function Modal({
   title,
   titleUr,
   maxWidthClass = 'max-w-lg',
+  mobileSheet = false,
   children,
 }: ModalProps) {
   useEffect(() => {
@@ -32,7 +34,7 @@ export function Modal({
 
   return createPortal(
     <div
-      className="hs-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/55 backdrop-blur-xs"
+      className={`hs-modal-backdrop fixed inset-0 z-50 flex ${mobileSheet ? "items-end sm:items-center p-0 sm:p-4" : "items-center justify-center p-3 sm:p-4"} bg-black/55 backdrop-blur-xs`}
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -41,7 +43,7 @@ export function Modal({
       }}
     >
       <div
-        className={`hs-modal-panel w-full ${maxWidthClass} bg-surface-container-lowest text-on-surface rounded-2xl shadow-2xl border border-outline-variant/40 max-h-[calc(100dvh-1.5rem)] min-h-0 flex flex-col overflow-hidden`}
+        className={`hs-modal-panel w-full ${maxWidthClass} bg-surface-container-lowest text-on-surface ${mobileSheet ? "rounded-t-3xl rounded-b-none sm:rounded-2xl max-h-[88dvh] sm:max-h-[calc(100dvh-2rem)] pb-[env(safe-area-inset-bottom)]" : "rounded-2xl max-h-[calc(100dvh-1.5rem)]"} shadow-2xl border border-outline-variant/40 min-h-0 flex flex-col overflow-hidden`}
       >
         <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-outline-variant/30 shrink-0">
           <div className="min-w-0">

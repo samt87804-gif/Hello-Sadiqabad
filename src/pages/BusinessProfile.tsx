@@ -43,7 +43,7 @@ import {
 import { buildTelUrl, buildWhatsAppUrl, formatPkPhoneDisplay, isValidPkPhone } from '../lib/phone';
 import { updatePageSeo } from '../lib/seo';
 import { buildBusinessJsonLd, buildBusinessSeoMetadata } from '../lib/businessSeo';
-import { effectivePlanCode } from '../lib/searchFilter';
+import { effectivePlanCode, isPlanFeatureEnabled } from '../lib/searchFilter';
 import {
   addRecentlyViewed,
   getFavorites,
@@ -231,7 +231,10 @@ export function BusinessProfile() {
   }
 
   const effPlan = effectivePlanCode(business.plan_code, business.plan_expires_at);
-  const canWhatsApp = isValidPkPhone(business.whatsapp) && (effPlan === 'basic' || effPlan === 'premium');
+  const canWhatsApp = isValidPkPhone(business.whatsapp) && isPlanFeatureEnabled(
+    business.effective_features ?? business.plan?.features,
+    'whatsapp'
+  );
   const canGallery = effPlan === 'basic' || effPlan === 'premium';
   const canVideos = effPlan === 'basic' || effPlan === 'premium';
   const canQr = effPlan === 'basic' || effPlan === 'premium';
@@ -1023,7 +1026,7 @@ export function BusinessProfile() {
         title={business.name_en}
         phone={isValidPkPhone(business.phone_primary) ? business.phone_primary : undefined}
         whatsapp={canWhatsApp ? business.whatsapp : null}
-        onShare={() => setShareOpen(true)}
+        onShare={() => { setLightboxIdx(null); setShareOpen(true); }}
       />
       <SendInquiryModal open={inquiryOpen} onClose={() => setInquiryOpen(false)} business={business} />
       <WriteReviewModal

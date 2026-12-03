@@ -828,136 +828,56 @@ export function QrCodeModal({
 }
 
 export function ShareSheet({
-  open,
-  onClose,
-  business,
-}: {
-  open: boolean;
-  onClose: () => void;
-  business: BusinessPublicView;
-}) {
+  open, onClose, business,
+}: { open: boolean; onClose: () => void; business: BusinessPublicView }) {
   const { showToast } = useToast();
   const { lang } = useI18n();
   const [copied, setCopied] = useState(false);
-  const url = `${window.location.origin}/business/${business.slug}`;
-  const shareText = `${business.name_en} (${business.phone_primary}) — Hello Sadiqabad Directory: ${url}`;
-
+  const url = window.location.origin + '/business/' + business.slug;
+  const shareText = business.name_en + ' (' + business.phone_primary + ') — Hello Sadiqabad Directory: ' + url;
   const copyLink = async () => {
     try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      trackBusinessEvent(business.id, 'share');
+      await navigator.clipboard.writeText(url); setCopied(true); trackBusinessEvent(business.id, 'share');
       showToast(lang === 'ur' ? 'لنک کاپی ہو گیا!' : 'Link copied to clipboard!', 'success');
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      showToast(
-        lang === 'ur'
-          ? 'کاپی نہیں ہو سکا۔ لنک دستی طور پر منتخب کریں۔'
-          : 'Copy failed. Select the URL manually.',
-        'error'
-      );
+      showToast(lang === 'ur' ? 'کاپی نہیں ہو سکا۔ لنک دستی طور پر منتخب کریں۔' : 'Copy failed. Select the URL manually.', 'error');
     }
   };
-
   const downloadVCard = () => {
     const vcf = buildBusinessVCard(business, window.location.origin);
-    const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
-    const blobUrl = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = blobUrl;
-    a.download = `${business.slug}.vcf`;
-    a.click();
-    URL.revokeObjectURL(blobUrl);
+    const blobUrl = URL.createObjectURL(new Blob([vcf], { type: 'text/vcard;charset=utf-8' }));
+    const a = document.createElement('a'); a.href = blobUrl; a.download = business.slug + '.vcf'; a.click(); URL.revokeObjectURL(blobUrl);
     trackBusinessEvent(business.id, 'share');
-    showToast(
-      lang === 'ur' ? 'کانٹیکٹ کارڈ (.vcf) ڈاؤن لوڈ ہو گیا!' : 'Contact card (.vcf) saved!',
-      'success'
-    );
+    showToast(lang === 'ur' ? 'کانٹیکٹ کارڈ (.vcf) ڈاؤن لوڈ ہو گیا!' : 'Contact card (.vcf) saved!', 'success');
   };
-
   const nativeShare = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: business.name_en, text: shareText, url });
-        trackBusinessEvent(business.id, 'share');
-        onClose();
-      } catch {
-        // user cancelled
-      }
-    }
+    if (!navigator.share) return;
+    try { await navigator.share({ title: business.name_en, text: shareText, url }); trackBusinessEvent(business.id, 'share'); onClose(); }
+    catch { /* user cancelled */ }
   };
-
   return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      maxWidthClass="max-w-md"
+    <Modal open={open} onClose={onClose} mobileSheet maxWidthClass="max-w-md"
       title={lang === 'ur' ? 'کاروبار شیئر کریں' : 'Share Business'}
-      titleUr={lang === 'en' ? 'کاروبار شیئر کریں' : undefined}
-    >
+      titleUr={lang === 'en' ? 'کاروبار شیئر کریں' : undefined}>
       <div className="space-y-4">
-        <div className="p-3 rounded-xl bg-surface-container-low text-xs font-mono break-all text-on-surface-variant" dir="ltr">
-          {url}
+        <div className="flex items-center gap-3 rounded-2xl bg-surface-container-low p-3">
+          <div className="w-11 h-11 shrink-0 rounded-xl bg-primary/10 text-primary flex items-center justify-center"><Share2 className="w-5 h-5" /></div>
+          <div className="min-w-0 flex-1"><p className="text-sm font-bold text-on-surface truncate">{business.name_en}</p><p className="text-xs text-on-surface-variant" dir="ltr">{business.phone_primary}</p><p className="text-[11px] text-on-surface-variant">Hello Sadiqabad Business Profile</p></div>
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
-          <a
-            href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => trackBusinessEvent(business.id, 'share')}
-            className="min-h-[44px] px-4 rounded-xl bg-whatsapp text-white font-semibold text-sm flex items-center justify-center gap-2 hover:brightness-95"
-          >
-            <MessageCircle className="w-4 h-4" />
-            <span>{lang === 'ur' ? 'واٹس ایپ' : 'WhatsApp'}</span>
-          </a>
-          <a
-            href={`sms:?body=${encodeURIComponent(shareText)}`}
-            onClick={() => trackBusinessEvent(business.id, 'share')}
-            className="min-h-[44px] px-4 rounded-xl bg-primary-fixed text-on-primary-fixed font-semibold text-sm flex items-center justify-center gap-2 hover:brightness-95"
-          >
-            <MessageSquare className="w-4 h-4" />
-            <span>{lang === 'ur' ? 'ایس ایم ایس' : 'Direct SMS'}</span>
-          </a>
-          <a
-            href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => trackBusinessEvent(business.id, 'share')}
-            className="min-h-[44px] px-4 rounded-xl bg-[#1877F2] text-white font-semibold text-sm flex items-center justify-center gap-2 hover:brightness-95"
-          >
-            <Facebook className="w-4 h-4" />
-            <span>{lang === 'ur' ? 'فیس بک' : 'Facebook'}</span>
-          </a>
-          <button
-            type="button"
-            onClick={downloadVCard}
-            className="min-h-[44px] px-4 rounded-xl bg-secondary-fixed text-on-secondary-fixed font-semibold text-sm flex items-center justify-center gap-2 hover:brightness-95 cursor-pointer"
-          >
-            <Contact className="w-4 h-4" />
-            <span>{lang === 'ur' ? 'کانٹیکٹ محفوظ (.vcf)' : 'Save Contact (.vcf)'}</span>
-          </button>
+        <section className="rounded-2xl border border-outline-variant/50 p-3 space-y-2">
+          <div className="flex items-center justify-between gap-2"><p className="text-xs font-bold text-on-surface">{lang === 'ur' ? 'پروفائل لنک' : 'Business profile link'}</p>
+            <button type="button" onClick={copyLink} className="min-h-10 shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 text-xs font-bold text-on-primary">{copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}{copied ? (lang === 'ur' ? 'کاپی ہو گیا' : 'Copied') : (lang === 'ur' ? 'کاپی کریں' : 'Copy link')}</button>
+          </div>
+          <p className="rounded-xl bg-surface-container-low px-3 py-2.5 text-xs leading-relaxed text-on-surface-variant break-all" dir="ltr">{url}</p>
+        </section>
+        <div className="grid grid-cols-2 gap-2.5">
+          <a href={'https://wa.me/?text=' + encodeURIComponent(shareText)} target="_blank" rel="noopener noreferrer" onClick={() => trackBusinessEvent(business.id, 'share')} className="min-h-[60px] rounded-2xl bg-whatsapp px-3 py-3 text-white flex items-center gap-2.5 hover:brightness-95 active:scale-[0.98]"><span className="w-10 h-10 shrink-0 rounded-xl bg-white/15 flex items-center justify-center"><MessageCircle className="w-5 h-5" /></span><span className="min-w-0"><span className="block text-sm font-bold">{lang === 'ur' ? 'واٹس ایپ' : 'WhatsApp'}</span><span className="block text-[10px] text-white/80">{lang === 'ur' ? 'دوستوں کو بھیجیں' : 'Send to contacts'}</span></span></a>
+          <a href={'sms:?body=' + encodeURIComponent(shareText)} onClick={() => trackBusinessEvent(business.id, 'share')} className="min-h-[60px] rounded-2xl bg-primary-fixed px-3 py-3 text-on-primary-fixed flex items-center gap-2.5 hover:brightness-95 active:scale-[0.98]"><span className="w-10 h-10 shrink-0 rounded-xl bg-black/5 flex items-center justify-center"><MessageSquare className="w-5 h-5" /></span><span className="min-w-0"><span className="block text-sm font-bold">{lang === 'ur' ? 'ایس ایم ایس' : 'Text message'}</span><span className="block text-[10px] opacity-70">{lang === 'ur' ? 'پیغام کے ذریعے' : 'Send by SMS'}</span></span></a>
+          <a href={'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url)} target="_blank" rel="noopener noreferrer" onClick={() => trackBusinessEvent(business.id, 'share')} className="min-h-[60px] rounded-2xl bg-[#1877F2] px-3 py-3 text-white flex items-center gap-2.5 hover:brightness-95 active:scale-[0.98]"><span className="w-10 h-10 shrink-0 rounded-xl bg-white/15 flex items-center justify-center"><Facebook className="w-5 h-5" /></span><span className="min-w-0"><span className="block text-sm font-bold">{lang === 'ur' ? 'فیس بک' : 'Facebook'}</span><span className="block text-[10px] text-white/80">{lang === 'ur' ? 'پروفائل شیئر کریں' : 'Share profile'}</span></span></a>
+          <button type="button" onClick={downloadVCard} className="min-h-[60px] rounded-2xl bg-secondary-fixed px-3 py-3 text-on-secondary-fixed flex items-center gap-2.5 hover:brightness-95 active:scale-[0.98]"><span className="w-10 h-10 shrink-0 rounded-xl bg-black/5 flex items-center justify-center"><Contact className="w-5 h-5" /></span><span className="min-w-0 text-start"><span className="block text-sm font-bold">{lang === 'ur' ? 'کانٹیکٹ محفوظ' : 'Save contact'}</span><span className="block text-[10px] opacity-70">.vcf</span></span></button>
         </div>
-
-        <Button
-          variant="outline"
-          fullWidth
-          onClick={copyLink}
-          leftIcon={copied ? <Check className="w-4 h-4 text-primary" /> : <Copy className="w-4 h-4" />}
-        >
-          {copied
-            ? lang === 'ur'
-              ? 'لنک کاپی ہو گیا!'
-              : 'Copied!'
-            : lang === 'ur'
-            ? 'لنک کاپی کریں'
-            : 'Copy Link'}
-        </Button>
-
-        {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
-          <Button variant="primary" fullWidth onClick={nativeShare} leftIcon={<Share2 className="w-4 h-4" />}>
-            {lang === 'ur' ? 'ڈیوائس شیئر مینو' : 'Device Share Menu'}
-          </Button>
-        )}
+        {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && <Button variant="primary" fullWidth onClick={nativeShare} leftIcon={<Share2 className="w-4 h-4" />}>{lang === 'ur' ? 'موبائل شیئر مینو کھولیں' : 'More sharing options'}</Button>}
       </div>
     </Modal>
   );

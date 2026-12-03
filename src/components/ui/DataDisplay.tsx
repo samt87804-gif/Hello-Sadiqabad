@@ -145,30 +145,20 @@ export function Pagination({
 }
 
 export function Lightbox({
-  images,
-  index,
-  onClose,
-  onIndexChange,
-  title,
-  phone,
-  whatsapp,
-  onShare,
+  images, index, onClose, onIndexChange, title, phone, whatsapp, onShare,
 }: {
-  images: string[];
-  index: number | null;
-  onClose: () => void;
-  onIndexChange: (next: number) => void;
-  title?: string;
-  phone?: string;
-  whatsapp?: string | null;
-  onShare?: () => void;
+  images: string[]; index: number | null; onClose: () => void; onIndexChange: (next: number) => void;
+  title?: string; phone?: string; whatsapp?: string | null; onShare?: () => void;
 }) {
   const [zoomed, setZoomed] = useState(false);
-
+  const touchStartRef = React.useRef<{ x: number; y: number } | null>(null);
+  useEffect(() => { setZoomed(false); }, [index]);
   useEffect(() => {
-    setZoomed(false);
+    if (index === null) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previousOverflow; };
   }, [index]);
-
   useEffect(() => {
     if (index === null) return;
     const onKey = (e: KeyboardEvent) => {
@@ -179,154 +169,45 @@ export function Lightbox({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [index, images.length, onClose, onIndexChange]);
-
   if (index === null || !images[index]) return null;
-
+  const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+    if (event.touches.length !== 1) return;
+    touchStartRef.current = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+  };
+  const handleTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+    const start = touchStartRef.current; touchStartRef.current = null;
+    if (!start || zoomed || images.length < 2 || event.changedTouches.length !== 1) return;
+    const dx = event.changedTouches[0].clientX - start.x;
+    const dy = event.changedTouches[0].clientY - start.y;
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+    onIndexChange(dx < 0 ? (index + 1) % images.length : (index - 1 + images.length) % images.length);
+  };
   return (
-    <div
-      className="fixed inset-0 z-[70] bg-black/95 flex flex-col justify-between p-3 sm:p-5 text-white"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Photo gallery viewer"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      {/* Top Bar */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0 space-y-0.5">
-          <div className="flex items-center gap-2 flex-wrap">
-            {title && <p className="text-sm font-bold truncate">{title}</p>}
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 text-[10px] font-bold uppercase tracking-wider">
-              <BadgeCheck className="w-3 h-3" /> Verified Store Photo
-            </span>
+    <div className="fixed inset-0 z-[70] h-[100dvh] bg-black/95 flex flex-col gap-3 px-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:px-5 text-white" role="dialog" aria-modal="true" aria-label="Photo gallery viewer" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="shrink-0 space-y-2">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1 space-y-1"><p className="truncate text-sm sm:text-base font-bold" title={title}>{title || 'Photo Gallery'}</p>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs text-white/75 tabular-nums"><span>Photo {index + 1} of {images.length}</span><span className="font-urdu" dir="rtl">تصویر {index + 1} از {images.length}</span><span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-emerald-200 border border-emerald-400/30 text-[10px] font-bold uppercase tracking-wider"><BadgeCheck className="w-3 h-3" /> Verified Store Photo</span></div>
           </div>
-          <p className="text-xs text-white/75 tabular-nums flex items-center gap-2">
-            <span>Photo {index + 1} of {images.length}</span>
-            <span className="font-urdu" dir="rtl">تصویر {index + 1} از {images.length}</span>
-          </p>
+          <button type="button" aria-label="Close photo viewer / بند کریں" title="Close photo viewer" onClick={onClose} className="min-h-11 min-w-11 shrink-0 px-3 rounded-full bg-white text-black shadow-lg ring-2 ring-white/40 inline-flex items-center justify-center gap-1.5 hover:bg-white/90 active:scale-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300"><X className="w-5 h-5 shrink-0" /><span className="text-xs font-extrabold whitespace-nowrap">Close / بند کریں</span></button>
         </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            aria-label={zoomed ? 'Reset zoom' : 'Zoom in'}
-            onClick={() => setZoomed((z) => !z)}
-            className="w-10 h-10 rounded-full bg-white/15 text-white flex items-center justify-center hover:bg-white/25 cursor-pointer"
-          >
-            {zoomed ? <ZoomOut className="w-5 h-5" /> : <ZoomIn className="w-5 h-5" />}
-          </button>
-          <a
-            href={images[index]}
-            target="_blank"
-            rel="noopener noreferrer"
-            download
-            aria-label="Open or download full image"
-            className="w-10 h-10 rounded-full bg-white/15 text-white flex items-center justify-center hover:bg-white/25"
-          >
-            <Download className="w-5 h-5" />
-          </a>
-          {onShare && (
-            <button
-              type="button"
-              aria-label="Share"
-              onClick={onShare}
-              className="w-10 h-10 rounded-full bg-white/15 text-white flex items-center justify-center hover:bg-white/25 cursor-pointer"
-            >
-              <Share2 className="w-5 h-5" />
-            </button>
-          )}
-          <button
-            type="button"
-            aria-label="Close photo viewer"
-            title="Close photo viewer"
-            onClick={onClose}
-            className="min-h-11 min-w-11 px-3 rounded-full bg-white text-black shadow-lg ring-2 ring-white/40 flex items-center justify-center gap-1.5 hover:bg-white/90 active:scale-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300 cursor-pointer"
-          >
-            <X className="w-5 h-5 shrink-0" />
-            <span className="text-xs font-extrabold whitespace-nowrap">Close / بند کریں</span>
-          </button>
+        <div className="flex items-center justify-end gap-2">
+          <button type="button" aria-label={zoomed ? 'Reset zoom' : 'Zoom in'} title={zoomed ? 'Reset zoom' : 'Zoom in'} onClick={() => setZoomed((v) => !v)} className="min-h-11 min-w-11 rounded-xl bg-white/15 text-white flex items-center justify-center hover:bg-white/25">{zoomed ? <ZoomOut className="w-5 h-5" /> : <ZoomIn className="w-5 h-5" />}</button>
+          <a href={images[index]} target="_blank" rel="noopener noreferrer" download aria-label="Open or download full image" title="Download photo" className="min-h-11 min-w-11 rounded-xl bg-white/15 text-white flex items-center justify-center hover:bg-white/25"><Download className="w-5 h-5" /></a>
+          {onShare && <button type="button" aria-label="Share business" title="Share business" onClick={onShare} className="min-h-11 min-w-11 rounded-xl bg-white/15 text-white flex items-center justify-center hover:bg-white/25"><Share2 className="w-5 h-5" /></button>}
         </div>
       </div>
-
-      {/* Center Stage */}
-      <div className="relative flex-1 flex items-center justify-center overflow-hidden my-2">
-        {images.length > 1 && (
-          <button
-            type="button"
-            aria-label="Previous photo"
-            onClick={() => onIndexChange((index - 1 + images.length) % images.length)}
-            className="absolute start-2 z-10 w-11 h-11 rounded-full bg-white/15 text-white flex items-center justify-center hover:bg-white/25 cursor-pointer"
-          >
-            <ChevronLeft className="w-6 h-6 rtl:rotate-180" />
-          </button>
-        )}
-
-        <ImageWithFallback
-          src={images[index]}
-          alt={`Gallery item ${index + 1}`}
-          className={`max-h-[68vh] max-w-[90vw] object-contain rounded-xl shadow-2xl transition-transform duration-200 cursor-zoom-in ${
-            zoomed ? 'scale-125 cursor-zoom-out' : 'scale-100'
-          }`}
-          fallbackLabel="Photo unavailable"
-        />
-
-        <span className="pointer-events-none absolute bottom-3 px-3 py-1 rounded-full bg-black/55 backdrop-blur-xs text-[11px] text-white/85">
-          {zoomed ? 'Tap photo to reset zoom' : 'Tap photo to zoom in'}
-        </span>
-
-        {images.length > 1 && (
-          <button
-            type="button"
-            aria-label="Next photo"
-            onClick={() => onIndexChange((index + 1) % images.length)}
-            className="absolute end-2 z-10 w-11 h-11 rounded-full bg-white/15 text-white flex items-center justify-center hover:bg-white/25 cursor-pointer"
-          >
-            <ChevronRight className="w-6 h-6 rtl:rotate-180" />
-          </button>
-        )}
+      <div className="relative flex-1 min-h-0 flex items-center justify-center overflow-hidden touch-pan-y" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} onTouchCancel={() => { touchStartRef.current = null; }}>
+        {images.length > 1 && <button type="button" aria-label="Previous photo" onClick={() => onIndexChange((index - 1 + images.length) % images.length)} className="absolute start-1 sm:start-2 z-10 min-h-10 min-w-10 sm:min-h-11 sm:min-w-11 rounded-full bg-white/20 text-white flex items-center justify-center hover:bg-white/30 shadow-lg"><ChevronLeft className="w-6 h-6 rtl:rotate-180" /></button>}
+        <button type="button" aria-label={zoomed ? 'Reset photo zoom' : 'Zoom photo'} onClick={() => setZoomed((v) => !v)} className="h-full max-h-full max-w-[calc(100%-5.5rem)] sm:max-w-[calc(100%-7rem)] flex items-center justify-center cursor-zoom-in">
+          <ImageWithFallback src={images[index]} alt={'Gallery photo ' + (index + 1) + ' of ' + (title || 'business')} className={'max-h-full max-w-full w-auto h-auto object-contain rounded-xl shadow-2xl transition-transform duration-200 ' + (zoomed ? 'scale-150 cursor-zoom-out' : 'scale-100')} fit="contain" fallbackLabel="Photo unavailable" />
+        </button>
+        <span className="pointer-events-none absolute bottom-2 sm:bottom-3 max-w-[85%] px-3 py-1 rounded-full bg-black/65 backdrop-blur-xs text-[10px] sm:text-[11px] text-center text-white/90">{zoomed ? 'Tap photo to reset zoom' : 'Swipe left or right to change photo · Tap photo to zoom'}</span>
+        {images.length > 1 && <button type="button" aria-label="Next photo" onClick={() => onIndexChange((index + 1) % images.length)} className="absolute end-1 sm:end-2 z-10 min-h-10 min-w-10 sm:min-h-11 sm:min-w-11 rounded-full bg-white/20 text-white flex items-center justify-center hover:bg-white/30 shadow-lg"><ChevronRight className="w-6 h-6 rtl:rotate-180" /></button>}
       </div>
-
-      {/* Bottom Thumbnail Carousel + Quick Store Actions */}
-      <div className="space-y-3 max-w-2xl mx-auto w-full">
-        {images.length > 1 && (
-          <div className="flex items-center justify-center gap-2 overflow-x-auto no-scrollbar py-1">
-            {images.map((url, idx) => (
-              <button
-                key={`${url}-${idx}`}
-                type="button"
-                aria-label={`View photo ${idx + 1}`}
-                onClick={() => onIndexChange(idx)}
-                className={`w-14 h-14 rounded-lg overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${
-                  idx === index ? 'border-primary-fixed scale-105' : 'border-transparent opacity-60 hover:opacity-100'
-                }`}
-              >
-                <ImageWithFallback src={url} alt="Gallery thumbnail" className="w-full h-full object-cover" fallbackLabel="Unavailable"/>
-              </button>
-            ))}
-          </div>
-        )}
-
-        {phone && (
-          <div className="flex items-center justify-center gap-2 pt-1">
-            <a
-              href={buildTelUrl(phone)}
-              className="h-10 px-4 rounded-xl bg-primary text-on-primary text-xs font-bold inline-flex items-center gap-1.5"
-            >
-              <Phone className="w-4 h-4" /> Call Store
-            </a>
-            {whatsapp && (
-              <a
-                href={buildWhatsAppUrl(whatsapp, title ? `Assalam o Alaikum! Regarding ${title}` : undefined)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="h-10 px-4 rounded-xl bg-whatsapp text-white text-xs font-bold inline-flex items-center gap-1.5"
-              >
-                <MessageCircle className="w-4 h-4" /> WhatsApp
-              </a>
-            )}
-          </div>
-        )}
+      <div className="shrink-0 space-y-2 max-w-3xl mx-auto w-full">
+        {images.length > 1 && <div className="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto overscroll-x-contain no-scrollbar snap-x snap-mandatory py-1 px-1">{images.map((url, idx) => <button key={url + '-' + idx} type="button" aria-label={'View photo ' + (idx + 1)} aria-current={idx === index ? 'true' : undefined} onClick={() => onIndexChange(idx)} className={'w-12 h-12 sm:w-14 sm:h-14 rounded-lg overflow-hidden shrink-0 snap-center border-2 transition-all ' + (idx === index ? 'border-emerald-300 ring-2 ring-emerald-300/40' : 'border-white/20 opacity-70 hover:opacity-100')}><ImageWithFallback src={url} alt={'Gallery thumbnail ' + (idx + 1)} className="w-full h-full" /></button>)}</div>}
+        {phone && <div className="grid grid-cols-2 gap-2 pt-1"><a href={buildTelUrl(phone)} className="min-h-11 px-3 rounded-xl bg-primary text-on-primary text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5"><Phone className="w-4 h-4" /> Call Store</a>{whatsapp ? <a href={buildWhatsAppUrl(whatsapp, title ? 'Assalam o Alaikum! Regarding ' + title : undefined)} target="_blank" rel="noopener noreferrer" className="min-h-11 px-3 rounded-xl bg-whatsapp text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5"><MessageCircle className="w-4 h-4" /> WhatsApp</a> : <span className="min-h-11 rounded-xl bg-white/10 text-white/65 text-xs font-semibold flex items-center justify-center">Business contact</span>}</div>}
       </div>
     </div>
   );

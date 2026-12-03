@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { effectivePlanCode, filterAndRankBusinesses, matchesDirectoryBusinessQuery, normalizeDirectorySearchText } from './searchFilter';
+import { effectivePlanCode, filterAndRankBusinesses, isPlanFeatureEnabled, matchesDirectoryBusinessQuery, normalizeDirectorySearchText } from './searchFilter';
 import type { AreaRow, CategoryRow, PlanRow } from '../types/database';
 import type { BusinessPublicView } from '../types/directory';
 
@@ -187,6 +187,12 @@ const sampleBusinesses: BusinessPublicView[] = [
     updated_at: '2026-01-02T00:00:00Z',
   },
 ];
+
+test('plan feature helper respects the database entitlement for Free WhatsApp', () => {
+  assert.equal(isPlanFeatureEnabled({ whatsapp: true }, 'whatsapp'), true);
+  assert.equal(isPlanFeatureEnabled({ whatsapp: false }, 'whatsapp'), false);
+  assert.equal(isPlanFeatureEnabled(undefined, 'whatsapp'), false);
+});
 
 test('effectivePlanCode downgrades expired plans to free', () => {
   assert.equal(effectivePlanCode('premium', '2020-01-01T00:00:00Z', new Date('2026-11-13T00:00:00Z')), 'free');

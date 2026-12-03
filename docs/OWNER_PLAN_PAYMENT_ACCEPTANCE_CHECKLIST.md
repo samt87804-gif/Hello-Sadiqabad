@@ -4,7 +4,7 @@
 
 ## Confirmed plan configuration
 
-- Free plan: existing feature set and limits retained; Website URL is not available.
+- Free plan: existing feature set and limits retained; Website URL is not available. WhatsApp button is included when a valid WhatsApp number is saved; gallery, videos, offers, social links and other paid entitlements remain unchanged.
 - Basic: **Rs. 700 per month**; existing feature limits retained; Website URL enabled.
 - Premium: **Rs. 1,500 per month**; existing feature limits retained; Website URL enabled.
 - Existing saved Free-plan website URLs are preserved in the database, but hidden publicly and read-only in the Free Owner editor.
@@ -14,8 +14,9 @@
 
 1. Sign in to an Owner account on the Free plan. Open **Owner Portal → Business Profile / Edit Listing**. Confirm Website URL is disabled and a note says it is included in Basic and Premium.
 2. Save a different permitted Free-plan field. Confirm the existing listing saves normally and no existing website URL is deleted.
-3. Open **Owner Portal → Plans**. Confirm the three plan cards show the configured limits and the prices above. Compare photos, videos, offers, social links, WhatsApp, website URL, cover, gallery, verified badge, QR code, inquiry button, analytics and search priority. Do not change any limits.
-4. On a Basic or Premium test business, open Edit Listing. Add a valid HTTPS Website URL and save. Open the public business profile and confirm the Website button appears.
+3. Open **Owner Portal → Plans**. Confirm Free now shows WhatsApp Button: Included; gallery, videos, offers, social links, website URL, QR code, inquiry and other paid features remain unchanged. Basic/Premium limits and prices must remain unchanged.
+4. On a Free-plan business, open Edit Listing → Contact. Confirm WhatsApp number and Same as primary phone controls are enabled. Save a valid Pakistani mobile WhatsApp number, open the public profile and confirm the WhatsApp button appears in the profile and mobile action bar. Also test a Free business with no valid WhatsApp number; no button should appear.
+5. On a Basic or Premium test business, open Edit Listing. Add a valid HTTPS Website URL and save. Open the public business profile and confirm the Website button appears.
 5. Open **Choose / Renew Plan**. Select JazzCash, Easypaisa and UBL one at a time. Confirm each account title and number; for UBL also confirm the IBAN. Check that each method's icon appears after Admin uploads it.
 6. Do not submit a payment request with a made-up reference and do not approve a payment that was not actually received. For a real request, transfer the exact amount, enter the transaction/reference number, tick the paid confirmation and send the request.
 7. Confirm the Owner sees the request as waiting for Admin review and cannot submit a duplicate while it is pending.

@@ -252,7 +252,7 @@ A scheme may have a separate application portal from the department's informatio
 - Owner Portal pages live in `src/pages/owner/OwnerPortalPages.tsx`; navigation in `src/components/owner/OwnerNav.tsx`.
 - Owner listing editor: `src/components/owner/ListingEditor.tsx`, already has a multi-step editor, area/category selects, location picker/map, opening-hours editor, preview, and plan-aware controls.
 - Plan feature/limit data is stored in `public.plans`. Current live plan configuration inspected:
-  - Free: 0 gallery photos, 0 videos, 0 active offers, no WhatsApp button, no social links, no cover/gallery, no full analytics.
+  - Free: 0 gallery photos, 0 videos, 0 active offers; WhatsApp button included when a valid number is saved; no social links, no gallery, no full analytics. Free cover image entitlement remains enabled.
   - Basic: up to 5 photos, 1 video, 2 active offers, 3 social links, WhatsApp, cover/gallery and verified badge.
   - Premium: up to 15 photos, 3 videos, 10 active offers, expanded social links and full analytics.
 - Some Free-plan locks already exist (e.g. WhatsApp, social links and offers). The project should complete and standardise this experience rather than replace the current plan model.
