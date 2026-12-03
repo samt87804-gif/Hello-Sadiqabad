@@ -1497,8 +1497,8 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - `fetchCategoriesWithCounts()` now reads only published `category_id,tags` for online counts rather than loading the full published business directory, all offers, reviews and plans. Offline/demo mode retains the existing directory source.
 - Added `src/lib/categoryListingCounts.ts` and `src/lib/categoryListingCounts.test.ts` covering primary category counts, valid tag counts, duplicate primary/tag values and malformed tags.
 - Exact implementation commit: `ffffb3eada4e3b9501634da10cdbdbadd6ad50dc`. GitHub CI run `47201853859` completed successfully (build and edge-functions jobs).
-- Cloudflare Pages deployment `29bbf7da-c6fa-4583-9006-6ee983fccb59` for the latest code commit is still queued at last check; the earlier code-only ancestor deployment `f8285923-0e49-4d8d-9e99-bd3d8f26c6eb` succeeded. Do not claim the latest commit deployed until its exact deployment succeeds.
+- Cloudflare Pages production deployment `29bbf7da-c6fa-4583-9006-6ee983fccb59` succeeded for exact code commit `ffffb3eada4e3b9501634da10cdbdbadd6ad50dc`; canonical `https://hellosadiqabad.com` alias confirmed.
 - No database schema, RLS, Auth, business records, offline snapshot format, Cloudflare configuration or R2 objects were changed in this first slice.
-- Owner manual acceptance remains pending. Ask the Owner to test Categories on mobile and desktop, including initial load, filtering, empty search result, offline with a saved public snapshot, and retry after a temporary network failure.
+- [x] Owner manually confirmed the requested Categories loading/search/empty-state tests passed (4 December 2026).
 - Remaining Phase 1 work: optimize Business Profile direct/related queries; design and implement persisted public cache-first rendering, visible freshness and safe automatic refresh after reconnect/Admin edits; verify private-data exclusion, interrupted refresh, stale tabs/workers and storage quota.
-- Next action: finish exact Pages deployment verification, then provide manual test steps and wait for Owner confirmation before marking this first slice accepted.
+- Next action: optimize Business Profile direct single-record and related-listing queries, preserving legacy slug redirects and public-only offline snapshot behavior.
