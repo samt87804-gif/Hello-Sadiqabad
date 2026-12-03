@@ -2131,3 +2131,20 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Supabase Edge Function ACTIVE v2 deployed with JWT verification enabled.
 - [x] GitHub CI run `47105376244` passed `build` and `edge-functions`; Cloudflare Pages deployment `112bed96-37de-4070-9582-d326b5008f3f` succeeded for source commit `53aa2fb2ce1442666c491ca42f03fdc888af3ba2`. Supabase Edge Function ACTIVE v2, `verify_jwt=true`.
 - [ ] Owner manual upload acceptance pending.
+
+
+## Public cache-first route checkpoint — 4 December 2026
+
+- [x] Owner manually confirmed all Business Profile canonical URL, legacy URL redirect, profile content and related-listing tests passed.
+- [x] Business Profile renders saved public IndexedDB profile/related rows first, then revalidates the published business from Supabase.
+- [x] Category Detail renders saved public categories, areas and filtered business rows first, then revalidates using existing public Supabase reads.
+- [x] Visible stale-data notice identifies when a saved public snapshot is being displayed or the browser is offline.
+- [x] Partial business refresh is restricted to already-cached public rows with unchanged media URLs. New/changed images wait for the full offline download.
+- [x] Server-confirmed unpublished businesses are removed from the local public snapshot; network errors preserve the previous saved copy.
+- [x] Snapshot writes are serialized so concurrent profile and taxonomy refreshes cannot overwrite one another. Partial refreshes preserve the full-package timestamp/version.
+- [x] Added automated storage coverage for partial refresh, changed-media protection, concurrent mutations and local unpublish eviction.
+- [ ] Exact-commit GitHub CI result not yet available in the connected workflow lookup.
+- [ ] Exact-commit Cloudflare Pages deployment and canonical alias verification remain pending at this checkpoint.
+- [ ] Owner manual cache-first acceptance remains pending: saved data before delayed server response, stale notice, offline profile/category rendering and reconnect revalidation.
+- [ ] Full-package automatic refresh, remaining public routes, storage quota, interrupted refresh, stale worker/open-tab and physical-device testing remain open.
+- **Safety:** no database schema/RLS/Auth, business records, private data, R2 objects, Service Worker cache policy or Cloudflare configuration changed.
