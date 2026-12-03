@@ -46,6 +46,7 @@ import { effectivePlanCode, filterAndRankBusinesses, matchesDirectoryBusinessQue
 import { buildBusinessSlugAliasMap, resolveBusinessBySlug, VERIFIED_LEGACY_BUSINESS_SLUGS } from './businessSlugAliases';
 import { normalizePkPhone } from './phone';
 import { trackSiteAnalyticsEvent } from './siteAnalytics';
+import { buildCategoryListingCounts } from './categoryListingCounts';
 import { daysUntil, slugify } from './format';
 import { attachPublicOffers, getPakistanDateString, isOfferCurrentlyValid } from './offers';
 import { parseSiteSettings, type SiteSettingsMap } from './siteSettings';
@@ -364,17 +365,29 @@ export async function fetchCity(): Promise<CityRow> {
 }
 
 export async function fetchCategoriesWithCounts(): Promise<CategoryWithChildren[]> {
-  const [categories, businesses] = await Promise.all([fetchAllCategories(), fetchGitHubBusinesses()]);
-  const counts = new Map<string, number>();
-  for (const business of businesses) {
-    const categorySlugs = new Set([
-      business.category?.slug,
-      ...(business.tags ?? []).filter((tag) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(tag)),
-    ].filter((slug): slug is string => Boolean(slug)));
-    for (const categorySlug of categorySlugs) {
-      counts.set(categorySlug, (counts.get(categorySlug) ?? 0) + 1);
-    }
+  const categories = await fetchAllCategories();
+  const client = isBrowserOffline() ? null : getSupabaseClient();
+  let listingRows: Array<{ category_id: string | null; tags: string[] | null }>;
+
+  if (client) {
+    // Category cards need only category IDs and tags. Avoid loading every
+    // business field, offer, review, plan and media URL just to calculate counts.
+    const { data, error } = await client
+      .from('businesses')
+      .select('category_id,tags')
+      .eq('status', 'published');
+    if (error) throw error;
+    listingRows = (data ?? []) as Array<{ category_id: string | null; tags: string[] | null }>;
+  } else {
+    // Offline and demo modes use the existing public directory source.
+    const businesses = await fetchGitHubBusinesses();
+    listingRows = businesses.map((business) => ({
+      category_id: business.category_id,
+      tags: business.tags ?? [],
+    }));
   }
+
+  const counts = buildCategoryListingCounts(categories, listingRows);
   return categories
     .filter((category) => !category.parent_id)
     .sort((a, b) => a.sort_order - b.sort_order)
