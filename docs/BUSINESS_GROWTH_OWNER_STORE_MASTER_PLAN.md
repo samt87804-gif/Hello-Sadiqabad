@@ -154,8 +154,8 @@ Each phase is a separate implementation task. Re-read the active documents and i
 - [x] Categories route now distinguishes initial loading, genuine empty/search-no-match state and request failure; it shows skeletons until the first request resolves and exposes retry on failure.
 - [x] Category listing counts now request only `category_id,tags` from published businesses instead of loading the complete business directory plus offers/reviews/plans merely to calculate counts. Offline/demo mode continues using the existing public directory source.
 - [x] Added unit coverage for primary-category counts, tag counts, duplicate category tags and malformed tags.
-- [x] GitHub CI passed for implementation commit `e90e4eadc0c5f3a15946986dfe673f554e815302` (build and edge-functions jobs).
-- [ ] Cloudflare Pages deployment for that exact commit is still queued; do not report production deployment until it completes.
+- [x] GitHub CI passed for implementation commit `ffffb3eada4e3b9501634da10cdbdbadd6ad50dc` (build and edge-functions jobs).
+- [ ] Cloudflare Pages deployment for the latest code commit `ffffb3eada4e3b9501634da10cdbdbadd6ad50dc` is still queued; an earlier code-only ancestor deployment succeeded, but do not report the latest code as deployed until its exact deployment completes.
 - [ ] Owner mobile/desktop manual acceptance is pending.
 - [ ] Business Profile direct single-record loading, related-listing query reduction, persisted public cache-first rendering and automatic safe snapshot refresh remain open.
 - [ ] No database schema, RLS, Auth, business records, offline snapshot format or Cloudflare configuration was changed in this checkpoint.
