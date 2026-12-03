@@ -1,0 +1,271 @@
+# Hello Sadiqabad — Business Growth, Owner Operations & Online Store Master Plan
+
+**Status:** Owner-approved planning baseline — 4 December 2026. Documentation only; no application code, database, Auth, RLS, Cloudflare or production settings changed by this plan commit.  
+**Repository:** `samt87804-gif/Hello-Sadiqabad` — `main` only  
+**Production:** https://hellosadiqabad.com  
+**Timezone:** Pakistan Standard Time (UTC+05:00)
+
+## 1. Purpose and authority
+
+This plan consolidates the Owner's requirements and confirmed decisions for performance, Owner account operations, business contact controls, subscription policy, paid business storefronts, order/payment handling, and customer engagement.
+
+It is an umbrella plan, not permission to implement every phase in one release. Implementation must proceed phase-by-phase after rereading the current repository source, relevant active feature plans, live schema/migration ledger, RLS, tests and deployment configuration. This plan does not supersede:
+- `docs/PROJECT_WORKING_RULES.md` (permanent rules);
+- `docs/OFFLINE_FIRST_IMPLEMENTATION_PLAN.md` (offline cache architecture);
+- `docs/OWNER_DIRECT_REGISTRATION_ACTIVE_IMPLEMENTATION_PLAN.md` and `docs/OWNER_PORTAL_AUDIT_AND_IMPROVEMENT_PLAN.md` (Owner account and portal workflows);
+- `docs/ADMIN_FINANCE_AND_PLAN_ASSIGNMENT_IMPLEMENTATION_PLAN.md`, `docs/OWNER_FINANCIAL_PROFILE_AND_PAYMENT_HISTORY_PLAN.md`, and `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md` (existing plan/finance ledger);
+- `docs/ADVANCED_ANALYTICS_IMPLEMENTATION_PLAN.md` (site-wide analytics);
+- `docs/DOMAIN_SECURITY_SEO_MASTER_PLAN.md` (technical/local SEO);
+- `docs/CLOUDFLARE_R2_MEDIA_MIGRATION_PLAN.md` (media storage lifecycle).
+
+Where a legacy plan or implementation conflicts with a newly owner-approved policy below, do not silently overwrite history or existing production behavior. Record the exact conflict, inspect affected records and code, and design a backwards-compatible transition before implementation.
+
+## 2. Owner-confirmed decisions
+
+### 2.1 Public website performance and offline use
+- Public category and business-profile routes must render useful content quickly; target: useful initial content within approximately 1 second on a normal supported connection, and instant display from a verified local cache on repeat/offline visits where data exists.
+- Do not flash an incorrect empty state such as “No category” while category data is still loading. Use a real loading/skeleton state until the initial source is resolved.
+- Cache only public, anonymous-RLS-approved data. Keep private Owner/Admin/auth/session/financial/customer/submission data out of local caches.
+- When connectivity is absent or severely limited, show the last successfully saved public snapshot with a visible stale/offline indicator. On reconnection, fetch current server data and atomically replace the snapshot only after successful validation.
+- Admin changes to published business data must invalidate or refresh the affected public snapshot safely. Never report stale data as current.
+
+**Existing source of truth:** the offline-first plan already specifies IndexedDB public snapshots, Cache Storage for assets, atomic replacement, offline progress/freshness indicators and online-only writes. Extend that plan; do not build a second cache system.
+
+### 2.2 Owner account creation and access
+- Admin can create an Owner for an existing published business with Owner name, phone, email and an Admin-set temporary password, then link the Owner to the business.
+- Account becomes active only through the authorized Admin workflow. The Owner can log in and manage all businesses linked to the same account, switch the active business, and submit additional business/listing requests.
+- One Owner may have multiple linked businesses; inspect and reuse the current relationship model before schema changes.
+- Temporary credentials must be handled only server-side through Supabase Auth. Never store plaintext passwords in application tables, submissions, audit logs, analytics or browser storage. Force a password change/reset at first login using a secure, single-use flow. Because sending a password over WhatsApp has delivery/privacy risk, the implementation should prefer a time-limited secure setup link if the existing Auth architecture supports it; if the Owner insists on a temporary password, disclose it once to the authorized Admin, never log it, and require immediate change. Do not send credentials automatically without an approved secure delivery design.
+- Owner can submit a password-change request from Owner Portal settings; Admin approval must not reveal or handle the new password. The Owner completes the reset in their own authenticated session.
+
+### 2.3 Existing business WhatsApp control
+- Admin can manually enable/disable WhatsApp contact for an existing published business.
+- Admin can set a dedicated WhatsApp number or choose “same as primary phone”.
+- New Free-plan listings already support WhatsApp under the current entitlement; preserve that behavior and do not introduce a second WhatsApp implementation.
+- Public button appears only when enabled and a valid Pakistani mobile number is available.
+
+### 2.4 Authentication abuse protection
+- Five consecutive failed login attempts trigger a 15-minute lock.
+- Repeated failures use progressive cooldown, enforced server-side (not only in the browser).
+- Authorized Super Admin can reset a lockout. Reset reason is optional.
+- Every lock/reset action is auditable. Do not expose whether an email exists in public login error messages. Avoid permanent account lockout that attackers could use for denial of service.
+
+### 2.5 Owner online status
+- Owner presence is based on an authenticated heartbeat.
+- Show Online while a valid heartbeat is recent; mark Offline after 2 minutes without heartbeat.
+- Show last-seen date/time in PKT.
+- Do not expose private presence to public visitors or unauthorized staff. Presence is operational data and must be permission-checked.
+
+### 2.6 Central Admin WhatsApp contact
+- Add a floating Admin WhatsApp contact action on public pages and Owner Portal.
+- Default Admin WhatsApp number: `03283212342`; Admin can change it in Admin Settings.
+- Responsive desktop/mobile placement; avoid covering page content, navigation, form controls, cookie/install prompts or important CTAs. Respect safe areas and keyboard/screen-reader access.
+- Use a validated number and safe WhatsApp URL construction; do not hardcode the number in multiple components.
+
+### 2.7 Plans, pricing and validity policy
+The Owner's newly confirmed intended public prices are:
+- Free: Rs. 0; validity 6 months from publication date.
+- Basic: Rs. 500/month or Rs. 4,500/year.
+- Premium: Rs. 1,200/month or Rs. 9,999/year.
+
+**Free expiry:** notify at 10, 7, 3 and 1 day(s) before expiry. After the 6-month period, provide a 7-day grace period; after grace, unpublish the business. Preserve the record and media; do not delete it.
+
+**Paid yearly instalments:**
+- First payment: 40% to activate.
+- Second payment: 30% due within 1 month.
+- Final payment: 30% due within 2 months.
+- Send due reminders. If an instalment is missed, provide 10-day grace. After grace, suspend paid entitlements but keep the business published on Free entitlements and preserve all data.
+- Monthly plan instalments may be allowed only when Admin explicitly configures them for that particular assignment in Admin Panel.
+- Reminders appear in Owner Portal and Admin Panel and may also be sent through WhatsApp, subject to approved messaging/delivery controls.
+
+**Critical compatibility note:** the existing deployed subscription and immutable Finance ledger currently record Basic Rs. 700/month and Premium Rs. 1,500/month. Existing receipts, assignments, active subscriptions, historic prices and Owner requests must remain unchanged. Before changing public prices, design effective-dated plan pricing and assignment price snapshots. New prices apply only to new assignments/renewals from an explicit effective date; never rewrite old ledger values or silently reprice an active subscription. This policy needs a reviewed migration and a clear transition/announcement before release.
+
+**Paid expiry:** on unpaid/expired paid subscription, remove paid-only entitlements but retain business publication and all business/product/order/financial data under Free access where permitted. Never cascade-delete records.
+
+### 2.8 Product/store plan matrix
+All product limits apply to active/published products. Owners may create custom variants (e.g. size, colour, weight, pack, model) with their own option names and values.
+
+| Capability | Free | Basic | Premium |
+|---|---:|---:|---:|
+| Active products | Not included | 10 | 80 |
+| Photos per product | Not included | 2 | 5 |
+| Custom variants | Not included | Yes | Yes |
+| Product public page and share link | Not included | Yes | Yes |
+| WhatsApp product inquiry | Not included | Yes | Yes |
+| Basic offers | Not included | 2 | 10 |
+| Video URLs | Not included | 1 | 2 |
+| Video providers | — | YouTube, TikTok, Facebook | YouTube, TikTok, Facebook |
+| Product inventory | Not included | Locked | Full |
+| Order management | Not included | Basic | Full |
+| Sales dashboard | Not included | Basic summary | Advanced |
+| Customer records | Not included | Locked | Yes |
+| Expenses/profit accounting | Not included | Locked | Yes |
+| Product view/conversion analytics | Not included | Basic | Advanced |
+| Business QR | Existing entitlement unchanged until audited | Included | Included |
+| Review/reply management | Existing entitlement unchanged until audited | Included | Included |
+
+- No direct video file uploads; only validated video URLs. Embed safely using allowlisted providers and privacy-conscious loading.
+- Basic can receive/manage orders, but Premium-only order controls remain visibly locked with an upgrade explanation.
+- Premium inventory includes stock quantity, SKU, low-stock threshold/alerts, out-of-stock state, stock adjustments/history, cost price, selling price and calculated gross profit.
+- Premium accounting includes manual expenses, sales/income reporting and clear distinction between gross sales, verified payments, refunds/adjustments (if ever approved), expenses and profit. Do not label order totals as cash received.
+- Basic gets a simple sales summary only; do not expose Premium accounting/customer controls as functional.
+- Offer fields: title, description, start/end dates, discount type/value, terms and conditions, poster/gallery, linked product(s), WhatsApp inquiry. Premium may add one video URL per offer if included in the entitlement design.
+- Each product and offer has a stable public, indexable URL with accurate title/description, canonical, Open Graph/Twitter metadata, image preview and relevant structured data. Share previews must work for WhatsApp/Facebook crawler requests without exposing private/draft content.
+
+### 2.9 Checkout, payments and order verification
+- Guest checkout; customer does not need an account.
+- Owner configures available payment methods and account details (bank transfer, JazzCash, Easypaisa) and may enable/disable each method.
+- Customer submits **both** a transaction ID/reference and a screenshot as mandatory payment evidence for manual transfer.
+- Order payment status must never become **Verified** until the Owner has reviewed the evidence and explicitly verifies it.
+- Owner can mark payment status after checking their receiving account. Keep payment status distinct from order fulfilment status.
+- COD is available only when Owner enables it. COD configuration supports delivery charge, minimum order amount and delivery areas.
+- Never claim a payment was received based only on a screenshot/reference or customer submission. Do not integrate an automatic payment gateway as part of this scope.
+- Store transaction evidence securely with strict access controls and retention policy. It must not be public, cached offline, or exposed in public product/order APIs. Validate and compress uploaded screenshots according to the mandatory image-upload rule; use private media access.
+- Admin can inspect Owner dashboards and payment records in a strictly read-only, clearly labelled Admin view mode to detect suspicious activity. It must not impersonate the Owner or allow writes. Enforce Super Admin permission server-side and audit access.
+
+### 2.10 Owner and Admin operational features
+- Admin Owners page links to Owner profile and linked businesses. Selecting a business provides **Show Business Dashboard**.
+- Admin dashboard view is read-only across all Owner dashboard sections, including order/payment records, and clearly displays the Owner/business being inspected.
+- Owner dashboard includes inventory, orders, customers, sales, income, expenses and reports according to plan entitlements.
+- Business audit metadata: creation date/time in PKT, creating Admin name, last update date/time, last editor name, plus append-only history for material changes. Do not trust client-supplied actor identities; derive them server-side.
+
+### 2.11 Customer engagement and measurement
+- Custom QR code for each business, resolving to its canonical public business URL. Preserve existing QR/legacy slug behavior and do not invalidate printed codes.
+- Review management: customers can submit reviews under the existing moderation policy; Owner can reply/manage replies only within approved permissions. Never create fake/incentivized reviews or allow Owners to edit customer review text/ratings.
+- Extend existing business visitor analytics and existing advanced analytics; do not build duplicate analytics tables or counters. Add product views, product shares, WhatsApp inquiries, add-to-cart/checkout/order conversions and offer engagement where privacy-safe and measurable.
+- Clearly define event deduplication, bot/social-crawler exclusion, attribution and conversion denominators. Do not fabricate historical views/conversions.
+
+## 3. Workstreams and execution order
+
+Each phase is a separate implementation task. Re-read the active documents and inspect current source before beginning each phase. A phase may be split further if the audit finds risk or the change is too large.
+
+### Phase 0 — Repository and production discovery (mandatory before implementation)
+- [ ] Reconcile this plan against the latest main source, migrations, live schema, RLS, Auth flows, plan flags, existing finance ledger, current product/offer tables and active analytics.
+- [ ] Inventory existing Owner-to-business relationships and verify multi-business support.
+- [ ] Inventory existing Admin settings, WhatsApp fields, business audit metadata, QR, reviews/replies, product/offer/order tables and existing analytics events.
+- [ ] Identify any existing feature already satisfying a requirement; reuse it and mark it as existing only after evidence.
+- [ ] Build a conflict register for the old Rs. 700/Rs. 1,500 prices, current plan limits/entitlements, and any existing checkout/order schema.
+- [ ] Define test-only data and cleanup before any test record is created. No real customer/business records for tests.
+- [ ] Produce a Phase 0 audit note with exact file/migration/RPC/table references and the next narrow phase proposal.
+
+### Phase 1 — Public performance and offline correctness
+- [ ] Continue `docs/OFFLINE_FIRST_IMPLEMENTATION_PLAN.md`; no second cache implementation.
+- [ ] Profile category/profile route waterfalls, Supabase query counts, image transfer sizes, JS work and mobile network behavior before optimizing.
+- [ ] Remove transient incorrect empty states; gate empty messages on resolved data/error state.
+- [ ] Implement/verify cache-first public snapshot rendering with visible freshness and safe background refresh.
+- [ ] Add narrowly scoped public-cache invalidation for Admin edits to published businesses; preserve previous verified snapshot on failed refresh.
+- [ ] Test slow/absent network, reconnect, interrupted refresh, stale worker/open tabs, browser storage quota and private-data exclusion.
+- [ ] Verify meaningful content timing on representative mobile devices; report measured results rather than promise a fixed 1-second result across all networks.
+
+### Phase 2 — Owner account provisioning and login security
+- [ ] Extend existing Owner activation/registration workflow rather than adding a parallel Auth system.
+- [ ] Admin creates or links an Owner to an existing published business; duplicate email must fail safely without altering an existing Auth account.
+- [ ] Verify one Owner can manage multiple linked businesses and submit a new business request.
+- [ ] Implement secure temporary credential/setup flow, first-login password reset and Owner password-change request workflow.
+- [ ] Add server-enforced failed-login cooldown, lockout audit and Super Admin reset.
+- [ ] Add authenticated presence heartbeat, 2-minute stale threshold and last-seen display with strict permissions.
+- [ ] Test inactive account, duplicate email, wrong password, lockout, progressive cooldown, reset authorization, session expiry and cross-Owner isolation.
+
+### Phase 3 — Admin business controls and global contact
+- [ ] Add Admin WhatsApp enable/disable and number/same-as-phone controls for existing businesses.
+- [ ] Reuse current Free WhatsApp plan entitlement and Pakistani-number validation.
+- [ ] Add configurable Admin WhatsApp contact setting (default 03283212342).
+- [ ] Add responsive floating contact action to public and Owner routes; verify no content/control obstruction at mobile/desktop sizes and RTL.
+- [ ] Add immutable/auditable business creation and update actor/time metadata, backfilling only from reliable existing audit data; unknown history remains unknown.
+
+### Phase 4 — Subscription pricing and lifecycle policy
+- [ ] Audit live plans, feature flags, subscriptions, finance assignments, immutable receipts, current reminders and expiry jobs.
+- [ ] Design effective-dated prices and immutable per-assignment price snapshots; preserve Rs. 700/Rs. 1,500 historic values.
+- [ ] Implement new Basic/Premium monthly/yearly prices only after effective date and owner-facing display approval.
+- [ ] Add Free six-month publication validity, reminders (10/7/3/1 days), 7-day grace and safe unpublish behavior.
+- [ ] Add yearly 40/30/30 installment schedule, due dates, reminders and 10-day grace; preserve the existing Finance ledger and append-only receipt/adjustment rules.
+- [ ] Add Admin-configured monthly installments per assignment only.
+- [ ] On paid expiry/default, retain publication on Free entitlements and preserve all data.
+- [ ] Test boundary dates/timezone, duplicate reminders, delayed jobs, partial payment, overdue grace, renewal, waivers and historic receipt immutability.
+
+### Phase 5 — Store foundation and public product pages
+- [ ] Audit/reuse current Owner product, offer, media, approval and public sharing modules.
+- [ ] Define product, variant, product-photo, offer, stock and order data model with owner isolation and Admin moderation where existing policy requires.
+- [ ] Enforce active product/photo/video/offer limits server-side from effective plan flags; UI locking is not security.
+- [ ] Implement public SEO-indexable product and offer pages with stable canonical URLs and social preview metadata.
+- [ ] Implement product-specific WhatsApp inquiry messages and share actions.
+- [ ] Add product/offer image uploads only through approved compressed media pipeline and current R2 lifecycle; no direct storage bypass.
+- [ ] Verify public crawlers see only published/approved product/offer data.
+
+### Phase 6 — Guest checkout and manual payment proof
+- [ ] Build guest checkout with minimal necessary customer data and abuse/rate-limit controls.
+- [ ] Implement Owner-configurable bank/JazzCash/Easypaisa methods and COD settings.
+- [ ] Require transaction reference **and** screenshot for manual transfer submission.
+- [ ] Keep payment status Pending until Owner explicitly verifies; maintain distinct order fulfilment status.
+- [ ] Add private evidence storage, authorization, audit history, retention and deletion policy.
+- [ ] Add delivery fee, minimum order and service-area validation for COD.
+- [ ] Add Admin read-only Owner dashboard inspection, including payment records, without impersonation or write capability.
+- [ ] Test forged references, missing screenshot, wrong Owner, cross-business order access, duplicate submission, invalid COD area, private evidence leakage and read-only Admin enforcement.
+
+### Phase 7 — Premium operations and accounting
+- [ ] Basic order management and basic sales summary.
+- [ ] Premium inventory, SKU, stock thresholds, adjustments/history, out-of-stock, cost/selling price and profit.
+- [ ] Premium customer records and manual expense/income tracking.
+- [ ] Reconcile orders, fulfilment, payment verification, gross sales, actual receipts, expenses and profit.
+- [ ] Enforce feature entitlements in database/server and preserve data when plan downgrades/expiry occurs.
+- [ ] Test concurrency/overselling, stock adjustment audit, arithmetic, refunds policy (not included unless separately approved) and export privacy.
+
+### Phase 8 — QR, reviews and analytics enhancements
+- [ ] Audit current business QR generator and legacy slug resolution; preserve printed QR compatibility.
+- [ ] Extend existing review workflow for Owner replies/moderation without allowing review manipulation.
+- [ ] Extend existing advanced analytics for product views, shares, inquiries and conversions; keep Admin-only analytics permission.
+- [ ] Define events, deduplication, bot filtering, privacy and retention; no fabricated backfill.
+- [ ] Test event accuracy and Owner/Admin business scoping.
+
+### Phase 9 — SEO, release and ongoing maintenance
+- [ ] Apply the mandatory new-business SEO checklist whenever a business/product/offer is approved or published.
+- [ ] Audit sitemap inclusion, canonical/indexability, unique metadata, structured data, internal links, image alt text, page performance and social previews.
+- [ ] Update SEO work log with verified facts and measured outcomes; do not promise ranking/indexing.
+- [ ] Complete automated tests, TypeScript, production build, CI, migration/RLS checks, exact Pages deployment verification and production smoke tests.
+- [ ] Provide numbered Owner manual acceptance steps; wait for confirmation before marking Owner acceptance passed.
+
+## 4. Cross-cutting security and data rules
+
+1. Supabase Auth remains the identity provider. Never store plaintext passwords or expose service-role credentials.
+2. Existing RLS, moderation, role/permission checks and server-side validation remain in force. Do not broaden grants as a shortcut.
+3. Derive Owner and Admin identities from authenticated server context; never trust client-supplied owner/admin IDs or actor names.
+4. Keep Owner/Admin/customer/order/payment evidence/analytics private. No private data in public APIs, offline caches, public logs or social previews.
+5. Enforce plan entitlements server-side, including active limits and expiry. Hiding a button is not authorization.
+6. Preserve immutable finance receipts and append-only adjustments. Only verified actual receipts count as received income.
+7. Every image upload path—including product images, offer posters and payment screenshots—must resize/re-encode/compress and block if output is not smaller than source. Private evidence must additionally remain private.
+8. Validate external video URLs and embed providers; do not upload videos.
+9. Rate-limit public checkout, login and event ingestion; protect against duplicate orders and replay.
+10. Keep an audit trail for account provisioning, lock resets, business edits, plan changes, order/payment status changes, stock adjustments and Admin read-only inspection.
+11. No destructive data migration or storage deletion without a documented backup/recovery plan and explicit Owner approval.
+12. Preserve PKT display and store timezone-aware timestamps consistently; use server timestamps for audit records.
+
+## 5. Rollback and recovery principles
+
+- Prefer additive schema and feature flags. Roll back UI/entitlements independently where possible.
+- Do not drop columns/tables or delete products/orders/receipts/media as part of a feature rollback.
+- Price rollback affects only future assignments; historic snapshots and receipts remain intact.
+- If a new paid feature is disabled, preserve its data and keep it inaccessible according to entitlement policy; do not purge it.
+- For order/payment issues, retain audit/evidence and reconcile manually; never silently mark payment verified.
+- For cache issues, keep last known-good public snapshot and version service-worker caches safely; never wipe user storage as a shortcut.
+- Before each production migration, inspect live migration ledger and schema, prepare rollback SQL/forward-fix plan and verify RLS/privileges.
+
+## 6. Definition of done
+
+A phase is not complete merely because code exists or build passes. Record separately:
+- [ ] Implemented
+- [ ] Automated tests passed
+- [ ] TypeScript and production build passed
+- [ ] GitHub CI passed for exact commit
+- [ ] Supabase migration/RLS verification passed (if applicable)
+- [ ] Cloudflare Pages deployment succeeded for exact commit
+- [ ] Production endpoint/browser behavior verified
+- [ ] Owner manual acceptance confirmed
+
+## 7. Current status and next action
+
+- [x] Owner requirements and key business decisions consolidated.
+- [x] Transaction ID and screenshot are both mandatory; Owner verification is required before payment becomes Verified.
+- [ ] Phase 0 repository/live production discovery has not yet been performed for this umbrella plan.
+- [ ] No implementation is authorized by this planning document alone beyond separately approved, narrowly scoped tasks.
+
+**Next safe action:** start Phase 0 read-only discovery. Report existing capabilities, duplicates, schema/price conflicts and risks; then propose one narrow implementation phase for Owner approval.
