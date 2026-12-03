@@ -52,7 +52,7 @@ import { effectivePlanCode, filterAndRankBusinesses, matchesDirectoryBusinessQue
 import { buildBusinessSlugAliasMap, findLegacyBusinessDatabaseId, resolveBusinessBySlug, VERIFIED_LEGACY_BUSINESS_SLUGS } from './businessSlugAliases';
 import { normalizePkPhone } from './phone';
 import { trackSiteAnalyticsEvent } from './siteAnalytics';
-import { buildCategoryListingCounts } from './categoryListingCounts';
+import { buildCategoryTreeWithCounts } from './categoryListingCounts';
 import { daysUntil, slugify } from './format';
 import { attachPublicOffers, getPakistanDateString, isOfferCurrentlyValid } from './offers';
 import { parseSiteSettings, type SiteSettingsMap } from './siteSettings';
@@ -395,21 +395,28 @@ export async function fetchCategoriesWithCounts(): Promise<CategoryWithChildren[
     })(),
   ]);
 
-  const counts = buildCategoryListingCounts(categories, listingRows);
-  return categories
-    .filter((category) => !category.parent_id)
-    .sort((a, b) => a.sort_order - b.sort_order)
-    .map((parent) => {
-      const children = categories
-        .filter((category) => category.parent_id === parent.id)
-        .sort((a, b) => a.sort_order - b.sort_order);
-      return {
-        ...parent,
-        children,
-        listing_count: (counts.get(parent.slug) ?? 0) +
-          children.reduce((sum, child) => sum + (counts.get(child.slug) ?? 0), 0),
-      };
-    });
+  return buildCategoryTreeWithCounts(categories, listingRows);
+}
+
+export async function fetchCachedCategoriesWithCounts(): Promise<{
+  items: CategoryWithChildren[];
+  directoryImageUrls?: OfflineDirectorySnapshot['directory_image_urls'];
+  downloadedAt: string;
+} | null> {
+  const snapshot = await getActiveOfflineDirectorySnapshot();
+  if (!snapshot) return null;
+  const categories = snapshot.categories
+    .map(offlineCategoryToRow)
+    .sort((a, b) => a.sort_order - b.sort_order || a.name_en.localeCompare(b.name_en));
+  const listingRows = snapshot.businesses.map((business) => ({
+    category_id: business.category_id,
+    tags: business.tags,
+  }));
+  return {
+    items: buildCategoryTreeWithCounts(categories, listingRows),
+    directoryImageUrls: snapshot.directory_image_urls,
+    downloadedAt: snapshot.downloaded_at,
+  };
 }
 
 export async function persistFreshPublicTaxonomy(categories: CategoryRow[], areas: AreaRow[]): Promise<void> {
