@@ -20,6 +20,10 @@ It is an umbrella plan, not permission to implement every phase in one release. 
 
 Where a legacy plan or implementation conflicts with a newly owner-approved policy below, do not silently overwrite history or existing production behavior. Record the exact conflict, inspect affected records and code, and design a backwards-compatible transition before implementation.
 
+## 1.1 Owner-directed implementation order — 4 December 2026
+
+The Owner has explicitly directed that **Phase 1's remaining performance/offline work must be the final implementation phase**. Keep the original phase numbers for traceability, but execute the remaining work in this order: **Phase 2 → Phase 3 → Phase 4 → Phase 5 → Phase 6 → Phase 7 → Phase 8 → Phase 9 → Phase 1**. Do not resume Phase 1's remaining tasks between these phases unless the Owner changes this order. Previously completed Phase 1 slices remain deployed and are not rolled back. Standing SEO duties for each newly approved/published business and any separately authorized SEO maintenance continue throughout; this sequencing instruction does not suspend them.
+
 ## 2. Owner-confirmed decisions
 
 ### 2.1 Public website performance and offline use
@@ -193,13 +197,25 @@ Each phase is a separate implementation task. Re-read the active documents and i
 - [ ] Verify meaningful content timing on representative mobile devices; report measured results rather than promise a fixed 1-second result across all networks.
 
 ### Phase 2 — Owner account provisioning and login security
-- [ ] Extend existing Owner activation/registration workflow rather than adding a parallel Auth system.
-- [ ] Admin creates or links an Owner to an existing published business; duplicate email must fail safely without altering an existing Auth account.
-- [ ] Verify one Owner can manage multiple linked businesses and submit a new business request.
-- [ ] Implement secure temporary credential/setup flow, first-login password reset and Owner password-change request workflow.
+- [x] Extend the existing Owner activation/registration workflow rather than adding a parallel Auth system.
+- [x] Admin creates an active Owner account for an existing published, currently unassigned business; duplicate email is rejected without altering an existing Auth account.
+- [ ] Manually verify one Owner can manage multiple linked businesses and submit a new business request.
+- [x] Implement Admin-set temporary credentials, one-time Admin reveal/copy, first-login password change and preserve the separate Admin-approved Owner password-change request workflow.
 - [ ] Add server-enforced failed-login cooldown, lockout audit and Super Admin reset.
 - [ ] Add authenticated presence heartbeat, 2-minute stale threshold and last-seen display with strict permissions.
-- [ ] Test inactive account, duplicate email, wrong password, lockout, progressive cooldown, reset authorization, session expiry and cross-Owner isolation.
+- [ ] Complete manual/negative-path tests for inactive account, duplicate email, wrong password, lockout, progressive cooldown, reset authorization, session expiry and cross-Owner isolation.
+
+### Phase 2A — Admin Owner provisioning and first-login password checkpoint (4 December 2026)
+- [x] Admin → Owners now offers **Create Owner Account** for published businesses with no linked Owner.
+- [x] Form requires Owner name, valid Pakistani mobile, email, 12–128 character temporary password, selected published business and Admin confirmation that identity/business authority was verified.
+- [x] Server rechecks published status and unassigned ownership atomically, validates the Owner mobile and identity confirmation, activates the profile, sets `must_change_password=true`, and records `owner.account_provisioned` without storing the plaintext password.
+- [x] Temporary password appears only in the post-success confirmation, with a copy action and a WhatsApp compose link that deliberately excludes the password. Admin shares the password manually.
+- [x] First-login password change now bypasses the separate approval only while `must_change_password=true`, records an audit event and clears the flag after the password update. Subsequent Owner password changes still require an approved request.
+- [x] GitHub `main` code commit: `59ca839ab1eade29670c88b6485546e0cba1472f`; CI run `47223412330` passed TypeScript, 69 automated tests, production build and Edge Function type-check.
+- [x] Cloudflare Pages production deployment `bb8cc9cd-4212-4d7b-ac57-67b1ab0ed319` succeeded for the exact code commit.
+- [x] Supabase Edge Functions deployed ACTIVE with `verify_jwt=true`: `admin-create-user` v8 and `complete-owner-password-change` v2.
+- [x] No database migration, RLS policy change, Auth setting change, existing business assignment or production test record was created/changed by this implementation.
+- [ ] Owner manual acceptance of account creation, assignment, first-login password change, duplicate-email rejection and existing password-change approval workflow remains pending.
 
 ### Phase 3 — Admin business controls and global contact
 - [ ] Add Admin WhatsApp enable/disable and number/same-as-phone controls for existing businesses.
