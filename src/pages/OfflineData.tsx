@@ -205,10 +205,6 @@ export function OfflineData() {
   const [progress, setProgressLocal] = useState(initialDownloadState.progress);
   const [message, setMessageLocal] = useState(initialDownloadState.message);
   const [estimatedBytes, setEstimatedBytesLocal] = useState(initialDownloadState.estimatedBytes);
-  const setStatus = (value: DownloadStatus) => { setStatusLocal(value); publishOfflineDownloadState({ status: value }); };
-  const setProgress = (value: number) => { setProgressLocal(value); publishOfflineDownloadState({ progress: value }); };
-  const setMessage = (value: string) => { setMessageLocal(value); publishOfflineDownloadState({ message: value }); };
-  const setEstimatedBytes = (value: number) => { setEstimatedBytesLocal(value); publishOfflineDownloadState({ estimatedBytes: value }); }
   const [storageUsage, setStorageUsage] = useState<{ usage: number; quota: number } | null>(null);
   const [metadata, setMetadata] = useState<OfflineSnapshotMetadata | null>(null);
   const [readiness, setReadiness] = useState<OfflineReadinessReport | null>(null);
