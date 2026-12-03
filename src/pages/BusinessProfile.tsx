@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import {
   fetchBusinessProfileBySlug,
+  fetchCachedBusinessProfileBySlug,
   fetchBusinessProducts,
   fetchPublicOwnerProfile,
   trackBusinessEvent,
@@ -117,6 +118,7 @@ export function BusinessProfile() {
   const [related, setRelated] = useState<BusinessPublicView[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [usingCachedSnapshot, setUsingCachedSnapshot] = useState(false);
   const [favorites, setFavorites] = useState<string[]>(() => getFavorites());
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
@@ -132,16 +134,51 @@ export function BusinessProfile() {
   const loadProfile = useCallback(async () => {
     setLoading(true);
     setLoadError(false);
-    try {
-      const { business: found, related: relatedBusinesses } = await fetchBusinessProfileBySlug(slug, 3);
-      if (found && found.slug !== slug) {
+    setUsingCachedSnapshot(false);
+    let cachedBusinessFound = false;
+
+    const applyProfile = (found: BusinessPublicView, relatedBusinesses: BusinessPublicView[]) => {
+      if (found.slug !== slug) {
         navigate(`/business/${encodeURIComponent(found.slug)}`, { replace: true });
       }
       setBusiness(found);
       setRelated(relatedBusinesses);
-      setOwnerProfile(null);
-      setProducts([]);
+      const seoMetadata = buildBusinessSeoMetadata(found);
+      updatePageSeo({
+        title: seoMetadata.title,
+        description: seoMetadata.description,
+        canonicalPath: `/business/${found.slug}`,
+        image: seoMetadata.image,
+        jsonLd: buildBusinessJsonLd(found, seoMetadata),
+      });
+      addRecentlyViewed({
+        id: found.id,
+        slug: found.slug,
+        name_en: found.name_en,
+        name_ur: found.name_ur,
+        area_name: found.area?.name_en ?? 'Sadiqabad',
+        category_name: found.category?.name_en ?? '',
+        icon: found.category?.icon ?? 'Store',
+        logo_url: found.logo_url,
+      });
+    };
+
+    try {
+      // Render a verified local public snapshot first; network revalidation follows.
+      const cached = await fetchCachedBusinessProfileBySlug(slug, 3).catch(() => null);
+      if (cached?.business) {
+        cachedBusinessFound = true;
+        applyProfile(cached.business, cached.related);
+        setOwnerProfile(null);
+        setProducts([]);
+        setUsingCachedSnapshot(true);
+        setLoading(false);
+      }
+
+      const { business: found, related: relatedBusinesses } = await fetchBusinessProfileBySlug(slug, 3);
       if (found) {
+        applyProfile(found, relatedBusinesses);
+        setUsingCachedSnapshot(typeof navigator !== 'undefined' && !navigator.onLine);
         const [nextProducts, nextOwnerProfile] = await Promise.all([
           fetchBusinessProducts(found.id).catch(() => []),
           found.owner_id
@@ -150,34 +187,29 @@ export function BusinessProfile() {
         ]);
         setProducts(nextProducts);
         setOwnerProfile(nextOwnerProfile);
-
-        const seoMetadata = buildBusinessSeoMetadata(found);
-        updatePageSeo({
-          title: seoMetadata.title,
-          description: seoMetadata.description,
-          canonicalPath: `/business/${found.slug}`,
-          image: seoMetadata.image,
-          jsonLd: buildBusinessJsonLd(found, seoMetadata),
-        });
-        if (viewedSlugRef.current !== found.slug) {
-          viewedSlugRef.current = found.slug;
-          void trackBusinessEvent(found.id, 'view').catch(() => {});
+        if (typeof navigator === 'undefined' || navigator.onLine) {
+          if (viewedSlugRef.current !== found.slug) {
+            viewedSlugRef.current = found.slug;
+            void trackBusinessEvent(found.id, 'view').catch(() => {});
+          }
         }
-        addRecentlyViewed({
-          id: found.id,
-          slug: found.slug,
-          name_en: found.name_en,
-          name_ur: found.name_ur,
-          area_name: found.area?.name_en ?? 'Sadiqabad',
-          category_name: found.category?.name_en ?? '',
-          icon: found.category?.icon ?? 'Store',
-          logo_url: found.logo_url,
-        });
+      } else {
+        setBusiness(null);
+        setRelated([]);
+        setOwnerProfile(null);
+        setProducts([]);
+        setUsingCachedSnapshot(false);
+        setLoadError(false);
       }
     } catch {
-      setBusiness(null);
-      setRelated([]);
-      setLoadError(true);
+      if (!cachedBusinessFound) {
+        setBusiness(null);
+        setRelated([]);
+        setLoadError(true);
+      } else {
+        // Keep the saved public profile visible and clearly label it as possibly stale.
+        setUsingCachedSnapshot(true);
+      }
     } finally {
       setLoading(false);
     }
@@ -270,6 +302,15 @@ export function BusinessProfile() {
   return (
     <AppShell hideBottomNav>
       <div className="pb-24 md:pb-8">
+        {usingCachedSnapshot && (
+          <Container className="pt-4">
+            <div role="status" className="rounded-xl border border-amber-300/70 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-950 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-100">
+              {lang === 'ur'
+                ? 'محفوظ شدہ عوامی معلومات دکھائی جا رہی ہیں؛ تازہ معلومات دستیاب نہ بھی ہوں تو یہ ڈیٹا پرانا ہو سکتا ہے۔'
+                : 'Showing the saved public profile. This information may be out of date until a fresh server copy is available.'}
+            </div>
+          </Container>
+        )}
         {/* Hero Cover */}
         <div className="relative w-full h-52 sm:h-72 bg-surface-container-high overflow-hidden">
           <ImageWithFallback
