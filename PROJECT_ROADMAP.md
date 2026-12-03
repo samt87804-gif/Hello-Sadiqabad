@@ -2148,3 +2148,6 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [ ] Owner manual cache-first acceptance remains pending: saved data before delayed server response, stale notice, offline profile/category rendering and reconnect revalidation.
 - [ ] Full-package automatic refresh, remaining public routes, storage quota, interrupted refresh, stale worker/open-tab and physical-device testing remain open.
 - **Safety:** no database schema/RLS/Auth, business records, private data, R2 objects, Service Worker cache policy or Cloudflare configuration changed.
+
+- [x] Follow-up safety refinement serializes user-initiated offline snapshot removal with partial/full refresh operations; regression test ensures a cleared package cannot be resurrected by an overlapping refresh.
+- [ ] Exact latest code commit `0f25b0673d73afa3aa5aa4462a3b4ec9f2d79e92` CI and final Pages deployment verification remain pending.
