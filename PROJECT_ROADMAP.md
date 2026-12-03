@@ -2152,3 +2152,15 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Follow-up safety refinement serializes user-initiated offline snapshot removal with partial/full refresh operations; regression test ensures a cleared package cannot be resurrected by an overlapping refresh.
 - [x] GitHub CI run `47208985396` passed for deployed main commit `c4c8dd4e9ef26de61d46fbd7fb20aef4c4e9f5ba` (Edge Function checks, dependency audit gate, TypeScript, automated tests and production build).
 - [x] Cloudflare Pages production deployment `df7aa298-46ef-4df1-92bf-fdce487203fe` succeeded for exact main commit `c4c8dd4e9ef26de61d46fbd7fb20aef4c4e9f5ba`; canonical alias confirmed.
+
+
+### Area Detail cache-first route slice — 4 December 2026
+
+- [x] Owner manually confirmed Business Profile and Category Detail cache-first tests passed.
+- [x] Area Detail now displays saved public area metadata, category selector and matching business results before live revalidation.
+- [x] Cached area image mappings are reused from the same IndexedDB snapshot. Saved data remains visibly marked stale until successful online refresh.
+- [x] If a route's area slug is not present in the saved package, cached zero-results are not presented as definitive; the route relies on the live source/error state.
+- [x] GitHub CI run `47213016434` passed for code commit `95878ffc1c1a5dfddb8c2344f7226132dfd2bd78` (TypeScript, automated tests, production build, dependency audit gate and Edge Function checks).
+- [ ] Exact-commit Pages deployment and Area Detail manual acceptance remain pending.
+- [ ] Remaining: extend cache-first to other public routes and implement automatic full-package refresh on a detected content-version change/reconnect, with interruption/quota and stale-tab safeguards.
+- **Safety:** reuses existing IndexedDB and anonymous-public read paths; no schema/RLS/Auth, private data, R2 objects, or Cloudflare configuration changed.

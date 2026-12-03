@@ -338,3 +338,17 @@ Implementation is committed to main and deployed to the production alias. This e
 - Remaining work: extend cache-first behavior to other public routes; implement automatic full-package refresh after content-version changes/reconnect using the existing downloader; test interrupted refresh, quota, stale open tabs/workers, physical devices and private-data exclusion.
 
 - Final safety refinement after the checkpoint: user-initiated local snapshot removal now uses the same mutation lock as partial/full refresh. Added a regression test proving an overlapping refresh cannot resurrect a package after removal. Latest code commit: `0f25b0673d73afa3aa5aa4462a3b4ec9f2d79e92`; CI and exact-commit Pages release verification remain pending.
+
+
+### Area Detail cache-first route slice — 4 December 2026
+
+- [x] Area Detail now reads saved public taxonomy (areas/categories and their saved public image map) before starting the normal server reads.
+- [x] Area business results now render from the existing IndexedDB public snapshot first, filtered by area and selected category, then revalidate using the existing published-business search path.
+- [x] A visible stale-data notice is shown while cached area metadata/listings are displayed or when offline; successful online revalidation clears the notice.
+- [x] If the requested area slug is absent from the saved package, cached empty results are not treated as authoritative; the route waits for the live source and retains the normal retry/error behavior.
+- [x] Reuses the same IndexedDB snapshot and existing public search adapters; no duplicate cache implementation.
+- [x] GitHub CI run `47213016434` passed for code commit `95878ffc1c1a5dfddb8c2344f7226132dfd2bd78`: dependency audit gate, TypeScript, automated tests, production build and Edge Function checks.
+- [ ] Exact-commit Cloudflare Pages deployment and canonical alias verification are pending at this checkpoint.
+- [ ] Owner manual acceptance for Area Detail is pending: saved data before delayed server response, stale-data notice, offline route display, category filter and reconnect revalidation.
+- [x] No database schema/RLS/Auth, private data, business records, R2 objects, Service Worker policy, or Cloudflare configuration changed.
+- [ ] Next: complete safe automatic full-package refresh on detected public-content version changes/reconnect using the existing downloader; preserve the last verified snapshot on interruption/quota failure.
