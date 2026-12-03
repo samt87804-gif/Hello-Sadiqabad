@@ -604,16 +604,15 @@ export async function refreshOfflineBusinessRows(rows: OfflineBusiness[]): Promi
     if (!active) return false;
 
     const currentById = new Map(active.snapshot.businesses.map((business) => [business.id, business]));
-    for (const incoming of rows) {
+    const refreshableRows = rows.filter((incoming) => {
       const current = currentById.get(incoming.id);
-      if (!current || incoming.status !== 'published' ||
-          offlineBusinessMediaFingerprint(current) !== offlineBusinessMediaFingerprint(incoming)) {
-        return false;
-      }
-    }
+      return Boolean(current && incoming.status === 'published' &&
+        offlineBusinessMediaFingerprint(current) === offlineBusinessMediaFingerprint(incoming));
+    });
+    if (!refreshableRows.length) return false;
 
     const nextById = new Map(currentById);
-    for (const incoming of rows) nextById.set(incoming.id, incoming);
+    for (const incoming of refreshableRows) nextById.set(incoming.id, incoming);
     await saveOfflineDirectorySnapshotUnlocked({
       ...active.snapshot,
       businesses: [...nextById.values()],
