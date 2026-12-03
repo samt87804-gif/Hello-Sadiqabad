@@ -10,7 +10,7 @@
 - [x] Recorded critical gaps: no project-owned login lockout or Owner heartbeat, no separate WhatsApp enable flag, no product/offer order checkout or inventory schema, product cap hard-coded at 2.
 - [x] Recorded subscription conflicts: production Basic Rs. 700/month and Premium Rs. 1,500/month; current Free is forever. Preserve all existing assignments and immutable receipts.
 - [x] Recorded migration ledger divergence and Supabase Advisor warnings in the Phase 0 audit; do not replay baseline or make broad RLS/policy changes.
-- [~] Phase 1 public performance/offline correctness — underway. Categories loading/error/retry states and lightweight category-count query implemented; unit tests added; GitHub CI passed for `e90e4eadc0c5f3a15946986dfe673f554e815302`. Exact Cloudflare Pages deployment is still queued and Owner manual acceptance is pending.
+- [~] Phase 1 public performance/offline correctness — underway. Categories loading/error/retry states and lightweight category-count query implemented; unit tests added; GitHub CI passed for `ffffb3eada4e3b9501634da10cdbdbadd6ad50dc`. Exact Cloudflare Pages deployment for latest code commit `ffffb3eada4e3b9501634da10cdbdbadd6ad50dc` is still queued; Owner manual acceptance is pending.
 - [ ] Business Profile direct-record and related-listing query optimization.
 - [ ] Persisted public cache-first rendering, freshness display and safe automatic snapshot refresh after reconnect/Admin changes.
 - [ ] Slow/absent network, interrupted refresh, storage quota and private-data exclusion verification.
