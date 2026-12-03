@@ -3159,6 +3159,7 @@ export async function adminCreateUser(
     staff_types?: StaffType[];
     permissions?: Record<string, boolean>;
     assign_business_id?: string;
+    identity_verified?: boolean;
   },
   actorId: string
 ): Promise<EdgeFunctionResult<{ user_id: string }>> {

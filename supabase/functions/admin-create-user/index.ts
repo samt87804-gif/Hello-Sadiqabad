@@ -89,12 +89,16 @@ Deno.serve(async (req: Request) => {
     const role = typeof body.role === "string" ? body.role : "owner";
     const phone = typeof body.phone === "string" ? body.phone.trim().slice(0, 30) : null;
     const assignBusinessId = body.assign_business_id;
+    const phoneDigits = phone?.replace(/\D/g, "") ?? "";
+    const nationalMobile = phoneDigits.startsWith("92") ? phoneDigits.slice(2)
+      : phoneDigits.startsWith("0") ? phoneDigits.slice(1) : phoneDigits;
 
     if (!isValidEmail(email) || email.length > 254 ||
       password.length < 12 || password.length > 128 ||
       fullName.length < 2 || fullName.length > 120 ||
       !["owner", "staff", "super_admin"].includes(role) ||
-      (phone !== null && phone.length < 5)) {
+      (phone !== null && phone.length < 5) ||
+      (role === "owner" && !/^3\d{9}$/.test(nationalMobile))) {
       return response(req, { ok: false, error: "Invalid user details. Password must be at least 12 characters." }, 400);
     }
     if ((role === "super_admin" || role === "staff") && !actorPermission.root) {
@@ -104,14 +108,20 @@ Deno.serve(async (req: Request) => {
       (role !== "owner" || !isValidUuid(assignBusinessId))) {
       return response(req, { ok: false, error: "A valid business can only be assigned to an owner account" }, 400);
     }
+    if (role === "owner" && typeof assignBusinessId === "string" && body.identity_verified !== true) {
+      return response(req, { ok: false, error: "Confirm that the Owner's identity and business authority have been verified." }, 400);
+    }
     if (typeof assignBusinessId === "string") {
       const { data: selectedBusiness, error: selectedBusinessError } = await db.from("businesses")
-        .select("id,owner_id").eq("id", assignBusinessId).maybeSingle();
+        .select("id,status,owner_id").eq("id", assignBusinessId).maybeSingle();
       if (selectedBusinessError) {
         return response(req, { ok: false, error: "The selected listing could not be checked. Please refresh and try again." }, 500);
       }
       if (!selectedBusiness) {
         return response(req, { ok: false, error: "The selected listing no longer exists. Please refresh and choose another listing." }, 404);
+      }
+      if (selectedBusiness.status !== "published") {
+        return response(req, { ok: false, error: "Only a published business can be linked through this workflow." }, 409);
       }
       if (selectedBusiness.owner_id !== null) {
         return response(req, { ok: false, error: "This listing is already assigned to another owner. Please choose an unassigned listing." }, 409);
@@ -146,6 +156,7 @@ Deno.serve(async (req: Request) => {
       full_name: fullName,
       phone,
       must_change_password: true,
+      is_active: true,
     });
     if (profileError) {
       await rollbackCreatedUser(userId);
@@ -167,9 +178,9 @@ Deno.serve(async (req: Request) => {
 
     if (typeof assignBusinessId === "string") {
       const { data: business, error: businessError } = await db.from("businesses")
-        .update({ owner_id: userId }).eq("id", assignBusinessId).is("owner_id", null)
-        .select("id,owner_id").maybeSingle();
-      if (businessError || !business || business.owner_id !== userId) {
+        .update({ owner_id: userId }).eq("id", assignBusinessId).eq("status", "published").is("owner_id", null)
+        .select("id,owner_id,status").maybeSingle();
+      if (businessError || !business || business.owner_id !== userId || business.status !== "published") {
         await rollbackCreatedUser(userId);
         return response(req, {
           ok: false,
@@ -177,6 +188,31 @@ Deno.serve(async (req: Request) => {
             ? "The listing could not be assigned. The new owner account was rolled back; please retry."
             : "This listing was assigned elsewhere before the request completed. The new owner account was rolled back; please choose another listing.",
         }, businessError ? 500 : 409);
+      }
+    }
+
+    if (role === "owner") {
+      const { error: auditError } = await db.from("audit_logs").insert({
+        actor_id: actor.id,
+        action: "owner.account_provisioned",
+        entity: "profiles",
+        entity_id: userId,
+        details: {
+          business_id: typeof assignBusinessId === "string" ? assignBusinessId : null,
+          identity_verified: body.identity_verified === true,
+          must_change_password: true,
+        },
+      });
+      if (auditError) {
+        const { error: rollbackError } = await db.auth.admin.deleteUser(userId);
+        if (rollbackError) {
+          return response(req, {
+            ok: false,
+            error: "Owner provisioning audit failed and cleanup could not be confirmed. Contact Super Admin before retrying.",
+            user_id: userId,
+          }, 500);
+        }
+        return response(req, { ok: false, error: "Owner provisioning could not be audited; the new account was rolled back. Please retry." }, 500);
       }
     }
 

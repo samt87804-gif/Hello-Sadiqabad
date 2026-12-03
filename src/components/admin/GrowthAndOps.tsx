@@ -30,7 +30,7 @@ import type {
 } from '../../types/database';
 import type { BusinessPublicView } from '../../types/directory';
 import { daysUntil, formatDateShort } from '../../lib/format';
-import { isValidHttpsUrl } from '../../lib/phone';
+import { buildWhatsAppUrl, isValidHttpsUrl, isValidPkPhone, normalizePkPhone } from '../../lib/phone';
 import {
   autoMapCsvHeaders,
   MAX_IMPORT_FILE_SIZE_BYTES,
@@ -43,6 +43,7 @@ import {
   type CsvTargetField,
 } from '../../lib/csvImport';
 import {
+  adminCreateUser,
   adminManageOwnerListings,
   adminSetUserActive,
   convertLeadToBusiness,
@@ -217,8 +218,94 @@ export function OwnersManager({
   const [selectedListingIds, setSelectedListingIds] = useState<string[]>([]);
   const [listingsSaving, setListingsSaving] = useState(false);
   const [financialOwner, setFinancialOwner] = useState<(ProfileRow & { email?: string }) | null>(null);
+  const [createOwnerOpen, setCreateOwnerOpen] = useState(false);
+  const [createOwnerSaving, setCreateOwnerSaving] = useState(false);
+  const [createOwnerForm, setCreateOwnerForm] = useState({
+    full_name: '',
+    phone: '',
+    email: '',
+    password: '',
+    business_id: '',
+    identity_verified: false,
+  });
+  const [createdOwnerCredential, setCreatedOwnerCredential] = useState<{
+    full_name: string;
+    phone: string;
+    email: string;
+    password: string;
+    business_name: string;
+  } | null>(null);
 
   const owners = useMemo(() => profiles.filter((p) => p.role === 'owner'), [profiles]);
+  const availableOwnerBusinesses = useMemo(
+    () => businesses.filter((business) => business.status === 'published' && !business.owner_id)
+      .sort((a, b) => a.name_en.localeCompare(b.name_en)),
+    [businesses]
+  );
+
+  const handleCreateOwner = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const fullName = createOwnerForm.full_name.trim();
+    const email = createOwnerForm.email.trim().toLowerCase();
+    const phone = normalizePkPhone(createOwnerForm.phone);
+    const selectedBusiness = availableOwnerBusinesses.find((business) => business.id === createOwnerForm.business_id);
+    if (fullName.length < 2 || !email || !selectedBusiness || !createOwnerForm.identity_verified) {
+      showToast('Complete the Owner details, select an unassigned published business and confirm identity verification.', 'error');
+      return;
+    }
+    if (!isValidPkPhone(phone)) {
+      showToast('Enter a valid Pakistani mobile number for the Owner.', 'error');
+      return;
+    }
+    if (createOwnerForm.password.length < 12 || createOwnerForm.password.length > 128) {
+      showToast('Temporary password must be between 12 and 128 characters.', 'error');
+      return;
+    }
+
+    setCreateOwnerSaving(true);
+    try {
+      const result = await adminCreateUser({
+        email,
+        password: createOwnerForm.password,
+        full_name: fullName,
+        phone,
+        role: 'owner',
+        assign_business_id: selectedBusiness.id,
+        identity_verified: true,
+      }, actorId);
+      if (!result.ok) throw new Error(result.error || 'Owner account could not be created.');
+
+      setCreatedOwnerCredential({
+        full_name: fullName,
+        phone,
+        email,
+        password: createOwnerForm.password,
+        business_name: selectedBusiness.name_en,
+      });
+      setCreateOwnerOpen(false);
+      setCreateOwnerForm({ full_name: '', phone: '', email: '', password: '', business_id: '', identity_verified: false });
+      showToast('Owner account created, activated and linked to the published business.', 'success');
+      try {
+        await onReload();
+      } catch {
+        showToast('Owner account is created. Refresh the Owners page to reload the list.', 'warning');
+      }
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Owner account could not be created.', 'error');
+    } finally {
+      setCreateOwnerSaving(false);
+    }
+  };
+
+  const copyCreatedOwnerPassword = async () => {
+    if (!createdOwnerCredential) return;
+    try {
+      await navigator.clipboard.writeText(createdOwnerCredential.password);
+      showToast('Temporary password copied. Send it manually to the verified Owner through WhatsApp.', 'success');
+    } catch {
+      showToast('Copy was unavailable. Select the temporary password and copy it manually.', 'error');
+    }
+  };
 
   useEffect(() => {
     const client = getSupabaseClient();
@@ -347,12 +434,25 @@ export function OwnersManager({
 
   return (
     <div className="space-y-4">
-      <div className="space-y-1">
-        <h2 className="text-lg font-bold text-on-surface">Business Owners ({owners.length})</h2>
-        <p className="text-xs text-on-surface-variant">
-          Manage existing Owner accounts and their business assignments. New standalone access requests are handled in Owner Registration Requests; Add Business-linked invitations are sent from Business Field Approval.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <h2 className="text-lg font-bold text-on-surface">Business Owners ({owners.length})</h2>
+          <p className="text-xs text-on-surface-variant">
+            Manage Owner accounts and linked businesses. Create an active Owner account for a published business that has no Owner assigned.
+          </p>
+        </div>
+        <Button
+          type="button"
+          disabled={availableOwnerBusinesses.length === 0}
+          onClick={() => setCreateOwnerOpen(true)}
+          leftIcon={<Plus className="w-4 h-4" />}
+        >
+          Create Owner Account
+        </Button>
       </div>
+      {availableOwnerBusinesses.length === 0 && (
+        <p className="text-xs text-on-surface-variant">No unassigned published businesses are currently available for a new Owner account.</p>
+      )}
 
       <div className="space-y-2.5">
         {owners.map((owner) => {
@@ -433,6 +533,98 @@ export function OwnersManager({
           );
         })}
       </div>
+
+      <Modal
+        open={createOwnerOpen}
+        onClose={() => {
+          setCreateOwnerOpen(false);
+          setCreateOwnerForm({ full_name: '', phone: '', email: '', password: '', business_id: '', identity_verified: false });
+        }}
+        title="Create Owner Account"
+        maxWidthClass="max-w-xl"
+      >
+        <form onSubmit={handleCreateOwner} className="space-y-3">
+          <p className="text-xs text-on-surface-variant">
+            The account becomes active immediately and is linked to the selected published business. The Owner must replace this temporary password on first login.
+          </p>
+          <Input label="Owner Full Name" required minLength={2} maxLength={120} value={createOwnerForm.full_name}
+            onChange={(event) => setCreateOwnerForm((current) => ({ ...current, full_name: event.target.value }))} />
+          <Input label="Owner Mobile Number" required type="tel" dir="ltr" maxLength={30} value={createOwnerForm.phone}
+            onChange={(event) => setCreateOwnerForm((current) => ({ ...current, phone: event.target.value }))} />
+          <Input label="Login Email" required type="email" dir="ltr" maxLength={254} autoComplete="off" value={createOwnerForm.email}
+            onChange={(event) => setCreateOwnerForm((current) => ({ ...current, email: event.target.value }))} />
+          <Input label="Temporary Password" required type="password" dir="ltr" minLength={12} maxLength={128} autoComplete="new-password"
+            hint="12–128 characters. It will be shown once after successful creation so you can copy and share it manually."
+            value={createOwnerForm.password}
+            onChange={(event) => setCreateOwnerForm((current) => ({ ...current, password: event.target.value }))} />
+          <Select label="Published Business" required value={createOwnerForm.business_id}
+            onChange={(event) => setCreateOwnerForm((current) => ({ ...current, business_id: event.target.value }))}>
+            <option value="">Select an unassigned published business</option>
+            {availableOwnerBusinesses.map((business) => (
+              <option key={business.id} value={business.id}>{business.name_en}</option>
+            ))}
+          </Select>
+          <label className="flex items-start gap-2 rounded-xl bg-surface-container-low p-3 text-xs text-on-surface">
+            <input type="checkbox" required checked={createOwnerForm.identity_verified}
+              onChange={(event) => setCreateOwnerForm((current) => ({ ...current, identity_verified: event.target.checked }))}
+              className="mt-0.5 h-4 w-4 accent-primary shrink-0" />
+            <span>I confirm that I have independently verified this person's identity and authority to manage the selected business.</span>
+          </label>
+          <div className="rounded-xl border border-outline-variant/40 p-3 text-xs text-on-surface-variant space-y-1">
+            <p>• Duplicate email addresses are rejected; existing Auth accounts are never changed.</p>
+            <p>• The temporary password is stored only by Supabase Auth as a password hash, not in business or audit records.</p>
+            <p>• Verify the Owner's WhatsApp number, then send the copied temporary password manually. It is not sent automatically.</p>
+          </div>
+          <div className="flex justify-end gap-2 pt-1">
+            <Button type="button" variant="outline" onClick={() => {
+              setCreateOwnerOpen(false);
+              setCreateOwnerForm({ full_name: '', phone: '', email: '', password: '', business_id: '', identity_verified: false });
+            }}>Cancel</Button>
+            <Button type="submit" loading={createOwnerSaving} disabled={createOwnerSaving || !createOwnerForm.identity_verified}>
+              Create &amp; Link Owner
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal
+        open={Boolean(createdOwnerCredential)}
+        onClose={() => setCreatedOwnerCredential(null)}
+        title="Owner Account Created"
+        maxWidthClass="max-w-lg"
+      >
+        {createdOwnerCredential && (
+          <div className="space-y-3">
+            <div className="rounded-xl bg-surface-container-low p-3 text-sm space-y-1">
+              <p className="font-bold text-on-surface">{createdOwnerCredential.full_name}</p>
+              <p className="text-xs text-on-surface-variant">{createdOwnerCredential.business_name}</p>
+              <p className="text-xs text-on-surface-variant" dir="ltr">{createdOwnerCredential.email}</p>
+              <Badge variant="success">Active — business linked</Badge>
+            </div>
+            <Input label="Temporary Password — copy before closing" type="text" dir="ltr" readOnly value={createdOwnerCredential.password} />
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" onClick={() => void copyCreatedOwnerPassword()}>Copy Temporary Password</Button>
+              {isValidPkPhone(createdOwnerCredential.phone) && (
+                <a
+                  href={buildWhatsAppUrl(createdOwnerCredential.phone,
+                    `Assalam-o-Alaikum ${createdOwnerCredential.full_name}, your Hello Sadiqabad Owner Portal account is ready. Login email: ${createdOwnerCredential.email}. Please use the temporary password shared separately and change it immediately after first login.`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[40px] items-center rounded-xl border border-outline-variant px-3.5 text-xs font-bold text-on-surface hover:bg-surface-container"
+                >
+                  Open Owner WhatsApp
+                </a>
+              )}
+            </div>
+            <p className="text-xs text-on-surface-variant">
+              Password is shown only in this confirmation. Copy it and share it manually with the verified Owner. Closing this window clears it from the page.
+            </p>
+            <div className="flex justify-end">
+              <Button type="button" variant="outline" onClick={() => setCreatedOwnerCredential(null)}>Close &amp; Clear Password</Button>
+            </div>
+          </div>
+        )}
+      </Modal>
 
       <ConfirmDialog
         open={Boolean(confirmDeactivateOwner)}
