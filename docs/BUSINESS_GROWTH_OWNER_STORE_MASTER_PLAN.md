@@ -321,4 +321,5 @@ A phase is not complete merely because code exists or build passes. Record separ
 - [x] No Supabase schema, RLS, Auth, business record, private data, R2 object, Service Worker cache policy or Cloudflare configuration was changed.
 
 - [x] Follow-up safety refinement: user-initiated offline snapshot removal is serialized with refresh operations; regression test covers refresh/removal overlap so a cleared package cannot reappear.
-- [ ] Latest code commit `0f25b0673d73afa3aa5aa4462a3b4ec9f2d79e92` still requires exact-commit CI and final Pages deployment verification.
+- [ ] GitHub CI run for deployed main commit `c7922f6828be2118e5ea89eaeac08b73f0a7d725` is still pending; do not mark automated tests/CI passed yet.
+- [x] Cloudflare Pages production deployment `ce2d7ee2-18e4-4714-a23c-64dfe3a0db93` succeeded for main commit `c7922f6828be2118e5ea89eaeac08b73f0a7d725`, including code commit `0f25b0673d73afa3aa5aa4462a3b4ec9f2d79e92`; canonical alias confirmed.
