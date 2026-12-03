@@ -2150,5 +2150,5 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - **Safety:** no database schema/RLS/Auth, business records, private data, R2 objects, Service Worker cache policy or Cloudflare configuration changed.
 
 - [x] Follow-up safety refinement serializes user-initiated offline snapshot removal with partial/full refresh operations; regression test ensures a cleared package cannot be resurrected by an overlapping refresh.
-- [ ] GitHub CI for deployed main commit `c7922f6828be2118e5ea89eaeac08b73f0a7d725` remains pending; no automated test pass is claimed.
-- [x] Cloudflare Pages production deployment `ce2d7ee2-18e4-4714-a23c-64dfe3a0db93` succeeded for main commit `c7922f6828be2118e5ea89eaeac08b73f0a7d725`, which includes code commit `0f25b0673d73afa3aa5aa4462a3b4ec9f2d79e92`; canonical alias confirmed.
+- [x] GitHub CI run `47208985396` passed for deployed main commit `c4c8dd4e9ef26de61d46fbd7fb20aef4c4e9f5ba` (Edge Function checks, dependency audit gate, TypeScript, automated tests and production build).
+- [x] Cloudflare Pages production deployment `df7aa298-46ef-4df1-92bf-fdce487203fe` succeeded for exact main commit `c4c8dd4e9ef26de61d46fbd7fb20aef4c4e9f5ba`; canonical alias confirmed.
