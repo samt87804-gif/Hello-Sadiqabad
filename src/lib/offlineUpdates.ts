@@ -1,5 +1,7 @@
 import { getPublicOfflineContentVersion } from './api';
 import { getOfflineDirectoryMetadata } from './offlineDirectory';
+import { downloadOfflineDirectory } from './offlinePackageDownload';
+import { getOfflineDownloadController } from './offlineDownloadState';
 
 export interface OfflineUpdateStatus {
   available: boolean;
@@ -10,8 +12,11 @@ export interface OfflineUpdateStatus {
 const EVENT_NAME = 'hs:offline-update-status';
 let status: OfflineUpdateStatus = { available: false, checkedAt: null, error: null };
 let activeCheck: Promise<OfflineUpdateStatus> | null = null;
+let activeAutoRefresh: Promise<boolean> | null = null;
 let lastCheckAt = 0;
+let lastAutoAttemptAt = 0;
 const CHECK_INTERVAL_MS = 5 * 60 * 1000;
+const AUTO_RETRY_INTERVAL_MS = 30 * 60 * 1000;
 
 function publish(next: OfflineUpdateStatus): OfflineUpdateStatus {
   status = next;
@@ -33,10 +38,10 @@ export function subscribeOfflineUpdateStatus(listener: (value: OfflineUpdateStat
   return () => window.removeEventListener(EVENT_NAME, handle);
 }
 
-export async function checkForOfflineContentUpdates(): Promise<OfflineUpdateStatus> {
+export async function checkForOfflineContentUpdates(force = false): Promise<OfflineUpdateStatus> {
   if (activeCheck) return activeCheck;
   if (typeof navigator !== 'undefined' && !navigator.onLine) return getOfflineUpdateStatus();
-  if (Date.now() - lastCheckAt < CHECK_INTERVAL_MS) return getOfflineUpdateStatus();
+  if (!force && Date.now() - lastCheckAt < CHECK_INTERVAL_MS) return getOfflineUpdateStatus();
   activeCheck = (async () => {
     try {
       const saved = await getOfflineDirectoryMetadata();
@@ -61,6 +66,32 @@ export async function checkForOfflineContentUpdates(): Promise<OfflineUpdateStat
   } finally {
     lastCheckAt = Date.now();
     activeCheck = null;
+  }
+}
+
+/**
+ * Automatically refresh only an existing public offline package. The downloader
+ * validates the complete content version and atomically activates the new
+ * IndexedDB generation; cancellation, fetch failures and quota errors keep the
+ * previous verified snapshot active.
+ */
+export async function refreshOfflinePackageIfStale(language: 'en' | 'ur' = 'en', forceCheck = false): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) return false;
+  if (activeAutoRefresh) return activeAutoRefresh;
+  const update = await checkForOfflineContentUpdates(forceCheck);
+  if (!update.available || update.error || getOfflineDownloadController()) return false;
+  if (!forceCheck && Date.now() - lastAutoAttemptAt < AUTO_RETRY_INTERVAL_MS) return false;
+
+  lastAutoAttemptAt = Date.now();
+  activeAutoRefresh = (async () => {
+    const refreshed = await downloadOfflineDirectory({ language });
+    if (refreshed) clearOfflineUpdateAvailable();
+    return refreshed;
+  })();
+  try {
+    return await activeAutoRefresh;
+  } finally {
+    activeAutoRefresh = null;
   }
 }
 
