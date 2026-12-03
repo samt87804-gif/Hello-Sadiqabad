@@ -142,18 +142,15 @@ export function BusinessProfile() {
       setOwnerProfile(null);
       setProducts([]);
       if (found) {
-        try {
-          setProducts(await fetchBusinessProducts(found.id));
-        } catch {
-          setProducts([]);
-        }
-        if (found.owner_id) {
-          try {
-            setOwnerProfile(await fetchPublicOwnerProfile(found.owner_id));
-          } catch {
-            setOwnerProfile(null);
-          }
-        }
+        const [nextProducts, nextOwnerProfile] = await Promise.all([
+          fetchBusinessProducts(found.id).catch(() => []),
+          found.owner_id
+            ? fetchPublicOwnerProfile(found.owner_id).catch(() => null)
+            : Promise.resolve(null),
+        ]);
+        setProducts(nextProducts);
+        setOwnerProfile(nextOwnerProfile);
+
         const seoMetadata = buildBusinessSeoMetadata(found);
         updatePageSeo({
           title: seoMetadata.title,
