@@ -583,27 +583,43 @@ function offlineBusinessMediaFingerprint(business: OfflineBusiness): string {
  * bytes may not exist in Cache Storage yet; a full offline download remains the
  * only operation that advances package freshness and media coverage.
  */
+let snapshotMutationQueue: Promise<void> = Promise.resolve();
+
+async function withSnapshotMutationLock<T>(task: () => Promise<T>): Promise<T> {
+  const previous = snapshotMutationQueue;
+  let release = () => undefined;
+  snapshotMutationQueue = new Promise<void>((resolve) => { release = resolve; });
+  await previous;
+  try {
+    return await task();
+  } finally {
+    release();
+  }
+}
+
 export async function refreshOfflineBusinessRows(rows: OfflineBusiness[]): Promise<boolean> {
   if (!rows.length) return false;
-  const active = await readActiveStoredSnapshot();
-  if (!active) return false;
+  return withSnapshotMutationLock(async () => {
+    const active = await readActiveStoredSnapshot();
+    if (!active) return false;
 
-  const currentById = new Map(active.snapshot.businesses.map((business) => [business.id, business]));
-  for (const incoming of rows) {
-    const current = currentById.get(incoming.id);
-    if (!current || incoming.status !== 'published' ||
-        offlineBusinessMediaFingerprint(current) !== offlineBusinessMediaFingerprint(incoming)) {
-      return false;
+    const currentById = new Map(active.snapshot.businesses.map((business) => [business.id, business]));
+    for (const incoming of rows) {
+      const current = currentById.get(incoming.id);
+      if (!current || incoming.status !== 'published' ||
+          offlineBusinessMediaFingerprint(current) !== offlineBusinessMediaFingerprint(incoming)) {
+        return false;
+      }
     }
-  }
 
-  const nextById = new Map(currentById);
-  for (const incoming of rows) nextById.set(incoming.id, incoming);
-  await saveOfflineDirectorySnapshot({
-    ...active.snapshot,
-    businesses: [...nextById.values()],
+    const nextById = new Map(currentById);
+    for (const incoming of rows) nextById.set(incoming.id, incoming);
+    await saveOfflineDirectorySnapshotUnlocked({
+      ...active.snapshot,
+      businesses: [...nextById.values()],
+    });
+    return true;
   });
-  return true;
 }
 
 /** Refresh only anonymous-public taxonomy rows; preserve the full-package timestamp/version. */
@@ -611,14 +627,16 @@ export async function refreshOfflinePublicTaxonomy(
   categories: OfflineCategory[],
   areas: OfflineArea[],
 ): Promise<boolean> {
-  const active = await readActiveStoredSnapshot();
-  if (!active) return false;
-  await saveOfflineDirectorySnapshot({
-    ...active.snapshot,
-    categories,
-    areas,
+  return withSnapshotMutationLock(async () => {
+    const active = await readActiveStoredSnapshot();
+    if (!active) return false;
+    await saveOfflineDirectorySnapshotUnlocked({
+      ...active.snapshot,
+      categories,
+      areas,
+    });
+    return true;
   });
-  return true;
 }
 
 let fallbackGenerationCounter = 0;
@@ -637,7 +655,7 @@ function createOfflineGenerationId(): string {
     fallbackGenerationCounter.toString(36) + '-' + Math.random().toString(36).slice(2);
 }
 
-export async function saveOfflineDirectorySnapshot(
+async function saveOfflineDirectorySnapshotUnlocked(
   snapshot: OfflineDirectorySnapshot
 ): Promise<OfflineSnapshotMetadata> {
   if (!validateOfflineDirectorySnapshot(snapshot)) {
@@ -697,6 +715,12 @@ export async function saveOfflineDirectorySnapshot(
       },
     },
   };
+}
+
+export async function saveOfflineDirectorySnapshot(
+  snapshot: OfflineDirectorySnapshot
+): Promise<OfflineSnapshotMetadata> {
+  return withSnapshotMutationLock(() => saveOfflineDirectorySnapshotUnlocked(snapshot));
 }
 
 export async function getOfflineDirectoryMetadata(): Promise<OfflineSnapshotMetadata | null> {
