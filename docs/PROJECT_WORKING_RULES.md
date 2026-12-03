@@ -63,3 +63,14 @@ Last owner-confirmed: 26 November 2026. These rules apply to every future AI-ass
 - Show download progress, last successful update, storage usage/limitations and clear offline/online state. Never claim data is current when it may be stale.
 - Do not bulk-prefetch third-party map tiles unless the provider's current terms explicitly permit offline storage. Offline map pins/list data may work without basemap tiles.
 - Preserve the normal online Supabase source-of-truth behavior. Offline mode is a local read-only copy, not a second authoritative database.
+
+## Owner-approved business growth and store rules — 4 December 2026
+
+1. Use `docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md` as the umbrella requirements/decision register for the approved business growth, public performance, Owner operations, subscription policy and store workstreams. It supplements rather than replaces the existing feature-specific plans.
+2. Before each implementation phase, reconcile the umbrella plan with current `main` source, live Supabase schema/migration ledger, RLS, current plan entitlements, Finance receipts/assignments and the relevant active plans. Reuse existing modules; do not create duplicate cache, Auth, Finance, QR, reviews or analytics systems.
+3. Preserve existing subscriptions and financial history. The currently deployed Basic Rs. 700/month and Premium Rs. 1,500/month values are historical/current production facts; the newly owner-approved Rs. 500/Rs. 1,200 monthly and Rs. 4,500/Rs. 9,999 yearly prices must be introduced only through an approved effective-dated transition. Never rewrite historic receipts, assignments or active subscription price snapshots.
+4. For manual customer order payments, transaction ID/reference **and** screenshot are both mandatory. Submission alone never means payment is verified; only the authorized Owner's explicit evidence review may set payment status to Verified. Keep payment verification separate from order fulfilment.
+5. On subscription expiry/default, preserve business/product/order/customer/financial data. Paid entitlements may be suspended and the business may continue on Free entitlements as specified in the active plan; do not delete records as an expiry action.
+6. Keep public offline cache restricted to anonymous-public data. Never cache Owner/Admin/customer/order/payment/evidence data, and never queue order/payment submissions offline.
+7. Every new business, product and offer publication must follow the applicable verified-facts SEO checklist and update the SEO work log; never claim indexing/ranking without evidence.
+
