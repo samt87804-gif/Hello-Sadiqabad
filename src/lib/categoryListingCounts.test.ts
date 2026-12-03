@@ -3,6 +3,14 @@ import test from 'node:test';
 import type { CategoryRow } from '../types/database';
 import { buildCategoryListingCounts, buildCategoryTreeWithCounts } from './categoryListingCounts';
 
+function makeCategory(id: string, slug: string, parent_id: string | null, sort_order: number, name_en: string): CategoryRow {
+  return {
+    id, slug, parent_id, sort_order, name_en, name_ur: name_en,
+    icon: 'grid', color: '#000000', synonyms: [], is_active: true,
+    created_at: '', updated_at: '',
+  };
+}
+
 const categories = [
   { id: 'shops-id', slug: 'shops' },
   { id: 'food-id', slug: 'food' },
@@ -35,10 +43,10 @@ test('ignores unknown primary category IDs and malformed tag values', () => {
 
 test('builds parent and child category cards with counts from cached public rows', () => {
   const tree = buildCategoryTreeWithCounts([
-    { id: 'shops-id', slug: 'shops', parent_id: null, sort_order: 1, name_en: 'Shops' },
-    { id: 'food-id', slug: 'food', parent_id: 'shops-id', sort_order: 2, name_en: 'Food' },
-    { id: 'services-id', slug: 'services', parent_id: null, sort_order: 3, name_en: 'Services' },
-  ] as CategoryRow[], [
+    makeCategory('shops-id', 'shops', null, 1, 'Shops'),
+    makeCategory('food-id', 'food', 'shops-id', 2, 'Food'),
+    makeCategory('services-id', 'services', null, 3, 'Services'),
+  ], [
     { category_id: 'food-id', tags: ['food'] },
     { category_id: 'shops-id', tags: ['services'] },
     { category_id: 'services-id', tags: [] },
