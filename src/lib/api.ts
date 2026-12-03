@@ -5,7 +5,10 @@ import { getGovernmentPublicationErrors } from './governmentPublication';
 import {
   getActiveOfflineDirectorySnapshot,
   refreshOfflineBusinessRows,
+  refreshOfflinePublicTaxonomy,
+  toOfflineArea,
   toOfflineBusiness,
+  toOfflineCategory,
   type OfflineDirectorySnapshot,
 } from './offlineDirectory';
 import {
@@ -408,6 +411,15 @@ export async function fetchCategoriesWithCounts(): Promise<CategoryWithChildren[
     });
 }
 
+export async function fetchCachedPublicTaxonomy(): Promise<{ categories: CategoryRow[]; areas: AreaRow[] } | null> {
+  const snapshot = await getActiveOfflineDirectorySnapshot();
+  if (!snapshot) return null;
+  return {
+    categories: snapshot.categories.map(offlineCategoryToRow).sort((a, b) => a.sort_order - b.sort_order || a.name_en.localeCompare(b.name_en)),
+    areas: snapshot.areas.map(offlineAreaToRow).sort((a, b) => a.name_en.localeCompare(b.name_en)),
+  };
+}
+
 export async function fetchAllCategories(includeInactive = false): Promise<CategoryRow[]> {
   if (isBrowserOffline()) {
     if (includeInactive) throw new Error('Inactive categories are not part of the public offline directory.');
@@ -418,9 +430,17 @@ export async function fetchAllCategories(includeInactive = false): Promise<Categ
   if (client) {
     const { data, error } = await client.from('categories').select('*').order('sort_order');
     if (error) throw error;
-    return ((data ?? []) as CategoryRow[])
+    const categories = ((data ?? []) as CategoryRow[])
       .filter((category) => includeInactive || category.is_active)
       .sort((a, b) => a.sort_order - b.sort_order || a.name_en.localeCompare(b.name_en));
+    if (!includeInactive) {
+      const snapshot = await getActiveOfflineDirectorySnapshot().catch(() => null);
+      if (snapshot) {
+        const cachedAreas = snapshot.areas.map(offlineAreaToRow);
+        void refreshOfflinePublicTaxonomy(categories.map(toOfflineCategory), cachedAreas.map(toOfflineArea)).catch(() => false);
+      }
+    }
+    return categories;
   }
   const businesses = await fetchGitHubBusinesses();
   const bySlug = new Map<string, CategoryRow>();
@@ -440,9 +460,17 @@ export async function fetchAllAreas(includeInactive = false): Promise<AreaRow[]>
   if (client) {
     const { data, error } = await client.from('areas').select('*').order('name_en');
     if (error) throw error;
-    return ((data ?? []) as AreaRow[])
+    const areas = ((data ?? []) as AreaRow[])
       .filter((area) => includeInactive || area.is_active)
       .sort((a, b) => a.name_en.localeCompare(b.name_en));
+    if (!includeInactive) {
+      const snapshot = await getActiveOfflineDirectorySnapshot().catch(() => null);
+      if (snapshot) {
+        const cachedCategories = snapshot.categories.map(offlineCategoryToRow);
+        void refreshOfflinePublicTaxonomy(cachedCategories.map(toOfflineCategory), areas.map(toOfflineArea)).catch(() => false);
+      }
+    }
+    return areas;
   }
   const businesses = await fetchGitHubBusinesses();
   const bySlug = new Map<string, AreaRow>();
