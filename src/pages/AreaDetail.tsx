@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useRealtimeRefreshKey } from '../hooks/useRealtimeRefreshKey';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ChevronRight, Map as MapIcon, MapPin, PlusCircle } from 'lucide-react';
-import { fetchAllAreas, fetchAllCategories, fetchPublicSiteSettings, searchBusinesses } from '../lib/api';
+import { fetchAllAreas, fetchAllCategories, fetchCachedPublicTaxonomy, fetchPublicSiteSettings, persistFreshPublicTaxonomy, searchBusinesses, searchCachedPublicBusinesses } from '../lib/api';
 import { useI18n } from '../lib/i18n';
 import { bilingualText } from '../lib/format';
 import { updatePageSeo } from '../lib/seo';
@@ -31,25 +31,29 @@ export function AreaDetail() {
   const [loading, setLoading] = useState(true);
   const [metaError, setMetaError] = useState(false);
   const [loadError, setLoadError] = useState(false);
+  const [cachedMetadata, setCachedMetadata] = useState(false);
+  const [cachedListings, setCachedListings] = useState(false);
   const [metaRetryKey, setMetaRetryKey] = useState(0);
   const [searchRetryKey, setSearchRetryKey] = useState(0);
 
   useEffect(() => {
     let active = true;
+    let hasCachedMetadata = false;
     setSelectedCategory('');
     setMetaError(false);
-    Promise.all([fetchAllAreas(), fetchAllCategories(), fetchPublicSiteSettings()]).then(([ar, cats, settings]) => {
-      if (!active) return;
-      const found = ar.find((a) => a.slug === slug) ?? null;
+    setCachedMetadata(false);
+
+    const applyMetadata = (ar: AreaRow[], cats: CategoryRow[], images: DirectoryImageUrls) => {
+      const found = ar.find((item) => item.slug === slug) ?? null;
       setArea(found);
       setAllAreas(ar);
       setCategories(cats);
-      setDirectoryImageUrls(settings.directory_image_urls || EMPTY_DIRECTORY_IMAGE_URLS);
+      setDirectoryImageUrls(images);
       if (found) {
         const areaName = found.name_en
-          .replace(/(?:,\s*)?sadiqabad(?:,\s*pakistan)?/gi, '')
-          .replace(/\s+/g, ' ')
-          .replace(/^[,\s]+|[,\s]+$/g, '') || 'Sadiqabad';
+          .replace(/(?:,\\s*)?sadiqabad(?:,\\s*pakistan)?/gi, '')
+          .replace(/\\s+/g, ' ')
+          .replace(/^[,\\s]+|[,\\s]+$/g, '') || 'Sadiqabad';
         updatePageSeo({
           title: `Businesses in ${areaName}`,
           description: `Find shops, clinics and services in ${areaName}, Sadiqabad. Browse local business profiles and contact details on Hello Sadiqabad.`,
@@ -65,28 +69,75 @@ export function AreaDetail() {
           },
         });
       }
-    }).catch(() => {
-      if (active) setMetaError(true);
-    });
+    };
+
+    void (async () => {
+      const cached = await fetchCachedPublicTaxonomy().catch(() => null);
+      if (!active) return;
+      if (cached) {
+        hasCachedMetadata = true;
+        applyMetadata(cached.areas, cached.categories, cached.directoryImageUrls ?? EMPTY_DIRECTORY_IMAGE_URLS);
+        setCachedMetadata(true);
+      }
+
+      try {
+        const [ar, cats, settings] = await Promise.all([
+          fetchAllAreas(),
+          fetchAllCategories(),
+          fetchPublicSiteSettings(),
+        ]);
+        if (!active) return;
+        applyMetadata(ar, cats, settings.directory_image_urls || EMPTY_DIRECTORY_IMAGE_URLS);
+        setCachedMetadata(typeof navigator !== 'undefined' && !navigator.onLine);
+        if (typeof navigator === 'undefined' || navigator.onLine) {
+          void persistFreshPublicTaxonomy(cats, ar).catch(() => undefined);
+        }
+      } catch {
+        if (!active) return;
+        if (!hasCachedMetadata) setMetaError(true);
+        else setCachedMetadata(true);
+      }
+    })();
+
     return () => { active = false; };
   }, [slug, metaRetryKey, realtimeRefreshKey]);
 
   useEffect(() => {
     const controller = new AbortController();
+    let hasCachedResults = false;
     setLoading(true);
     setLoadError(false);
-    searchBusinesses({ area: slug, category: selectedCategory }, { limit: 30, signal: controller.signal })
-      .then((res) => {
-        if (!controller.signal.aborted) setBusinesses(res.items);
-      })
-      .catch((error: unknown) => {
+    setCachedListings(false);
+
+    void (async () => {
+      const filters = { area: slug, category: selectedCategory };
+      const cached = await searchCachedPublicBusinesses(filters, { page: 1, limit: 30 }).catch(() => null);
+      if (controller.signal.aborted) return;
+      if (cached) {
+        hasCachedResults = true;
+        setBusinesses(cached.items);
+        setCachedListings(true);
+        setLoading(false);
+      }
+
+      try {
+        const fresh = await searchBusinesses(filters, { limit: 30, signal: controller.signal });
+        if (controller.signal.aborted) return;
+        setBusinesses(fresh.items);
+        setCachedListings(typeof navigator !== 'undefined' && !navigator.onLine);
+      } catch (error: unknown) {
         if (controller.signal.aborted || (error instanceof DOMException && error.name === 'AbortError')) return;
-        setLoadError(true);
-        setBusinesses([]);
-      })
-      .finally(() => {
+        if (!hasCachedResults) {
+          setLoadError(true);
+          setBusinesses([]);
+        } else {
+          setCachedListings(true);
+        }
+      } finally {
         if (!controller.signal.aborted) setLoading(false);
-      });
+      }
+    })();
+
     return () => controller.abort();
   }, [slug, selectedCategory, searchRetryKey, realtimeRefreshKey]);
 
@@ -107,6 +158,13 @@ export function AreaDetail() {
   return (
     <AppShell>
       <Container className="py-6 space-y-5">
+        {(cachedMetadata || cachedListings) && (
+          <div role="status" className="rounded-xl border border-amber-300/70 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-950 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-100">
+            {lang === 'ur'
+              ? 'محفوظ شدہ عوامی ڈائریکٹری دکھائی جا رہی ہے؛ تازہ سرور معلومات دستیاب نہ ہوں تو ڈیٹا پرانا ہو سکتا ہے۔'
+              : 'Showing saved public directory data. It may be out of date until the latest server copy is available.'}
+          </div>
+        )}
         <div className="space-y-3">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-on-surface-variant">
             <Link to="/" className="hover:text-primary font-semibold">
