@@ -1456,3 +1456,11 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - CI, deployment and Owner manual acceptance pending.
 
 - Follow-up polish: mobile sheet backdrop stays horizontally centered; gallery viewer shows Call only when no WhatsApp number exists; seed Advertise & Plans fallback copy reflects Free WhatsApp entitlement; acceptance checklist numbering corrected.
+
+
+## Free WhatsApp & Business Profile mobile UX — release checkpoint (3 December 2026)
+- Final commit: c2bd83d03af25d50c2e88b46570f8a92dd3687ca.
+- Live migration 20261203090140: Free WhatsApp entitlement enabled; Basic/Premium unchanged and all other Free limits unchanged.
+- GitHub Actions CI run 47074355774 passed build and edge-functions jobs, including dependency security gate, TypeScript, automated tests, production build and Supabase Edge Function type-check.
+- Cloudflare Pages deployment 15338db2-c136-4514-bee2-1329e4845814 succeeded for the exact final commit; canonical alias https://hellosadiqabad.com attached.
+- Manual Owner/device acceptance remains pending. Do not mark complete until the Owner confirms.

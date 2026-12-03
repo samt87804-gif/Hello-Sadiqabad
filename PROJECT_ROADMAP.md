@@ -4,6 +4,17 @@
 - [x] Public Business Profile reads the effective plan feature flag; Owner Listing Editor uses the same database feature and existing server validation.
 - [x] Gallery viewer improved for mobile safe areas, dynamic viewport, swipe, tap-to-zoom, scroll lock and accessible controls.
 - [x] Business Share Sheet uses a mobile bottom sheet with clearer copy-link action and larger share targets; desktop remains centered.
+- [x] GitHub CI run 47074355774 passed build and edge-functions jobs; TypeScript, automated tests, production build and Edge Function checks succeeded.
+- [x] Cloudflare Pages deployment 15338db2-c136-4514-bee2-1329e4845814 succeeded for exact main commit c2bd83d03af25d50c2e88b46570f8a92dd3687ca; canonical alias attached.
+- [ ] Owner manual acceptance: Free WhatsApp Owner save/public button, mobile gallery swipe/zoom/close, sharing sheet and desktop/RTL regression.
+- Active plan: docs/FREE_WHATSAPP_AND_BUSINESS_PROFILE_MOBILE_UX_PLAN.md.
+
+## Free WhatsApp & Business Profile mobile UX — 3 December 2026
+
+- [x] Free plan database entitlement features.whatsapp=true; other Free limits remain unchanged.
+- [x] Public Business Profile reads the effective plan feature flag; Owner Listing Editor uses the same database feature and existing server validation.
+- [x] Gallery viewer improved for mobile safe areas, dynamic viewport, swipe, tap-to-zoom, scroll lock and accessible controls.
+- [x] Business Share Sheet uses a mobile bottom sheet with clearer copy-link action and larger share targets; desktop remains centered.
 - [ ] CI, production deployment and Owner mobile/manual acceptance.
 - Active plan: docs/FREE_WHATSAPP_AND_BUSINESS_PROFILE_MOBILE_UX_PLAN.md.
 

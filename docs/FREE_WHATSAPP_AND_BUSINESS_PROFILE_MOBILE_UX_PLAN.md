@@ -15,7 +15,8 @@
 - [x] Apply migration 20261203090140_free_plan_whatsapp_entitlement; Free features.whatsapp=true, Basic/Premium unchanged and all limits unchanged.
 - [x] Public Business Profile consumes effective database plan features instead of hard-coded paid-plan checks.
 - [x] Owner Listing Editor already consumes activePlan.features.whatsapp and keeps existing validation/server rules.
-- [ ] CI, TypeScript, tests, production build and deployment verification.
+- [x] GitHub Actions CI run 47074355774 passed both build and edge-functions jobs: dependency security gate, TypeScript, automated tests, production build and Supabase Edge Function type-check.
+- [x] Cloudflare Pages deployment 15338db2-c136-4514-bee2-1329e4845814 succeeded for exact commit c2bd83d03af25d50c2e88b46570f8a92dd3687ca; canonical https://hellosadiqabad.com alias attached.
 - [ ] Owner manual acceptance of Free Owner edit/save and public WhatsApp button.
 
 ## Phase 2 — Mobile gallery viewer
@@ -43,3 +44,10 @@
 ## Rollback
 - Reverting Free features.whatsapp to false restores previous plan gating; saved WhatsApp values remain stored, not deleted. Any new Free WhatsApp values saved after release become hidden/locked after rollback.
 - Reverting the scoped UI commit restores previous viewer/share layouts; no business/profile data or media objects are altered.
+
+## Release evidence — 3 December 2026
+- Final main commit: c2bd83d03af25d50c2e88b46570f8a92dd3687ca.
+- GitHub Actions: run 47074355774, build and edge-functions jobs passed.
+- Cloudflare Pages: deployment 15338db2-c136-4514-bee2-1329e4845814; build/deploy stages succeeded; canonical alias https://hellosadiqabad.com.
+- Supabase: migration 20261203090140 applied; Free features.whatsapp=true; Basic/Premium remain true and all plan limits unchanged.
+- Owner manual acceptance and actual device checks remain pending.
