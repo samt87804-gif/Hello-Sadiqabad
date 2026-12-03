@@ -11,7 +11,7 @@
 - [x] Recorded subscription conflicts: production Basic Rs. 700/month and Premium Rs. 1,500/month; current Free is forever. Preserve all existing assignments and immutable receipts.
 - [x] Recorded migration ledger divergence and Supabase Advisor warnings in the Phase 0 audit; do not replay baseline or make broad RLS/policy changes.
 - [~] Phase 1 public performance/offline correctness — underway. Categories loading/error/retry states and lightweight category-count query implemented; unit tests added; GitHub CI passed for `ffffb3eada4e3b9501634da10cdbdbadd6ad50dc`. Exact Cloudflare Pages deployment `29bbf7da-c6fa-4583-9006-6ee983fccb59` succeeded for code commit `ffffb3eada4e3b9501634da10cdbdbadd6ad50dc`; Owner manually confirmed Categories tests passed.
-- [ ] Business Profile direct-record and related-listing query optimization.
+- [x] Business Profile direct published-row and related-listing query optimization; verified legacy slug fallback, bounded related rows, combined hydration, parallel product/Owner-profile requests. CI run `47203635820` passed and Pages deployment `e6c7927b-7d59-48b1-b02b-26354ab2f753` succeeded for exact code commit `83b4c946ceb420d145bf6624a7d0784d4a12819d`; Owner manual acceptance pending.
 - [ ] Persisted public cache-first rendering, freshness display and safe automatic snapshot refresh after reconnect/Admin changes.
 - [ ] Slow/absent network, interrupted refresh, storage quota and private-data exclusion verification.
 - [ ] Owner provisioning, login lockout and online/last-seen presence.
@@ -21,7 +21,7 @@
 - [ ] Premium inventory/accounting, QR/review enhancements and product conversion analytics.
 - [ ] SEO, CI, deployment and Owner acceptance for each authorized implementation phase.
 - **Compatibility warning:** do not rewrite historic Finance receipts, existing plan assignments or active subscription prices. Current product/gallery/video limits differ from the proposed plan matrix.
-- **Next action:** complete deployment verification and Owner manual acceptance for the Categories first slice; then continue the remaining approved Phase 1 work.
+- **Next action:** obtain Owner manual acceptance for the Business Profile query slice; then implement persisted public cache-first rendering and safe snapshot refresh.
 - Umbrella plan: [docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md](docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md).
 
 ## Free WhatsApp & Business Profile mobile UX — 3 December 2026

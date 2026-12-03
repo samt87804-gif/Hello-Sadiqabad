@@ -154,6 +154,20 @@ Each phase is a separate implementation task. Re-read the active documents and i
 - [x] Exact code commit `ffffb3eada4e3b9501634da10cdbdbadd6ad50dc` passed GitHub CI run `47202155333` (TypeScript, automated tests, production build and Edge Function checks).
 - [x] Cloudflare Pages production deployment `29bbf7da-c6fa-4583-9006-6ee983fccb59` succeeded for that exact code commit; canonical `https://hellosadiqabad.com` alias was confirmed.
 
+### Business Profile query optimization — implementation checkpoint (4 December 2026)
+- [x] Online profile lookup queries only the requested published business by canonical slug; it no longer downloads the complete published directory to locate one listing.
+- [x] Verified legacy URLs resolve by their pre-verified stable database ID and still require `status='published'`; the page redirects to the current canonical slug as before.
+- [x] Related listings are limited server-side to at most three rows for the profile route; no full-directory filter is performed.
+- [x] Primary and related business rows are hydrated together. Only the relevant category, area, plan, active-offer and approved-review rows are fetched.
+- [x] Product and public Owner-profile support requests now run in parallel.
+- [x] Offline behavior continues to read the existing public offline snapshot and derive related listings from that same public snapshot; no private data is cached.
+- [x] Added tests for direct lookup of a unique verified legacy slug and safe rejection of ambiguous/unknown aliases.
+- [x] GitHub CI run `47203635820` passed TypeScript, automated tests, production build and Edge Function checks for exact commit `83b4c946ceb420d145bf6624a7d0784d4a12819d`.
+- [x] Cloudflare Pages production deployment `e6c7927b-7d59-48b1-b02b-26354ab2f753` succeeded for that exact commit; canonical `https://hellosadiqabad.com` alias confirmed.
+- [ ] Owner manual acceptance of canonical/legacy profile routes, profile content and related listings remains pending.
+- [ ] Browser-based production behavior and numeric performance timings were not independently measured in this checkpoint.
+- [x] No database schema, RLS policy, Auth setting, production record, offline snapshot format, R2 object or Cloudflare configuration was changed.
+
 ### Phase 1 — Public performance and offline correctness
 **Implementation checkpoint — 4 December 2026**
 - [x] Categories route now distinguishes initial loading, genuine empty/search-no-match state and request failure; it shows skeletons until the first request resolves and exposes retry on failure.
@@ -162,11 +176,13 @@ Each phase is a separate implementation task. Re-read the active documents and i
 - [x] GitHub CI passed for implementation commit `ffffb3eada4e3b9501634da10cdbdbadd6ad50dc` (build and edge-functions jobs).
 - [x] Cloudflare Pages production deployment `29bbf7da-c6fa-4583-9006-6ee983fccb59` succeeded for exact code commit `ffffb3eada4e3b9501634da10cdbdbadd6ad50dc`; canonical domain alias confirmed.
 - [x] Owner manually confirmed Categories loading/search/empty-state tests passed (4 December 2026); see acceptance checkpoint below.
-- [ ] Business Profile direct single-record loading, related-listing query reduction, persisted public cache-first rendering and automatic safe snapshot refresh remain open.
-- [ ] No database schema, RLS, Auth, business records, offline snapshot format or Cloudflare configuration was changed in this checkpoint.
+- [x] Business Profile now loads one published business by canonical slug (or verified legacy stable ID), fetches at most three related listings, and hydrates only the relevant categories/areas/plans/offers/reviews.
+- [x] Profile and related-listing rows are hydrated together; product and public Owner-profile support requests run in parallel.
+- [ ] Persisted public cache-first rendering, visible freshness and automatic safe snapshot refresh remain open.
+- [x] No database schema, RLS, Auth, business records, offline snapshot format or Cloudflare configuration was changed in this checkpoint.
 
 - [ ] Continue `docs/OFFLINE_FIRST_IMPLEMENTATION_PLAN.md`; no second cache implementation.
-- [ ] Profile category/profile route waterfalls, Supabase query counts, image transfer sizes, JS work and mobile network behavior before optimizing.
+- [x] Profile data waterfall reduced: primary and related business rows are fetched directly and hydrated together; products and public Owner profile load in parallel. Numeric mobile timing and image-transfer baselines remain unmeasured.
 - [ ] Remove transient incorrect empty states; gate empty messages on resolved data/error state.
 - [ ] Implement/verify cache-first public snapshot rendering with visible freshness and safe background refresh.
 - [ ] Add narrowly scoped public-cache invalidation for Admin edits to published businesses; preserve previous verified snapshot on failed refresh.
@@ -281,7 +297,7 @@ A phase is not complete merely because code exists or build passes. Record separ
 
 - [x] Owner requirements and key business decisions consolidated.
 - [x] Transaction ID and screenshot are both mandatory; Owner verification is required before payment becomes Verified.
-- [ ] Phase 0 repository/live production discovery has not yet been performed for this umbrella plan.
+- [x] Phase 0 repository/live production discovery completed and documented in `docs/BUSINESS_GROWTH_PHASE_0_READ_ONLY_AUDIT.md`.
 - [ ] No implementation is authorized by this planning document alone beyond separately approved, narrowly scoped tasks.
 
-**Next safe action:** Phase 0 read-only audit is complete. Recommended next phase is Phase 1 — Public performance and offline correctness; obtain Owner approval before changing application code.
+**Next safe action:** continue the already Owner-approved Phase 1 work by obtaining manual acceptance of the Business Profile query optimization, then implement persisted public cache-first rendering and safe refresh using the existing offline snapshot architecture.
