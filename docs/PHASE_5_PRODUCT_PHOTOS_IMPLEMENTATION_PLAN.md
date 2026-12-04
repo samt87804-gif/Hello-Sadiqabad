@@ -52,10 +52,11 @@ These values are stored in `plans.limits.product_photos` and enforced by both th
 - [x] Admin photo moderation and retryable unpublish cleanup.
 - [x] Public Business Profile rendering.
 - [x] Rollback-only SQL tests passed; all fixture rows rolled back.
-- [x] Source/docs/migrations initially committed to main: `52e5eb1d3a9573625c248d5a257c34aeddddfd60`.
-- [ ] Fix the legacy source-pattern unit test and rerun GitHub CI.
-- [ ] Deploy the two Supabase Edge Functions and verify their deployed versions.
-- [ ] Verify Cloudflare Pages deployment for the passing commit.
+- [x] Source/docs/migrations committed to main: `9e9447037addcbcd08ee994bd9a4c1f3e15bc3fe`.
+- [x] GitHub CI run `47333574716` passed Edge Function type-check, TypeScript, automated tests, dependency gate and production build.
+- [x] Supabase Edge Functions deployed and verified: `create-business-media-upload` v9, `review-business-media` v12; JWT verification remains enabled.
+- [x] Cloudflare Pages deployment `fd9e7bf2-7799-44a8-86b1-20ecb207bdb6` succeeded with canonical alias `https://hellosadiqabad.com`.
+- [ ] Production browser verification and Owner/Admin manual acceptance deferred until the full planned feature set is ready.
 - [ ] Production read-only verification.
 - [ ] Owner/Admin manual acceptance remains deferred until all planned Owner/Public features are ready.
 
