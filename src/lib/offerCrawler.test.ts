@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { injectOfferMetadata, notFoundOfferResponse, onRequest } from './[slug].js';
+import { injectOfferMetadata, notFoundOfferResponse, onRequest } from '../../functions/offer/[slug].js';
 
 const offer = {
   id: 'offer-1',
@@ -53,7 +53,7 @@ test('published current offer receives crawler metadata using public business an
     assert.equal(response.status, 200);
     const html = await response.text();
     assert.match(html, /og:url/);
-    assert.match(html, /https:\\/\\/hellosadiqabad\\.com\\/offer\\/spring-sale/);
+    assert.ok(html.includes('https://hellosadiqabad.com/offer/spring-sale'));
     assert.match(html, /"@type":"Offer"/);
   } finally {
     globalThis.fetch = originalFetch;

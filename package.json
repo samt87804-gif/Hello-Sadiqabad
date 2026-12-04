@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "tsx --test src/lib/*.test.ts functions/product/product-seo.test.js functions/offer/offer-seo.test.js && node --test functions/api/media/health.test.js functions/api/media/media-api.test.js functions/api/media/migrate.test.js functions/_shared/fetchWithTimeout.test.js functions/business/slugAlias.test.js functions/image.test.js scripts/sdk-jobs-image-fallback.test.mjs scripts/site-image-fallback.test.mjs scripts/authority-profile-photo-r2.test.mjs scripts/legacy-media-migration.test.mjs scripts/supabase-media-purge.test.mjs scripts/government-job-poster-r2.test.mjs scripts/government-scheme-poster-r2.test.mjs scripts/sdk-job-social-preview.test.mjs scripts/mobile-bottom-nav.test.mjs scripts/gov-navigation.test.mjs scripts/business-profile-mobile-ux.test.mjs",
+    "test": "tsx --test src/lib/*.test.ts functions/product/product-seo.test.js && node --test functions/api/media/health.test.js functions/api/media/media-api.test.js functions/api/media/migrate.test.js functions/_shared/fetchWithTimeout.test.js functions/business/slugAlias.test.js functions/image.test.js scripts/sdk-jobs-image-fallback.test.mjs scripts/site-image-fallback.test.mjs scripts/authority-profile-photo-r2.test.mjs scripts/legacy-media-migration.test.mjs scripts/supabase-media-purge.test.mjs scripts/government-job-poster-r2.test.mjs scripts/government-scheme-poster-r2.test.mjs scripts/sdk-job-social-preview.test.mjs scripts/mobile-bottom-nav.test.mjs scripts/gov-navigation.test.mjs scripts/business-profile-mobile-ux.test.mjs",
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm test && npm run build"
   },
