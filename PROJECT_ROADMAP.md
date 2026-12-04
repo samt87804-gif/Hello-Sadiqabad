@@ -2202,3 +2202,32 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [ ] Exact-commit Pages deployment/canonical alias and production behavior verification pending.
 - [ ] Owner manual acceptance for Categories cache-first behavior pending.
 - **Safety:** no schema/RLS/Auth, private data, business records, R2 objects or Cloudflare configuration changed.
+
+
+
+
+## Phase 4 — Production implementation checkpoint (4 December 2026)
+
+**Owner-approved policy:** effective immediately 4 December 2026 PKT. Free validity is six calendar months from publication. Basic is Rs. 500/month or Rs. 4,500/year. Premium is Rs. 1,200/month or Rs. 9,999/year. Free reminders at 10/7/3/1 days, followed by 7-day grace and unpublish. Yearly collection is 40/30/30 with due dates one and two months after activation and 10-day grace per missed instalment. Monthly instalments only when Admin explicitly configures them for an individual assignment.
+
+**Implemented and verified in production database**
+- [x] Archived all five Owner-confirmed test Basic/Premium businesses without deleting their business rows, media, operational history, linked Owner accounts or Auth accounts.
+- [x] Removed exactly five Owner-confirmed test Finance assignments, six receipts (Rs. 2,900 gross collections) and two linked reversal adjustments. Verified all three Finance ledger counts are zero.
+- [x] Backfilled all 460 previously missing publication timestamps among published listings to 4 December 2026 00:00 PKT before archiving the five test paid-plan businesses. The remaining 457 published Free listings received the same transition timestamp. Verified zero published listings remain without `published_at`.
+- [x] Updated live plan catalogue notes: Free for 6 months from publication; Basic Rs. 500/month and Rs. 4,500/year; Premium Rs. 1,200/month and Rs. 9,999/year.
+- [x] Updated Admin plan assignment UI and Owner payment UI to show the approved new **monthly** prices.
+- [x] Updated Admin assignment RPC, Owner plan request RPC, Owner payment approval RPC and Finance trigger validation to use Rs. 500 Basic / Rs. 1,200 Premium for new monthly assignments. Existing Finance assignment snapshots/receipts outside the explicitly identified test rows are not repriced.
+- [x] Added the three exact applied production migrations to `supabase/migrations/` so repository migration files match the live Supabase migration ledger:
+  - `20261204101423_phase4_apply_new_catalog_backfill_and_test_cleanup`
+  - `20261204101615_phase4_update_monthly_plan_prices_and_validation`
+  - `20261204101650_phase4_align_owner_payment_approval_with_new_monthly_prices`
+- [x] Verified live counts after migration: 561 published Free listings, 5 archived test paid listings, 0 Finance assignments, 0 receipts, 0 receipt adjustments, 0 published rows with missing publication date.
+- [x] GitHub CI run `47314651929` passed for main commit `c025252bcfa24184178fa52fa23ffde9605c630b`.
+- [ ] Cloudflare Pages deployment for exact commit `c025252bcfa24184178fa52fa23ffde9605c630b` was still active at the time of this checkpoint; verify its final status and canonical alias before calling it deployed.
+- [ ] Owner manual acceptance of the changed Admin/Owner monthly prices and archived listing visibility is pending.
+- [ ] Yearly billing cycle selection, 40/30/30 installment schedule, due reminders and 10-day paid grace are **not implemented yet**.
+- [ ] Free six-month expiry reminders, 7-day grace, final unpublish job and deduplicated Owner/Admin notifications are **not implemented yet**. Backfilled publication timestamps establish the correct countdown basis; they do not by themselves enforce expiry.
+- [ ] Monthly Admin-configured installment scheduling is not implemented yet.
+- [ ] Production browser journey, reminder timing, expiry boundaries, paid approval and failure-path tests remain pending.
+
+**Important:** Do not describe Phase 4 as complete. The initial safe data cleanup, publication-date transition and monthly-price slice are implemented; lifecycle automation and yearly/monthly installment workflows remain active work.
