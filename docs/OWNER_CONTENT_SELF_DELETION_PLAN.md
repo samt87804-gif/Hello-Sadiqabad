@@ -45,17 +45,18 @@
 
 ### Increment 3 — Optional business content
 
-- [ ] Directly remove eligible optional service entries, video URLs and social links from the Owner's own business.
-- [ ] Preserve required business identity/contact fields and all current validation; do not permit deletion of the listing/account itself.
-- [ ] Record server-derived actor/time and retain the existing field-change audit history.
-- [ ] New/changed values remain Admin-approved; only removal is immediate.
+- [x] Directly remove eligible optional service entries, video URLs and social links from the Owner's own business.
+- [x] Preserve required business identity/contact fields and all current validation; do not permit deletion of the listing/account itself.
+- [x] Record server-derived actor/time and retain the existing field-change audit history.
+- [x] New/changed values remain Admin-approved; only removal is immediate.
+- [x] Owner manually confirmed all six supplied production checks passed on 4 December 2026: service removal/public listing update/published status, saved social-link removal, promotional video URL removal, and pending service approval not restoring deleted content.
 
 ## Current checkpoint — 4 December 2026 (Increment 3 release)
 
 - Increment 1 Product/Offer soft-delete and Increment 2 Gallery/Product Photo/Offer Poster direct deletion plus Product/Offer linked-media cleanup are Owner-manually accepted. The Owner confirmed all six supplied Increment 2 test steps passed on production.
 - Increment 3 was explicitly approved by the Owner on 4 December 2026. The live Supabase migration `20261204175626_owner_optional_content_removal_increment_3` is applied; its rollback-only synthetic test passed. No production business, Owner or submission rows were modified.
 - Production inventory at implementation time: 24 businesses had English service entries; no businesses had Urdu service entries, saved video URLs or social links. This is an inventory observation only; no real business content was removed to test the feature.
-- Application source is committed at `5c6aa540c9409b65b9cb6716a984750138379095`; CI and exact-commit Pages deployment passed. Owner manual acceptance remains pending.
+- Application source is committed at `5c6aa540c9409b65b9cb6716a984750138379095`; CI and exact-commit Pages deployment passed. Owner manual acceptance is **PASSED** (Owner confirmation, 4 December 2026).
 
 ## Current checkpoint — 4 December 2026 (Increment 3 implementation)
 
@@ -91,3 +92,9 @@
 - GitHub CI run `47387058665` passed `build` (TypeScript, automated tests, dependency security gate and production build) and `edge-functions`. Supabase security/performance advisors were rechecked: the new cleanup table now has an explicit deny-client RLS policy, the offer media FK is indexed, and none of the new Owner cleanup RPCs appear in the authenticated SECURITY DEFINER warning list; unrelated pre-existing advisor findings remain. Exact-commit Cloudflare Pages deployment `7a460c36-b40a-4521-9e58-2235658c2d72` succeeded for commit `fdc1ffeef71810798293abecbebc1390c0c19db1` and serves the canonical alias `https://hellosadiqabad.com`. Supabase Edge Function `owner-delete-business-media` is ACTIVE at version 2 with JWT verification enabled; deployed entrypoint and shared R2 capability helper match GitHub `main` exactly. Existing production media counts contained no active Gallery/Product/Offer assets, so live-object deletion could not be safely exercised; actual R2 object removal remains unverified.
 - Owner manual acceptance: **PASSED 4 December 2026**. The Owner explicitly confirmed all six deployed workflow test steps passed. This confirms the tested UI/user journeys; it does not replace independent storage-level inspection of individual R2 objects.
 - Historical migration ledger entry `20261204151327_owner_direct_media_removal` remains without a matching source file; its live schema contained none of the expected direct-removal objects. It was not guessed or recreated. The additive follow-up migrations above are fully represented in `supabase/migrations/`.
+
+
+## Owner manual acceptance — Increment 3 (4 December 2026)
+
+- [x] Owner confirmed all six supplied production UI checks passed: saved service removal immediately updates the public listing while the business remains published; saved social links and promotional video URLs can be removed; and approving a pending service request does not restore a service already deleted by the Owner.
+- This records Owner-reported end-to-end UI acceptance. It does not claim an independent browser session or a production storage audit.
