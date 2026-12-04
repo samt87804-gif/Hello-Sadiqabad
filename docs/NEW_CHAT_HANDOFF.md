@@ -1610,3 +1610,18 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - CI run 47314651929 passed for commit c025252bcfa24184178fa52fa23ffde9605c630b. At checkpoint Cloudflare Pages deployment 98af6a85 for this exact commit was still running; re-check final status and canonical alias.
 - Still to implement: yearly billing selection and 40/30/30 installment schedules, 10-day paid grace/reminders, Admin-configured monthly installments, Free 10/7/3/1 reminders + 7-day grace + safe unpublish, plus full tests and owner manual acceptance. Do not mark Phase 4 complete.
 - Next: finish subscription lifecycle schema/RPC/cron in additive slices, then run automated checks, verify exact deployment and provide owner manual test steps. Login lockout remains intentionally skipped; Phase 1 remains last.
+
+
+### Phase 4 Free lifecycle automation — 4 December 2026
+
+- [x] Added protected `businesses.free_plan_started_at`; existing 561 published Free listings were anchored to their verified/backfilled `published_at` timestamps. New Free publications initialize the clock automatically. Paid expiry begins a fresh Free clock at downgrade, preserving publication on Free entitlements.
+- [x] Extended the existing daily `hello-sadiqabad-expire-plans` cron function (02:00 PKT) to generate deduplicated Owner + Super Admin notifications at 10/7/3/1 days before Free expiry.
+- [x] After six calendar months plus seven full grace days, the same scheduled job changes an expired Free listing from published to suspended. Business, Owner, media and dependent operational data are retained.
+- [x] Added private RLS-protected `private.plan_lifecycle_events` for per-business event deduplication; no anon/authenticated access is granted.
+- [x] Live verification: 561 published Free listings have a Free clock; zero published Free listings lack a clock; existing cron job remains active at `0 21 * * *` UTC.
+- [ ] Scheduled notification/unpublish behavior has not yet been exercised at a real expiry boundary; test with isolated, rolled-back SQL fixtures or controlled test-only rows before owner acceptance.
+- [ ] Yearly billing selection and 40/30/30 installment schedule, installment due reminders/10-day grace and Admin-configured monthly installments remain unimplemented.
+- [ ] Exact CI/Pages verification for the latest migration-file synchronization commits is pending; owner manual acceptance remains pending.
+
+
+Next Phase 4 slice: implement yearly billing and installment schedules (40/30/30), due reminders and 10-day grace, then Admin-configured monthly installments. Free lifecycle SQL and cron are in place but require safe boundary testing and manual acceptance.
