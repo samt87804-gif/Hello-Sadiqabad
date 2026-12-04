@@ -1346,6 +1346,47 @@ export function OwnerPayments() {
           ].map(([label, value]) => <Card key={label} className="p-4"><p className="text-xs text-on-surface-variant">{label}</p><p className="text-lg font-extrabold text-on-surface tabular-nums">{value}</p></Card>)}
         </div>}
         <section className="space-y-3">
+          <h2 className="font-bold text-on-surface">Installment schedules</h2>
+          {!history ? null : !history.plan_schedules.length ? (
+            <Card className="p-4 text-sm text-on-surface-variant">No installment schedules have been configured for your businesses.</Card>
+          ) : history.plan_schedules.map((schedule) => (
+            <Card key={schedule.assignment_id} className="p-4 space-y-3">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="font-bold text-sm text-on-surface">{schedule.business_name}</p>
+                  <p className="text-xs text-on-surface-variant">{schedule.plan_code.toUpperCase()} · {schedule.billing_cycle === 'yearly' ? 'Yearly billing' : 'Admin-configured monthly installments'}</p>
+                  <p className="text-xs text-on-surface-variant">Plan period: {schedule.period_start ? formatDateShort(schedule.period_start) : '—'} to {schedule.period_end ? formatDateShort(schedule.period_end) : '—'}</p>
+                </div>
+                <div className="text-right text-xs">
+                  <p className="font-bold text-on-surface">Total: {money(schedule.total_price_pkr)}</p>
+                  <p className="text-on-surface-variant">Received: {money(schedule.received_pkr)}</p>
+                  <p className="font-semibold text-on-surface-variant">Outstanding: {money(schedule.outstanding_pkr)}</p>
+                </div>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[560px] text-xs text-left">
+                  <thead><tr className="border-b border-outline-variant text-on-surface-variant">
+                    {['Installment', 'Amount', 'Due date', 'Status'].map((label) => <th key={label} className="p-2 font-semibold">{label}</th>)}
+                  </tr></thead>
+                  <tbody>
+                    {schedule.installments.map((installment) => (
+                      <tr key={installment.installment_no} className="border-b border-outline-variant/40">
+                        <td className="p-2">{installment.installment_no === 1 ? 'Initial payment' : 'Installment ' + (installment.installment_no - (schedule.billing_cycle === 'monthly' ? 1 : 1))}</td>
+                        <td className="p-2 font-semibold tabular-nums">{money(installment.amount_pkr)}</td>
+                        <td className="p-2">{formatDateShort(installment.due_date)}</td>
+                        <td className="p-2">
+                          <Badge variant={installment.status === 'paid' ? 'success' : installment.status === 'overdue' || installment.status === 'defaulted' ? 'danger' : 'warning'}>{installment.status}</Badge>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-[11px] text-on-surface-variant">Payments Admin verify karta hai. Yeh schedule read-only hai; original receipts aur plan expiry is se change nahi hoti.</p>
+            </Card>
+          ))}
+        </section>
+        <section className="space-y-3">
           <h2 className="font-bold text-on-surface">Receipts</h2>
           {!history ? (loadError ? null : <Card className="p-5 text-sm text-on-surface-variant">Loading payment history…</Card>) : !history.receipts.length ? <Card className="p-5 text-sm text-on-surface-variant">No payment receipts are recorded for your account yet.</Card> : history.receipts.map((receipt) => {
             const pending = history.payment_correction_requests.some((item) => item.receipt_id === receipt.receipt_id && item.status === 'pending');
