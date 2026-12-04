@@ -416,7 +416,7 @@ A phase is not complete merely because code exists or build passes. Record separ
 - [x] Verified live counts after migration: 561 published Free listings, 5 archived test paid listings, 0 Finance assignments, 0 receipts, 0 receipt adjustments, 0 published rows with missing publication date.
 - [x] GitHub CI run `47314651929` passed for main commit `c025252bcfa24184178fa52fa23ffde9605c630b`.
 - [ ] Cloudflare Pages deployment for exact commit `c025252bcfa24184178fa52fa23ffde9605c630b` was still active at the time of this checkpoint; verify its final status and canonical alias before calling it deployed.
-- [ ] Owner manual acceptance of the changed Admin/Owner monthly prices and archived listing visibility is pending.
+- [x] Owner manually confirmed all four initial-slice tests passed on 4 December 2026: Admin monthly prices, Owner monthly prices, archived test listings absent from public search, and zero Finance assignments/receipts. This does not accept yearly billing or lifecycle automation.
 - [ ] Yearly billing cycle selection, 40/30/30 installment schedule, due reminders and 10-day paid grace are **not implemented yet**.
 - [ ] Free six-month expiry reminders, 7-day grace, final unpublish job and deduplicated Owner/Admin notifications are **not implemented yet**. Backfilled publication timestamps establish the correct countdown basis; they do not by themselves enforce expiry.
 - [ ] Monthly Admin-configured installment scheduling is not implemented yet.
@@ -434,5 +434,7 @@ A phase is not complete merely because code exists or build passes. Record separ
 - [x] Live verification: 561 published Free listings have a Free clock; zero published Free listings lack a clock; existing cron job remains active at `0 21 * * *` UTC.
 - [ ] Scheduled notification/unpublish behavior has not yet been exercised at a real expiry boundary; test with isolated, rolled-back SQL fixtures or controlled test-only rows before owner acceptance.
 - [ ] Yearly billing selection and 40/30/30 installment schedule, installment due reminders/10-day grace and Admin-configured monthly installments remain unimplemented.
-- [ ] Exact CI/Pages verification for the latest migration-file synchronization commits is pending; owner manual acceptance remains pending.
+- [x] Exact latest main commit c88fe97d35e9016e0bba99bbfb778b4be20ebde0: CI run 47315408756 passed; Pages deployment 2d8d5823-0a32-401c-99b4-ab458fc6e808 succeeded with canonical alias https://hellosadiqabad.com.
+- [ ] Free reminder/unpublish behavior has not yet been exercised at a real expiry boundary; use isolated rollback fixtures or clearly labelled controlled test-only rows.
+- [ ] Yearly billing selection and 40/30/30 installment schedule, paid due reminders/10-day grace and Admin-configured monthly installment schedules remain unimplemented.
 
