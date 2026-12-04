@@ -4,7 +4,7 @@
 **Repository:** `samt87804-gif/Hello-Sadiqabad`  
 **Branch:** `main` only  
 **Owner approval:** Explicitly approved 4 December 2026.  
-**Status:** Increment 1 deployed; Increment 2 backend and cart/checkout preparation UI deployed. Actual order placement remains deliberately disabled until payment proof and Owner order operations are ready.
+**Status:** Increment 1 and Increment 2 backend/cart UI deployed. Increment 3 private payment-proof pipeline, upload UI and scheduled retention cleanup are deployed. Owner order inbox/review UI, fulfilment retention trigger and end-to-end integration verification remain.
 
 ## Goal
 
@@ -64,12 +64,16 @@ Enable a customer to order an eligible published business's priced products with
 
 ### Increment 3 — Manual payment evidence and Owner verification
 
-- [ ] Require both a non-empty transaction reference and one successfully uploaded screenshot for Bank Transfer/JazzCash/Easypaisa proof submission.
-- [ ] Use compressed WebP → private R2 → short-lived, single-use order-bound capability. No public URL or anonymous direct object access.
-- [ ] Provide Owner-only private evidence previews through a short-lived read capability after exact business ownership checks.
-- [ ] Owner explicitly chooses Verify or Reject after reviewing evidence; only the verified Owner action can set payment Verified.
-- [ ] Keep payment and fulfilment states separate; add append-only audit events and replay-safe decisions.
-- [ ] Define and enforce evidence retention/deletion after the Owner confirms the retention period below. Until confirmed, do not deploy automatic evidence deletion or indefinite-retention claims.
+- [x] Require both a non-empty transaction reference and one successfully uploaded screenshot for Bank Transfer/JazzCash/Easypaisa proof submission; upload UI is implemented after order confirmation.
+- [x] Re-encode JPG/PNG/WebP/AVIF to WebP before upload, reject if processed image is not smaller, enforce 15 MB original/8 MB compressed limits, and upload only to private R2 through short-lived single-use order-bound capabilities.
+- [x] Confirm uploads by inspecting the private R2 object and matching exact WebP MIME and byte size before payment moves to pending_verification. Retry checks existing private object and avoids duplicate evidence.
+- [x] Provide Owner-only private evidence preview endpoint through a short-lived read_private capability after active Owner and exact business ownership checks; preview requests are audited.
+- [x] Add Owner-only Verify/Reject database action; only the authenticated active Owner of the exact business can set payment Verified or Rejected. Rejection requires a reason; repeated same decision is idempotent.
+- [x] Keep payment and fulfilment states separate; append audit events for proof upload start/submission, Owner preview, Owner decision and cleanup.
+- [x] Implement the Owner-approved 180-day evidence retention cleanup: daily 02:00 UTC pg_cron job, Vault-held cron token and publishable key, retry-safe private R2 deletion, evidence metadata deletion and preserved audit history. Abandoned upload objects are also cleaned after 10 minutes.
+- [ ] Connect Owner preview and Verify/Reject actions to the Owner order inbox UI (Increment 4).
+- [ ] Set retention_delete_after to 180 days after completion/cancellation from the authorized fulfilment transition RPC (Increment 4).
+- [ ] Complete successful synthetic proof upload/confirm/Owner review/cleanup integration rehearsal in rollback-only transactions. No real production orders or evidence for testing.
 
 ### Increment 4 — Owner order operations and Admin read-only inspection
 
@@ -140,3 +144,21 @@ The Owner approved the recommended **180-day retention period after an order is 
 - [x] UI commit 41c0b7e3975e190706ed8ca1438936e2f73d6037 passed CI run 47408488368 and Pages deployment b443e1d1-f17c-4468-973e-735a2f842062 succeeded. Latest launch-lock commit 2519feb43e6b7b27fdc0ceb8e8d38e5d5b77614a passed CI run 47408603614 and Pages deployment 6f6dc3c7-1d16-4a4f-88bf-91dc86ef8300 succeeded with canonical alias https://hellosadiqabad.com.
 - [x] No production order/customer/payment records were created; private order and item table counts remain zero.
 - [ ] Keep checkout disabled until Increment 3 private payment proof and Increment 4 Owner/Admin order operations are implemented and verified. Only then enable the frontend and server launch flags together.
+
+
+## Increment 3 payment proof backend, upload UI and retention checkpoint — 5 December 2026
+
+- [x] Added private store_order_payment_evidence metadata table with RLS, no anon/authenticated table access and service_role-only data access. Private R2 objects are stored under store-order-evidence/{business_id}/{order_id}/{evidence_id}.webp.
+- [x] Guest proof initiation requires order ID, 256-bit guest access token, non-empty transaction reference and compressed WebP byte size. SQL verifies the token hash, manual payment method, order state, reference format and 1–8 MB evidence size.
+- [x] Store Cart order-success UI now requires transaction reference plus screenshot for manual methods. It uses the existing compressImageFile helper to re-encode accepted image types to WebP, blocks if compression does not reduce size, caps original at 15 MB and compressed image at 8 MB, then uploads through the existing one-time private R2 capability path.
+- [x] Confirmation checks a consumed order-bound upload capability, inspects the private R2 object and matches exact content type/size before moving payment to pending_verification. Retry checks whether the private object already exists and reissues a capability only when needed.
+- [x] Owner preview action validates JWT, active Owner profile and exact business ownership; it issues a single-use read_private capability and audits the preview request. Object key is not returned to the browser.
+- [x] Owner review RPC allows only the active authenticated Owner of the order's business to Verify or Reject submitted evidence. Rejection requires a short reason. Only this action can set payment_status to verified; fulfilment remains separate.
+- [x] Evidence retention: Vault stores the cleanup token and publishable key; pg_cron job hello-sadiqabad-store-payment-evidence-retention runs daily at 02:00 UTC. Cleanup claims expired rows with SKIP LOCKED, deletes private R2 objects through delete_private capabilities, removes evidence metadata only after deletion succeeds, retries failures with backoff, and records audit history. Orphan upload_pending/expired objects older than 10 minutes are also reclaimed.
+- [x] Manual cleanup invocation through pg_net returned HTTP 200 with claimed=0, deleted=0, retry_scheduled=0. Invalid guest proof input returned HTTP 400 as expected. No order/evidence/item rows exist in production.
+- [x] Live migration ledger: 20261204193433_phase6_store_payment_proof_pipeline, 20261204193533_phase6_store_payment_proof_rpc_grants, 20261204193831_phase6_store_payment_evidence_retention, 20261204193934_phase6_schedule_store_payment_evidence_cleanup, 20261204194018_phase6_cleanup_orphan_payment_proof_uploads.
+- [x] Supabase Edge Function store-payment-proof version 4 and cleanup-expired-store-payment-evidence version 1 are ACTIVE. GitHub CI run 47410981170 passed. Exact Pages deployment e9a79e38-aacf-4a66-8374-9bad18d2233c succeeded for commit 1893b5d0aa0dc93880e3327b9545951e3dcfa876 with canonical alias https://hellosadiqabad.com.
+- [ ] Owner order inbox must surface submitted evidence, preview it through the Owner capability endpoint and provide Verify/Reject actions; do this in Increment 4.
+- [ ] Set each evidence row's retention_delete_after to order completed/cancelled time + 180 days when the Owner fulfilment transition RPC is implemented in Increment 4. Until then no submitted evidence rows can be created because checkout remains launch-locked.
+- [ ] Successful end-to-end proof upload and Owner review remains unverified; no production order or evidence has been created. Manual acceptance remains deferred until Phase 6 is complete.
+

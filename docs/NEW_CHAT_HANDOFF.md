@@ -1,3 +1,18 @@
+## Latest checkpoint — Phase 6 Increment 3 private proof pipeline deployed (5 December 2026)
+
+- Active plan: docs/PHASE_6_GUEST_CHECKOUT_MANUAL_PAYMENT_PROOF_PLAN.md. Owner approved 180-day retention after order completion/cancellation.
+- Private payment evidence table exists with RLS and no anon/authenticated access. Guest proof requires both transaction reference and compressed screenshot. Upload is WebP only, original max 15 MB, compressed max 8 MB, and must be smaller than original.
+- Store Cart order-success UI includes private proof upload. It uses the existing imageCompression helper and R2 one-time capability upload. Confirmation inspects the private R2 object, exact MIME/size and consumed order-bound capability before setting payment_status=pending_verification.
+- Retry path checks for an already uploaded private object and avoids duplicate evidence. Guest token is SHA-256 hashed server-side; transaction reference and evidence metadata remain in private schema.
+- Owner-only preview endpoint validates active Owner and exact business ownership, issues single-use read_private capability and records audit event. Owner-only Verify/Reject RPC requires auth.uid active Owner, exact business ownership and submitted evidence; rejection reason required. Owner UI remains to be integrated in Increment 4.
+- Cleanup: pg_net and Vault configured; cleanup token and publishable key are Vault-held. Daily cron job hello-sadiqabad-store-payment-evidence-retention (jobid 9) runs 02:00 UTC. Cleanup uses delete_private R2 capabilities, removes evidence metadata only after object deletion, retries failures, preserves audit, and also reclaims abandoned uploads older than 10 minutes. Manual invocation returned HTTP 200 with zero eligible rows.
+- Live migrations: 20261204193433_phase6_store_payment_proof_pipeline, 20261204193533_phase6_store_payment_proof_rpc_grants, 20261204193831_phase6_store_payment_evidence_retention, 20261204193934_phase6_schedule_store_payment_evidence_cleanup, 20261204194018_phase6_cleanup_orphan_payment_proof_uploads.
+- Supabase Edge Functions: store-payment-proof v4 ACTIVE; cleanup-expired-store-payment-evidence v1 ACTIVE. CI 47410981170 passed. Pages deployment e9a79e38-aacf-4a66-8374-9bad18d2233c succeeded for commit 1893b5d0aa0dc93880e3327b9545951e3dcfa876, canonical alias https://hellosadiqabad.com.
+- Production counts remain 0 orders, 0 order items, 0 payment evidence. No production customer/order/payment data changed. Successful end-to-end proof/review testing remains pending; checkout frontend and server launch flags remain false.
+- Next: Increment 4 Owner order inbox/detail with private proof preview and Verify/Reject controls, fulfilment state transitions and 180-day retention deadline assignment; then Super Admin read-only order/payment inspection. Keep checkout locked until final verification.
+
+---
+
 ## Latest checkpoint — Phase 6 Increment 2 backend and cart UI deployed; checkout launch locked (5 December 2026)
 
 - Owner approved 180-day payment screenshot retention after order completion/cancellation. Increment 3 must implement a retry-safe logged cleanup of private R2 screenshot objects and evidence metadata while preserving order/payment audit history.
