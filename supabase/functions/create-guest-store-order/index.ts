@@ -145,7 +145,6 @@ Deno.serve(async (req: Request) => {
       const status = error.code === "42501" ? 403 : error.code === "P0002" ? 404 :
         error.code === "23505" ? 409 : error.code === "22023" ? 400 : 503;
       return reply(req, { ok:false,error:
-        status === 429 ? "Too many checkout attempts. Please try again later." :
         status === 400 ? "Checkout details could not be verified." :
         status === 403 ? "This business or payment method is not available." :
         status === 404 ? "This business is not available for checkout." :
