@@ -11,8 +11,8 @@
 - [x] Rollback-only synthetic SQL tests passed: own-media delete, Product/Offer cascade, public-reference removal, cross-Owner denial, idempotency, audit, cleanup-job claim/completion; all synthetic fixtures rolled back.
 - [x] Migrations applied and represented in `supabase/migrations/`: `20261204171723`, `20261204172144`, `20261204172217`, `20261204172253`, `20261204173003`.
 - [x] GitHub CI run `47387058665` passed build and Edge Function checks; Pages deployment `7a460c36-b40a-4521-9e58-2235658c2d72` succeeded for exact commit `fdc1ffeef71810798293abecbebc1390c0c19db1`; Supabase Edge Function `owner-delete-business-media` v2 is ACTIVE with JWT verification and exact source match.
-- [ ] Owner manual acceptance remains pending until the deployed deletion workflow is tested.
-- [ ] Direct removal of eligible optional business content (services, videos and social links) with the existing field/audit safeguards.
+- [x] Owner manually confirmed all six deployed Increment 2 tests passed on 4 December 2026: Gallery Photo, Product Photo and Offer Poster deletion; Product/Offer soft-delete with linked media; and cleanup retry when pending.
+- [ ] Increment 3 — direct removal of eligible optional business content (services, videos and social links) with the existing field/audit safeguards; obtain explicit Owner approval before implementation.
 
 See `docs/OWNER_CONTENT_SELF_DELETION_PLAN.md`.
 
