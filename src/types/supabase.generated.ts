@@ -544,14 +544,14 @@ export type Database = {
           business_id: string
           created_at: string
           created_by: string | null
-          updated_at: string
+          updated_at: string | null
           updated_by: string | null
         }
         Insert: {
           business_id: string
           created_at?: string
           created_by?: string | null
-          updated_at?: string
+          updated_at?: string | null
           updated_by?: string | null
         }
         Update: {

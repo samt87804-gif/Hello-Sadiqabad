@@ -288,7 +288,7 @@ export interface BusinessAuditMetadataRow {
   created_by: string | null;
   created_at: string;
   updated_by: string | null;
-  updated_at: string;
+  updated_at: string | null;
 }
 
 export interface SiteSettingRow {
