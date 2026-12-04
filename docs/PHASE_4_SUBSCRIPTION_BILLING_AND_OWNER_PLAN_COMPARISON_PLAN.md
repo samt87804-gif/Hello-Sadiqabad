@@ -1,6 +1,6 @@
 # Phase 4 — Subscription Billing & Owner Plan Comparison
 
-**Status:** Monthly-price initial slice manually accepted. Yearly billing backend and Owner comparison/selection UI implemented, CI-passed and deployed. Controlled yearly and Free lifecycle rollback tests passed; Owner acceptance remains pending. Admin-configured monthly installment schedules remain unimplemented.
+**Status (4 December 2026):** Monthly-price initial slice and Owner plan comparison/yearly selection UI manually accepted. Yearly and Free lifecycle backend implemented and rollback-tested. Admin-configured monthly installment scheduling is implemented in the live database and application source; GitHub CI, exact Pages deployment, controlled monthly lifecycle tests and Admin/Owner manual acceptance are pending. Phase 4 is not complete.
 
 ## Approved pricing and lifecycle
 
@@ -23,6 +23,19 @@
 - After approval, Owner sees total annual price, paid/remaining balance, three installment amounts, due dates and statuses.
 - Admin review shows billing cycle, total fee, amount reported paid and the 30/30 due structure before verification.
 
+## Admin-configured monthly installments — 4 December 2026
+
+- Super Admin may configure a monthly installment schedule on an individual **monthly** paid-plan assignment only after at least one genuine payment receipt has already been recorded and a balance remains.
+- The first installment row snapshots the already-recorded initial payment; it does not create or modify a receipt. The remaining net balance is split into **2–12 equal future monthly installments**. Any paisa rounding remainder is assigned to the final installment.
+- Admin selects the first future due date. Later due dates fall on the corresponding monthly dates. Existing receipt rows and adjustments remain append-only.
+- An assignment can have only one schedule; it cannot be replaced or silently edited. Invalid counts, past due dates, zero initial payment, no outstanding balance, yearly assignments and duplicate schedules are rejected server-side.
+- Monthly reminders go to the Owner and active Super Admins seven days before each due date, on the due date and on the final day of the 10-day grace period. After grace, the installment is marked defaulted and remains visible as outstanding; a later verified receipt can settle it.
+- The monthly payment schedule does **not** extend or shorten the existing subscription period, change plan entitlements, or unpublish a business. Existing plan expiry continues independently.
+- Owner sees the schedule read-only in My Payments. Admin sees the schedule in Finance → Plan assignment history and continues recording actual receipts through the existing immutable ledger.
+- Private installment table remains deny-all to direct clients. Admin configuration is a Super Admin-authorized SECURITY DEFINER RPC; Owner schedule remains inside the existing Owner-identity-checked payment-history RPC.
+- Migration applied: `20261204111323_phase4_admin_configured_monthly_installment_schedules`. It also re-established the yearly reminder cron after live inspection found it absent, and added the monthly reminder cron. Expected schedules: yearly 02:05 PKT and monthly 02:10 PKT.
+- Automated rollback-only SQL tests, CI, exact Cloudflare Pages deployment and manual acceptance remain pending; do not mark these as passed until verified.
+
 ## Backend and security
 
 - Private plan assignments snapshot monthly/yearly billing cycle at assignment time.
@@ -30,7 +43,7 @@
 - Receipts remain append-only; installment status is recalculated from net receipts and append-only receipt adjustments.
 - Owner schedule data is included in the existing owner payment-history response after active Owner identity validation; no new public Owner RPC was retained.
 - Existing six-argument Owner RPC clients remain compatible through default monthly billing on the updated seven-argument function.
-- Yearly cron: hello-sadiqabad-yearly-installments, daily 02:05 PKT. Reminder events are deduplicated through private plan lifecycle events.
+- Yearly cron: hello-sadiqabad-yearly-installments, daily 02:05 PKT. Monthly Admin-configured schedules use hello-sadiqabad-monthly-installments, daily 02:10 PKT. Reminder events are deduplicated through private plan lifecycle events.
 - Security Advisor after migration: existing 19 authenticated-callable SECURITY DEFINER warnings remain unchanged; no additional warning was introduced by the final RPC design. Existing unrelated Auth leaked-password warning remains.
 
 ## Implementation and release evidence
@@ -40,11 +53,11 @@
 - Final main commit 4cfb300707470bf1e8659045cd8e7d1923fd30bc; CI run 47320622513 passed TypeScript, automated tests, production build and Edge Function checks.
 - Cloudflare Pages deployment 2f76f793-ea5d-48f5-b6f7-f707ac4902ec succeeded for the exact commit with canonical alias https://hellosadiqabad.com.
 - No yearly Owner payment or live assignment has been submitted during implementation.
-- [ ] Owner manual acceptance of the comparison UI and billing-cycle/amount display.
+- [x] Owner manually confirmed the six comparison UI/monthly-yearly selection tests passed on 4 December 2026.
 - [x] Controlled rollback-only tests passed for yearly request/Admin approval, 40/30/30 receipt allocation, Owner-scoped schedule, reminder delivery/deduplication, no early downgrade and post-grace default with listing preserved.
 - [x] Controlled rollback-only tests passed for Free 10/7/3/1 reminders, Owner/Admin notifications, reminder deduplication, seven-day grace and safe suspension with business/Owner data retained.
 - [x] All temporary test Auth users, businesses, submissions, receipts, installment rows, notifications and lifecycle events rolled back; verified zero leftovers.
-- [ ] Admin-configured monthly installment schedules per assignment.
+- [x] Admin-configured monthly installment backend, Admin Finance configuration UI and Owner My Payments schedule display implemented; migration applied. CI/deployment/rollback-only SQL and manual acceptance pending.
 - [ ] Final Phase 4 regression and acceptance.
 
 ## Manual acceptance
