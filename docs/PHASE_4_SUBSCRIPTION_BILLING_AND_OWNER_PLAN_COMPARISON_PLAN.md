@@ -35,7 +35,7 @@
 
 ## Implementation and release evidence
 
-- Supabase migrations: 20261204104731 phase4_yearly_billing_and_installment_lifecycle; 20261204104811 phase4_harden_yearly_billing_and_owner_schedule.
+- Supabase migrations: 20261204104731 phase4_yearly_billing_and_installment_lifecycle; 20261204104811 phase4_harden_yearly_billing_and_owner_schedule; 20261204105503 phase4_yearly_rpc_null_input_validation.
 - Application commit: ae43faab5130ba545307788287c73190b1ef24b7.
 - CI run 47319597606: TypeScript, automated tests, production build and Edge Function checks passed.
 - Cloudflare Pages deployment 3a311f21-feba-4a36-87cf-8590172f1bd8: build and deploy succeeded for the exact commit; canonical alias attached.
