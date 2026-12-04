@@ -3,11 +3,11 @@
 ## Current Phase 4 continuation — 4 December 2026
 - Owner manually confirmed the four initial monthly-pricing/cleanup checks passed. That acceptance covers only the monthly pricing slice and archived test-data visibility.
 - Yearly Owner billing and plan comparison UI are implemented in commits ae43faab5130ba545307788287c73190b1ef24b7 and follow-up 121b2196893c38d11946d688e044dfc4103deb0e (refresh schedule after Admin activation). Final main commit 4cfb300707470bf1e8659045cd8e7d1923fd30bc passed CI run 47320622513 and Cloudflare Pages deployment 2f76f793-ea5d-48f5-b6f7-f707ac4902ec succeeded for the exact commit with canonical alias https://hellosadiqabad.com.
-- Live Supabase migrations applied: 20261204104731 phase4_yearly_billing_and_installment_lifecycle; 20261204104811 phase4_harden_yearly_billing_and_owner_schedule. Yearly 40/30/30 ledger, Owner-scoped schedule response, 7-day/due-day/grace-last-day notifications, 10-day grace and paid-entitlement downgrade to Free are implemented. No annual subscription assignments exist yet; real expiry boundaries have not been tested.
+- Live Supabase migrations applied: 20261204104731 phase4_yearly_billing_and_installment_lifecycle; 20261204104811 phase4_harden_yearly_billing_and_owner_schedule; 20261204105503 phase4_yearly_rpc_null_input_validation. Yearly 40/30/30 ledger, Owner-scoped schedule response, 7-day/due-day/grace-last-day notifications, 10-day grace and paid-entitlement downgrade to Free are implemented. No live annual subscription assignments exist yet; controlled rollback-only expiry/reminder boundary tests passed.
 - Owner Portal now displays Free/Basic/Premium entitlements side-by-side, monthly/yearly pricing, yearly savings, 40% first payment and the 30/30 due schedule. Admin review displays annual total and initial amount to verify before activating 12 months.
 - Controlled rollback-only tests now passed for both yearly paid lifecycle and Free lifecycle: yearly 40/30/30 activation/receipt reconciliation, Owner schedule, reminder delivery/deduplication, grace/default, plus Free 10/7/3/1 reminders, seven-day grace and safe suspension. All TEST ONLY Auth users, businesses, submissions, receipts, installments, notifications and lifecycle events were rolled back; post-test counts verified zero.
 - Remaining Phase 4: Owner manual acceptance of plan comparison/yearly billing UI; Admin-configured monthly installments per assignment; final regression/production behavior checks. Do not mark Phase 4 complete.
-- Next safe task: run controlled rollback-only test fixtures for yearly billing and reminder/default boundaries, then finish Admin-configured monthly installment schedules. Preserve all real business and financial records.
+- Next safe task: implement Admin-configured monthly installment schedules per assignment, then complete Owner manual acceptance. Preserve all real business and financial records.
 
 
 ## Current status — 4 December 2026
@@ -1613,24 +1613,10 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 
 ## Phase 4 current handoff — 4 December 2026
 
-- Production DB cleanup completed: exactly five Owner-confirmed test Finance assignments, six receipts and two adjustments were removed; all three ledger counts verified zero. Five published Basic/Premium test businesses were archived, not deleted; linked Owner/Auth accounts and dependent history remain preserved.
-- All 460 published listings with missing publication timestamps were backfilled to 4 Dec 2026 00:00 PKT; 457 remain published Free listings. Verified zero published rows with missing date; 561 published Free listings remain.
-- Live plan catalogue: Free 6 months; Basic Rs. 500/month + Rs. 4,500/year; Premium Rs. 1,200/month + Rs. 9,999/year. Monthly prices are implemented in Admin assignment, Owner plan/payment UI and corresponding database RPC validations.
-- Owner manually confirmed all four Phase 4 initial-slice tests passed on 4 December 2026: Admin monthly prices, Owner monthly prices, five archived test businesses absent from public search, and zero Finance assignments/receipts. This acceptance applies only to the tested initial slice, not yearly billing or lifecycle automation.
-- Exact latest main commit c88fe97d35e9016e0bba99bbfb778b4be20ebde0: CI run 47315408756 passed; Cloudflare Pages deployment 2d8d5823-0a32-401c-99b4-ab458fc6e808 succeeded for this commit and canonical alias https://hellosadiqabad.com.
-- Still pending: yearly billing selection and 40/30/30 installment schedules, paid-installment reminders and 10-day grace, Admin-configured monthly installment schedules, safe boundary tests for Free expiry reminders/unpublish, full automated regression tests and remaining Owner manual acceptance. Do not mark Phase 4 complete.
-- Next: implement yearly billing and installment lifecycle in additive slices using the existing immutable Finance ledger; then implement Admin-configured monthly schedules and test expiry/reminder boundaries. Login lockout remains intentionally skipped; Phase 1 remains last.
-
-
-### Phase 4 Free lifecycle automation — 4 December 2026
-
-- [x] Added protected businesses.free_plan_started_at; existing 561 published Free listings were anchored to verified/backfilled published_at timestamps. New Free publications initialize the clock automatically. Paid expiry begins a fresh Free clock at downgrade, preserving publication on Free entitlements.
-- [x] Extended the existing daily hello-sadiqabad-expire-plans cron function (02:00 PKT) to generate deduplicated Owner + Super Admin notifications at 10/7/3/1 days before Free expiry.
-- [x] After six calendar months plus seven full grace days, the same scheduled job changes an expired Free listing from published to suspended. Business, Owner, media and dependent operational data are retained.
-- [x] Added private RLS-protected private.plan_lifecycle_events for per-business event deduplication; no anon/authenticated access is granted.
-- [x] Live verification: 561 published Free listings have a Free clock; zero published Free listings lack a clock; existing cron job remains active at 0 21 * * * UTC.
-- [ ] Scheduled notification/unpublish behavior has not yet been exercised at a real expiry boundary; test only with isolated, rolled-back SQL fixtures or clearly labelled controlled test-only rows before Owner acceptance.
-- [ ] Yearly billing selection and 40/30/30 installment schedule, due reminders/10-day grace and Admin-configured monthly installment schedules remain unimplemented.
-
-
-Next Phase 4 slice: add a billing-cycle snapshot and protected installment schedule to the existing Finance assignment workflow. Keep the existing monthly path backward-compatible; yearly Owner requests must remain Pending until an authorized Admin verifies the initial 40% receipt. The two remaining 30% installments are due one and two calendar months after activation, each with a 10-day grace period.
+- Initial monthly pricing/cleanup slice: Owner confirmed all four manual tests passed (Admin prices, Owner prices, five archived test businesses absent from public results, Finance assignments/receipts zero).
+- Current Owner plan comparison and yearly billing release: application commits ae43faab5130ba545307788287c73190b1ef24b7 and 121b2196893c38d11946d688e044dfc4103deb0e; final main commit 4cfb300707470bf1e8659045cd8e7d1923fd30bc. CI run 47320622513 passed; Cloudflare Pages deployment 2f76f793-ea5d-48f5-b6f7-f707ac4902ec succeeded for exact commit and canonical alias https://hellosadiqabad.com.
+- Supabase migrations: 20261204104731, 20261204104811, 20261204105503. Live plans expose monthly/yearly prices; yearly Owner request requires verified 40% initial payment before 12-month activation; remaining 30%/30% due one and two calendar months after activation.
+- Yearly reminders run daily at 02:05 PKT: seven days before due, due date, and final day of the 10-day grace period. After grace, paid entitlements downgrade to Free while listing publication and data remain preserved. Receipt and adjustment triggers reconcile installment status.
+- Free lifecycle automation remains on its existing 02:00 PKT cron: 10/7/3/1 reminders, seven-day grace and safe suspension. Yearly and Free lifecycle controlled rollback-only tests passed, including notification deduplication, no early downgrade, post-grace downgrade/suspension and zero persisted fixture rows.
+- Owner manual acceptance of the new comparison UI and monthly/yearly selection is pending. Admin-configured monthly installments per assignment are also pending. Do not mark Phase 4 complete.
+- Login attempts/lockout remain intentionally skipped by Owner instruction; Phase 1 remains last in the roadmap.
