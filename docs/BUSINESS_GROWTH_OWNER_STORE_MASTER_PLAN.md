@@ -421,14 +421,14 @@ A phase is not complete merely because code exists or build passes. Record separ
   - `20261204101650_phase4_align_owner_payment_approval_with_new_monthly_prices`
 - [x] Verified live counts after migration: 561 published Free listings, 5 archived test paid listings, 0 Finance assignments, 0 receipts, 0 receipt adjustments, 0 published rows with missing publication date.
 - [x] GitHub CI run `47314651929` passed for main commit `c025252bcfa24184178fa52fa23ffde9605c630b`.
-- [ ] Cloudflare Pages deployment for exact commit `c025252bcfa24184178fa52fa23ffde9605c630b` was still active at the time of this checkpoint; verify its final status and canonical alias before calling it deployed.
+- [x] Final application main commit `4cfb300707470bf1e8659045cd8e7d1923fd30bc` passed CI `47320622513`; Cloudflare Pages deployment `2f76f793-ea5d-48f5-b6f7-f707ac4902ec` succeeded for the exact commit with canonical alias `https://hellosadiqabad.com`.
 - [x] Owner manually confirmed all four initial-slice tests passed on 4 December 2026: Admin monthly prices, Owner monthly prices, archived test listings absent from public search, and zero Finance assignments/receipts. This does not accept yearly billing or lifecycle automation.
-- [ ] Yearly billing cycle selection, 40/30/30 installment schedule, due reminders and 10-day paid grace are **not implemented yet**.
-- [ ] Free six-month expiry reminders, 7-day grace, final unpublish job and deduplicated Owner/Admin notifications are **not implemented yet**. Backfilled publication timestamps establish the correct countdown basis; they do not by themselves enforce expiry.
+- [x] Yearly Owner billing cycle selection, 40/30/30 installment schedule, 7-day/due-day/grace-final-day reminders and 10-day grace/default are implemented. Controlled rollback-only yearly lifecycle tests passed.
+- [x] Free six-month expiry reminders, 7-day grace, safe suspension and deduplicated Owner/Admin notifications are implemented. Controlled rollback-only tests passed for 10/7/3/1 reminders, grace and suspension with data retained.
 - [ ] Monthly Admin-configured installment scheduling is not implemented yet.
-- [ ] Production browser journey, reminder timing, expiry boundaries, paid approval and failure-path tests remain pending.
+- [ ] Owner manual acceptance of the new plan comparison/yearly selection UI remains pending; Admin-configured monthly installments per assignment are not implemented yet.
 
-**Important:** Do not describe Phase 4 as complete. The initial safe data cleanup, publication-date transition and monthly-price slice are implemented; lifecycle automation and yearly/monthly installment workflows remain active work.
+**Important:** Do not describe Phase 4 as complete. Monthly pricing is manually accepted; yearly billing and Free lifecycle automation are implemented and rollback-tested. Owner acceptance of the new comparison UI and Admin-configured monthly installments remain active work.
 
 
 ### Phase 4 Free lifecycle automation — 4 December 2026
@@ -438,9 +438,9 @@ A phase is not complete merely because code exists or build passes. Record separ
 - [x] After six calendar months plus seven full grace days, the same scheduled job changes an expired Free listing from published to suspended. Business, Owner, media and dependent operational data are retained.
 - [x] Added private RLS-protected `private.plan_lifecycle_events` for per-business event deduplication; no anon/authenticated access is granted.
 - [x] Live verification: 561 published Free listings have a Free clock; zero published Free listings lack a clock; existing cron job remains active at `0 21 * * *` UTC.
-- [ ] Scheduled notification/unpublish behavior has not yet been exercised at a real expiry boundary; test with isolated, rolled-back SQL fixtures or controlled test-only rows before owner acceptance.
-- [ ] Yearly billing selection and 40/30/30 installment schedule, installment due reminders/10-day grace and Admin-configured monthly installments remain unimplemented.
-- [x] Exact latest main commit c88fe97d35e9016e0bba99bbfb778b4be20ebde0: CI run 47315408756 passed; Pages deployment 2d8d5823-0a32-401c-99b4-ab458fc6e808 succeeded with canonical alias https://hellosadiqabad.com.
-- [ ] Free reminder/unpublish behavior has not yet been exercised at a real expiry boundary; use isolated rollback fixtures or clearly labelled controlled test-only rows.
+- [x] Controlled rollback-only tests passed for yearly reminder delivery/deduplication, 10-day grace/default and Free 10/7/3/1 reminders, seven-day grace and safe suspension. All temporary fixture records were rolled back; zero leftovers verified.
+- [x] Yearly billing selection and 40/30/30 installment schedule, due reminders and 10-day grace/default are implemented. Admin-configured monthly installments remain pending.
+- [x] Exact latest application main commit `4cfb300707470bf1e8659045cd8e7d1923fd30bc`: CI run `47320622513` passed; Pages deployment `2f76f793-ea5d-48f5-b6f7-f707ac4902ec` succeeded with canonical alias https://hellosadiqabad.com.
+- [x] Free reminder/unpublish boundary behavior passed controlled rollback-only fixture tests; no fixture data remains.
 - [ ] Yearly billing selection and 40/30/30 installment schedule, paid due reminders/10-day grace and Admin-configured monthly installment schedules remain unimplemented.
 
