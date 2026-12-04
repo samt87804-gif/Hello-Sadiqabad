@@ -4243,3 +4243,29 @@ export async function correctPlanReceipt(input: { receiptId: string; correctedAm
   });
   if (error) throw error;
 }
+
+export interface OwnerPresenceSnapshot {
+  owner_id: string;
+  last_seen_at: string | null;
+}
+
+export async function sendOwnerPresenceHeartbeat(): Promise<void> {
+  const client = getSupabaseClient();
+  if (!client) return;
+  const { error } = await client.functions.invoke('owner-presence-heartbeat', { body: {} });
+  if (error) throw error;
+}
+
+export async function fetchAdminOwnerPresence(): Promise<OwnerPresenceSnapshot[]> {
+  const client = getSupabaseClient();
+  if (!client) throw new Error('Owner presence is unavailable without the live Supabase session.');
+  const { data, error } = await client.functions.invoke('get-owner-presence', { body: {} });
+  if (error) throw error;
+  const payload = data as { owners?: Array<{ owner_id?: unknown; last_seen_at?: unknown }> } | null;
+  if (!Array.isArray(payload?.owners)) throw new Error('Owner presence response was invalid.');
+  return payload.owners.flatMap((row) =>
+    typeof row.owner_id === 'string'
+      ? [{ owner_id: row.owner_id, last_seen_at: typeof row.last_seen_at === 'string' ? row.last_seen_at : null }]
+      : []
+  );
+}

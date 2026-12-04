@@ -58,6 +58,8 @@ import { Input, Select, Textarea } from '../ui/FormFields';
 import { ConfirmDialog, Modal } from '../ui/Modal';
 import { useToast } from '../ui/Toast';
 import { getSupabaseClient } from '../../lib/supabase';
+import { fetchAdminOwnerPresence } from '../../lib/api';
+import { formatOwnerLastSeen, isOwnerPresenceOnline, type OwnerPresenceSnapshot } from '../../lib/ownerPresence';
 import type { OwnerPublicProfileRow } from '../../types/database';
 import { AdminImageUpload } from './AdminImageUpload';
 import { AdminOwnerFinancialProfile } from './AdminOwnerFinancialProfile';
@@ -236,7 +238,50 @@ export function OwnersManager({
     business_name: string;
   } | null>(null);
 
+  const [ownerPresenceById, setOwnerPresenceById] = useState<Record<string, OwnerPresenceSnapshot>>({});
+  const [ownerPresenceLoading, setOwnerPresenceLoading] = useState(true);
+  const [ownerPresenceUnavailable, setOwnerPresenceUnavailable] = useState(false);
+
   const owners = useMemo(() => profiles.filter((p) => p.role === 'owner'), [profiles]);
+  const ownerIdsKey = owners.map((owner) => owner.id).join(',');
+  useEffect(() => {
+    if (!ownerIdsKey) {
+      setOwnerPresenceById({});
+      setOwnerPresenceLoading(false);
+      setOwnerPresenceUnavailable(false);
+      return;
+    }
+    let active = true;
+    let inFlight = false;
+    let hasLoaded = false;
+    const refreshPresence = async () => {
+      if (inFlight) return;
+      inFlight = true;
+      try {
+        const rows = await fetchAdminOwnerPresence();
+        if (!active) return;
+        const next: Record<string, OwnerPresenceSnapshot> = {};
+        for (const row of rows) next[row.owner_id] = row;
+        setOwnerPresenceById(next);
+        setOwnerPresenceUnavailable(false);
+      } catch {
+        if (active) setOwnerPresenceUnavailable(true);
+      } finally {
+        inFlight = false;
+        if (active) {
+          hasLoaded = true;
+          setOwnerPresenceLoading(false);
+        }
+      }
+    };
+    void refreshPresence();
+    const interval = window.setInterval(() => { void refreshPresence(); }, 30_000);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+    };
+  }, [ownerIdsKey]);
+
   const availableOwnerBusinesses = useMemo(
     () => businesses.filter((business) => business.status === 'published' && !business.owner_id)
       .sort((a, b) => a.name_en.localeCompare(b.name_en)),
@@ -478,6 +523,22 @@ export function OwnersManager({
                 <p className="text-xs text-primary font-semibold mt-0.5">
                   Listings: {ownedBiz.map((b) => b.name_en).join(', ') || 'None assigned'}
                 </p>
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                  {ownerPresenceUnavailable ? (
+                    <Badge variant="warning">Presence unavailable</Badge>
+                  ) : ownerPresenceLoading ? (
+                    <Badge variant="neutral">Checking presence…</Badge>
+                  ) : (
+                    <Badge variant={isOwnerPresenceOnline(ownerPresenceById[owner.id]?.last_seen_at) ? 'success' : 'neutral'}>
+                      {isOwnerPresenceOnline(ownerPresenceById[owner.id]?.last_seen_at) ? 'Online' : 'Offline'}
+                    </Badge>
+                  )}
+                  {!ownerPresenceUnavailable && !ownerPresenceLoading && (
+                    <span className="text-on-surface-variant">
+                      Last seen: {formatOwnerLastSeen(ownerPresenceById[owner.id]?.last_seen_at ?? null)}
+                    </span>
+                  )}
+                </div>
               </div>
               <div className="flex items-center gap-2 shrink-0 flex-wrap">
                 {isSuperAdmin && (

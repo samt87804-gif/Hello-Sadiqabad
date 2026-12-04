@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { getSupabaseClient, supabaseConfig } from './supabase';
-import { fetchMyPermissions, loadDemoDb, saveDemoDb } from './api';
+import { fetchMyPermissions, loadDemoDb, saveDemoDb, sendOwnerPresenceHeartbeat } from './api';
 import type { PermissionKey, ProfileRow, StaffType, UserRole } from '../types/database';
 
 export interface AuthUser {
@@ -342,6 +342,41 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     await hydrateUser(null);
   };
+
+  // Authenticated Owner heartbeat. Server derives the user from the verified JWT.
+  useEffect(() => {
+    if (!user?.id || role !== 'owner' || !isActiveUser) return;
+    let active = true;
+    let inFlight = false;
+
+    const heartbeat = async () => {
+      if (!active || inFlight || document.visibilityState === 'hidden' || !navigator.onLine) return;
+      inFlight = true;
+      try {
+        await sendOwnerPresenceHeartbeat();
+      } catch {
+        // Presence is best-effort; a missed heartbeat naturally becomes Offline after 2 minutes.
+      } finally {
+        inFlight = false;
+      }
+    };
+
+    void heartbeat();
+    const interval = window.setInterval(() => { void heartbeat(); }, 45_000);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') void heartbeat();
+    };
+    const onOnline = () => { void heartbeat(); };
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('online', onOnline);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('online', onOnline);
+    };
+  }, [user?.id, role, isActiveUser]);
 
   const refreshProfile = async () => {
     if (user) {

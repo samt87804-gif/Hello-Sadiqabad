@@ -12,6 +12,12 @@ verify_jwt = false
 [functions.track-event]
 verify_jwt = false
 
+[functions.owner-presence-heartbeat]
+verify_jwt = true
+
+[functions.get-owner-presence]
+verify_jwt = true
+
 [functions.admin-create-user]
 verify_jwt = true
 
