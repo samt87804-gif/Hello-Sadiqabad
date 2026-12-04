@@ -2233,7 +2233,7 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Owner manually confirmed all six Plan & Payment comparison/monthly-yearly selection tests passed on 4 December 2026.
 - [x] Admin-configured monthly schedule backend and Admin Finance configuration UI implemented: initial recorded receipt is preserved as paid row; remaining balance is split into 2–12 equal monthly installments with first future due date selected by Super Admin and final paisa remainder. Same-day/past dates are rejected.
 - [x] Owner My Payments exposes monthly schedules read-only through the existing Owner-scoped payment-history RPC. Private installment table remains deny-all to direct clients.
-- [x] Migrations 20261204111323, 20261204111856 and 20261204122100 applied. Live cron verified: yearly reminders 02:05 PKT and monthly reminders 02:10 PKT; Free expiry remains 02:00 PKT.
+- [x] Migrations 20261204111323, 20261204111856 and 20261204112358 applied. Live cron verified: yearly reminders 02:05 PKT and monthly reminders 02:10 PKT; Free expiry remains 02:00 PKT.
 - [x] GitHub CI `47324920583` and exact Cloudflare Pages deployment `3a7f3bc3-3501-4ea5-ae0e-bc02c912766e` passed for commit `23832982ad92417d1d87df77e86645aa012da3e2`; canonical alias confirmed. Production browser behavior has not been independently tested.
 - [x] Rollback-only monthly schedule/reminder/payment-reconciliation tests passed; post-rollback live counts are zero for assignments, receipts, installments, test businesses and test notifications.
 - [ ] Admin/Owner manual acceptance of monthly installment UI pending. Live Finance ledger was empty; do not use real businesses or fabricated payments for testing.
