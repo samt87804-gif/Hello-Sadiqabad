@@ -34,6 +34,8 @@ async function readJsonObject(req: Request, maxBytes = 12_288): Promise<Record<s
   } catch { return null; }
 }
 
+const STORE_CHECKOUT_LAUNCH_ENABLED = false;
+
 const allowedOrigins = (Deno.env.get("ALLOWED_ORIGINS") ??
   "https://hellosadiqabad.com,https://www.hellosadiqabad.com,http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173")
   .split(",").map((value) => value.trim()).filter(Boolean);
@@ -70,6 +72,7 @@ async function limited(key: string, limit: number, seconds: number) {
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return reply(req, { ok: true });
   if (req.method !== "POST") return reply(req, { ok: false, error: "Request could not be processed" }, 405);
+  if (!STORE_CHECKOUT_LAUNCH_ENABLED) return reply(req, { ok: false, error: "Guest checkout is not open yet." }, 503);
   try {
     const apiKey = req.headers.get("apikey") ?? "";
     if (!apiKey.startsWith("sb_publishable_")) return reply(req, { ok: false, error: "Request could not be processed" }, 401);
