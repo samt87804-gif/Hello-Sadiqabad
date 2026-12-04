@@ -459,6 +459,13 @@ export interface OfferRow {
   status: OfferStatus;
   created_at: string;
   updated_at: string;
+  slug?: string | null;
+  discount_type?: 'none' | 'percentage' | 'fixed_amount';
+  discount_value?: number | null;
+  terms_and_conditions?: string | null;
+  meta_title_en?: string | null;
+  meta_description_en?: string | null;
+  product_ids?: string[];
 }
 
 export interface ReviewRow {

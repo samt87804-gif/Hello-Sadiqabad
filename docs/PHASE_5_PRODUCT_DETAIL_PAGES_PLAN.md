@@ -64,11 +64,12 @@ Give each approved public product a stable, indexable URL with its own detail pa
 - [x] Added crawler-facing `functions/product/[slug].js` with published-product-only lookup and 404/noindex behavior.
 - [x] Added active public product slugs to dynamic sitemap and product detail analytics routes.
 - [x] Live migrations `20261204123056` and `20261204124311` applied; rollback-only SQL tests passed.
-- [ ] GitHub CI, Cloudflare Pages deployment and production read-only verification.
+- [x] GitHub CI run `47337725255` passed for exact main commit `b3a5c03fb4f14e1857e58c1d495a8cdf791129f3`.
+- [ ] Cloudflare Pages deployment and production read-only verification.
 - [ ] Owner/Admin manual acceptance deferred until the full planned feature set is ready.
 
 ## Deferred
 
-- Product/offer relationships, discounts and offer detail URLs.
+- Offer discounts, product relationships and dedicated offer detail URLs are tracked in `docs/PHASE_5_ADVANCED_OFFERS_AND_PRODUCT_LINKING_PLAN.md`.
 - Cart, checkout, order creation, payment verification and stock/inventory.
 - Product reviews/ratings and availability schema.

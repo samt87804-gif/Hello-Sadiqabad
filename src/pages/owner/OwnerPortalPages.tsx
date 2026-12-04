@@ -115,7 +115,7 @@ interface OwnerPortalDataOptions {
 const OWNER_DASHBOARD_DATA: OwnerPortalDataOptions = { stats: true, offers: true, reviews: true, inquiries: true };
 const OWNER_LISTING_DATA: OwnerPortalDataOptions = { categories: true, areas: true, plans: true, submissions: true };
 const OWNER_PRODUCTS_DATA: OwnerPortalDataOptions = { products: true, submissions: true };
-const OWNER_OFFERS_DATA: OwnerPortalDataOptions = { plans: true, offers: true, submissions: true };
+const OWNER_OFFERS_DATA: OwnerPortalDataOptions = { plans: true, offers: true, products: true, submissions: true };
 const OWNER_REVIEWS_DATA: OwnerPortalDataOptions = { paginatedReviews: true };
 const OWNER_INQUIRIES_DATA: OwnerPortalDataOptions = { paginatedInquiries: true };
 const OWNER_ANALYTICS_DATA: OwnerPortalDataOptions = { stats: true };
@@ -1146,6 +1146,7 @@ export function OwnerOffers() {
           business={biz}
           offers={data.offers}
           requests={data.submissions}
+          products={data.products}
           plan={plan}
           onSaveOffer={async (offer) => {
             await upsertOffer(offer);

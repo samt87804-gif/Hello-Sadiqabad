@@ -5,6 +5,23 @@
  */
 
 export type EffectiveOfferStatus = 'active' | 'paused' | 'expired' | 'upcoming';
+export type OfferDiscountType = 'none' | 'percentage' | 'fixed_amount';
+
+export function getOfferDiscountLabel(
+  offer: { discount_type?: string | null; discount_value?: number | null },
+  lang: string = 'en',
+): string | null {
+  const value = Number(offer.discount_value);
+  if (!Number.isFinite(value) || value <= 0) return null;
+  if (offer.discount_type === 'percentage' && value <= 100) {
+    return lang === 'ur' ? `${value}% رعایت` : `${value}% OFF`;
+  }
+  if (offer.discount_type === 'fixed_amount') {
+    const amount = new Intl.NumberFormat('en-PK', { maximumFractionDigits: 2 }).format(value);
+    return lang === 'ur' ? `Rs. ${amount} رعایت` : `Rs. ${amount} OFF`;
+  }
+  return null;
+}
 
 /**
  * Returns current date string 'YYYY-MM-DD' in Asia/Karachi timezone.

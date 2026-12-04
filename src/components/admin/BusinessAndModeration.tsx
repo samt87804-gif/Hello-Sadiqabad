@@ -1799,7 +1799,15 @@ export function ModerationManager({
                       {Object.entries(payload).map(([k, v]) => (
                         <div key={k}>
                           <strong className="text-on-surface">{k}:</strong>{' '}
-                          <span className="text-on-surface-variant">{Array.isArray(v) ? v.map(String).join(', ') : typeof v === 'object' && v !== null ? JSON.stringify(v) : String(v)}</span>
+                          <span className="text-on-surface-variant">{k === 'product_labels' && Array.isArray(v)
+                            ? v.map((item) => item && typeof item === 'object' && 'name_en' in item
+                              ? String((item as { name_en?: unknown }).name_en ?? '')
+                              : String(item)).join(', ')
+                            : Array.isArray(v)
+                            ? v.map((item) => String(item)).join(', ')
+                            : typeof v === 'object' && v !== null
+                            ? JSON.stringify(v)
+                            : String(v)}</span>
                         </div>
                       ))}
                       {typeof payload.image_url === 'string' && payload.image_url.startsWith('https://') && <ImageWithFallback src={payload.image_url} alt="Submitted content preview" className="w-32 h-20 rounded-lg object-cover border border-outline-variant/30"/>}

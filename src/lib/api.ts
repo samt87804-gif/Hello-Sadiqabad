@@ -2348,7 +2348,21 @@ export async function fetchBusinessOffers(businessId: string): Promise<OfferRow[
       .eq('business_id', businessId)
       .order('created_at', { ascending: false });
     if (error) throw error;
-    return (data ?? []) as OfferRow[];
+    const rows = (data ?? []) as OfferRow[];
+    if (rows.length === 0) return rows;
+    const { data: links, error: linkError } = await client
+      .from('offer_products')
+      .select('offer_id,product_id,sort_order')
+      .in('offer_id', rows.map((offer) => offer.id))
+      .order('sort_order', { ascending: true });
+    if (linkError) throw linkError;
+    const linkedByOffer = new Map<string, string[]>();
+    for (const link of links ?? []) {
+      const current = linkedByOffer.get(link.offer_id) ?? [];
+      current.push(link.product_id);
+      linkedByOffer.set(link.offer_id, current);
+    }
+    return rows.map((offer) => ({ ...offer, product_ids: linkedByOffer.get(offer.id) ?? [] }));
   }
   return loadDemoDb().offers.filter((o) => o.business_id === businessId);
 }
@@ -2358,7 +2372,12 @@ export async function upsertOffer(offer: Partial<OfferRow> & { business_id: stri
   if (client) {
     const payload = { ...(offer.id ? { id: offer.id } : {}), title: offer.title.trim(), description: offer.description?.trim() || null,
       image_url: offer.image_url?.trim() || null, valid_from: offer.valid_from, valid_to: offer.valid_to,
-      status: offer.status ?? 'active', action: 'upsert' };
+      status: offer.status ?? 'active', discount_type: offer.discount_type ?? 'none',
+      discount_value: offer.discount_type === 'none' ? null : offer.discount_value ?? null,
+      terms_and_conditions: offer.terms_and_conditions?.trim() || null,
+      meta_title_en: offer.meta_title_en?.trim() || null,
+      meta_description_en: offer.meta_description_en?.trim() || null,
+      product_ids: offer.product_ids ?? [], action: 'upsert' };
     const { error } = await client.rpc('submit_owner_content_request', { p_business_id: offer.business_id, p_type: 'owner_offer', p_payload: payload });
     if (error) throw error;
     return { ...offer, id: offer.id ?? 'pending', status: offer.status ?? 'active' } as OfferRow;
@@ -2381,6 +2400,12 @@ export async function upsertOffer(offer: Partial<OfferRow> & { business_id: stri
     valid_from: offer.valid_from,
     valid_to: offer.valid_to,
     status: offer.status ?? 'active',
+    discount_type: offer.discount_type ?? 'none',
+    discount_value: offer.discount_value ?? null,
+    terms_and_conditions: offer.terms_and_conditions ?? null,
+    meta_title_en: offer.meta_title_en ?? null,
+    meta_description_en: offer.meta_description_en ?? null,
+    product_ids: offer.product_ids ?? [],
     created_at: nowIso(),
     updated_at: nowIso(),
   };

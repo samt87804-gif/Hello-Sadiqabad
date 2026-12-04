@@ -1,11 +1,18 @@
+## Latest checkpoint — Phase 5 advanced offers & product linking (4 December 2026)
+
+- Owner approved the first implementation increment. Existing `offers` table and `owner_offer` submission/Admin approval workflow are being extended; no parallel offer system is being introduced.
+- Live Supabase migration `20261204130455_phase5_advanced_offer_fields_and_product_links` is applied. It adds discount type/value, terms, SEO fields, stable offer slugs and the same-business `offer_products` relationship with read-only RLS and no direct client write grants.
+- The existing plan matrix remains Free 0, Basic 2, Premium 10 active offers. Server-side submission validation checks discount bounds, linked product ownership/active status and payload limits. Admin approval applies the new fields and product links atomically.
+- Owner editor changes and discount labels are prepared in source; GitHub CI, deployment and production behavior still need verification. Poster uploads remain Admin-managed until the compressed private-R2 offer-media increment is implemented.
+- Public offer detail pages, crawler/social previews, offer sitemap entries and the full WhatsApp/share flow remain pending. Manual Owner/Admin/browser acceptance remains deferred until the complete planned Owner/Public feature set is ready.
+- Do not create fake Finance entries for Test Business Awais.
+
 ## Latest checkpoint — Phase 5 product detail pages (4 December 2026)
 
-- Product detail implementation is prepared for direct commit to `main`: immutable product slugs, Owner SEO title/description fields, `/product/:slug` page, product-by-slug public API with offline snapshot fallback, business-profile/Owner links, WhatsApp inquiry and share/copy actions.
+- Product detail implementation is committed to `main`: immutable product slugs, Owner SEO title/description fields, `/product/:slug` page, product-by-slug public API with offline snapshot fallback, business-profile/Owner links, WhatsApp inquiry and share/copy actions.
 - Live migrations applied: `20261204123056_phase5_product_detail_slugs_and_seo_metadata` and `20261204124311_phase5_product_page_analytics_type`. Existing product slugs are backfilled; slug generation is stable and database-enforced immutable.
-- Product metadata uses canonical/Open Graph/Twitter tags and Product/BreadcrumbList JSON-LD. No availability, ratings, reviews, inventory or checkout claims are generated. Crawler lookup and sitemap use publishable key/public RLS only; unavailable products return 404/noindex.
-- Rollback-only SQL tests passed for slug generation, slug immutability, Owner SEO fields through Admin approval, metadata length rejection, product analytics event recording and Admin analytics filtering. All synthetic rows/events/submissions were rolled back.
-- GitHub CI, Cloudflare Pages deployment and production read-only verification are pending for this implementation. Manual Owner/Admin/browser acceptance remains deferred until all planned Owner/Public features are implemented.
-- Next Phase 5 item: advanced offers, product linking and offer detail pages. Do not create any fake Finance entries for Test Business Awais.
+- Product metadata uses canonical/Open Graph/Twitter tags and Product/BreadcrumbList JSON-LD. Crawler lookup and sitemap use publishable key/public RLS only; unavailable products return 404/noindex.
+- GitHub CI run `47337725255` passed for exact commit `b3a5c03fb4f14e1857e58c1d495a8cdf791129f3`. Cloudflare Pages deployment and production read-only verification remain unverified. Manual acceptance remains deferred until all planned Owner/Public features are implemented.
 
 ## Latest checkpoint — Phase 5 moderated product photos (4 December 2026)
 

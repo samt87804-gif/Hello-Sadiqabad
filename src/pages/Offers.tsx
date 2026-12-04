@@ -7,6 +7,7 @@ import { bilingualText, formatDateShort } from '../lib/format';
 import { useI18n } from '../lib/i18n';
 import { buildTelUrl, formatPkPhoneDisplay } from '../lib/phone';
 import { updatePageRobots, updatePageSeo } from '../lib/seo';
+import { getOfferDiscountLabel } from '../lib/offers';
 import type { OfferRow } from '../types/database';
 import type { BusinessPublicView } from '../types/directory';
 import { AppShell } from '../components/layout/AppShell';
@@ -141,9 +142,12 @@ export function Offers() {
                 <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
                   <div className="space-y-1">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <Badge variant="gold">
-                        <Tag className="w-3 h-3" /> {lang === 'ur' ? 'فعال آفر' : 'Active Deal'}
-                      </Badge>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <Badge variant="gold">
+                          <Tag className="w-3 h-3" /> {lang === 'ur' ? 'فعال آفر' : 'Active Deal'}
+                        </Badge>
+                        {getOfferDiscountLabel(offer, lang) && <Badge variant="success">{getOfferDiscountLabel(offer, lang)}</Badge>}
+                      </div>
                       <span className="text-xs text-on-surface-variant inline-flex items-center gap-1 tabular-nums">
                         <Calendar className="w-3.5 h-3.5" />{' '}
                         {lang === 'ur' ? 'آخری تاریخ' : 'Till'} {formatDateShort(offer.valid_to)}

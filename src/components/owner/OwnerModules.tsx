@@ -45,6 +45,7 @@ import {
   getDefaultOfferExpiryDate,
   getPakistanDateString,
   getPlanOfferLimit,
+  getOfferDiscountLabel,
 } from '../../lib/offers';
 import { Badge, Card } from '../ui/Surface';
 import { Button } from '../ui/Button';
@@ -375,6 +376,7 @@ export function OffersManager({
   business,
   offers,
   requests,
+  products,
   plan,
   onSaveOffer,
   onDeleteOffer,
@@ -382,6 +384,7 @@ export function OffersManager({
   business: BusinessPublicView;
   offers: OfferRow[];
   requests: SubmissionRow[];
+  products: ProductRow[];
   plan: PlanRow | null;
   onSaveOffer: (
     offer: Partial<OfferRow> & { business_id: string; title: string; valid_from: string; valid_to: string }
@@ -397,6 +400,12 @@ export function OffersManager({
   const [title, setTitle] = useState('');
   const [desc, setDesc] = useState('');
   const [imageUrl, setImageUrl] = useState('');
+  const [discountType, setDiscountType] = useState<'none' | 'percentage' | 'fixed_amount'>('none');
+  const [discountValue, setDiscountValue] = useState('');
+  const [termsAndConditions, setTermsAndConditions] = useState('');
+  const [metaTitleEn, setMetaTitleEn] = useState('');
+  const [metaDescriptionEn, setMetaDescriptionEn] = useState('');
+  const [selectedProductIds, setSelectedProductIds] = useState<string[]>([]);
   const todayStr = getPakistanDateString();
   const [validFrom, setValidFrom] = useState(todayStr);
   const [validTo, setValidTo] = useState(getDefaultOfferExpiryDate(todayStr));
@@ -424,6 +433,12 @@ export function OffersManager({
     setTitle('');
     setDesc('');
     setImageUrl('');
+    setDiscountType('none');
+    setDiscountValue('');
+    setTermsAndConditions('');
+    setMetaTitleEn('');
+    setMetaDescriptionEn('');
+    setSelectedProductIds([]);
     setValidFrom(todayStr);
     setValidTo(getDefaultOfferExpiryDate(todayStr));
     setModalOpen(true);
@@ -436,6 +451,12 @@ export function OffersManager({
     setTitle(offer.title);
     setDesc(offer.description ?? '');
     setImageUrl(offer.image_url ?? '');
+    setDiscountType(offer.discount_type ?? 'none');
+    setDiscountValue(offer.discount_value == null ? '' : String(offer.discount_value));
+    setTermsAndConditions(offer.terms_and_conditions ?? '');
+    setMetaTitleEn(offer.meta_title_en ?? '');
+    setMetaDescriptionEn(offer.meta_description_en ?? '');
+    setSelectedProductIds(offer.product_ids ?? []);
     setValidFrom(offer.valid_from.slice(0, 10));
     setValidTo(offer.valid_to.slice(0, 10));
     setModalOpen(true);
@@ -450,6 +471,25 @@ export function OffersManager({
     if (validTo < validFrom) {
       showToast('End date must be on or after start date.', 'error');
       return;
+    }
+    if (termsAndConditions.length > 2000 || metaTitleEn.trim().length > 120 || metaDescriptionEn.trim().length > 160) {
+      showToast('Offer terms must be 2000 characters or fewer; SEO title 120 and description 160 characters or fewer.', 'error');
+      return;
+    }
+    if (selectedProductIds.length > 20) {
+      showToast('An offer can link to at most 20 products.', 'error');
+      return;
+    }
+    let parsedDiscountValue: number | null = null;
+    if (discountType !== 'none') {
+      parsedDiscountValue = Number(discountValue);
+      if (!discountValue.trim() || !Number.isFinite(parsedDiscountValue) || parsedDiscountValue <= 0 ||
+          (discountType === 'percentage' && parsedDiscountValue > 100)) {
+        showToast(discountType === 'percentage'
+          ? 'Enter a percentage greater than 0 and no more than 100.'
+          : 'Enter a fixed discount amount greater than zero.', 'error');
+        return;
+      }
     }
 
     const statusToSave: 'active' | 'paused' = editingId ? editingStatus : 'active';
@@ -485,6 +525,12 @@ export function OffersManager({
         valid_from: validFrom,
         valid_to: validTo,
         status: statusToSave,
+        discount_type: discountType,
+        discount_value: parsedDiscountValue,
+        terms_and_conditions: termsAndConditions.trim() || null,
+        meta_title_en: metaTitleEn.trim() || null,
+        meta_description_en: metaDescriptionEn.trim() || null,
+        product_ids: selectedProductIds,
       });
 
       showToast(
@@ -642,6 +688,10 @@ export function OffersManager({
                   {offer.description && (
                     <p className="text-xs text-on-surface-variant mt-1">{offer.description}</p>
                   )}
+                  {getOfferDiscountLabel(offer) && <Badge variant="gold">{getOfferDiscountLabel(offer)}</Badge>}
+                  {(offer.product_ids?.length ?? 0) > 0 && (
+                    <p className="text-xs text-on-surface-variant mt-1">Linked products: {offer.product_ids?.length ?? 0}</p>
+                  )}
                 </div>
 
                 <div className="flex items-center justify-end gap-2 pt-2 border-t border-outline-variant/25 flex-wrap">
@@ -729,6 +779,73 @@ export function OffersManager({
             value={desc}
             onChange={(e) => setDesc(e.target.value)}
           />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="block space-y-1 text-xs font-semibold text-on-surface">
+              Discount Type
+              <select
+                value={discountType}
+                onChange={(event) => {
+                  const next = event.target.value as 'none' | 'percentage' | 'fixed_amount';
+                  setDiscountType(next);
+                  if (next === 'none') setDiscountValue('');
+                }}
+                className="w-full h-10 rounded-xl border border-outline-variant bg-surface px-3 text-sm"
+              >
+                <option value="none">No discount</option>
+                <option value="percentage">Percentage (%)</option>
+                <option value="fixed_amount">Fixed amount (PKR)</option>
+              </select>
+            </label>
+            {discountType !== 'none' && (
+              <Input
+                label={discountType === 'percentage' ? 'Discount Percentage' : 'Discount Amount (PKR)'}
+                type="number"
+                min="0.01"
+                max={discountType === 'percentage' ? '100' : undefined}
+                step="0.01"
+                required
+                value={discountValue}
+                onChange={(event) => setDiscountValue(event.target.value)}
+                placeholder={discountType === 'percentage' ? 'e.g. 10' : 'e.g. 500'}
+              />
+            )}
+          </div>
+          <Textarea
+            label="Terms & Conditions (optional)"
+            rows={3}
+            value={termsAndConditions}
+            onChange={(event) => setTermsAndConditions(event.target.value)}
+          />
+          <div className="space-y-2 rounded-xl border border-outline-variant/40 p-3">
+            <p className="text-xs font-semibold text-on-surface">Link active products (optional, up to 20)</p>
+            {products.filter((product) => product.is_active || selectedProductIds.includes(product.id)).length === 0 ? (
+              <p className="text-xs text-on-surface-variant">No active products are available to link yet. Add and get a product approved first.</p>
+            ) : (
+              <div className="max-h-48 overflow-y-auto space-y-2">
+                {products.filter((product) => product.is_active || selectedProductIds.includes(product.id)).map((product) => {
+                  const checked = selectedProductIds.includes(product.id);
+                  const disabled = (!checked && !product.is_active) || (!checked && selectedProductIds.length >= 20);
+                  return (
+                    <label key={product.id} className="flex items-center gap-2 text-xs text-on-surface">
+                      <input type="checkbox" checked={checked} disabled={disabled}
+                        onChange={(event) => setSelectedProductIds((current) =>
+                          event.target.checked ? [...current, product.id] : current.filter((id) => id !== product.id)
+                        )}
+                        className="accent-primary"
+                      />
+                      <span className="min-w-0 flex-1">{product.name_en}{!product.is_active ? ' (Inactive — remove before saving)' : ''}</span>
+                      {product.price !== null && <span className="tabular-nums text-on-surface-variant">Rs. {product.price.toLocaleString('en-PK')}</span>}
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+            <p className="text-[11px] text-on-surface-variant">{selectedProductIds.length} / 20 products selected. Product links are reviewed by Admin with the offer.</p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Input label="SEO Title (optional)" value={metaTitleEn} onChange={(event) => setMetaTitleEn(event.target.value)} placeholder="Offer page title" />
+            <Input label="SEO Description (optional)" value={metaDescriptionEn} onChange={(event) => setMetaDescriptionEn(event.target.value)} placeholder="Short search description" />
+          </div>
           <div className="rounded-xl bg-surface-container-low p-3 space-y-2"><p className="text-xs font-semibold text-on-surface">Offer banner image</p>{imageUrl ? <ImageWithFallback src={imageUrl} alt={title || 'Offer banner'} className="w-full max-h-36 rounded-lg object-cover" fallbackLabel="Image unavailable"/> : <p className="text-xs text-on-surface-variant">Offer images are managed by Hello Sadiqabad Admin. Existing images will remain unchanged when you edit offer details.</p>}</div>
           <div className="grid grid-cols-2 gap-3">
             <Input

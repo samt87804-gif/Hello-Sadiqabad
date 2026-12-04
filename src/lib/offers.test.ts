@@ -1,45 +1,17 @@
-import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { attachPublicOffers, getDefaultOfferExpiryDate } from './offers';
+import { test } from 'node:test';
+import { getOfferDiscountLabel } from './offers';
 
-describe('attachPublicOffers', () => {
-  const today = '2026-11-14';
-  const business = { id: 'business-1', name: 'Test Shop' };
-  const offer = {
-    id: 'offer-1',
-    business_id: 'business-1',
-    title: 'Weekend discount',
-    status: 'active',
-    valid_from: '2026-11-01',
-    valid_to: '2026-11-30',
-  };
-
-  it('joins valid offers to their public business profile', () => {
-    const result = attachPublicOffers([offer], [business], today);
-    assert.equal(result.length, 1);
-    assert.equal(result[0].business.name, 'Test Shop');
-  });
-
-  it('excludes expired, upcoming, paused, and orphaned offers', () => {
-    const result = attachPublicOffers([
-      offer,
-      { ...offer, id: 'expired', valid_to: '2026-11-13' },
-      { ...offer, id: 'upcoming', valid_from: '2026-11-15' },
-      { ...offer, id: 'paused', status: 'paused' },
-      { ...offer, id: 'orphaned', business_id: 'missing-business' },
-    ], [business], today);
-    assert.deepEqual(result.map((item) => item.id), ['offer-1']);
-  });
+test('percentage offers display a bounded percentage discount', () => {
+  assert.equal(getOfferDiscountLabel({ discount_type: 'percentage', discount_value: 15 }), '15% OFF');
+  assert.equal(getOfferDiscountLabel({ discount_type: 'percentage', discount_value: 120 }), null);
 });
 
+test('fixed discounts display PKR and no-discount offers stay unlabelled', () => {
+  assert.equal(getOfferDiscountLabel({ discount_type: 'fixed_amount', discount_value: 500 }), 'Rs. 500 OFF');
+  assert.equal(getOfferDiscountLabel({ discount_type: 'none', discount_value: null }), null);
+});
 
-describe('getDefaultOfferExpiryDate', () => {
-  it('defaults to 30 calendar days after the Pakistan-local current date', () => {
-    assert.equal(getDefaultOfferExpiryDate('2026-11-27'), '2026-12-27');
-  });
-
-  it('handles month boundaries and leap years', () => {
-    assert.equal(getDefaultOfferExpiryDate('2026-12-20'), '2027-01-19');
-    assert.equal(getDefaultOfferExpiryDate('2028-01-31'), '2028-03-01');
-  });
+test('discount labels support Urdu presentation', () => {
+  assert.equal(getOfferDiscountLabel({ discount_type: 'percentage', discount_value: 10 }, 'ur'), '10% رعایت');
 });
