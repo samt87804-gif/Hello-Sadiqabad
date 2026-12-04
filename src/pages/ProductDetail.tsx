@@ -161,7 +161,7 @@ export function ProductDetailPage() {
       quantity,
     });
     if (!added) {
-      showToast(lang === 'ur' ? 'Aik order mein sirf aik business ke products ho sakte hain. Pehle cart clear karein.' : 'One order can contain products from one business only. Clear the current cart first.', 'error');
+      showToast(lang === 'ur' ? 'Cart mein sirf aik business aur maximum 30 products ho sakte hain. Cart clear karein ya item remove karein.' : 'A cart supports one business and up to 30 different products. Clear the cart or remove an item first.', 'error');
       return;
     }
     showToast(lang === 'ur' ? 'Cart mein add ho gaya.' : 'Added to cart.', 'success');

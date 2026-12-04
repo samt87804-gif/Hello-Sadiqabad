@@ -6,6 +6,7 @@ import { Card } from '../components/ui/Surface';
 import { useToast } from '../components/ui/Toast';
 import { useI18n } from '../lib/i18n';
 import { useStoreCart, type StoreCartItemRef } from '../lib/storeCart';
+import { updatePageSeo } from '../lib/seo';
 import {
   createGuestStoreOrder,
   fetchPublicProductBySlug,
@@ -59,6 +60,10 @@ export function StoreCartPage() {
   const [submitting, setSubmitting] = useState(false);
   const [orderResult, setOrderResult] = useState<GuestStoreOrderResult | null>(null);
   const attemptRef = useRef<{ idempotencyKey: string; token: string } | null>(null);
+
+  useEffect(() => {
+    updatePageSeo({ title: 'Your Cart | Hello Sadiqabad', description: 'Review your selected store items.', path: '/cart', robots: 'noindex,nofollow' });
+  }, []);
 
   useEffect(() => {
     let active = true;

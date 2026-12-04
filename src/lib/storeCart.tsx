@@ -67,6 +67,8 @@ export function StoreCartProvider({ children }: { children: ReactNode }) {
 
   const addItem = useCallback((businessId: string, businessSlug: string, item: StoreCartItemRef) => {
     if (cart && cart.businessId !== businessId) return false;
+    const currentHasItem = cart?.items.some((line) => itemKey(line.productId, line.variantId) === itemKey(item.productId, item.variantId)) ?? false;
+    if (cart && !currentHasItem && cart.items.length >= 30) return false;
     setCart((current) => {
       const base = current ?? { businessId, businessSlug, items: [] };
       const key = itemKey(item.productId, item.variantId);
