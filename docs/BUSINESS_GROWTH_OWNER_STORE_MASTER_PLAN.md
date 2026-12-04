@@ -279,10 +279,10 @@ Each phase is a separate implementation task. Re-read the active documents and i
 - [ ] Audit/reuse current Owner product, offer, media, approval and public sharing modules.
 - [ ] Define product, variant, product-photo, offer, stock and order data model with owner isolation and Admin moderation where existing policy requires.
 - [ ] Enforce active product/photo/video/offer limits server-side from effective plan flags; UI locking is not security.
-- [ ] Implement public SEO-indexable product and offer pages with stable canonical URLs and social preview metadata.
-- [ ] Implement product-specific WhatsApp inquiry messages and share actions.
-- [ ] Add product/offer image uploads only through approved compressed media pipeline and current R2 lifecycle; no direct storage bypass.
-- [ ] Verify public crawlers see only published/approved product/offer data.
+- [~] Implement public SEO-indexable product and offer pages with stable canonical URLs and social preview metadata. Product detail pages are deployed; Offer detail pages are implemented and deployed in commit `bd4952524f1eea82a35e54ef57b2bfa2359e519a` (CI `47354421681`, Pages deployment `4ccfccd7-9c9f-46f4-b9eb-970bac009f4e`). Positive Offer production verification awaits a real approved Offer; live offers count is zero.
+- [x] Implement product/offer-specific WhatsApp inquiry messages and canonical share actions.
+- [x] Add product/offer image uploads only through the approved compressed media pipeline and current R2 lifecycle; no direct storage bypass.
+- [~] Verify public crawlers expose only published/approved product/offer data. Automated tests cover published and unpublished Offer visibility; positive real-Offer production verification remains pending.
 
 ### Phase 6 — Guest checkout and manual payment proof
 - [ ] Build guest checkout with minimal necessary customer data and abuse/rate-limit controls.

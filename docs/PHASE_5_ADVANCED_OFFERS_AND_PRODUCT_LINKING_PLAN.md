@@ -90,13 +90,17 @@ Separate existing production browser smoke run `47347292279`: Add Business mobil
 
 ### Increment 3 — Public offer detail and SEO
 
-- [ ] Add stable `/offer/:slug` detail route.
-- [ ] Render only active/current offers attached to published businesses and currently public linked products.
-- [ ] Add canonical, Open Graph/Twitter, offer-appropriate structured data, image preview and internal links.
-- [ ] Add crawler handler for WhatsApp/Facebook/search bots; unpublished/unknown offers must return 404/noindex and never expose private drafts.
-- [ ] Add only eligible offer slugs to the dynamic sitemap.
-- [ ] Add WhatsApp inquiry and share/copy actions with the canonical offer URL.
-- [ ] Add tests for published/unpublished crawler behavior and metadata.
+- [x] Add stable `/offer/:slug` detail route and public offer-by-slug API.
+- [x] Render only active/current offers attached to published businesses, enforce the effective plan's offer entitlement, and show only RLS-visible linked products.
+- [x] Add canonical metadata, Open Graph/Twitter previews, Offer + BreadcrumbList JSON-LD, safe image selection and business/product internal links.
+- [x] Add crawler handler for WhatsApp/Facebook/search bots; unknown and unpublished offers return 404/noindex. Crawler reads use the publishable key and public RLS only.
+- [x] Add eligible active offer slugs to the dynamic sitemap.
+- [x] Add plan-gated WhatsApp inquiry and canonical share/copy actions.
+- [x] Add tests for published, unknown and unpublished crawler behavior plus metadata and structured data.
+- [x] GitHub CI run `47354421681` passed TypeScript, automated tests, production build, dependency security gate and Supabase Edge Function type-check.
+- [x] Cloudflare Pages production deployment `4ccfccd7-9c9f-46f4-b9eb-970bac009f4e` succeeded for exact commit `bd4952524f1eea82a35e54ef57b2bfa2359e519a` and serves the canonical alias `https://hellosadiqabad.com`.
+- [ ] Positive production route verification with a real approved Offer (live offers remain at zero; no synthetic data was created).
+- [ ] Owner/Admin manual acceptance (deferred until the complete Phase 5 Owner/Public feature set is ready).
 
 ## Verification record
 
@@ -106,3 +110,12 @@ Separate existing production browser smoke run `47347292279`: Add Business mobil
 - GitHub CI run `47340864374` passed both build and Edge Function jobs. Cloudflare Pages deployment `d901c99f-6c5d-422c-aaac-ba03a6828323` succeeded for exact commit `7c25785cda2ba4bb4b7cf4c98a8d7b07418fa14` and canonical alias `https://hellosadiqabad.com` is attached. Production route behavior and Owner manual acceptance remain pending.
 - Live migration `20261204134129_phase5_offer_posters_moderated_r2` applied after a rollback-only DDL rehearsal. Read-only checks confirmed `offer_id`, composite same-business FK, offer link/status constraint, and function execution privileges (request/removal: authenticated only; finalizer: service role only). Existing 11 media rows were unchanged; live offer and offer-media rows were both zero at migration time.
 - Implementation commit: `3e58418ae1a91df8932109fa5404312c51d50499`. CI passed; exact-commit Pages deployment succeeded; Supabase Edge Functions are active at versions 10 and 13. The separate public browser smoke failure is recorded above and is outside the Offer poster files. Owner deferred all manual acceptance until the complete planned Owner Portal and public-side feature set is implemented.
+
+
+### Increment 3 implementation verification — 4 December 2026
+
+- Implementation commit: `bd4952524f1eea82a35e54ef57b2bfa2359e519a`.
+- The public route, listing links, crawler metadata, sitemap entries, WhatsApp/share actions and Offer/BreadcrumbList structured data are implemented. No database migration or production data mutation was needed.
+- Automated tests cover current published offers, unknown slugs, unpublished businesses, crawler metadata, canonical URL and structured data. All tests and TypeScript passed in CI run `47354421681`.
+- Exact-commit Pages deployment `4ccfccd7-9c9f-46f4-b9eb-970bac009f4e` succeeded and received `https://hellosadiqabad.com`.
+- Live offers count is zero; therefore positive real-offer production behavior remains unverified. No synthetic business/offer rows were created. Owner/Admin manual acceptance remains deferred.

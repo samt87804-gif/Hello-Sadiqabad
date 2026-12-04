@@ -1,3 +1,14 @@
+## Latest checkpoint — Phase 5 public Offer detail pages & SEO (4 December 2026)
+
+- Public Offer detail route `/offer/:slug`, offer-by-slug public API, Offers-list links and internal business/product links are implemented.
+- The API and crawler expose only current active offers attached to published businesses. The effective plan's offer entitlement is checked, and linked products are limited to public RLS-visible active products.
+- Offer pages include canonical metadata, Open Graph/Twitter previews, safe poster/business images, Offer + BreadcrumbList JSON-LD, validity dates, discount/terms, plan-gated WhatsApp inquiry, and share/copy using the canonical URL.
+- Crawler handler uses the Supabase publishable key and public RLS only. Unknown and unpublished offers return 404/noindex. Dynamic sitemap includes eligible active offer slugs.
+- Automated tests cover published offers, unknown slugs, unpublished businesses, crawler metadata and structured data. GitHub CI run `47354421681` passed TypeScript, all automated tests, production build, dependency security gate and Edge Function checks.
+- Implementation commit on `main`: `bd4952524f1eea82a35e54ef57b2bfa2359e519a`. Cloudflare Pages exact-commit deployment `4ccfccd7-9c9f-46f4-b9eb-970bac009f4e` succeeded and serves `https://hellosadiqabad.com`.
+- No database migration or production data mutation was required. Live offers count remains zero; no fake Offer/business data was created. Positive production route verification with a real approved Offer is still pending. Manual Owner/Admin acceptance remains deferred until the full Phase 5 Owner/Public feature set is ready.
+- The Owner's suggestion that Owners should delete their own content without an Admin request was discussed as a policy proposal only. No deletion permissions or workflows were changed; confirm exact content/data categories and safeguards before implementing that separate scope.
+
 ## Latest checkpoint — Phase 5 moderated Offer posters (4 December 2026)
 
 - Owner confirmed one poster per approved offer for Basic and Premium; Free has no poster entitlement. Multiple-image offer galleries are deferred.
@@ -15,7 +26,7 @@
 - Live Supabase migration `20261204130455_phase5_advanced_offer_fields_and_product_links` is applied. It adds discount type/value, terms, SEO fields, stable offer slugs and the same-business `offer_products` relationship with read-only RLS and no direct client write grants.
 - The existing plan matrix remains Free 0, Basic 2, Premium 10 active offers. Server-side submission validation checks discount bounds, linked product ownership/active status and payload limits. Admin approval applies the new fields and product links atomically.
 - Owner editor changes and discount labels are committed in `7c25785cda2ba4bb4b7cf4c98a8d7b07418fa14`. GitHub CI run `47340864374` passed; Cloudflare Pages deployment `d901c99f-6c5d-422c-aaac-ba03a6828323` succeeded for the exact commit and has canonical alias `https://hellosadiqabad.com`. Production route read-only verification and manual acceptance remain deferred. At the time of this prior checkpoint, poster uploads remained Admin-managed; this was superseded by the moderated Offer poster increment recorded in the latest checkpoint above.
-- Public offer detail pages, crawler/social previews, offer sitemap entries and the full WhatsApp/share flow remain pending. Do not mark manual acceptance passed until the Owner's full-feature testing window. Manual Owner/Admin/browser acceptance remains deferred until the complete planned Owner/Public feature set is ready.
+- Superseded by the latest Phase 5 public Offer detail pages & SEO checkpoint above. Do not mark manual acceptance passed until the Owner's full-feature testing window.
 - Do not create fake Finance entries for Test Business Awais.
 
 ## Latest checkpoint — Phase 5 product detail pages (4 December 2026)
