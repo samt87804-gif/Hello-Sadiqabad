@@ -83,3 +83,6 @@ verify_jwt = true
 
 [functions.create-guest-store-order]
 verify_jwt = false
+
+[functions.store-payment-proof]
+verify_jwt = false
