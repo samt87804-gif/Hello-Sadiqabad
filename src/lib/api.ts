@@ -1666,20 +1666,22 @@ export async function fetchOwnerListings(ownerId: string): Promise<BusinessPubli
 export async function submitPlanUpgradeRequest(input: {
   businessId: string;
   requestedPlan: 'basic' | 'premium';
+  billingCycle: 'monthly' | 'yearly';
   paymentMethod: 'jazzcash' | 'easypaisa' | 'ubl';
   transactionReference: string;
   ownerConfirmedPaid: boolean;
   note?: string;
-}): Promise<{ submission_id: string; status: string; requested_plan: string; monthly_amount_pkr: number }> {
+}): Promise<{ submission_id: string; status: string; requested_plan: string; billing_cycle: string; total_price_pkr: number; payment_amount_pkr: number }> {
   const client = getSupabaseClient();
   if (!client) throw new Error('Plan payment requests require your live Owner account.');
   const { data, error } = await client.rpc('submit_plan_upgrade_request', {
     p_business_id: input.businessId, p_requested_plan: input.requestedPlan,
     p_payment_method: input.paymentMethod, p_transaction_reference: input.transactionReference,
     p_owner_confirmed_paid: input.ownerConfirmedPaid, p_note: input.note?.trim() || null,
+    p_billing_cycle: input.billingCycle,
   });
   if (error) throw error;
-  return data as { submission_id: string; status: string; requested_plan: string; monthly_amount_pkr: number };
+  return data as { submission_id: string; status: string; requested_plan: string; billing_cycle: string; total_price_pkr: number; payment_amount_pkr: number };
 }
 
 export async function reviewPlanUpgradeRequest(submissionId: string, action: 'approve' | 'reject', adminNote: string): Promise<void> {
@@ -4169,12 +4171,33 @@ export interface OwnerPaymentReceipt {
   recorded_at: string;
   receipt_source: string;
 }
+export interface OwnerPlanSchedule {
+  assignment_id: string;
+  business_id: string;
+  business_name: string;
+  plan_code: 'basic' | 'premium';
+  billing_cycle: 'yearly';
+  total_price_pkr: number;
+  period_start: string | null;
+  period_end: string | null;
+  received_pkr: number;
+  outstanding_pkr: number;
+  installments: Array<{
+    installment_no: number;
+    percentage: number;
+    amount_pkr: number;
+    due_date: string;
+    status: 'pending' | 'overdue' | 'paid' | 'defaulted';
+    paid_at: string | null;
+  }>;
+}
 export interface OwnerPaymentHistory {
   business_count: number;
   paid_pkr: number;
   outstanding_pkr: number;
   active_paid_plans: number;
   businesses: Array<{ business_id: string; business_name: string; plan_code: string; plan_expires_at: string | null }>;
+  plan_schedules: OwnerPlanSchedule[];
   receipts: OwnerPaymentReceipt[];
   payment_correction_requests: Array<{
     id: string; receipt_id: string; requested_amount_pkr: number; reason: string;

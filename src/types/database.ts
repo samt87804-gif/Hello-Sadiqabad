@@ -212,6 +212,8 @@ export interface PlanRow {
   limits: PlanLimits;
   features: PlanFeatures;
   price_note: string;
+  monthly_price_pkr?: number;
+  yearly_price_pkr?: number;
   is_active: boolean;
   sort_order: number;
   created_at: string;

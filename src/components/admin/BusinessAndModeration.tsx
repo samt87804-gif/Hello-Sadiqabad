@@ -1624,7 +1624,7 @@ export function ModerationManager({
 
   const handlePlanPaymentDecision = async (id: string, action: 'approve' | 'reject') => {
     await reviewPlanUpgradeRequest(id, action, noteDrafts[id] ?? '');
-    showToast(action === 'approve' ? 'Payment verified and one-month plan activated.' : 'Plan payment request rejected.', 'success');
+    showToast(action === 'approve' ? 'Payment verified and plan activated.' : 'Plan payment request rejected.', 'success');
     await onReload();
   };
 
@@ -1760,7 +1760,12 @@ export function ModerationManager({
                         const method = paymentMethods[methodKey];
                         const iconUrl = typeof payload.payment_icon_url === 'string' ? payload.payment_icon_url : method?.icon_url;
                         return <>
-                          <div className="flex items-center gap-3">{iconUrl && <ImageWithFallback src={iconUrl} alt="Payment method icon" className="w-9 h-9 rounded-lg object-contain border border-outline-variant/30"/>}<div><p className="font-bold text-sm">{String(payload.requested_plan ?? '').toUpperCase()} Plan · Rs. {Number(payload.monthly_amount_pkr ?? 0).toLocaleString('en-PK')} / month</p><p className="text-on-surface-variant">{String(payload.payment_method_label ?? method?.label ?? payload.payment_method ?? 'Unknown method')}</p></div></div>
+                          {(() => {
+                            const cycle = payload.billing_cycle === 'yearly' ? 'yearly' : 'monthly';
+                            const total = Number(payload.total_price_pkr ?? payload.monthly_amount_pkr ?? 0);
+                            const paidNow = Number(payload.payment_amount_pkr ?? total);
+                            return <div className="flex items-center gap-3">{iconUrl && <ImageWithFallback src={iconUrl} alt="Payment method icon" className="w-9 h-9 rounded-lg object-contain border border-outline-variant/30"/>}<div><p className="font-bold text-sm">{String(payload.requested_plan ?? '').toUpperCase()} Plan · Rs. {total.toLocaleString('en-PK', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} / {cycle}</p><p className="text-on-surface-variant">{String(payload.payment_method_label ?? method?.label ?? payload.payment_method ?? 'Unknown method')}</p><p className="font-semibold text-primary">Owner reports paid now: Rs. {paidNow.toLocaleString('en-PK', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}{cycle === 'yearly' ? ' (40% initial installment)' : ' (full monthly amount)'}</p>{cycle === 'yearly' && <p className="text-on-surface-variant">Remaining: 30% due after 1 month and 30% due after 2 months; each has a 10-day grace period.</p>}</div></div>;
+                          })()}
                           <p><strong>Account:</strong> {String(payload.payment_account_title ?? method?.account_title ?? '—')} · <span dir="ltr">{String(payload.payment_account_number ?? method?.account_number ?? '—')}</span></p>
                           {(payload.payment_account_iban || method?.iban) && <p><strong>IBAN:</strong> <span dir="ltr">{String(payload.payment_account_iban ?? method?.iban)}</span></p>}
                           <p><strong>Owner reports paid:</strong> {payload.owner_confirmed_paid === true ? 'Yes' : 'No'}</p>
@@ -1816,7 +1821,7 @@ export function ModerationManager({
                     />
                     <div className="flex gap-2">
                       {sub.type === 'plan_upgrade' ? <>
-                        <Button size="sm" disabled={payload.owner_confirmed_paid !== true || !String(payload.transaction_reference ?? '').trim()} onClick={() => handlePlanPaymentDecision(sub.id, 'approve')} leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}>Verify Payment &amp; Activate 1 Month</Button>
+                        <Button size="sm" disabled={payload.owner_confirmed_paid !== true || !String(payload.transaction_reference ?? '').trim()} onClick={() => handlePlanPaymentDecision(sub.id, 'approve')} leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}>Verify Payment &amp; Activate {payload.billing_cycle === 'yearly' ? '1 Year' : '1 Month'}</Button>
                         <Button size="sm" variant="danger" onClick={() => handlePlanPaymentDecision(sub.id, 'reject')} leftIcon={<XCircle className="w-3.5 h-3.5" />}>Reject Payment</Button>
                       </> : <>
                         <Button size="sm" onClick={() => handleSubDecision(sub.id, 'approve')} leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}>Approve</Button>

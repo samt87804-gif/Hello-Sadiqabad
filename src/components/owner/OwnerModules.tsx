@@ -52,7 +52,7 @@ import { ConfirmDialog, Modal } from '../ui/Modal';
 import { LineChartSvg } from '../ui/Charts';
 import { useToast } from '../ui/Toast';
 import { ImageWithFallback } from '../ui/ImageWithFallback';
-import { fetchPublicSiteSettings, submitPlanUpgradeRequest } from '../../lib/api';
+import { fetchOwnerPaymentHistory, fetchPublicSiteSettings, submitPlanUpgradeRequest, type OwnerPlanSchedule } from '../../lib/api';
 import { DEFAULT_PLAN_PAYMENT_SETTINGS, type PlanPaymentMethodKey, type PlanPaymentSettings } from '../../lib/siteSettings';
 
 export function ProductCatalogueManager({
@@ -1170,39 +1170,246 @@ export function PlanCard({ business, plans, requests, onReload }: { business: Bu
   const { showToast } = useToast();
   const [paymentSettings, setPaymentSettings] = useState<PlanPaymentSettings>(DEFAULT_PLAN_PAYMENT_SETTINGS);
   const [selectedPlan, setSelectedPlan] = useState<'basic' | 'premium' | null>(null);
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
+  const [selectedCycle, setSelectedCycle] = useState<'monthly' | 'yearly'>('monthly');
   const [paymentMethod, setPaymentMethod] = useState<PlanPaymentMethodKey>('jazzcash');
   const [transactionReference, setTransactionReference] = useState('');
   const [ownerConfirmedPaid, setOwnerConfirmedPaid] = useState(false);
   const [requestNote, setRequestNote] = useState('');
   const [sending, setSending] = useState(false);
+  const [planSchedule, setPlanSchedule] = useState<OwnerPlanSchedule | null>(null);
   const effCode = effectivePlanCode(business.plan_code, business.plan_expires_at);
   const planRequests = requests.filter((request) => request.type === 'plan_upgrade' && request.business_id === business.id).sort((a,b) => Date.parse(b.created_at)-Date.parse(a.created_at));
   const pendingRequest = planRequests.find((request) => request.status === 'new' || request.status === 'in_review');
-  useEffect(() => { let active=true; void fetchPublicSiteSettings().then((settings)=>{if(active)setPaymentSettings(settings.plan_payment_methods);}).catch(()=>{if(active)showToast('Payment account details could not be loaded. Please refresh the page.','error');}); return ()=>{active=false;}; },[showToast]);
-  const submitRequest = async (event: React.FormEvent) => {
-    event.preventDefault(); if(!selectedPlan||!ownerConfirmedPaid||transactionReference.trim().length<4)return; setSending(true);
-    try { await submitPlanUpgradeRequest({businessId:business.id,requestedPlan:selectedPlan,paymentMethod,transactionReference:transactionReference.trim(),ownerConfirmedPaid,note:requestNote}); showToast('Payment request Admin ko bhej di gayi hai. Plan payment verification ke baad activate hoga.','success'); setSelectedPlan(null);setTransactionReference('');setOwnerConfirmedPaid(false);setRequestNote('');await onReload(); }
-    catch(error){showToast(error instanceof Error?error.message:'Plan payment request send nahi ho saki.','error');} finally{setSending(false);}
+  const money = (value: number) => 'Rs. ' + Number(value || 0).toLocaleString('en-PK', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  const prices = {
+    basic: { monthly: 500, yearly: 4500 },
+    premium: { monthly: 1200, yearly: 9999 },
   };
-  const selectedMethod=paymentSettings.methods[paymentMethod];
-  const methodKeys:PlanPaymentMethodKey[]=['jazzcash','easypaisa','ubl'];
+  const getPlanPrice = (code: string, cycle: 'monthly' | 'yearly') => {
+    if (code === 'free') return 0;
+    const plan = plans.find((item) => item.code === code);
+    const fallback = prices[code as 'basic' | 'premium']?.[cycle] ?? 0;
+    const configured = cycle === 'monthly' ? plan?.monthly_price_pkr : plan?.yearly_price_pkr;
+    return Number(configured ?? fallback);
+  };
+  const featureRows: Array<{ label: string; value: (plan: PlanRow) => string }> = [
+    { label: 'Business photos', value: (p) => String(p.limits.max_photos) },
+    { label: 'Videos', value: (p) => String(p.limits.max_videos) },
+    { label: 'Active offers', value: (p) => String(p.limits.offers) },
+    { label: 'Social links', value: (p) => p.limits.social_links >= 999 ? 'Unlimited' : String(p.limits.social_links) },
+    { label: 'WhatsApp button', value: (p) => p.features.whatsapp ? 'Included' : '—' },
+    { label: 'Website URL', value: (p) => (p.features.website_url ?? p.code !== 'free') ? 'Included' : '—' },
+    { label: 'Cover image', value: (p) => p.features.cover ? 'Included' : '—' },
+    { label: 'Photo gallery', value: (p) => p.features.gallery ? 'Included' : '—' },
+    { label: 'Verified badge', value: (p) => p.features.verified_badge ? 'Included' : '—' },
+    { label: 'Business QR code', value: (p) => p.features.qr ? 'Included' : '—' },
+    { label: 'Customer inquiry button', value: (p) => p.features.inquiry ? 'Included' : '—' },
+    { label: 'Full analytics', value: (p) => p.features.analytics_full ? 'Included' : '—' },
+    { label: 'Search priority', value: (p) => 'Tier ' + p.limits.search_priority },
+  ];
+  const refreshSchedule = async () => {
+    const history = await fetchOwnerPaymentHistory();
+    const latest = history.plan_schedules
+      .filter((item) => item.business_id === business.id)
+      .sort((a,b) => Date.parse(b.period_start ?? '') - Date.parse(a.period_start ?? ''))[0] ?? null;
+    setPlanSchedule(latest);
+  };
+
+  useEffect(() => {
+    let active = true;
+    void fetchPublicSiteSettings().then((settings) => {
+      if (active) setPaymentSettings(settings.plan_payment_methods);
+    }).catch(() => {
+      if (active) showToast('Payment account details could not be loaded. Please refresh the page.','error');
+    });
+    return () => { active = false; };
+  }, [showToast]);
+
+  useEffect(() => {
+    let active = true;
+    void fetchOwnerPaymentHistory().then((history) => {
+      if (!active) return;
+      const latest = history.plan_schedules
+        .filter((item) => item.business_id === business.id)
+        .sort((a,b) => Date.parse(b.period_start ?? '') - Date.parse(a.period_start ?? ''))[0] ?? null;
+      setPlanSchedule(latest);
+    }).catch(() => {
+      if (active) setPlanSchedule(null);
+    });
+    return () => { active = false; };
+  }, [business.id]);
+
+  const selectedTotal = selectedPlan ? getPlanPrice(selectedPlan, selectedCycle) : 0;
+  const initialPayment = selectedCycle === 'yearly' ? Math.round(selectedTotal * 0.4 * 100) / 100 : selectedTotal;
+  const submitRequest = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!selectedPlan || !ownerConfirmedPaid || transactionReference.trim().length < 4) return;
+    setSending(true);
+    try {
+      await submitPlanUpgradeRequest({
+        businessId: business.id,
+        requestedPlan: selectedPlan,
+        billingCycle: selectedCycle,
+        paymentMethod,
+        transactionReference: transactionReference.trim(),
+        ownerConfirmedPaid,
+        note: requestNote,
+      });
+      showToast('Payment request Admin ko bhej di gayi hai. Verification ke baad plan activate hoga.','success');
+      setSelectedPlan(null);
+      setTransactionReference('');
+      setOwnerConfirmedPaid(false);
+      setRequestNote('');
+      await onReload();
+      await refreshSchedule().catch(() => undefined);
+    } catch(error) {
+      showToast(error instanceof Error ? error.message : 'Plan payment request send nahi ho saki.','error');
+    } finally {
+      setSending(false);
+    }
+  };
+  const selectedMethod = paymentSettings.methods[paymentMethod];
+  const methodKeys: PlanPaymentMethodKey[] = ['jazzcash','easypaisa','ubl'];
+  const statusLabel = (status: OwnerPlanSchedule['installments'][number]['status']) =>
+    status === 'paid' ? 'Paid' : status === 'overdue' ? 'Overdue' : status === 'defaulted' ? 'Defaulted' : 'Upcoming';
+
   return <div className="space-y-5">
-    <Card className="p-5 bg-primary text-on-primary"><div className="flex items-center justify-between gap-4 flex-wrap"><div><span className="text-xs uppercase tracking-wider opacity-85 font-bold">Current Plan</span><h2 className="text-2xl font-extrabold flex items-center gap-2 mt-0.5"><Crown className="w-6 h-6 text-secondary-container"/><span className="uppercase">{effCode}</span></h2>{business.plan_expires_at&&effCode!=='free'&&<div className="text-xs opacity-90 mt-1 space-y-0.5"><p>Valid until {formatDateShort(business.plan_expires_at)}</p><p>{Math.max(0,Math.ceil((Date.parse(business.plan_expires_at)-Date.now())/86400000))} days remaining</p></div>}</div><Badge variant="gold">{business.is_verified?'Verified Badge Active':'Unverified'}</Badge></div></Card>
-    {pendingRequest&&<Card className="p-4 border border-secondary/40 bg-secondary/5 space-y-1"><div className="flex items-center gap-2"><Clock className="w-4 h-4 text-secondary"/><strong className="text-sm">Plan payment request under Admin review</strong></div><p className="text-xs text-on-surface-variant">Aap ki {String((pendingRequest.payload as Record<string,unknown>).requested_plan??'').toUpperCase()} request pending hai. Admin verification se pehle dobara request na bhejein.</p><p className="text-[11px] text-on-surface-variant">Request ID: {pendingRequest.id} · Sent: {formatDateShort(pendingRequest.created_at)}</p></Card>}
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">{plans.map((p)=>{const isCurrent=p.code===effCode;const isDowngrade=effCode==='premium'&&p.code==='basic';return <Card key={p.id} className={'p-5 flex flex-col justify-between gap-4 '+(isCurrent?'ring-2 ring-primary':'')}><div className="space-y-2"><div className="flex items-center justify-between"><h3 className="text-base font-bold text-on-surface">{p.name_en}</h3>{isCurrent&&<Badge variant="primary">Current plan</Badge>}</div><p className="font-urdu text-xs text-primary" dir="rtl">{p.name_ur}</p><p className="text-sm font-bold text-on-surface">{p.price_note}</p>
-      <ul className="space-y-1 text-xs text-on-surface-variant pt-2 border-t border-outline-variant/25"><li>• Photos: {p.limits.max_photos}</li><li>• Videos: {p.limits.max_videos}</li><li>• Active Offers: {p.limits.offers}</li><li>• Social Links: {p.limits.social_links>=999?'Unlimited':p.limits.social_links}</li><li>• WhatsApp Button: {p.features.whatsapp?'Included':'Not included'}</li><li>• Website URL: {(p.features.website_url??p.code!=='free')?'Included':'Not included'}</li><li>• Cover Image: {p.features.cover?'Included':'Not included'}</li><li>• Photo Gallery: {p.features.gallery?'Included':'Not included'}</li><li>• Verified Badge: {p.features.verified_badge?'Included':'Not included'}</li><li>• QR Code: {p.features.qr?'Included':'Not included'}</li><li>• Inquiry Button: {p.features.inquiry?'Included':'Not included'}</li><li>• Full Analytics: {p.features.analytics_full?'Included':'Not included'}</li><li>• Search Priority: Tier {p.limits.search_priority}</li></ul></div>
-      {p.code!=='free'&&!isDowngrade&&<Button variant="secondary" disabled={Boolean(pendingRequest)} onClick={()=>{setSelectedPlan(p.code as 'basic'|'premium');setPaymentMethod('jazzcash');}} leftIcon={<Send className="w-3.5 h-3.5"/>}>{isCurrent?'Renew '+p.name_en:'Choose '+p.name_en}</Button>}</Card>;})}</div>
-    {planRequests.length>0&&<Card className="p-4 space-y-3"><h3 className="text-sm font-bold">Plan Request History</h3>{planRequests.slice(0,5).map((request)=>{const payload=request.payload as Record<string,unknown>;const statusLabel=request.status==='done'?'Approved & Active':request.status==='rejected'?'Rejected':'Waiting for Admin';return <div key={request.id} className="rounded-xl bg-surface-container-low p-3 text-xs space-y-1"><div className="flex items-center justify-between gap-2 flex-wrap"><strong>{String(payload.requested_plan??'').toUpperCase()} · Rs. {Number(payload.monthly_amount_pkr??0).toLocaleString('en-PK')}</strong><Badge variant={request.status==='done'?'success':request.status==='rejected'?'danger':'warning'}>{statusLabel}</Badge></div><p className="text-on-surface-variant">Submitted {formatDateShort(request.created_at)} · Reference: {String(payload.transaction_reference??'—')}</p>{typeof payload.plan_expires_at==='string'&&<p className="font-semibold text-primary">Valid until {formatDateShort(payload.plan_expires_at)}</p>}{request.admin_note&&<p className="text-error">Admin note: {request.admin_note}</p>}</div>;})}</Card>}
-    <Modal open={Boolean(selectedPlan)} onClose={()=>{if(!sending)setSelectedPlan(null);}} title="Plan Payment & Confirmation" maxWidthClass="max-w-2xl">{selectedPlan&&<form onSubmit={submitRequest} className="space-y-4">
-      <div className="rounded-xl bg-primary/5 border border-primary/20 p-3"><p className="text-sm font-bold">{selectedPlan.toUpperCase()} Plan</p><p className="text-xl font-extrabold text-primary">Rs. {selectedPlan==='basic'?'500':'1,200'} / month</p><p className="text-xs text-on-surface-variant">Transfer the exact amount. Your plan will start only after Admin verifies the payment.</p></div>
-      <p className="text-xs text-on-surface-variant">{paymentSettings.instructions_en}</p><p className="font-urdu text-xs text-on-surface-variant" dir="rtl">{paymentSettings.instructions_ur}</p>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">{methodKeys.map((key)=>{const method=paymentSettings.methods[key];const active=paymentMethod===key;return <button key={key} type="button" onClick={()=>setPaymentMethod(key)} className={'rounded-xl border p-3 text-left space-y-2 '+(active?'border-primary bg-primary/5 ring-1 ring-primary':'border-outline-variant hover:border-primary/50')}><div className="flex items-center gap-2">{method.icon_url?<ImageWithFallback src={method.icon_url} alt="Payment method icon" className="w-8 h-8 rounded-lg object-contain"/>:<span className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-xs font-bold">{key==='ubl'?'UBL':key==='jazzcash'?'JC':'EP'}</span>}<strong className="text-xs">{method.label}</strong></div><span className="text-[10px] text-on-surface-variant">{active?'Selected payment method':'Select this method'}</span></button>;})}</div>
-      <div className="rounded-xl border border-outline-variant/50 p-3 space-y-1"><div className="flex items-center gap-2">{selectedMethod.icon_url&&<ImageWithFallback src={selectedMethod.icon_url} alt="Payment method icon" className="w-7 h-7 rounded object-contain"/>}<strong className="text-sm">{selectedMethod.label}</strong></div><p className="text-xs">Account Title: <strong>{selectedMethod.account_title}</strong></p><p className="text-xs">Account Number: <strong dir="ltr">{selectedMethod.account_number}</strong></p>{selectedMethod.iban&&<p className="text-xs">IBAN: <strong dir="ltr">{selectedMethod.iban}</strong></p>}</div>
-      <Input label="Transaction / Payment Reference Number" required minLength={4} maxLength={120} value={transactionReference} onChange={(event)=>setTransactionReference(event.target.value)} placeholder="Enter the receipt / transaction reference"/>
-      <Textarea label="Optional payment note" rows={2} value={requestNote} onChange={(event)=>setRequestNote(event.target.value)} placeholder="Any extra detail for Admin"/>
-      <label className="flex items-start gap-2 rounded-xl border border-outline-variant/50 p-3 text-xs"><input type="checkbox" checked={ownerConfirmedPaid} onChange={(event)=>setOwnerConfirmedPaid(event.target.checked)} className="mt-0.5 accent-primary"/><span><strong>I confirm that I have paid the full amount.</strong><br/>Admin will independently verify the payment before activating this plan.</span></label>
-      <div className="flex justify-end gap-2"><Button type="button" variant="outline" disabled={sending} onClick={()=>setSelectedPlan(null)}>Cancel</Button><Button type="submit" loading={sending} disabled={!ownerConfirmedPaid||transactionReference.trim().length<4}>Send Payment Request</Button></div>
-    </form>}</Modal>
+    <Card className="p-5 bg-primary text-on-primary">
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <div>
+          <span className="text-xs uppercase tracking-wider opacity-85 font-bold">Current Plan</span>
+          <h2 className="text-2xl font-extrabold flex items-center gap-2 mt-0.5"><Crown className="w-6 h-6 text-secondary-container"/><span className="uppercase">{effCode}</span></h2>
+          {business.plan_expires_at && effCode !== 'free' && <div className="text-xs opacity-90 mt-1 space-y-0.5"><p>Valid until {formatDateShort(business.plan_expires_at)}</p><p>{Math.max(0,Math.ceil((Date.parse(business.plan_expires_at)-Date.now())/86400000))} days remaining</p></div>}
+          {effCode === 'free' && <p className="text-xs opacity-90 mt-1">Free validity: 6 months from publication.</p>}
+        </div>
+        <Badge variant="gold">{business.is_verified ? 'Verified Badge Active' : 'Unverified'}</Badge>
+      </div>
+    </Card>
+
+    {planSchedule && (
+      <Card className="p-4 space-y-3">
+        <div className="flex items-start justify-between gap-3 flex-wrap">
+          <div><h3 className="text-sm font-bold">Yearly payment schedule</h3><p className="text-xs text-on-surface-variant mt-1">{planSchedule.plan_code.toUpperCase()} · Total {money(planSchedule.total_price_pkr)} · Remaining {money(planSchedule.outstanding_pkr)}</p></div>
+          <Badge variant={planSchedule.outstanding_pkr <= 0 ? 'success' : 'warning'}>{planSchedule.outstanding_pkr <= 0 ? 'Fully paid' : 'Installments pending'}</Badge>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          {planSchedule.installments.map((item) => (
+            <div key={item.installment_no} className="rounded-xl border border-outline-variant/50 p-3 space-y-1">
+              <div className="flex items-center justify-between gap-2"><strong className="text-xs">Installment {item.installment_no}</strong><Badge variant={item.status === 'paid' ? 'success' : item.status === 'overdue' || item.status === 'defaulted' ? 'danger' : 'warning'}>{statusLabel(item.status)}</Badge></div>
+              <p className="text-lg font-extrabold">{money(item.amount_pkr)}</p>
+              <p className="text-xs text-on-surface-variant">{item.percentage}% · Due {formatDateShort(item.due_date)}</p>
+            </div>
+          ))}
+        </div>
+        <p className="text-[11px] text-on-surface-variant">Unpaid installments receive reminders 7 days before the due date, on the due date and on the final day of the 10-day grace period. Paid entitlements move to Free after the grace period if payment remains unverified; your listing and saved data are retained.</p>
+      </Card>
+    )}
+
+    {pendingRequest && (
+      <Card className="p-4 border border-secondary/40 bg-secondary/5 space-y-1">
+        <div className="flex items-center gap-2"><Clock className="w-4 h-4 text-secondary"/><strong className="text-sm">Plan payment request under Admin review</strong></div>
+        <p className="text-xs text-on-surface-variant">Aap ki {String((pendingRequest.payload as Record<string,unknown>).requested_plan ?? '').toUpperCase()} request pending hai. Admin verification se pehle dobara request na bhejein.</p>
+        <p className="text-[11px] text-on-surface-variant">Request ID: {pendingRequest.id} · Sent: {formatDateShort(pendingRequest.created_at)}</p>
+      </Card>
+    )}
+
+    <Card className="p-4 space-y-3">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div><h3 className="text-base font-bold">Choose a billing cycle</h3><p className="text-xs text-on-surface-variant">Monthly payment or a discounted yearly plan.</p></div>
+        <div className="inline-flex rounded-xl bg-surface-container p-1" role="group" aria-label="Billing cycle">
+          <button type="button" onClick={() => setBillingCycle('monthly')} aria-pressed={billingCycle === 'monthly'} className={'px-4 py-2 rounded-lg text-xs font-bold ' + (billingCycle === 'monthly' ? 'bg-primary text-on-primary shadow-sm' : 'text-on-surface-variant')}>Monthly</button>
+          <button type="button" onClick={() => setBillingCycle('yearly')} aria-pressed={billingCycle === 'yearly'} className={'px-4 py-2 rounded-lg text-xs font-bold ' + (billingCycle === 'yearly' ? 'bg-primary text-on-primary shadow-sm' : 'text-on-surface-variant')}>Yearly · Save more</button>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {plans.map((p) => {
+          const isCurrent = p.code === effCode;
+          const isDowngrade = effCode === 'premium' && p.code === 'basic';
+          const monthly = getPlanPrice(p.code,'monthly');
+          const yearly = getPlanPrice(p.code,'yearly');
+          const price = getPlanPrice(p.code,billingCycle);
+          const saving = monthly * 12 - yearly;
+          return (
+            <Card key={p.id} className={'p-4 flex flex-col justify-between gap-3 ' + (isCurrent ? 'ring-2 ring-primary' : '')}>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2"><h4 className="text-base font-bold">{p.name_en}</h4>{isCurrent && <Badge variant="primary">Current plan</Badge>}</div>
+                <p className="font-urdu text-xs text-primary" dir="rtl">{p.name_ur}</p>
+                {p.code === 'free' ? <p className="text-sm font-bold text-on-surface">Free for 6 months from publication</p> : (
+                  <div>
+                    <p className="text-xl font-extrabold text-primary">{money(price)} <span className="text-xs font-medium text-on-surface-variant">/ {billingCycle === 'yearly' ? 'year' : 'month'}</span></p>
+                    {billingCycle === 'yearly' && <p className="text-[11px] text-on-surface-variant">Equivalent to {money(yearly / 12)} / month · Save {money(saving)} vs 12 monthly payments</p>}
+                  </div>
+                )}
+                <p className="text-xs text-on-surface-variant">{p.code === 'free' ? 'Basic business listing features.' : billingCycle === 'yearly' ? '12 months of paid-plan benefits, subject to installment payments.' : 'One month of paid-plan benefits after payment verification.'}</p>
+                <div className="border-t border-outline-variant/30 pt-2 text-xs text-on-surface-variant space-y-1">
+                  <p>Photos: <strong>{p.limits.max_photos}</strong> · Videos: <strong>{p.limits.max_videos}</strong></p>
+                  <p>Active offers: <strong>{p.limits.offers}</strong> · Social links: <strong>{p.limits.social_links >= 999 ? 'Unlimited' : p.limits.social_links}</strong></p>
+                  <p>Full analytics: <strong>{p.features.analytics_full ? 'Included' : 'Not included'}</strong></p>
+                  <p>Website URL: <strong>{(p.features.website_url ?? p.code !== 'free') ? 'Included' : 'Not included'}</strong></p>
+                </div>
+              </div>
+              {p.code !== 'free' && !isDowngrade && (
+                <Button variant="secondary" disabled={Boolean(pendingRequest)} onClick={() => { setSelectedPlan(p.code as 'basic'|'premium'); setSelectedCycle(billingCycle); setPaymentMethod('jazzcash'); }} leftIcon={<Send className="w-3.5 h-3.5"/>}>
+                  {isCurrent ? 'Renew ' + p.name_en : 'Choose ' + p.name_en}
+                </Button>
+              )}
+            </Card>
+          );
+        })}
+      </div>
+    </Card>
+
+    <Card className="p-4 space-y-3">
+      <div><h3 className="text-base font-bold">Compare plan benefits</h3><p className="text-xs text-on-surface-variant">Yeh comparison live plan entitlements aur limits ke mutabiq hai.</p></div>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[620px] text-xs text-left">
+          <thead><tr className="border-b border-outline-variant/50"><th className="py-2 pr-3">Feature</th>{plans.map((p) => <th key={p.id} className="py-2 px-3">{p.name_en}</th>)}</tr></thead>
+          <tbody>{featureRows.map((row) => <tr key={row.label} className="border-b border-outline-variant/20"><th className="py-2 pr-3 font-semibold">{row.label}</th>{plans.map((p) => <td key={p.id} className="py-2 px-3">{row.value(p)}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    </Card>
+
+    {planRequests.length > 0 && (
+      <Card className="p-4 space-y-3">
+        <h3 className="text-sm font-bold">Plan Request History</h3>
+        {planRequests.slice(0,5).map((request) => {
+          const payload = request.payload as Record<string,unknown>;
+          const statusLabel = request.status === 'done' ? 'Approved & Active' : request.status === 'rejected' ? 'Rejected' : 'Waiting for Admin';
+          const cycle = payload.billing_cycle === 'yearly' ? 'yearly' : 'monthly';
+          const total = Number(payload.total_price_pkr ?? payload.monthly_amount_pkr ?? 0);
+          const paid = Number(payload.payment_amount_pkr ?? total);
+          return <div key={request.id} className="rounded-xl bg-surface-container-low p-3 text-xs space-y-1">
+            <div className="flex items-center justify-between gap-2 flex-wrap"><strong>{String(payload.requested_plan ?? '').toUpperCase()} · {money(total)} / {cycle}</strong><Badge variant={request.status === 'done' ? 'success' : request.status === 'rejected' ? 'danger' : 'warning'}>{statusLabel}</Badge></div>
+            <p className="text-on-surface-variant">Paid amount submitted: {money(paid)} · Reference: {String(payload.transaction_reference ?? '—')}</p>
+            <p className="text-on-surface-variant">Submitted {formatDateShort(request.created_at)}</p>
+            {typeof payload.plan_expires_at === 'string' && <p className="font-semibold text-primary">Valid until {formatDateShort(payload.plan_expires_at)}</p>}
+            {request.admin_note && <p className="text-error">Admin note: {request.admin_note}</p>}
+          </div>;
+        })}
+      </Card>
+    )}
+
+    <Modal open={Boolean(selectedPlan)} onClose={() => { if (!sending) setSelectedPlan(null); }} title="Plan Payment & Confirmation" maxWidthClass="max-w-2xl">
+      {selectedPlan && <form onSubmit={submitRequest} className="space-y-4">
+        <div className="rounded-xl bg-primary/5 border border-primary/20 p-3 space-y-1">
+          <p className="text-sm font-bold">{selectedPlan.toUpperCase()} · {selectedCycle.toUpperCase()} PLAN</p>
+          <p className="text-xl font-extrabold text-primary">{money(selectedTotal)} total</p>
+          <p className="text-sm font-bold">Pay now: {money(initialPayment)} {selectedCycle === 'yearly' ? '(40% initial installment)' : '(full monthly payment)'}</p>
+          {selectedCycle === 'yearly' ? <div className="text-xs text-on-surface-variant space-y-1"><p>Second installment: {money(Math.round(selectedTotal * 0.3 * 100) / 100)} · Due one month after activation.</p><p>Final installment: {money(selectedTotal - initialPayment - Math.round(selectedTotal * 0.3 * 100) / 100)} · Due two months after activation.</p><p>Each unpaid installment gets a 10-day grace period.</p></div> : <p className="text-xs text-on-surface-variant">Your one-month plan starts only after Admin verifies the payment.</p>}
+        </div>
+        <p className="text-xs text-on-surface-variant">{paymentSettings.instructions_en}</p>
+        <p className="font-urdu text-xs text-on-surface-variant" dir="rtl">{paymentSettings.instructions_ur}</p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          {methodKeys.map((key) => { const method = paymentSettings.methods[key]; const active = paymentMethod === key; return <button key={key} type="button" onClick={() => setPaymentMethod(key)} className={'rounded-xl border p-3 text-left space-y-2 ' + (active ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-outline-variant hover:border-primary/50')}><div className="flex items-center gap-2">{method.icon_url ? <ImageWithFallback src={method.icon_url} alt="Payment method icon" className="w-8 h-8 rounded-lg object-contain"/> : <span className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-xs font-bold">{key === 'ubl' ? 'UBL' : key === 'jazzcash' ? 'JC' : 'EP'}</span>}<strong className="text-xs">{method.label}</strong></div><span className="text-[10px] text-on-surface-variant">{active ? 'Selected payment method' : 'Select this method'}</span></button>; })}
+        </div>
+        <div className="rounded-xl border border-outline-variant/50 p-3 space-y-1"><div className="flex items-center gap-2">{selectedMethod.icon_url && <ImageWithFallback src={selectedMethod.icon_url} alt="Payment method icon" className="w-7 h-7 rounded object-contain"/>}<strong className="text-sm">{selectedMethod.label}</strong></div><p className="text-xs">Account Title: <strong>{selectedMethod.account_title}</strong></p><p className="text-xs">Account Number: <strong dir="ltr">{selectedMethod.account_number}</strong></p>{selectedMethod.iban && <p className="text-xs">IBAN: <strong dir="ltr">{selectedMethod.iban}</strong></p>}</div>
+        <Input label="Transaction / Payment Reference Number" required minLength={4} maxLength={120} value={transactionReference} onChange={(event) => setTransactionReference(event.target.value)} placeholder="Enter the receipt / transaction reference"/>
+        <Textarea label="Optional payment note" rows={2} value={requestNote} onChange={(event) => setRequestNote(event.target.value)} placeholder="Any extra detail for Admin"/>
+        <label className="flex items-start gap-2 rounded-xl border border-outline-variant/50 p-3 text-xs"><input type="checkbox" checked={ownerConfirmedPaid} onChange={(event) => setOwnerConfirmedPaid(event.target.checked)} className="mt-0.5 accent-primary"/><span><strong>I confirm that I have paid {selectedCycle === 'yearly' ? 'the required 40% initial installment' : 'the full monthly amount'}.</strong><br/>Admin will independently verify the payment before activating this plan.</span></label>
+        <div className="flex justify-end gap-2"><Button type="button" variant="outline" disabled={sending} onClick={() => setSelectedPlan(null)}>Cancel</Button><Button type="submit" loading={sending} disabled={!ownerConfirmedPaid || transactionReference.trim().length < 4}>Send Payment Request</Button></div>
+      </form>}
+    </Modal>
   </div>;
 }
 
