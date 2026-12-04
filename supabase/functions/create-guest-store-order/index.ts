@@ -1,0 +1,124 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { hashRateKey, isValidUuid, readJsonObject } from "../_shared/validation.ts";
+
+const url = Deno.env.get("SUPABASE_URL");
+const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+if (!url || !serviceRoleKey) throw new Error("Missing Supabase service configuration");
+const db = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
+const allowedOrigins = (Deno.env.get("ALLOWED_ORIGINS") ??
+  "https://hellosadiqabad.com,https://www.hellosadiqabad.com,http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173")
+  .split(",").map((value) => value.trim()).filter(Boolean);
+
+function reply(req: Request, data: unknown, status = 200) {
+  const origin = req.headers.get("origin") ?? "";
+  if (origin && !allowedOrigins.includes(origin)) return Response.json({ ok: false, error: "Request could not be processed" }, { status: 403 });
+  const headers: Record<string,string> = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
+  if (origin) {
+    headers["Access-Control-Allow-Origin"] = origin;
+    headers["Access-Control-Allow-Headers"] = "authorization, x-client-info, apikey, content-type";
+    headers["Access-Control-Allow-Methods"] = "POST, OPTIONS";
+    headers["Vary"] = "Origin";
+  }
+  return Response.json(data, { status, headers });
+}
+async function hmac(value: string) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(serviceRoleKey!), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(signature), (byte) => byte.toString(16).padStart(2,"0")).join("");
+}
+async function sha256(value: string) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2,"0")).join("");
+}
+function validText(value: unknown, min: number, max: number): value is string {
+  return typeof value === "string" && value.trim().length >= min && value.trim().length <= max;
+}
+async function limited(key: string, limit: number, seconds: number) {
+  const { data, error } = await db.rpc("check_rate_limit", { p_key: key, p_limit: limit, p_window_seconds: seconds });
+  return !error && data === true;
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return reply(req, { ok: true });
+  if (req.method !== "POST") return reply(req, { ok: false, error: "Request could not be processed" }, 405);
+  try {
+    const apiKey = req.headers.get("apikey") ?? "";
+    if (!apiKey.startsWith("sb_publishable_")) return reply(req, { ok: false, error: "Request could not be processed" }, 401);
+    const body = await readJsonObject(req, 12_288);
+    if (!body || body.website_hp) return reply(req, { ok: false, error: "Invalid checkout request" }, 400);
+
+    if (!isValidUuid(body.business_id) || !isValidUuid(body.area_id) ||
+        !isValidUuid(body.idempotency_key) ||
+        !validText(body.guest_access_token, 43, 43) ||
+        !/^[A-Za-z0-9_-]{43}$/.test(String(body.guest_access_token)) ||
+        !validText(body.customer_name, 2, 100) ||
+        !validText(body.phone, 10, 20) ||
+        !validText(body.delivery_address, 8, 500) ||
+        !["bank_transfer","jazzcash","easypaisa","cod"].includes(String(body.payment_method)) ||
+        !Array.isArray(body.items) || body.items.length < 1 || body.items.length > 30) {
+      return reply(req, { ok: false, error: "Checkout details are invalid or incomplete" }, 400);
+    }
+
+    const digits = body.phone.replace(/\\D/g, "");
+    const phone = digits.startsWith("92") && digits.length === 12 ? "+" + digits :
+      digits.startsWith("03") && digits.length === 11 ? "+92" + digits.slice(1) :
+      digits.length === 10 && digits.startsWith("3") ? "+92" + digits : "";
+    if (!/^\\+923[0-9]{9}$/.test(phone)) return reply(req, { ok: false, error: "Enter a valid Pakistani mobile number" }, 400);
+
+    const items: Array<{product_id:string;variant_id:string|null;quantity:number}> = [];
+    const seen = new Set<string>();
+    for (const raw of body.items) {
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return reply(req, { ok:false,error:"Invalid cart item" },400);
+      const item = raw as Record<string,unknown>;
+      if (!isValidUuid(item.product_id) ||
+          !(item.variant_id === null || item.variant_id === undefined || isValidUuid(item.variant_id)) ||
+          !Number.isInteger(item.quantity) || Number(item.quantity) < 1 || Number(item.quantity) > 99) {
+        return reply(req, { ok:false,error:"Invalid cart item" },400);
+      }
+      const key = item.product_id + ":" + (item.variant_id ?? "");
+      if (seen.has(key)) return reply(req, { ok:false,error:"Duplicate cart items are not allowed" },400);
+      seen.add(key);
+      items.push({ product_id:item.product_id, variant_id:typeof item.variant_id === "string" ? item.variant_id : null, quantity:Number(item.quantity) });
+    }
+
+    const ip = req.headers.get("cf-connecting-ip");
+    if (!ip || ip.length > 128) return reply(req, { ok:false,error:"Checkout is temporarily unavailable" },429);
+    const [ipHash, phoneHash, tokenHash] = await Promise.all([
+      hmac("store-order-ip:" + ip),
+      hmac("store-order-phone:" + phone),
+      sha256(String(body.guest_access_token)),
+    ]);
+    const [ipAllowed, phoneAllowed] = await Promise.all([
+      limited("store-order:ip:" + ipHash, 12, 3600),
+      limited("store-order:phone:" + phoneHash, 4, 86400),
+    ]);
+    if (!ipAllowed || !phoneAllowed) return reply(req, { ok:false,error:"Too many checkout attempts. Please try again later." },429);
+
+    const requestData = {
+      business_id: body.business_id, items, customer_name: body.customer_name.trim(),
+      phone_e164: phone, delivery_address: body.delivery_address.trim(),
+      area_id: body.area_id, payment_method: body.payment_method,
+    };
+    const requestHash = await sha256(JSON.stringify(requestData));
+    const { data, error } = await db.schema("private").rpc("create_guest_store_order", {
+      p_business_id: body.business_id,
+      p_items: items,
+      p_customer_name: requestData.customer_name,
+      p_phone_e164: phone,
+      p_delivery_address: requestData.delivery_address,
+      p_area_id: body.area_id,
+      p_payment_method: body.payment_method,
+      p_idempotency_key: body.idempotency_key,
+      p_guest_token_hash: tokenHash,
+      p_request_hash: requestHash,
+    });
+    if (error) {
+      const status = error.code === "42501" ? 403 : error.code === "P0002" ? 404 :
+        error.code === "23505" ? 409 : error.code === "22023" ? 400 : 503;
+      return reply(req, { ok:false,error: status === 503 ? "Checkout could not be completed. Please try again." : error.message },status);
+    }
+    return reply(req, { ok:true, order:data, guest_access_token:body.guest_access_token });
+  } catch {
+    return reply(req, { ok:false,error:"Checkout could not be completed. Please try again." },500);
+  }
+});

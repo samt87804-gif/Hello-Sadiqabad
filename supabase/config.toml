@@ -80,3 +80,6 @@ verify_jwt = true
 
 [functions.owner-delete-business-media]
 verify_jwt = true
+
+[functions.create-guest-store-order]
+verify_jwt = false
