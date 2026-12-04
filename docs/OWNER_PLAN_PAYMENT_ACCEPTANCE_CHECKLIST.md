@@ -77,13 +77,13 @@ Notes:
 **Implementation:** Super Admin configures 2–12 future monthly installments for the outstanding balance after a genuine initial receipt. The first receipt remains immutable and appears as the paid initial row. Plan expiry/entitlements are not extended or shortened by this collection schedule.
 
 - [ ] In Admin → Finance & Payments → Plan assignment history, find a designated test monthly assignment with a recorded initial payment and a remaining balance. Confirm **Configure schedule** is available only for eligible monthly assignments.
-- [ ] Open Configure schedule, choose 2–12 future installments and a first due date. Confirm the preview splits the outstanding balance evenly and assigns any rounding remainder to the final installment.
+- [ ] Open Configure schedule, choose 2–12 future installments and a first due date (minimum tomorrow, Pakistan time). Confirm today/past dates are unavailable and the preview splits the outstanding balance evenly with any rounding remainder assigned to the final installment.
 - [ ] Save the schedule. Confirm the initial payment appears as Paid and future installments show the expected monthly due dates, amounts and Pending status.
 - [ ] Refresh Finance. Confirm the schedule remains saved and a second schedule cannot be created or overwrite the first one.
-- [ ] Record a genuine/controlled test receipt through the existing Record installment action. Confirm the immutable receipt is added and the schedule status/outstanding amount reconciles.
+- [ ] Record only a genuine, verified payment through the existing Record installment action. Do not create or submit a fabricated test receipt. Confirm the immutable receipt is added and the schedule status/outstanding amount reconciles.
 - [ ] Sign in as the linked Owner → My Payments. Confirm only that Owner's schedule appears with amount, due date and status. Confirm the schedule is read-only.
 - [ ] Verify 7-day-before, due-date and final-grace-day reminders and default status using rollback-only fixtures. Confirm defaulting does not alter plan expiry, publication or entitlements, and a later receipt can settle a monthly defaulted installment.
 - [ ] Confirm yearly 40/30/30 schedules and Free expiry behavior remain unchanged.
 
-**Important test-data restriction:** Current live Finance ledger was empty at implementation time. Do not use a real customer/business or submit a fabricated payment. UI acceptance requires a separately approved, clearly labelled test assignment; until one exists, use rollback-only SQL fixtures for backend verification and leave these manual UI items pending.
+**Important test-data restriction:** Live Finance currently has 0 assignments, 0 receipts and 0 installments. Do not use a real customer/business or submit a fabricated payment. Manual UI acceptance requires a separately approved, clearly labelled test assignment with a genuine verified initial payment and linked test Owner. Until such a record exists, use rollback-only SQL fixtures for backend verification and leave these manual UI items pending.
 
