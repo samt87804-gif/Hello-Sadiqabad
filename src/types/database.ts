@@ -182,6 +182,7 @@ export interface AreaRow {
 
 export interface PlanLimits {
   products?: number;
+  product_photos?: number;
   gallery: number;
   max_photos: number;
   videos: number;
@@ -436,6 +437,7 @@ export interface ProductRow {
   description_ur: string | null;
   price: number | null;
   image_url: string | null;
+  photo_urls?: string[];
   is_active: boolean;
   sort_order: number;
   created_at: string;

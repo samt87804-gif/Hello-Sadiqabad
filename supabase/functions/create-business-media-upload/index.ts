@@ -120,7 +120,8 @@ Deno.serve(async (req: Request) => {
     const mode = body.mode === "owner_change" ? "owner_change" : "submission";
     const sessionId = body.session_id;
 
-    if (!["logo", "cover", "gallery"].includes(String(field)) ||
+    if (!["logo", "cover", "gallery", "product"].includes(String(field)) ||
+        (field === "product" && (mode !== "owner_change" || !isValidUuid(body.product_id) || mime !== "image/webp")) ||
         !["image/jpeg", "image/png", "image/webp"].includes(String(mime)) ||
         !Number.isInteger(size) || size <= 0 || size > 5 * 1024 * 1024) {
       return response(req, { ok: false, error: "Invalid image upload details" }, 400);
@@ -156,7 +157,7 @@ Deno.serve(async (req: Request) => {
       }
 
       const { data: business, error: businessError } = await db.from("businesses")
-        .select("id,owner_id,status,plan_code")
+        .select("id,owner_id,status,plan_code,plan_expires_at")
         .eq("id", body.business_id).eq("owner_id", auth.user.id).maybeSingle();
       if (businessError || !business || business.status !== "published") {
         return response(req, { ok: false, error: "You can change images only for your own published business" }, 403);
@@ -169,7 +170,27 @@ Deno.serve(async (req: Request) => {
           return response(req, { ok: false, error: "A Basic or Premium plan is required to request a cover image" }, 403);
         }
       }
-      if (field === "gallery") {
+      if (field === "product") {
+        const productId = String(body.product_id);
+        const { data: product, error: productError } = await db.from("business_products")
+          .select("id,is_active").eq("id", productId).eq("business_id", business.id).maybeSingle();
+        if (productError || !product || !product.is_active) {
+          return response(req, { ok: false, error: "An active product belonging to this business is required" }, 403);
+        }
+        const effectivePlan = business.plan_expires_at && new Date(business.plan_expires_at).getTime() < Date.now()
+          ? "free" : business.plan_code;
+        const { data: plan, error: planError } = await db.from("plans")
+          .select("limits").eq("code", effectivePlan).eq("is_active", true).maybeSingle();
+        if (planError || !plan) return response(req, { ok: false, error: "Product photo plan allowance could not be checked" }, 503);
+        const maxPhotos = Number(plan.limits?.product_photos ?? 0);
+        if (maxPhotos <= 0) return response(req, { ok: false, error: "Product photos are not included in your current plan" }, 403);
+        const { count, error: photoCountError } = await db.from("business_media_assets")
+          .select("id", { count: "exact", head: true })
+          .eq("business_id", business.id).eq("product_id", productId).eq("media_field", "product")
+          .in("status", ["pending_review", "approved_pending_promotion", "approved_published", "removal_requested"]);
+        if (photoCountError) return response(req, { ok: false, error: "Product photo usage could not be checked" }, 503);
+        if ((count ?? 0) >= maxPhotos) return response(req, { ok: false, error: "This product has reached its photo limit" }, 403);
+      } else if (field === "gallery") {
         const { data: plan, error: planError } = await db.from("plans")
           .select("limits").eq("code", business.plan_code).eq("is_active", true).maybeSingle();
         if (planError || !plan) return response(req, { ok: false, error: "Gallery plan allowance could not be checked" }, 503);
@@ -185,7 +206,7 @@ Deno.serve(async (req: Request) => {
         if (maxGallery <= 0 || (current.gallery_urls?.length ?? 0) + (pendingCount ?? 0) >= maxGallery) {
           return response(req, { ok: false, error: "Your current plan gallery limit has been reached" }, 403);
         }
-      } else {
+      } else if (field !== "product") {
         const month = pakistanMonthRange();
         const { count, error: usageError } = await db.from("business_image_change_requests")
           .select("id", { count: "exact", head: true })
@@ -233,16 +254,27 @@ Deno.serve(async (req: Request) => {
         return response(req, { ok: false, error: "Secure R2 image authorization is temporarily unavailable. Please retry." }, 503);
       }
     } else if (mode === "owner_change") {
-      const r2Path = `r2-business/owners/${ownerUserId}/${String(body.business_id)}/${crypto.randomUUID()}.${extension}`;
+      const productPhoto = field === "product";
+      const productSegment = productPhoto ? `/products/${String(body.product_id)}` : "";
+      const productFilename = productPhoto ? `${crypto.randomUUID()}.webp` : `${crypto.randomUUID()}.${extension}`;
+      const r2Path = `r2-business/owners/${ownerUserId}/${String(body.business_id)}${productSegment}/${productFilename}`;
       try {
+        const workflow = productPhoto ? "owner_business_product_photo" : "owner_business_image_change";
         const upload = await issueR2MediaCapability(db, {
           operation: "upload", bucketScope: "private", objectKey: r2Path,
           contentType: String(mime), expectedSizeBytes: size, createdBy: ownerUserId,
-          metadata: { workflow: "owner_business_image_change", business_id: String(body.business_id), media_field: String(field) },
+          metadata: {
+            workflow, business_id: String(body.business_id), media_field: String(field),
+            ...(productPhoto ? { product_id: String(body.product_id) } : {}),
+          },
         });
         const cleanup = await issueR2MediaCapability(db, {
           operation: "delete_private", bucketScope: "private", objectKey: r2Path, createdBy: ownerUserId,
-          metadata: { workflow: "owner_business_image_change_cleanup", business_id: String(body.business_id), media_field: String(field) },
+          metadata: {
+            workflow: productPhoto ? "owner_business_product_photo_cleanup" : "owner_business_image_change_cleanup",
+            business_id: String(body.business_id), media_field: String(field),
+            ...(productPhoto ? { product_id: String(body.product_id) } : {}),
+          },
         });
         r2 = { path: r2Path, capability: upload.token, cleanup_capability: cleanup.token, upload_url: "/api/media/upload" };
       } catch {

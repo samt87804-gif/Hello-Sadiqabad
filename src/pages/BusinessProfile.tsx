@@ -584,6 +584,15 @@ export function BusinessProfile() {
                               {lang === 'ur' ? product.description_ur || product.description_en : product.description_en}
                             </p>
                           )}
+                          {(product.photo_urls?.length ?? 0) > 0 && (
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                              {product.photo_urls!.slice(0, 5).map((url, photoIndex) => (
+                                <ImageWithFallback key={url + photoIndex} src={url}
+                                  alt={product.name_en + ' product photo ' + (photoIndex + 1)}
+                                  className="w-full aspect-square rounded-lg object-cover bg-surface-container-low" />
+                              ))}
+                            </div>
+                          )}
                           {product.price !== null && (
                             <p className="text-sm font-bold text-primary">
                               {new Intl.NumberFormat('en-PK', { style: 'currency', currency: 'PKR', maximumFractionDigits: 2 }).format(product.price)}

@@ -56,6 +56,7 @@ import { ImageWithFallback } from '../ui/ImageWithFallback';
 import { fetchOwnerPaymentHistory, fetchPublicSiteSettings, submitPlanUpgradeRequest, type OwnerPlanSchedule } from '../../lib/api';
 import { DEFAULT_PLAN_PAYMENT_SETTINGS, type PlanPaymentMethodKey, type PlanPaymentSettings } from '../../lib/siteSettings';
 import { getActiveProductLimit } from '../../lib/productEntitlements';
+import { OwnerProductPhotoManager } from './OwnerProductPhotoManager';
 
 export function ProductCatalogueManager({
   business,
@@ -260,6 +261,7 @@ export function ProductCatalogueManager({
                 </Button>
                 <Button size="sm" variant="danger" onClick={() => setConfirmDeleteId(product.id)}>Delete</Button>
               </div>
+              <OwnerProductPhotoManager business={business} product={product} plans={plan ? [plan] : []} />
             </Card>
           ))}
         </div>
@@ -270,7 +272,7 @@ export function ProductCatalogueManager({
         onClose={() => setConfirmDeleteId(null)}
         destructive
         title="Delete Product"
-        message="A deletion request will be sent to Admin. The product stays visible until the request is approved."
+        message="A deletion request will be sent to Admin. The product stays visible until approval. Any product photos must first be rejected or unpublished by Admin before deletion can be completed."
         confirmLabel="Delete Product"
         onConfirm={async () => {
           if (!confirmDeleteId) return;

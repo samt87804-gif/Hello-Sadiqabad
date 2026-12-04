@@ -1,0 +1,63 @@
+# Phase 5 — Product Photos Implementation Plan
+
+Date: 4 December 2026  
+Project: Hello Sadiqabad  
+Repository: `samt87804-gif/Hello-Sadiqabad`  
+Branch: `main`
+
+## Scope
+
+Implement multiple photos for each approved product, preserving the existing business logo, cover and gallery upload/review workflows.
+
+## Plan limits
+
+- Free: 0 product photos per product.
+- Basic: 2 product photos per product.
+- Premium: 5 product photos per product.
+
+These values are stored in `plans.limits.product_photos` and enforced by both the upload Edge Function and a database RPC that locks the product row to prevent concurrent capacity overruns.
+
+## Owner workflow
+
+1. Owner selects a photo from the product catalogue.
+2. JPG, PNG, WebP or AVIF originals up to 15 MB are re-encoded to WebP, maximum 1600px dimension and 5 MB output.
+3. Upload is blocked unless the processed file is strictly smaller than the original.
+4. A short-lived, single-use capability uploads only to private R2.
+5. The authenticated Owner RPC verifies business ownership, product association, effective plan, reserved capacity and the consumed R2 capability before creating the moderation row.
+6. Owner sees published photos and request status. A published photo can be submitted for removal; it remains visible until Admin unpublishes it.
+
+## Admin workflow
+
+- Admin → Business Field Approval → Business & Product Photo Reviews.
+- Admin receives private previews using the existing one-time R2 preview capability.
+- Approval validates actual bytes, MIME and image signature before promotion.
+- The product-photo finalizer atomically records the approved public URL, status and audit history.
+- Rejection deletes private pending media.
+- Unpublish/removal deletes the public object after removing it from the product's public photo list. If object deletion fails, Admin can retry cleanup.
+
+## Data and security
+
+- Existing `business_media_assets` is extended with `product_id` and `media_field='product'`; no duplicate upload queue or new public read of private media rows is introduced.
+- Approved public URLs are stored in `business_products.photo_urls`, which is already subject to product public-read RLS and effective-plan gating.
+- Owner upload/removal actions use authenticated, ownership-checked RPCs.
+- Admin finalization is callable only by `service_role`.
+- Product deletion is blocked while any photo is pending, approved, or awaiting removal. Once all photos are rejected/unpublished, media audit rows are preserved with the deleted product link detached.
+- Existing logo, cover and gallery fields, paths, requests, approval RPCs and legacy media behavior remain unchanged.
+
+## Implementation checkpoint
+
+- [x] Live migrations: `20261204121102`, `20261204121700`, `20261204121751`.
+- [x] Owner photo manager and compressed upload implementation.
+- [x] Admin photo moderation and retryable unpublish cleanup.
+- [x] Public Business Profile rendering.
+- [x] Rollback-only SQL tests passed; all fixture rows rolled back.
+- [ ] Commit source/docs/migrations to main.
+- [ ] GitHub CI, Edge Function deployment and Cloudflare Pages deployment.
+- [ ] Production read-only verification.
+- [ ] Owner/Admin manual acceptance remains deferred until all planned Owner/Public features are ready.
+
+## Deferred Phase 5 work
+
+- Stable SEO product detail URLs and canonical metadata.
+- Product-specific WhatsApp inquiry and share actions.
+- Advanced offers and product linking.

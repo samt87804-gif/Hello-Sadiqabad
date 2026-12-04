@@ -28,7 +28,8 @@ interface BusinessMedia {
   id: string;
   submission_id: string | null;
   business_id: string | null;
-  media_field: 'logo' | 'cover' | 'gallery';
+  product_id?: string | null;
+  media_field: 'logo' | 'cover' | 'gallery' | 'product';
   storage_path: string | null;
   bucket_id?: string | null;
   status: MediaStatus;
@@ -254,7 +255,7 @@ export function BusinessFieldReviewQueue({
             .order('field_key')
           : Promise.resolve({ data: [], error: null }),
         client.from('business_media_assets')
-          .select('id,submission_id,business_id,media_field,bucket_id,storage_path,status,created_at,admin_note')
+          .select('id,submission_id,business_id,product_id,media_field,bucket_id,storage_path,status,created_at,admin_note')
           .in('status', ['pending_review', 'approved_pending_promotion', 'approved_published', 'removal_requested', 'unpublished'])
           .order('created_at', { ascending: false })
           .limit(200),
@@ -853,9 +854,11 @@ export function BusinessFieldReviewQueue({
       });
       if (error) throw error;
       if (!data?.ok) throw new Error(data?.error || 'Media review failed.');
-      showToast(data.status === 'approved_pending_promotion'
-        ? 'Image approved; it will publish when the business is ready.'
-        : 'Business image review saved.', 'success');
+      showToast(data.public_cleanup_pending
+        ? 'Product photo listing se remove ho gayi, lekin public file cleanup pending hai. Retry cleanup karein.'
+        : data.status === 'approved_pending_promotion'
+          ? 'Image approved; it will publish when the business is ready.'
+          : 'Business image review saved.', data.public_cleanup_pending ? 'info' : 'success');
       await reload();
       markRealtimeChangesHandled();
     } catch (error) {
@@ -1026,17 +1029,18 @@ export function BusinessFieldReviewQueue({
       {visibleOtherMedia.length > 0 && (
         <section className="space-y-3">
           <div>
-            <h3 className="text-lg font-bold text-on-surface">Other Business Image Changes</h3>
-            <p className="text-xs text-on-surface-variant">Existing Owner image replacements and older media records remain in this separate review list.</p>
+            <h3 className="text-lg font-bold text-on-surface">Business & Product Photo Reviews</h3>
+            <p className="text-xs text-on-surface-variant">Owner image replacements, gallery changes and product photos are reviewed here. Product photos become public only after approval.</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {visibleOtherMedia.map((asset) => (
               <Card key={asset.id} className="p-4 space-y-3">
                 {asset.preview_url
-                  ? <ImageWithFallback src={asset.preview_url} alt={asset.media_field === 'logo' ? 'Business logo preview' : asset.media_field === 'cover' ? 'Business cover preview' : 'Business gallery photo preview'} className="w-full h-40 object-contain rounded-xl bg-surface-container-low"/>
+                  ? <ImageWithFallback src={asset.preview_url} alt={asset.media_field === 'logo' ? 'Business logo preview' : asset.media_field === 'cover' ? 'Business cover preview' : asset.media_field === 'product' ? 'Product photo preview' : 'Business gallery photo preview'} className="w-full h-40 object-contain rounded-xl bg-surface-container-low"/>
                   : <div className="h-40 rounded-xl bg-surface-container-low flex items-center justify-center text-xs text-on-surface-variant">{asset.preview_loading ? 'Loading private preview…' : 'Private image preview unavailable'}</div>}
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-bold capitalize">{asset.media_field} · {statusLabel(asset.status)}</p>
+                  <p className="text-xs font-bold capitalize">{asset.media_field === 'product' ? 'Product photo' : asset.media_field} · {statusLabel(asset.status)}</p>
+                  {asset.media_field === 'product' && asset.product_id && <p className="text-[10px] text-on-surface-variant">Product ID: {asset.product_id.slice(0, 8)}</p>}
                   <span className="text-[10px] text-on-surface-variant">{new Date(asset.created_at).toLocaleDateString()}</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -1051,6 +1055,9 @@ export function BusinessFieldReviewQueue({
                   )}
                   {asset.status === 'removal_requested' && (
                     <Button size="sm" variant="danger" disabled={Boolean(busyMediaId)} onClick={() => void reviewOtherMedia(asset.id, 'unpublished')} leftIcon={<EyeOff className="w-3.5 h-3.5" />}>Approve Owner removal</Button>
+                  )}
+                  {asset.status === 'unpublished' && asset.media_field === 'product' && (
+                    <Button size="sm" variant="outline" disabled={Boolean(busyMediaId)} onClick={() => void reviewOtherMedia(asset.id, 'unpublished')}>Retry public file cleanup</Button>
                   )}
                 </div>
                 {asset.media_field === 'cover' && <p className="text-[11px] text-on-surface-variant">Cover publication is subject to the business plan entitlement.</p>}
@@ -1179,7 +1186,7 @@ export function BusinessFieldReviewQueue({
                     return (
                       <div key={asset.id} className="rounded-xl bg-surface-container-low/70 p-3 space-y-2">
                         {asset.preview_url
-                          ? <ImageWithFallback src={asset.preview_url} alt={asset.media_field === 'logo' ? 'Submitted business logo' : asset.media_field === 'cover' ? 'Submitted business cover' : 'Submitted business gallery photo'} className="w-full h-36 object-contain rounded-lg bg-surface-container-lowest"/>
+                          ? <ImageWithFallback src={asset.preview_url} alt={asset.media_field === 'logo' ? 'Submitted business logo' : asset.media_field === 'cover' ? 'Submitted business cover' : asset.media_field === 'product' ? 'Submitted product photo' : 'Submitted business gallery photo'} className="w-full h-36 object-contain rounded-lg bg-surface-container-lowest"/>
                           : <div className="h-36 rounded-lg bg-surface-container-lowest flex items-center justify-center text-xs text-on-surface-variant">Private image preview unavailable</div>}
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-bold capitalize">{asset.media_field}</span>

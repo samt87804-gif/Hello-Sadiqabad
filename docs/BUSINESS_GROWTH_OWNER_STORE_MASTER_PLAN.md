@@ -458,7 +458,8 @@ A phase is not complete merely because code exists or build passes. Record separ
 - [x] Existing product fetch hard-caps of two were removed; public fetch is bounded to the Premium maximum and Owner management fetch remains bounded separately.
 - [x] Live Supabase migration applied: `20261204114938` (`phase5_plan_based_active_product_entitlements`). Rollback-only SQL tests passed for Basic 10/11, Premium 80/81 and Free 0-active behavior; all fixture rows and temporary plan changes were rolled back.
 - [x] Product variants implemented with English/Urdu labels, optional price override (blank inherits base product price), availability toggle and Admin approval. Maximum 30 variants per product is a technical payload-safety cap; SKU and stock are intentionally deferred to Phase 7.
-- [ ] Multiple product photos through compressed R2 approval lifecycle, stable product detail pages, WhatsApp inquiry/share actions and expanded offers remain to be implemented.
+- [x] Multiple product photos implemented through compressed WebP → private R2 → Admin approval → public R2; Basic allows 2 and Premium 5 per product, Free allows 0. Owner upload/removal history, Admin moderation, product deletion safeguards and public Business Profile rendering are included.
+- [ ] Stable product detail pages, WhatsApp product inquiry/share actions and expanded offers remain to be implemented.
 - [ ] Combined Owner/Public manual acceptance is deferred by Owner until the full planned feature set is ready.
 
 
@@ -479,3 +480,19 @@ A phase is not complete merely because code exists or build passes. Record separ
 - GitHub CI run `47330581327` passed Edge Function type-check, dependency security gate, TypeScript type-check, automated tests and production build.
 - Cloudflare Pages deployment `56b31da5-7636-4a08-bc3f-4fea728dca26` succeeded and received the canonical `https://hellosadiqabad.com` alias.
 - Owner deferred manual UI acceptance until the complete planned Owner/Public feature set is ready. Production browser behavior has therefore not been manually accepted.
+
+
+## Phase 5 — moderated product photos checkpoint (4 December 2026)
+
+- [x] Added `business_products.photo_urls` for approved public image URLs and `business_media_assets.product_id` for the existing private moderation records. Existing logo, cover and gallery media rows/workflows remain unchanged.
+- [x] Effective plan limits are stored in `plans.limits.product_photos`: Free 0, Basic 2 and Premium 5 photos per product. The upload Edge Function performs early checks and the database RPC re-checks capacity while locking the product row, including pending and published media reservations.
+- [x] Owner uploads accept JPG/PNG/WebP/AVIF originals up to 15 MB, re-encode to WebP (1600px maximum dimension, 5 MB output maximum), and block upload unless the result is smaller than the original. The browser receives only short-lived single-use private R2 capabilities.
+- [x] New product media is private until Admin approves it in Admin → Business Field Approval → Business & Product Photo Reviews. Admin preview uses one-time private-read capabilities; approval validates actual bytes, MIME and image signature before R2 promotion.
+- [x] Product photos publish to `businesses/{business_id}/products/{product_id}/{asset_id}.webp`. A service-role-only finalizer atomically updates photo URLs, status and audit history. Owner removal requests set `removal_requested`; Admin unpublishes and the public file is deleted. Failed public cleanup can be retried from Admin.
+- [x] Product deletion is blocked while any product photo is pending, approved or awaiting removal. Once all media is rejected/unpublished, terminal media audit rows remain preserved and are detached from the deleted product.
+- [x] Public Business Profile cards render approved product photos from the product row. Offline public product records naturally include only approved URLs; private asset rows remain inaccessible to anonymous clients.
+- [x] Live migrations applied: `20261204121102_phase5_product_photos_moderated_r2`, `20261204121700_phase5_fix_product_photo_finalizer_plan_lookup`, `20261204121751_phase5_lock_down_product_media_trigger_function`.
+- [x] Rollback-only SQL verification passed: Basic two-photo cap and third-photo rejection, capability-bound owner submission, pending-photo product-delete guard, Admin publish, Owner removal request, Admin unpublish, rejection, terminal audit-row preservation on product deletion, plan matrix and function/table privilege checks. Synthetic business, product, capability, asset, audit and status changes were all rolled back; no persistent test rows remain.
+- [ ] Edge Function deployment, exact GitHub CI and Pages deployment verification remain pending until this code change is committed.
+- [ ] Owner/Admin UI manual acceptance remains deferred until all planned Owner Portal and public-side features are implemented, per Owner instruction.
+- Active implementation plan: `docs/PHASE_5_PRODUCT_PHOTOS_IMPLEMENTATION_PLAN.md`.
