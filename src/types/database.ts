@@ -431,6 +431,9 @@ export interface ProductVariantRow extends ProductVariantInput {
 export interface ProductRow {
   id: string;
   business_id: string;
+  slug?: string;
+  meta_title_en?: string | null;
+  meta_description_en?: string | null;
   name_en: string;
   name_ur: string | null;
   description_en: string | null;

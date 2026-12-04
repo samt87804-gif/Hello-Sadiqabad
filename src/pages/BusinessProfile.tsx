@@ -577,7 +577,11 @@ export function BusinessProfile() {
                         )}
                         <div className="p-3 space-y-1.5">
                           <h3 className="text-sm font-bold text-on-surface">
-                            {lang === 'ur' ? product.name_ur || product.name_en : product.name_en}
+                            {product.slug ? (
+                              <Link to={`/product/${product.slug}`} className="hover:text-primary hover:underline">
+                                {lang === 'ur' ? product.name_ur || product.name_en : product.name_en}
+                              </Link>
+                            ) : (lang === 'ur' ? product.name_ur || product.name_en : product.name_en)}
                           </h3>
                           {(lang === 'ur' ? product.description_ur || product.description_en : product.description_en) && (
                             <p className={lang === 'ur' ? 'font-urdu text-xs text-on-surface-variant leading-6' : 'text-xs text-on-surface-variant'}>
@@ -608,6 +612,11 @@ export function BusinessProfile() {
                                   : label;
                               }).join(' · ')}
                             </p>
+                          )}
+                          {product.slug && (
+                            <Link to={`/product/${product.slug}`} className="inline-flex items-center gap-1 pt-1 text-xs font-bold text-primary hover:underline">
+                              {lang === 'ur' ? 'مکمل تفصیل دیکھیں' : 'View product details'}
+                            </Link>
                           )}
                         </div>
                       </div>

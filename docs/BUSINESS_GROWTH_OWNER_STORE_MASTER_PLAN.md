@@ -459,7 +459,8 @@ A phase is not complete merely because code exists or build passes. Record separ
 - [x] Live Supabase migration applied: `20261204114938` (`phase5_plan_based_active_product_entitlements`). Rollback-only SQL tests passed for Basic 10/11, Premium 80/81 and Free 0-active behavior; all fixture rows and temporary plan changes were rolled back.
 - [x] Product variants implemented with English/Urdu labels, optional price override (blank inherits base product price), availability toggle and Admin approval. Maximum 30 variants per product is a technical payload-safety cap; SKU and stock are intentionally deferred to Phase 7.
 - [x] Multiple product photos implemented through compressed WebP → private R2 → Admin approval → public R2; Basic allows 2 and Premium 5 per product, Free allows 0. Owner upload/removal history, Admin moderation, product deletion safeguards and public Business Profile rendering are included.
-- [ ] Stable product detail pages, WhatsApp product inquiry/share actions and expanded offers remain to be implemented.
+- [x] Stable product detail pages, canonical SEO metadata, crawler social previews, Product/BreadcrumbList JSON-LD, WhatsApp inquiry, share/copy links and dynamic sitemap entries are implemented. Product slugs are generated, globally unique and immutable; Owner can optionally provide approved SEO title/description.
+- [ ] Advanced offers, product linking and offer detail pages remain to be implemented.
 - [ ] Combined Owner/Public manual acceptance is deferred by Owner until the full planned feature set is ready.
 
 
@@ -499,3 +500,19 @@ A phase is not complete merely because code exists or build passes. Record separ
 - [ ] Production Owner/Admin browser behavior and manual acceptance remain deferred until all planned Owner Portal and public-side features are implemented.
 - [ ] Owner/Admin UI manual acceptance remains deferred until all planned Owner Portal and public-side features are implemented, per Owner instruction.
 - Active implementation plan: `docs/PHASE_5_PRODUCT_PHOTOS_IMPLEMENTATION_PLAN.md`.
+
+
+## Phase 5 — product detail pages checkpoint (4 December 2026)
+
+- [x] Added immutable global product slugs in `business_products.slug`, generated from sanitized product name plus an eight-character product UUID suffix. Existing product slugs were backfilled. Slugs remain stable when product names change.
+- [x] Added optional Owner SEO fields `meta_title_en` (120 characters) and `meta_description_en` (160 characters), validated by the existing Owner submission RPC and saved only through Admin approval.
+- [x] Added canonical public route `/product/{slug}`, linked from public Business Profile product cards and Owner Product Catalogue.
+- [x] Product detail page shows approved photos, bilingual name/description, active variants/prices, seller profile, eligible WhatsApp inquiry, call and share/copy link. It does not imply inventory, stock, ratings, reviews or checkout.
+- [x] Added shared Product SEO metadata/JSON-LD helper. Product schema includes real price data and active variants only; no invented availability or ratings. BreadcrumbList links Home → Business → Product.
+- [x] Added crawler-only Cloudflare Pages metadata handler for canonical, Open Graph, Twitter and JSON-LD. Product URLs not publicly available return HTTP 404 with noindex. Metadata lookup uses only the publishable key and public RLS.
+- [x] Added active public product slugs to dynamic sitemap and product detail route classification to frontend/server analytics allowlists and Admin report filters.
+- [x] Live migrations applied: `20261204123056_phase5_product_detail_slugs_and_seo_metadata` and `20261204124311_phase5_product_page_analytics_type`.
+- [x] Rollback-only SQL tests passed for slug generation, immutable slug after product name change, SEO metadata save through Admin approval, overlong metadata rejection, product analytics event recording and Admin product page-type report filtering. All fixture products/submissions/events were rolled back.
+- [ ] GitHub CI, Cloudflare Pages deployment and production read-only verification remain pending for the product detail implementation.
+- [ ] Owner/Admin/browser manual acceptance remains deferred until all planned Owner Portal and public-side features are implemented, per Owner instruction.
+- Active implementation plan: `docs/PHASE_5_PRODUCT_DETAIL_PAGES_PLAN.md`.

@@ -72,7 +72,7 @@ function addSlugEntries(entries, rows, prefix) {
 }
 
 export async function onRequestGet({ request, env }) {
-  const cacheKey = new Request(SITE_ORIGIN + '/sitemap.xml?v=6');
+  const cacheKey = new Request(SITE_ORIGIN + '/sitemap.xml?v=7');
   try {
     const cached = await caches.default.match(cacheKey);
     if (cached) return cached;
@@ -93,12 +93,13 @@ export async function onRequestGet({ request, env }) {
     // Never query private owner-profile base tables, admin, draft, or moderation records.
     // Only the redacted owner_public_profile_directory view is eligible.
     const [
-      categories, areas, businesses, news, pages, authorityProfiles, ownerProfiles,
+      categories, areas, businesses, products, news, pages, authorityProfiles, ownerProfiles,
       localAuthorities, emergencyContacts, offers, announcements, governmentJobs, governmentSchemes, sdkJobs,
     ] = await Promise.all([
       fetchPublicRows(baseUrl, publicKey, 'categories', 'id,slug,updated_at', { is_active: 'eq.true' }, 'slug.asc'),
       fetchPublicRows(baseUrl, publicKey, 'areas', 'id,slug,updated_at', { is_active: 'eq.true' }, 'slug.asc'),
       fetchPublicRows(baseUrl, publicKey, 'businesses', 'slug,updated_at,category_id,area_id', { status: 'eq.published' }, 'slug.asc'),
+      fetchPublicRows(baseUrl, publicKey, 'business_products', 'slug,updated_at', { is_active: 'eq.true' }, 'slug.asc'),
       fetchPublicRows(baseUrl, publicKey, 'news_articles', 'slug,published_at,updated_at', { status: 'eq.published', published_at: 'lte.' + nowIso }, 'slug.asc'),
       fetchPublicRows(baseUrl, publicKey, 'pages', 'slug,updated_at', { is_published: 'eq.true' }, 'slug.asc'),
       fetchPublicRows(baseUrl, publicKey, 'authority_profiles', 'slug,updated_at', { is_active: 'eq.true' }, 'slug.asc'),
@@ -134,6 +135,7 @@ export async function onRequestGet({ request, env }) {
     addSlugEntries(entries, indexableTaxonomy.categories, '/category');
     addSlugEntries(entries, indexableTaxonomy.areas, '/area');
     addSlugEntries(entries, businesses, '/business');
+    addSlugEntries(entries, products, '/product');
     addSlugEntries(entries, news, '/news');
     addSlugEntries(entries, governmentJobs, '/government-jobs');
     addSlugEntries(entries, governmentSchemes, '/government-schemes');

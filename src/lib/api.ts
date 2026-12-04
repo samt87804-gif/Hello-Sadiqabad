@@ -2234,6 +2234,11 @@ export async function fetchBusinessProductsForOffline(businessIds: string[]): Pr
   return attachBusinessProductVariants(client, products);
 }
 
+export interface PublicProductDetail {
+  product: ProductRow;
+  business: BusinessPublicView;
+}
+
 export async function fetchBusinessProducts(
   businessId: string,
   includeInactive = false,
@@ -2265,11 +2270,54 @@ export async function fetchBusinessProducts(
   return attachBusinessProductVariants(client, (data ?? []) as ProductRow[], includeInactive);
 }
 
+export async function fetchPublicProductBySlug(slug: string): Promise<PublicProductDetail | null> {
+  const safeSlug = slug.trim();
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(safeSlug) || safeSlug.length > 120) return null;
+
+  if (isBrowserOffline()) {
+    const snapshot = await getActiveOfflineDirectorySnapshot();
+    if (!snapshot) return null;
+    const product = ((snapshot.public_content?.business_products ?? []) as unknown as ProductRow[])
+      .find((row) => row.slug === safeSlug && row.is_active);
+    if (!product) return null;
+    const sourceBusiness = snapshot.businesses.find((row) => row.id === product.business_id && row.status === 'published');
+    if (!sourceBusiness) return null;
+    return { product, business: offlineBusinessToPublicView(sourceBusiness) };
+  }
+
+  const client = getSupabaseClient();
+  if (!client) return null;
+  const { data, error } = await client
+    .from('business_products')
+    .select('*')
+    .eq('slug', safeSlug)
+    .eq('is_active', true)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+
+  const { data: businessSummary, error: businessError } = await client
+    .from('businesses')
+    .select('slug')
+    .eq('id', data.business_id)
+    .eq('status', 'published')
+    .maybeSingle();
+  if (businessError) throw businessError;
+  if (!businessSummary?.slug) return null;
+
+  const business = await fetchBusinessBySlug(businessSummary.slug);
+  if (!business) return null;
+  const [product] = await attachBusinessProductVariants(client, [data as ProductRow]);
+  return product ? { product, business } : null;
+}
+
 export async function upsertBusinessProduct(product: Partial<ProductRow> & { business_id: string; name_en: string }): Promise<void> {
   const client = getSupabaseClient(); if (!client) throw new Error('Product catalogue is unavailable while the app is offline.');
   const payload = { ...(product.id ? { id: product.id } : {}), name_en: product.name_en.trim(), name_ur: product.name_ur?.trim() || null,
     description_en: product.description_en?.trim() || null, description_ur: product.description_ur?.trim() || null,
     price: product.price ?? null, image_url: product.image_url?.trim() || null, is_active: product.is_active ?? true,
+    meta_title_en: product.meta_title_en?.trim() || null,
+    meta_description_en: product.meta_description_en?.trim() || null,
     sort_order: product.sort_order ?? 0,
     ...(product.variants ? { variants: product.variants.map((variant, index) => ({
       ...(variant.id ? { id: variant.id } : {}),

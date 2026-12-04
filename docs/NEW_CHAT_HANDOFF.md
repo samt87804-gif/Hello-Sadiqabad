@@ -1,3 +1,12 @@
+## Latest checkpoint — Phase 5 product detail pages (4 December 2026)
+
+- Product detail implementation is prepared for direct commit to `main`: immutable product slugs, Owner SEO title/description fields, `/product/:slug` page, product-by-slug public API with offline snapshot fallback, business-profile/Owner links, WhatsApp inquiry and share/copy actions.
+- Live migrations applied: `20261204123056_phase5_product_detail_slugs_and_seo_metadata` and `20261204124311_phase5_product_page_analytics_type`. Existing product slugs are backfilled; slug generation is stable and database-enforced immutable.
+- Product metadata uses canonical/Open Graph/Twitter tags and Product/BreadcrumbList JSON-LD. No availability, ratings, reviews, inventory or checkout claims are generated. Crawler lookup and sitemap use publishable key/public RLS only; unavailable products return 404/noindex.
+- Rollback-only SQL tests passed for slug generation, slug immutability, Owner SEO fields through Admin approval, metadata length rejection, product analytics event recording and Admin analytics filtering. All synthetic rows/events/submissions were rolled back.
+- GitHub CI, Cloudflare Pages deployment and production read-only verification are pending for this implementation. Manual Owner/Admin/browser acceptance remains deferred until all planned Owner/Public features are implemented.
+- Next Phase 5 item: advanced offers, product linking and offer detail pages. Do not create any fake Finance entries for Test Business Awais.
+
 ## Latest checkpoint — Phase 5 moderated product photos (4 December 2026)
 
 - Source implementation is prepared for direct commit to `main`: Owner product photo manager, Admin moderation cards/actions, compressed WebP upload through private R2, Admin preview/promotion/rejection/unpublish and public Business Profile rendering.

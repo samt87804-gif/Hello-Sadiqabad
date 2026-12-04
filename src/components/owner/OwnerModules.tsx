@@ -92,6 +92,8 @@ export function ProductCatalogueManager({
   const [nameUr, setNameUr] = useState('');
   const [descriptionEn, setDescriptionEn] = useState('');
   const [descriptionUr, setDescriptionUr] = useState('');
+  const [metaTitleEn, setMetaTitleEn] = useState('');
+  const [metaDescriptionEn, setMetaDescriptionEn] = useState('');
   const [price, setPrice] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [variants, setVariants] = useState<ProductVariantInput[]>([]);
@@ -113,6 +115,8 @@ export function ProductCatalogueManager({
     setNameUr('');
     setDescriptionEn('');
     setDescriptionUr('');
+    setMetaTitleEn('');
+    setMetaDescriptionEn('');
     setPrice('');
     setImageUrl('');
     setVariants([]);
@@ -126,6 +130,8 @@ export function ProductCatalogueManager({
     setNameUr(product.name_ur ?? '');
     setDescriptionEn(product.description_en ?? '');
     setDescriptionUr(product.description_ur ?? '');
+    setMetaTitleEn(product.meta_title_en ?? '');
+    setMetaDescriptionEn(product.meta_description_en ?? '');
     setPrice(product.price === null ? '' : String(product.price));
     setImageUrl(product.image_url ?? '');
     setVariants((product.variants ?? []).map((variant) => ({ ...variant })));
@@ -138,6 +144,10 @@ export function ProductCatalogueManager({
     const trimmedName = nameEn.trim();
     if (trimmedName.length < 2 || trimmedName.length > 120) {
       showToast('Product name must be between 2 and 120 characters.', 'error');
+      return;
+    }
+    if (metaTitleEn.trim().length > 120 || metaDescriptionEn.trim().length > 160) {
+      showToast('SEO title must be 120 characters or fewer and SEO description 160 characters or fewer.', 'error');
       return;
     }
     const parsedPrice = price.trim() ? Number(price) : null;
@@ -175,6 +185,8 @@ export function ProductCatalogueManager({
         name_ur: nameUr.trim() || null,
         description_en: descriptionEn.trim() || null,
         description_ur: descriptionUr.trim() || null,
+        meta_title_en: metaTitleEn.trim() || null,
+        meta_description_en: metaDescriptionEn.trim() || null,
         price: parsedPrice,
         image_url: imageUrl.trim() || null,
         variants: normalizedVariants,
@@ -233,6 +245,10 @@ export function ProductCatalogueManager({
               </div>
               {product.name_ur && <p className="font-urdu text-sm text-primary" dir="rtl">{product.name_ur}</p>}
               {product.description_en && <p className="text-xs text-on-surface-variant">{product.description_en}</p>}
+              {product.slug && product.is_active && (
+                <a href={`https://hellosadiqabad.com/product/${product.slug}`} target="_blank" rel="noopener noreferrer"
+                  className="text-xs font-semibold text-primary hover:underline">Open public product page</a>
+              )}
               {product.price !== null && <p className="text-sm font-bold text-on-surface">{new Intl.NumberFormat('en-PK', { style: 'currency', currency: 'PKR', maximumFractionDigits: 2 }).format(product.price)}</p>}
               {product.variants?.some((variant) => variant.is_active) && (
                 <p className="text-xs text-on-surface-variant">
@@ -293,6 +309,18 @@ export function ProductCatalogueManager({
           <Input label="Product Name (Urdu)" dir="rtl" className="font-urdu" maxLength={120} value={nameUr} onChange={(event) => setNameUr(event.target.value)} />
           <Textarea label="Description (English)" rows={3} value={descriptionEn} onChange={(event) => setDescriptionEn(event.target.value)} />
           <Textarea label="Description (Urdu)" rows={3} value={descriptionUr} onChange={(event) => setDescriptionUr(event.target.value)} />
+          <div className="rounded-xl border border-outline-variant/40 p-3 space-y-2">
+            <p className="text-xs font-bold text-on-surface">Search engine preview (optional)</p>
+            <Input label="SEO Title" maxLength={120} value={metaTitleEn}
+              onChange={(event) => setMetaTitleEn(event.target.value)}
+              placeholder={nameEn || 'Product name'} />
+            <p className="text-[11px] text-on-surface-variant text-right">{metaTitleEn.length}/120</p>
+            <Textarea label="SEO Description" rows={3} maxLength={160} value={metaDescriptionEn}
+              onChange={(event) => setMetaDescriptionEn(event.target.value)}
+              placeholder={descriptionEn || 'Short product summary for search and social previews'} />
+            <p className="text-[11px] text-on-surface-variant text-right">{metaDescriptionEn.length}/160</p>
+            <p className="text-[11px] text-on-surface-variant">Product URL is generated automatically after Admin approval and cannot be changed.</p>
+          </div>
           <Input label="Price in PKR (optional)" type="number" min="0" step="0.01" value={price} onChange={(event) => setPrice(event.target.value)} />
           <div className="rounded-xl border border-outline-variant/40 p-3 space-y-3">
             <div className="flex items-center justify-between gap-2">

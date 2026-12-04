@@ -376,3 +376,15 @@ Phase 0 technical work is implemented and verified, with leaked-password protect
 - [x] Area labels are normalized to remove leading punctuation and repeated city suffixes. Regression tests cover repeated category/area labels and malformed area punctuation.
 - [ ] Owner normal-browser/manual acceptance remains pending. No Google ranking or indexing change is claimed; Google must recrawl the pages.
 - [x] No business records, public listing descriptions, owner metadata fields, URLs, fees, phone numbers, schema, RLS or permissions were bulk-mutated.
+
+
+## Phase 5 — public product detail SEO (4 December 2026)
+
+- Product canonical URLs use `/product/{slug}`; database-generated slugs are globally unique and immutable.
+- Product pages are public only when the product is active, its business is published, and the effective plan permits products. Public API, crawler metadata and sitemap use the publishable/anon key and existing RLS; no service-role key is exposed.
+- Owner may supply optional SEO title/description through the existing Admin-approved product content workflow. Generated fallbacks use verified product/business data and approved photo URLs.
+- Browser metadata and crawler metadata provide canonical, Open Graph and Twitter tags. Product JSON-LD contains only known product/variant prices and approved images plus BreadcrumbList; it intentionally omits stock availability, ratings and reviews until those datasets exist.
+- Crawler requests for unknown, inactive, unpublished or plan-ineligible products receive HTTP 404 with noindex. Only public active products are added to the dynamic sitemap.
+- Product inquiry/share actions use the canonical product URL. WhatsApp appears only when existing business settings and effective plan entitlements permit it. No checkout or inventory claims are introduced in Phase 5.
+- Product detail page analytics route type `product` is allowlisted in frontend/server path classifiers and the database page/entity constraints and Admin report filter.
+- Implementation plan: `docs/PHASE_5_PRODUCT_DETAIL_PAGES_PLAN.md`. CI/deployment and manual acceptance remain pending until this source change is verified; manual acceptance stays deferred until all planned Owner/Public features are ready.

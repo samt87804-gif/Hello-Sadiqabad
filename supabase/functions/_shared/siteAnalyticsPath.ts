@@ -42,6 +42,7 @@ export function classifySiteAnalyticsPath(raw: unknown): { path: string; pageTyp
     [/^\/category\/[a-z0-9]+(?:-[a-z0-9]+)*$/, "category"],
     [/^\/area\/[a-z0-9]+(?:-[a-z0-9]+)*$/, "area"],
     [/^\/business\/[a-z0-9]+(?:-[a-z0-9]+)*$/, "business"],
+    [/^\/product\/[a-z0-9]+(?:-[a-z0-9]+)*$/, "product"],
     [/^\/news\/[a-z0-9]+(?:-[a-z0-9]+)*$/, "news"],
     [/^\/authority-profiles\/[a-z0-9]+(?:-[a-z0-9]+)*$/, "authority_profiles"],
   ];

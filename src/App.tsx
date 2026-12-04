@@ -21,6 +21,9 @@ const AreaDetail = lazy(() => import('./pages/AreaDetail').then((m) => ({ defaul
 const BusinessProfile = lazy(() =>
   import('./pages/BusinessProfile').then((m) => ({ default: m.BusinessProfile }))
 );
+const ProductDetailPage = lazy(() =>
+  import('./pages/ProductDetail').then((m) => ({ default: m.ProductDetailPage }))
+);
 const OwnerPublicProfile = lazy(() =>
   import('./pages/OwnerPublicProfile').then((m) => ({ default: m.OwnerPublicProfile }))
 );
@@ -428,6 +431,7 @@ export default function App() {
                     <Route path="/category/:slug" element={<CategoryDetail />} />
                     <Route path="/area/:slug" element={<AreaDetail />} />
                     <Route path="/business/:slug" element={<BusinessProfile />} />
+                    <Route path="/product/:slug" element={<ProductDetailPage />} />
                     <Route path="/owner-profile/:ownerId" element={<OwnerPublicProfile />} />
                     <Route path="/offers" element={<Offers />} />
                     <Route path="/add-business" element={<AddBusiness />} />
