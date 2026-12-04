@@ -73,7 +73,8 @@ test('unknown product crawler URL returns 404 and noindex', async () => {
 test('published product crawler response uses public product, business and variant rows', async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (input) => {
-    const url = new URL(typeof input === 'string' ? input : input.url);
+    const rawUrl = input instanceof URL ? input.href : input instanceof Request ? input.url : String(input);
+    const url = new URL(rawUrl);
     if (url.pathname.endsWith('/business_products')) return Response.json([productRow]);
     if (url.pathname.endsWith('/businesses')) return Response.json([businessRow]);
     if (url.pathname.endsWith('/business_product_variants')) return Response.json([

@@ -7,7 +7,7 @@ import { Button } from '../components/ui/Button';
 import { ErrorState } from '../components/ui/Feedback';
 import { ImageWithFallback } from '../components/ui/ImageWithFallback';
 import { useToast } from '../components/ui/Toast';
-import { useI18n } from '../i18n';
+import { useI18n } from '../lib/i18n';
 import { fetchPublicProductBySlug, type PublicProductDetail } from '../lib/api';
 import { useRealtimeRefreshKey } from '../hooks/useRealtimeRefreshKey';
 import { buildProductJsonLd, buildProductSeoMetadata, safeProductImageUrl } from '../lib/productSeo';
