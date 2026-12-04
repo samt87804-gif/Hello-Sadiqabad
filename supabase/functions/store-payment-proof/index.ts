@@ -218,6 +218,27 @@ Deno.serve(async(req:Request)=>{
           transaction_reference:proof.transaction_reference,submitted_at:proof.submitted_at,
           total_pkr:proof.total_pkr,payment_method:proof.payment_method,size_bytes:proof.size_bytes}});
     }
+
+    if(action==="admin_preview"){
+      const accessToken=bearer(req.headers.get("authorization"));
+      if(!accessToken||!isUuid(body.order_id))return reply(req,{ok:false,error:"Authentication required"},401);
+      const {data:auth,error:authError}=await db.auth.getUser(accessToken);
+      if(authError||!auth.user)return reply(req,{ok:false,error:"Authentication required"},401);
+      const {data:profile,error:profileError}=await db.from("profiles").select("role,is_active").eq("id",auth.user.id).maybeSingle();
+      if(profileError||profile?.role!=="super_admin"||profile.is_active!==true)return reply(req,{ok:false,error:"Super Admin access required"},403);
+      const adminHash=await hmac("store-proof-admin:"+auth.user.id);
+      if(!await limited("store-proof:admin-preview:"+adminHash,30,3600))return reply(req,{ok:false,error:"Too many preview requests. Try later."},429);
+      const {data:proof,error:proofError}=await db.rpc("service_role_get_admin_store_payment_proof",{
+        p_admin_id:auth.user.id,p_order_id:body.order_id,
+      });
+      if(proofError||!proof?.object_key)return reply(req,{ok:false,error:"Payment evidence is not available."},404);
+      const capability=await issueR2MediaCapability(db,{
+        operation:"read_private",bucketScope:"private",objectKey:proof.object_key,createdBy:auth.user.id,
+        metadata:{workflow:"admin_store_payment_proof_preview",order_id:body.order_id,evidence_id:proof.evidence_id},
+      });
+      return reply(req,{ok:true,preview_url:MEDIA_API_BASE+"/private",capability:capability.token,
+        evidence:{order_id:proof.order_id,evidence_id:proof.evidence_id,size_bytes:proof.size_bytes}});
+    }
     return reply(req,{ok:false,error:"Unsupported payment proof action"},400);
   }catch{
     return reply(req,{ok:false,error:"Payment proof service is temporarily unavailable."},503);

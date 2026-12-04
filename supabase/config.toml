@@ -89,3 +89,6 @@ verify_jwt = false
 
 [functions.cleanup-expired-store-payment-evidence]
 verify_jwt = false
+
+[functions.admin-store-order-inspection]
+verify_jwt = true
