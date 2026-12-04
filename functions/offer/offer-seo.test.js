@@ -42,7 +42,7 @@ test('crawler metadata includes canonical, social tags and Offer JSON-LD', () =>
 test('published current offer receives crawler metadata using public business and plan rows', async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (input) => {
-    const url = new URL(typeof input === 'string' ? input : input.url);
+    const url = input instanceof URL ? input : new URL(typeof input === 'string' ? input : input.url);
     const table = url.pathname.split('/').pop();
     if (table === 'offers') return jsonResponse([offer]);
     if (table === 'businesses') return jsonResponse([{
