@@ -1,6 +1,6 @@
 # Owner Login Abuse Protection & Presence — Phase 2B Plan
 
-**Status:** 2B-2 Owner presence source, live schema, Edge Functions, GitHub CI and Cloudflare Pages production deployment verified for code commit 11cde7954b5a7e557eeb2196899b7c05d8875855; Owner/Admin manual acceptance pending. 2B-1 login lockout is blocked pending a Supabase plan decision.  
+**Status:** Phase 2B-2 Owner presence is implemented/deployed and Owner-confirmed manually passed on 4 December 2026 (release commit `b9a442287cbbee1058f1fe6a999eac429f5fab74`). Phase 2B-1 login-attempt lockout was skipped by explicit Owner direction on 4 December 2026; no billing upgrade or bypassable gateway was introduced.  
 **Date:** 4 December 2026 (PKT)  
 **Repository:** `samt87804-gif/Hello-Sadiqabad` — `main` only  
 **Umbrella requirements:** `docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md`
@@ -12,7 +12,7 @@ Phase 2B is split into two narrow releases:
 1. **2B-1 — Login abuse protection:** route password login through a server-enforced control, count consecutive failures, apply a 15-minute lock after five failures, increase cooldown progressively on repeated lockouts, provide a Super Admin-only reset, and audit lock/reset actions.
 2. **2B-2 — Owner presence:** authenticated heartbeat, Online while the heartbeat is fresh, Offline after 2 minutes, PKT last-seen display, and private permission-checked Admin visibility.
 
-Keep the two releases isolated. The live Supabase organization is currently on the Free plan, which does not include the Password Verification Attempt Auth Hook needed for genuine server-enforced per-account failed-password handling. Therefore 2B-2 presence is proceeding independently while 2B-1 remains blocked; do not substitute a bypassable Edge Function-only login proxy.
+Keep the two releases isolated. The live Supabase organization is on the Free plan, which does not include the Password Verification Attempt Auth Hook needed for genuine server-enforced per-account failed-password handling. Phase 2B-2 presence is complete and manually accepted. The Owner explicitly skipped 2B-1 login-attempt lockout on 4 December 2026; do not substitute a bypassable Edge Function-only login proxy or make a billing change.
 
 ## 2. Read-only audit findings (4 December 2026)
 
@@ -102,7 +102,7 @@ The primary provisioning and first-login journey is manually accepted. Keep dupl
 
 ## 7. Next safe action
 
-Owner/Admin should now perform the numbered 2B-2 manual acceptance tests below. Return to 2B-1 only after the Owner decides whether to upgrade the Supabase organization to Teams/Enterprise (billing approval required) or accept a clearly labelled best-effort alternative. Do not weaken the login path or claim a bypassable gateway is server-enforced.
+Continue with Phase 3 manual acceptance. Phase 2B-1 login-attempt lockout remains intentionally skipped by explicit Owner direction; do not upgrade the Supabase plan or implement a weaker gateway workaround unless the Owner explicitly reopens this scope. Phase 1 remains last after Phases 2–9.
 
 ## 8. Owner/Admin manual acceptance — Phase 2B-2
 
@@ -114,3 +114,5 @@ Owner/Admin should now perform the numbered 2B-2 manual acceptance tests below. 
 6. Confirm an Owner account cannot retrieve the Admin presence list and cannot read/write another Owner's presence directly. Database grants and server-side permission checks have already been verified independently; do not alter roles or production records just to manufacture a test case.
 
 Record each result. Do not mark manual acceptance passed until the Owner reports the outcome.
+
+**Owner confirmation — 4 December 2026:** Owner reported all applicable Phase 2B-2 manual tests passed. Phase 2B-2 manual acceptance is complete.

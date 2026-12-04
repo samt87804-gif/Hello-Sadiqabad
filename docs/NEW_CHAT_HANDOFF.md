@@ -1,7 +1,28 @@
 # Hello Sadiqabad — New Chat Handoff
 
+## Current status — 4 December 2026
+- Phase 2A primary Owner provisioning/first-login journey: Owner manually confirmed passed. Separate duplicate-email and normal later Admin-approved password-change checks remain pending.
+- Phase 2B-2 Owner presence: Owner confirmed all applicable manual tests passed. Release commit `b9a442287cbbee1058f1fe6a999eac429f5fab74`, CI `47300359972` passed, and Pages deployment `8811099c-7582-4d84-951a-9be3c299dbb0` succeeded.
+- Phase 2B-1 login-attempt lockout: intentionally skipped by explicit Owner direction. No Supabase plan/billing upgrade and no bypassable gateway-only workaround.
+- Phase 3 Admin business controls/global WhatsApp contact: migration `20261204123000_phase3_business_whatsapp_and_audit_metadata` applied; private audit metadata/RLS verified; code commit `5397bf66dd60bd196907d1fc3909b7f805d3f80f`, CI `47303406776` passed, and Pages deployment `c9a9f079-a4cf-4ebf-bc3d-adfb9feb8702` succeeded for the exact commit. Owner manual acceptance remains pending.
+- Next: Owner tests the Phase 3 numbered checklist in this handoff/active plan. After confirmation, proceed to Phase 4. Phase 1 remains last after Phases 2–9.
+
+
 ## Mandatory first step
 Read **`docs/PROJECT_WORKING_RULES.md`** before any project work. It is the permanent canonical user-rules file. The user's approval applies only to the scope they explicitly approve.
+
+## Phase 3 — Admin business controls and global contact: Owner manual acceptance
+
+1. Super Admin: open Admin → Businesses, edit an existing published business and confirm **Enable public WhatsApp button** can be switched OFF and ON.
+2. Set **Use primary phone as WhatsApp number** ON; change the primary phone and confirm the WhatsApp value follows it. Switch it OFF and confirm a dedicated WhatsApp number can be entered.
+3. Enter an invalid/landline WhatsApp number while enabled and confirm the Admin form rejects the changed value. Turn the feature OFF and confirm the business public page/card no longer shows its WhatsApp action.
+4. For a business with a valid Pakistani mobile number, enable WhatsApp and confirm the public card and Business Profile show the WhatsApp action only when the current plan feature permits it.
+5. Admin → Settings & Pages: change the Official WhatsApp Number to a valid Pakistani mobile number and save. Confirm the floating WhatsApp action on a public page and Owner Portal opens the configured contact. Blank the setting and confirm the floating action disappears.
+6. On mobile and desktop, test LTR and RTL pages. Confirm the floating action does not cover navigation, form fields, important CTAs, cookie/install prompts or keyboard focus.
+7. Admin → Businesses: confirm Created and Updated timestamps display in PKT with actor names where known. Historical unknown actors must remain labelled Unknown; no fabricated name/time is acceptable.
+8. Confirm the Owner can still edit allowed business contact fields, while the Admin-only enable/same-as-phone controls cannot be changed through Owner APIs. Confirm public/anon users cannot read the private audit metadata table.
+
+Manual acceptance remains pending until the Owner reports results. Do not use real customer data or create test businesses; use existing approved records and restore any edited business settings after the test.
 
 ## Repository workflow
 - Repository: `samt87804-gif/Hello-Sadiqabad`
@@ -1484,7 +1505,7 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - Phase 0 identified the Categories empty-state flash and full-directory count/profile loading. The first Categories and Business Profile slices have since improved those paths; remaining public cache-first/offline/reconnect work is tracked in Phase 1 and deferred to the final phase.
 - Offline public directory is an explicit/manual download. IndexedDB/Cache Storage and public Realtime invalidation already exist, but first-visit automatic snapshots and slow-online cache-first fallback are not implemented. Never cache private Owner/Admin/customer/order/payment/evidence data.
 - Existing foundations to reuse: Admin/Owner Finance ledger, immutable receipts and append-only corrections; Owner password-change requests; Owner multi-listing assignment; review replies; paid-plan business QR; analytics; R2 capability media uploads.
-- Gaps confirmed: no Owner heartbeat/presence or project-owned login lockout; the dedicated Admin Create Owner form is now implemented but awaits manual acceptance; no per-business WhatsApp enabled flag; no global floating Admin WhatsApp component; no customer order/checkout/inventory/variant/customer store schema; product cap is hard-coded at 2.
+- Current gap/status: Owner heartbeat/presence is implemented and manually accepted; login-attempt lockout is skipped by Owner direction; Phase 3 per-business WhatsApp enable/disable, global contact setting/floating action and private audit metadata are implemented/deployed with manual acceptance pending. Customer order/checkout/inventory/variant/customer store schema remains future work; product cap is hard-coded at 2.
 - Current plan catalog: Free forever; Basic Rs. 700/month; Premium Rs. 1,500/month. Existing Basic/Premium gallery/video/offer limits differ from the proposed store matrix. The existing daily expiry job downgrades expired paid plans to Free but does not implement Free six-month validity or the proposed grace/reminder/installment schedule.
 - New intended prices: Basic Rs. 500/month or Rs. 4,500/year; Premium Rs. 1,200/month or Rs. 9,999/year. Free validity: 6 months from publication, reminders at 10/7/3/1 days, then 7-day grace and unpublish.
 - Yearly paid plan: 40% first instalment, 30% within 1 month, final 30% within 2 months; overdue instalments receive reminders and 10-day grace, then paid features suspend while business/data remain on Free entitlements. Monthly instalments only by Admin decision per assignment.
@@ -1506,9 +1527,9 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - Owner manual acceptance for the Business Profile slice remains pending; production browser behavior and numeric timings were not independently measured.
 - Remaining Phase 1 work (deferred to the final phase): extend cache-first behavior to remaining public routes; implement full-package automatic refresh after content-version changes/reconnect using the existing downloader; verify private-data exclusion, interrupted refresh, stale tabs/workers and storage quota.
 - Owner confirmed on 4 December 2026 that the Admin Create Owner form checks AND actual Owner account creation, published-business assignment, temporary-password reveal/copy and first-login password replacement all passed. Duplicate-email rejection and the later normal Admin-approved password-change workflow remain pending as separate negative/returning-user tests.
-- Phase 2B-2 Owner presence implementation: migration 20261204084101_owner_presence_foundation applied; public.owner_presence has RLS deny-all for anon/authenticated and service-role-only table grants. Owner heartbeat function and Admin read function are ACTIVE v1 with verify_jwt=true. Frontend heartbeat is every 45 seconds while Owner session active and visible/online; UI uses a 2-minute stale threshold and PKT last-seen. GitHub CI run 47300032858 passed for exact main commit 11cde7954b5a7e557eeb2196899b7c05d8875855; Cloudflare Pages deployment 0468242d-5cdb-4126-8498-c6afc2cb2b24 succeeded for that exact commit and canonical alias https://hellosadiqabad.com verified. Owner/Admin manual acceptance remains pending.
-- Phase 2B-1 login lockout is BLOCKED, not silently replaced: Supabase organization plan is Free; official Supabase docs gate Password Verification Attempt Auth Hook to Teams/Enterprise. The built-in token endpoint limit is IP-based and shared with refresh-token grants, and a custom Edge gateway can be bypassed by direct Auth endpoint calls. No billing change or unsafe gateway-only implementation was made.
-- Next: verify the final presence release on Pages and wait for Owner/Admin manual tests. Then ask the Owner to decide whether to upgrade to Teams/Enterprise for true per-account lockout or accept a clearly labelled best-effort alternative. Phase 1 remains last, after Phases 2–9.
+- Phase 2B-2 Owner presence implementation: migration 20261204084101_owner_presence_foundation applied; public.owner_presence has RLS deny-all for anon/authenticated and service-role-only table grants. Both JWT-protected Edge Functions are ACTIVE v1. Owner heartbeat is every 45 seconds while visible/online; Admin uses a 2-minute stale threshold and PKT last-seen. Release commit b9a442287cbbee1058f1fe6a999eac429f5fab74, CI run 47300359972 and Pages deployment 8811099c-7582-4d84-951a-9be3c299dbb0 passed. Owner confirmed all applicable manual acceptance tests passed on 4 December 2026.
+- Phase 2B-1 login-attempt lockout was intentionally skipped by explicit Owner direction on 4 December 2026. The platform limitation remains documented: Supabase Free lacks the native per-account Password Verification Attempt Auth Hook. No billing upgrade and no bypassable gateway-only implementation was made.
+- Next: complete Phase 3 Owner manual acceptance; do not resume login-attempt lockout unless the Owner explicitly reopens it. Then proceed to Phase 4. Phase 1 remains last, after Phases 2–9.
 
 
 ## Phase 2A — Admin Owner provisioning and first-login password checkpoint — 4 December 2026
@@ -1519,8 +1540,8 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - Fixed the first-login password path: when `must_change_password=true`, the Owner can replace the temporary password without a separate approval; the change is audited and the flag is cleared. Normal later password changes still require the existing Admin-approved request.
 - Code commit `59ca839ab1eade29670c88b6485546e0cba1472f`; GitHub CI run `47223412330` passed (TypeScript, 69 automated tests, production build, Edge Function type-check). Cloudflare Pages deployment `bb8cc9cd-4212-4d7b-ac57-67b1ab0ed319` succeeded for that exact commit.
 - Supabase Edge Functions ACTIVE: `admin-create-user` v8 and `complete-owner-password-change` v2; both retain `verify_jwt=true`.
-- No database migration, RLS change, Auth setting change or production test business/account was created. Owner manual acceptance remains pending.
-- Next: Owner manual test of account creation, assignment, first-login password change, duplicate email rejection and preservation of the regular Admin-approved password-change workflow. Then proceed to Phase 2 lockout and presence; Phase 1 remains deferred until the end.
+- No production test Owner/business/account was created. Owner manually confirmed the Create Owner Account form, actual Owner account creation, business assignment, temporary-password reveal/copy and first-login password replacement on 4 December 2026. Duplicate-email rejection and normal later Admin-approved password-change checks remain pending.
+- Next: complete those separate Phase 2A negative/returning-user checks when convenient; continue Phase 3 manual acceptance. Login-attempt lockout is skipped by Owner direction; Phase 1 remains last.
 
 ## Public cache-first route checkpoint — 4 December 2026
 

@@ -201,9 +201,9 @@ Each phase is a separate implementation task. Re-read the active documents and i
 - [x] Admin creates an active Owner account for an existing published, currently unassigned business; duplicate email is rejected without altering an existing Auth account.
 - [ ] Manually verify one Owner can manage multiple linked businesses and submit a new business request.
 - [x] Implement Admin-set temporary credentials, one-time Admin reveal/copy, first-login password change and preserve the separate Admin-approved Owner password-change request workflow.
-- [ ] Add server-enforced failed-login cooldown, lockout audit and Super Admin reset. Blocked: current Supabase organization is Free; native Password Verification Attempt Auth Hook is Teams/Enterprise-only. Do not ship a gateway-only workaround that direct Auth API calls can bypass.
-- [~] Add authenticated Owner presence heartbeat, 2-minute stale threshold and permission-checked PKT last-seen display. Schema and Edge Functions are implemented/deployed; exact Pages verification and manual acceptance pending.
-- [ ] Complete remaining manual/negative-path tests for duplicate email, normal later Admin-approved password change, inactive account, future login lockout/reset and cross-Owner isolation.
+- [~] Login-attempt cooldown/lockout intentionally skipped by explicit Owner direction (4 December 2026). It is not implemented; no Supabase plan upgrade, billing change or bypassable gateway-only workaround was made. Reopen only if the Owner requests it.
+- [x] Add authenticated Owner presence heartbeat, 2-minute stale threshold and permission-checked PKT last-seen display. Migration and JWT-protected Edge Functions are active; CI and exact Pages deployment passed. Owner confirmed all applicable manual acceptance tests passed on 4 December 2026.
+- [ ] Complete separate Phase 2A negative/returning-user checks for duplicate-email rejection, inactive-account handling and the normal later Admin-approved password-change workflow. Phase 2B-2 presence manual acceptance is passed; login-attempt lockout/reset is intentionally skipped by Owner direction.
 
 ### Phase 2A — Admin Owner provisioning and first-login password checkpoint (4 December 2026)
 - [x] Admin → Owners now offers **Create Owner Account** for published businesses with no linked Owner.
@@ -218,15 +218,19 @@ Each phase is a separate implementation task. Re-read the active documents and i
 - [x] Owner manually confirmed the Create Owner Account screen, eligible published/unassigned dropdown, required fields and identity verification (4 December 2026).
 - [x] Owner manually confirmed actual Owner account creation, business assignment, temporary-password reveal/copy and first-login password replacement (4 December 2026).
 - [ ] Duplicate-email rejection and the normal later Admin-approved password-change workflow remain separate pending negative/returning-user checks.
-- [~] Phase 2B-2 Owner presence implementation: migration 20261204084101_owner_presence_foundation; two JWT-protected Edge Functions active; GitHub CI run 47300032858 passed and Cloudflare Pages deployment 0468242d-5cdb-4126-8498-c6afc2cb2b24 succeeded for exact main commit 11cde7954b5a7e557eeb2196899b7c05d8875855; canonical alias verified. Owner/Admin manual acceptance pending.
-- [ ] Phase 2B-1 login lockout remains blocked pending an explicit Supabase Teams/Enterprise billing decision or acceptance of a weaker best-effort alternative. See docs/OWNER_LOGIN_ABUSE_PROTECTION_PLAN.md.
+- [x] Phase 2B-2 Owner presence manual acceptance: Owner confirmed all applicable Owner/Admin tests passed on 4 December 2026. Release commit `b9a442287cbbee1058f1fe6a999eac429f5fab74`; CI run `47300359972` passed; Pages deployment `8811099c-7582-4d84-951a-9be3c299dbb0` succeeded for the exact commit and canonical alias.
+- [~] Phase 2B-1 login-attempt lockout was skipped by explicit Owner direction on 4 December 2026. No Supabase billing/plan change and no weaker bypassable gateway were introduced. See `docs/OWNER_LOGIN_ABUSE_PROTECTION_PLAN.md` for the platform capability findings.
 
 ### Phase 3 — Admin business controls and global contact
-- [ ] Add Admin WhatsApp enable/disable and number/same-as-phone controls for existing businesses.
-- [ ] Reuse current Free WhatsApp plan entitlement and Pakistani-number validation.
-- [ ] Add configurable Admin WhatsApp contact setting (default 03283212342).
-- [ ] Add responsive floating contact action to public and Owner routes; verify no content/control obstruction at mobile/desktop sizes and RTL.
-- [ ] Add immutable/auditable business creation and update actor/time metadata, backfilling only from reliable existing audit data; unknown history remains unknown.
+**Status:** Implementation committed to `main`, live schema applied and Pages deployment successful on 4 December 2026. Owner manual acceptance remains pending.
+- [x] Add Admin WhatsApp enable/disable and number/same-as-phone controls for existing businesses.
+- [x] Reuse the current Free WhatsApp plan entitlement and strict Pakistani mobile-number validation. Existing non-empty numbers are preserved; public WhatsApp actions require a valid mobile number and the Admin enable flag.
+- [x] Add configurable Admin WhatsApp contact setting (default `03283212342`); the existing live setting was verified and Admin Settings now validates changes.
+- [~] Add responsive floating contact action to public and Owner routes. Implementation is deployed; mobile/desktop/RTL placement and no-obstruction checks await Owner manual acceptance.
+- [x] Add private, immutable-creator/latest-editor actor/time metadata. Backfill uses `businesses.created_by` and the latest `audit_logs` UPDATE actor only; unknown history remains NULL. Metadata table is RLS-protected and not readable by anon/public or writable by authenticated clients.
+- [x] Migration `20261204123000_phase3_business_whatsapp_and_audit_metadata` applied. Current metadata rows: 566 total; 544 known creators and 526 known latest editors; unknown history remains unknown.
+- [x] Code commit `5397bf66dd60bd196907d1fc3909b7f805d3f80f`; CI run `47303406776` passed TypeScript, automated tests, dependency audit gate, production build and Edge Function type-check. Cloudflare Pages deployment `c9a9f079-a4cf-4ebf-bc3d-adfb9feb8702` succeeded for the exact commit and canonical alias.
+- [ ] Owner manual acceptance of Admin business WhatsApp controls, public/Owner floating contact, global number changes, audit display, mobile/desktop/RTL layout and existing Owner edit regression.
 
 ### Phase 4 — Subscription pricing and lifecycle policy
 - [ ] Audit live plans, feature flags, subscriptions, finance assignments, immutable receipts, current reminders and expiry jobs.
