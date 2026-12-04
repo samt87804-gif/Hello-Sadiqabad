@@ -215,7 +215,9 @@ Each phase is a separate implementation task. Re-read the active documents and i
 - [x] Cloudflare Pages production deployment `bb8cc9cd-4212-4d7b-ac57-67b1ab0ed319` succeeded for the exact code commit.
 - [x] Supabase Edge Functions deployed ACTIVE with `verify_jwt=true`: `admin-create-user` v8 and `complete-owner-password-change` v2.
 - [x] No database migration, RLS policy change, Auth setting change, existing business assignment or production test record was created/changed by this implementation.
-- [ ] Owner manual acceptance of account creation, assignment, first-login password change, duplicate-email rejection and existing password-change approval workflow remains pending.
+- [x] Owner manually confirmed the Admin → Owners Create Owner Account screen, published-and-unassigned business dropdown, required-field validation and identity-verification checkbox checks (4 December 2026).
+- [ ] End-to-end manual acceptance remains pending: successful account creation, business assignment, one-time temporary-password reveal/copy, first-login password replacement, duplicate-email rejection and subsequent Admin-approved password-change workflow.
+- [ ] Phase 2B implementation plan: `docs/OWNER_LOGIN_ABUSE_PROTECTION_PLAN.md` (server-enforced login lockout first; Owner presence second).
 
 ### Phase 3 — Admin business controls and global contact
 - [ ] Add Admin WhatsApp enable/disable and number/same-as-phone controls for existing businesses.

@@ -1505,7 +1505,8 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - Added legacy slug helper tests; ambiguous and unknown aliases safely return no ID. No schema/RLS/Auth/business records/offline snapshot/R2/Cloudflare configuration changed.
 - Owner manual acceptance for the Business Profile slice remains pending; production browser behavior and numeric timings were not independently measured.
 - Remaining Phase 1 work (deferred to the final phase): extend cache-first behavior to remaining public routes; implement full-package automatic refresh after content-version changes/reconnect using the existing downloader; verify private-data exclusion, interrupted refresh, stale tabs/workers and storage quota.
-- Next action: Owner manually tests Phase 2A Owner account provisioning and first-login password change. After acceptance, continue Phase 2 with server-enforced login lockout and Owner presence. Phase 1 remains last, after Phases 2–9.
+- Owner manual check on 4 December 2026 passed for the Create Owner Account screen, published-and-unassigned business dropdown, required fields and identity-verification checkbox. This is **partial** Phase 2A acceptance only; actual account creation, assignment, temporary-password reveal, first-login password replacement and duplicate-email negative path remain pending.
+- Next implementation: Phase 2B server-enforced login abuse protection and Super Admin reset, then authenticated Owner heartbeat/presence. Active plan: `docs/OWNER_LOGIN_ABUSE_PROTECTION_PLAN.md`. Phase 1 remains last, after Phases 2–9.
 
 
 ## Phase 2A — Admin Owner provisioning and first-login password checkpoint — 4 December 2026

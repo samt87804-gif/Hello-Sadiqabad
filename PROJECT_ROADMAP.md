@@ -22,8 +22,8 @@
 - [ ] SEO, CI, deployment and Owner acceptance for each authorized implementation phase.
 - **Compatibility warning:** do not rewrite historic Finance receipts, existing plan assignments or active subscription prices. Current product/gallery/video limits differ from the proposed plan matrix.
 - [x] Phase 2A Owner provisioning implementation commit `59ca839ab1eade29670c88b6485546e0cba1472f`; GitHub CI run `47223412330` passed; Cloudflare Pages deployment `bb8cc9cd-4212-4d7b-ac57-67b1ab0ed319` succeeded; Supabase functions `admin-create-user` v8 and `complete-owner-password-change` v2 are ACTIVE with JWT verification.
-- [ ] Owner manual acceptance for Phase 2A is pending.
-- **Next action:** Owner manually tests Phase 2A Owner provisioning and first-login password flow; then continue Phase 2 login lockout and presence. Per Owner instruction, Phase 1's remaining tasks move to the very end, after Phases 2–9.
+- [~] Phase 2A manual acceptance is partial: Owner confirmed the Create Owner Account screen, eligible-business dropdown, required fields and identity checkbox; account creation/assignment/first-login password and duplicate-email end-to-end checks remain pending.
+- **Next action:** implement Phase 2B server-enforced login abuse protection and Super Admin lock reset, then Owner heartbeat/presence. Phase 2A's remaining end-to-end checks stay pending. Per Owner instruction, Phase 1's remaining tasks move to the very end, after Phases 2–9.
 - Umbrella plan: [docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md](docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md).
 
 ## Free WhatsApp & Business Profile mobile UX — 3 December 2026
