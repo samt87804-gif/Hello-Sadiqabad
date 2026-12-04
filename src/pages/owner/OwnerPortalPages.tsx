@@ -35,6 +35,8 @@ import {
   fetchUnreadNotificationCount,
   fetchOwnerDashboardStats,
   fetchOwnerPaymentHistory,
+  fetchOwnerStoreSettings,
+  saveOwnerStoreSettings,
   fetchOwnerPasswordChangeRequests,
   submitOwnerPasswordChangeRequest,
   submitOwnerPaymentCorrectionRequest,
@@ -67,6 +69,7 @@ import { daysUntil, formatDateShort } from '../../lib/format';
 import { DEFAULT_SITE_SETTINGS, type SiteSettingsMap } from '../../lib/siteSettings';
 import { evaluatePasswordStrength } from '../../lib/password';
 import { normalizePkPhone } from '../../lib/phone';
+import { createEmptyOwnerStoreSettings, validateOwnerStoreSettings, type OwnerStoreSettingsConfig, type StorePaymentMethodKey } from '../../lib/storeSettings';
 import { effectivePlanCode } from '../../lib/searchFilter';
 import { countEffectiveActiveOffers } from '../../lib/offers';
 import type {
@@ -122,6 +125,7 @@ const OWNER_ANALYTICS_DATA: OwnerPortalDataOptions = { stats: true };
 const OWNER_PLAN_DATA: OwnerPortalDataOptions = { plans: true, submissions: true };
 const OWNER_PUBLIC_PROFILE_DATA: OwnerPortalDataOptions = { profileBusinessIds: true };
 const OWNER_NOTIFICATIONS_DATA: OwnerPortalDataOptions = { notifications: true };
+const OWNER_STORE_SETTINGS_DATA: OwnerPortalDataOptions = { areas: true };
 
 function useOwnerPortalData(
   days = 30,
@@ -1707,6 +1711,195 @@ export function OwnerNotifications() {
           await data.reload();
         }}
       />
+    </OwnerShell>
+  );
+}
+
+
+export function OwnerStoreSettings() {
+  const data = useOwnerPortalData(30, undefined, OWNER_STORE_SETTINGS_DATA);
+  const business = data.activeBusiness;
+  const { showToast } = useToast();
+  const [settings, setSettings] = useState<OwnerStoreSettingsConfig>(() => createEmptyOwnerStoreSettings(''));
+  const [settingsLoading, setSettingsLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const loadSequence = useRef(0);
+
+  useEffect(() => {
+    const businessId = business?.id;
+    if (!businessId) {
+      setSettings(createEmptyOwnerStoreSettings(''));
+      setSettingsLoading(false);
+      return;
+    }
+    const sequence = ++loadSequence.current;
+    setSettings(createEmptyOwnerStoreSettings(businessId));
+    setSettingsLoading(true);
+    void fetchOwnerStoreSettings(businessId)
+      .then((next) => { if (sequence === loadSequence.current) setSettings(next); })
+      .catch((error) => {
+        if (sequence === loadSequence.current) {
+          showToast(error instanceof Error ? error.message : 'Store settings could not be loaded.', 'error');
+        }
+      })
+      .finally(() => { if (sequence === loadSequence.current) setSettingsLoading(false); });
+    return () => { loadSequence.current += 1; };
+  }, [business?.id, showToast]);
+
+  const updateMethod = (methodKey: StorePaymentMethodKey, patch: Partial<OwnerStoreSettingsConfig['payment_methods'][number]>) => {
+    setSettings((current) => ({
+      ...current,
+      payment_methods: current.payment_methods.map((method) =>
+        method.method === methodKey ? { ...method, ...patch } : method
+      ),
+    }));
+  };
+
+  const toggleArea = (areaId: string) => {
+    setSettings((current) => ({
+      ...current,
+      delivery_area_ids: current.delivery_area_ids.includes(areaId)
+        ? current.delivery_area_ids.filter((id) => id !== areaId)
+        : [...current.delivery_area_ids, areaId],
+    }));
+  };
+
+  const handleSave = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!business || saving) return;
+    const validationError = validateOwnerStoreSettings(settings);
+    if (validationError) {
+      showToast(validationError, 'error');
+      return;
+    }
+    setSaving(true);
+    try {
+      await saveOwnerStoreSettings(settings);
+      const fresh = await fetchOwnerStoreSettings(business.id);
+      setSettings(fresh);
+      showToast('Store payment and COD settings saved securely.', 'success');
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Store settings could not be saved.', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const methodLabels: Record<StorePaymentMethodKey, string> = {
+    bank_transfer: 'Bank Transfer',
+    jazzcash: 'JazzCash',
+    easypaisa: 'Easypaisa',
+  };
+
+  return (
+    <OwnerShell
+      unreadCount={data.unreadCount}
+      listings={data.listings}
+      selectedId={data.selectedId}
+      onSelect={data.setSelectedId}
+      loading={data.loading}
+    >
+      {!business ? (
+        <Card className="p-6 text-center text-sm text-on-surface-variant">
+          Add or claim a business listing before configuring its store payment methods.
+        </Card>
+      ) : (
+        <form onSubmit={handleSave} className="space-y-5">
+          <div>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-on-surface">Store Payment & Delivery Settings</h1>
+            <p className="mt-1 text-sm text-on-surface-variant">
+              Configure the payment methods customers may use for this business. Account details are only publicly readable for methods you enable on a published business.
+            </p>
+          </div>
+
+          {business.status !== 'published' && (
+            <Card className="p-3 border border-secondary/40">
+              <p className="text-xs text-on-surface-variant">This business is not published. These settings remain private until the listing is published and the relevant payment method is enabled.</p>
+            </Card>
+          )}
+
+          {settingsLoading ? (
+            <Skeleton className="h-56 rounded-2xl" />
+          ) : (
+            <>
+              <section className="space-y-3">
+                <h2 className="font-bold text-on-surface">Manual payment methods</h2>
+                {settings.payment_methods.map((method) => (
+                  <Card key={method.method} className="p-4 space-y-3">
+                    <label className="flex items-center gap-3">
+                      <input
+                        type="checkbox"
+                        checked={method.enabled}
+                        onChange={(event) => updateMethod(method.method, { enabled: event.target.checked })}
+                        className="h-4 w-4 accent-primary"
+                      />
+                      <span className="text-sm font-bold text-on-surface">Enable {methodLabels[method.method]}</span>
+                    </label>
+                    {method.method === 'bank_transfer' ? (
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <Input label="Account Holder / Title" maxLength={120} value={method.account_title} onChange={(event) => updateMethod(method.method, { account_title: event.target.value })} />
+                        <Input label="Bank Name" maxLength={120} value={method.bank_name} onChange={(event) => updateMethod(method.method, { bank_name: event.target.value })} />
+                        <Input label="Account Number" maxLength={64} value={method.account_number} onChange={(event) => updateMethod(method.method, { account_number: event.target.value })} />
+                        <Input label="IBAN (optional)" maxLength={34} value={method.iban} onChange={(event) => updateMethod(method.method, { iban: event.target.value })} />
+                      </div>
+                    ) : (
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <Input label="Account Holder / Title" maxLength={120} value={method.account_title} onChange={(event) => updateMethod(method.method, { account_title: event.target.value })} />
+                        <Input label="Mobile Account Number" type="tel" maxLength={30} placeholder="03XXXXXXXXX" value={method.mobile_number} onChange={(event) => updateMethod(method.method, { mobile_number: event.target.value })} />
+                      </div>
+                    )}
+                  </Card>
+                ))}
+              </section>
+
+              <section className="space-y-3">
+                <div>
+                  <h2 className="font-bold text-on-surface">Cash on Delivery (COD)</h2>
+                  <p className="text-xs text-on-surface-variant mt-1">COD is available only in the areas you select below. Delivery fee and minimum order are enforced by the server during checkout.</p>
+                </div>
+                <Card className="p-4 space-y-3">
+                  <label className="flex items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={settings.cod_enabled}
+                      onChange={(event) => setSettings((current) => ({ ...current, cod_enabled: event.target.checked }))}
+                      className="h-4 w-4 accent-primary"
+                    />
+                    <span className="text-sm font-bold text-on-surface">Enable Cash on Delivery</span>
+                  </label>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Input label="COD Delivery Fee (PKR)" type="number" min="0" max="9999999.99" step="0.01" value={String(settings.cod_delivery_fee_pkr)} onChange={(event) => setSettings((current) => ({ ...current, cod_delivery_fee_pkr: Number(event.target.value) }))} />
+                    <Input label="Minimum COD Order (PKR)" type="number" min="0" max="9999999.99" step="0.01" value={String(settings.cod_minimum_order_pkr)} onChange={(event) => setSettings((current) => ({ ...current, cod_minimum_order_pkr: Number(event.target.value) }))} />
+                  </div>
+                  <div className="space-y-2">
+                    <p className="text-xs font-bold text-on-surface">COD delivery areas</p>
+                    {data.areas.length === 0 ? (
+                      <p className="text-xs text-on-surface-variant">No active delivery areas are configured for this city yet.</p>
+                    ) : (
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        {data.areas.filter((area) => area.is_active).map((area) => (
+                          <label key={area.id} className="flex items-center gap-2 rounded-lg border border-outline-variant/40 p-2.5">
+                            <input type="checkbox" checked={settings.delivery_area_ids.includes(area.id)} onChange={() => toggleArea(area.id)} className="h-4 w-4 accent-primary" />
+                            <span className="text-xs font-medium text-on-surface">{area.name_en}</span>
+                            {area.name_ur && <span className="font-urdu text-xs text-on-surface-variant ms-auto" dir="rtl">{area.name_ur}</span>}
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </Card>
+              </section>
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xs text-on-surface-variant">Saving settings does not verify customer payments or change subscription Finance records.</p>
+                <Button type="submit" disabled={saving || settingsLoading}>
+                  {saving ? 'Saving…' : 'Save Store Settings'}
+                </Button>
+              </div>
+            </>
+          )}
+        </form>
+      )}
     </OwnerShell>
   );
 }

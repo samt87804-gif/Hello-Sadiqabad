@@ -1,4 +1,5 @@
 import { getSupabaseClient, supabaseConfig } from './supabase';
+import { createEmptyOwnerStoreSettings, validateOwnerStoreSettings, type OwnerStoreSettingsConfig } from './storeSettings';
 import { compressImageFile } from './imageCompression';
 import { isSafeGovernmentJobUrl } from './governmentJobs';
 import { getGovernmentPublicationErrors } from './governmentPublication';
@@ -4651,4 +4652,67 @@ export async function fetchAdminOwnerPresence(): Promise<OwnerPresenceSnapshot[]
       ? [{ owner_id: row.owner_id, last_seen_at: typeof row.last_seen_at === 'string' ? row.last_seen_at : null }]
       : []
   );
+}
+
+
+export async function fetchOwnerStoreSettings(businessId: string): Promise<OwnerStoreSettingsConfig> {
+  const client = getSupabaseClient();
+  if (!client) throw new Error('Store settings require your signed-in Owner account.');
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(businessId)) {
+    throw new Error('Select a valid business before loading store settings.');
+  }
+  const [settingsResult, methodsResult, areasResult] = await Promise.all([
+    client.from('business_store_settings').select('business_id,cod_enabled,cod_delivery_fee_pkr,cod_minimum_order_pkr').eq('business_id', businessId).maybeSingle(),
+    client.from('business_store_payment_methods').select('method,is_enabled,account_title,bank_name,account_number,iban,mobile_number').eq('business_id', businessId),
+    client.from('business_store_delivery_areas').select('area_id').eq('business_id', businessId),
+  ]);
+  if (settingsResult.error) throw settingsResult.error;
+  if (methodsResult.error) throw methodsResult.error;
+  if (areasResult.error) throw areasResult.error;
+
+  const defaults = createEmptyOwnerStoreSettings(businessId);
+  const methodRows = (methodsResult.data ?? []) as Array<Record<string, unknown>>;
+  return {
+    ...defaults,
+    cod_enabled: settingsResult.data?.cod_enabled === true,
+    cod_delivery_fee_pkr: Number(settingsResult.data?.cod_delivery_fee_pkr ?? 0),
+    cod_minimum_order_pkr: Number(settingsResult.data?.cod_minimum_order_pkr ?? 0),
+    delivery_area_ids: ((areasResult.data ?? []) as Array<{ area_id: string }>).map((row) => row.area_id),
+    payment_methods: defaults.payment_methods.map((method) => {
+      const row = methodRows.find((item) => item.method === method.method);
+      return {
+        ...method,
+        enabled: row?.is_enabled === true,
+        account_title: typeof row?.account_title === 'string' ? row.account_title : '',
+        bank_name: typeof row?.bank_name === 'string' ? row.bank_name : '',
+        account_number: typeof row?.account_number === 'string' ? row.account_number : '',
+        iban: typeof row?.iban === 'string' ? row.iban : '',
+        mobile_number: typeof row?.mobile_number === 'string' ? row.mobile_number : '',
+      };
+    }),
+  };
+}
+
+export async function saveOwnerStoreSettings(settings: OwnerStoreSettingsConfig): Promise<void> {
+  const client = getSupabaseClient();
+  if (!client) throw new Error('Store settings require your signed-in Owner account.');
+  const validationError = validateOwnerStoreSettings(settings);
+  if (validationError) throw new Error(validationError);
+  const { error } = await client.rpc('owner_save_business_store_settings', {
+    p_business_id: settings.business_id,
+    p_methods: settings.payment_methods.map((method) => ({
+      method: method.method,
+      enabled: method.enabled,
+      account_title: method.account_title.trim() || null,
+      bank_name: method.bank_name.trim() || null,
+      account_number: method.account_number.trim() || null,
+      iban: method.iban.trim() || null,
+      mobile_number: method.mobile_number.trim() || null,
+    })),
+    p_cod_enabled: settings.cod_enabled,
+    p_cod_delivery_fee_pkr: settings.cod_delivery_fee_pkr,
+    p_cod_minimum_order_pkr: settings.cod_minimum_order_pkr,
+    p_delivery_area_ids: settings.delivery_area_ids,
+  });
+  if (error) throw error;
 }
