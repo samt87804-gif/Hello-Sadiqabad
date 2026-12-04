@@ -1,3 +1,18 @@
+## Latest checkpoint — Phase 6 Increment 1 deployed; Owner manual acceptance deferred (4 December 2026)
+
+- Owner approved Phase 6 Guest Checkout & Manual Payment Proof. Active plan: `docs/PHASE_6_GUEST_CHECKOUT_MANUAL_PAYMENT_PROOF_PLAN.md`.
+- Increment 1 is implemented and deployed: Owner Portal → Store Settings supports Bank Transfer, JazzCash, Easypaisa and COD. COD has server-enforced configuration fields for delivery fee, minimum order and active delivery areas.
+- Application commit: `0ceb84d99af17bdd21aedc7fbd671fe7652afd4d`; Supabase migration ledger version `20261204185326` (`phase6_store_settings_and_cod_configuration)); matching migration file in main uses that exact version.
+- GitHub CI run `47402274153` passed. Exact application commit Cloudflare Pages deployment `6dc6adc5-6fca-4e22-a3a1-32beb06f25cd` succeeded with canonical alias `https://hellosadiqabad.com`.
+- Rollback-only synthetic SQL tests passed: Owner save/read, cross-Owner rejection, invalid area rejection, RLS visibility of enabled vs disabled payment methods and audit event. All test Auth/profile/business/settings/audit rows were rolled back; zero leftovers verified.
+- RLS and grants verified: all three new tables have RLS; anon has SELECT only; authenticated cannot directly write; Owner save RPC is authenticated-only. Existing 19 SECURITY DEFINER advisor warnings remain the pre-existing baseline.
+- No production business payment details, order records, customer data or subscription Finance records were changed.
+- Increment 1 manual UI acceptance is **deferred** until the complete Phase 6 feature set is ready, consistent with the combined Owner/Public testing window.
+- Next: Increment 2 guest cart and secure order creation, followed by private payment evidence/Owner verification and then Owner/Admin order views.
+- Payment screenshot retention policy remains pending Owner decision; recommended default is 180 days after completion/cancellation. Do not implement automatic deletion until confirmed.
+
+---
+
 ## Latest checkpoint — Phase 6 Guest Checkout & Manual Payment Proof approved (4 December 2026)
 
 - Owner explicitly approved Phase 6 implementation on 4 December 2026.
