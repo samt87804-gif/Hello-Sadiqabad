@@ -1,5 +1,9 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { extractBearerToken } from "../_shared/validation.ts";
+function extractBearerToken(header: string | null): string | null {
+  if (!header) return null;
+  const match = /^Bearer\\s+(.+)$/i.exec(header.trim());
+  return match?.[1]?.trim() || null;
+}
 
 const url = Deno.env.get("SUPABASE_URL");
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
