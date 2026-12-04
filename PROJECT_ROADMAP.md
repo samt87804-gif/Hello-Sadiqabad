@@ -2217,10 +2217,13 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Updated live plan catalogue notes: Free for 6 months from publication; Basic Rs. 500/month and Rs. 4,500/year; Premium Rs. 1,200/month and Rs. 9,999/year.
 - [x] Updated Admin plan assignment UI and Owner payment UI to show the approved new **monthly** prices.
 - [x] Updated Admin assignment RPC, Owner plan request RPC, Owner payment approval RPC and Finance trigger validation to use Rs. 500 Basic / Rs. 1,200 Premium for new monthly assignments. Existing Finance assignment snapshots/receipts outside the explicitly identified test rows are not repriced.
-- [x] Added the three exact applied production migrations to `supabase/migrations/` so repository migration files match the live Supabase migration ledger:
+- [x] Added the six exact applied production migrations to `supabase/migrations/` so repository migration files match the live Supabase migration ledger:
   - `20261204101423_phase4_apply_new_catalog_backfill_and_test_cleanup`
   - `20261204101615_phase4_update_monthly_plan_prices_and_validation`
   - `20261204101650_phase4_align_owner_payment_approval_with_new_monthly_prices`
+  - `20261204104731_phase4_yearly_billing_and_installment_lifecycle`
+  - `20261204104811_phase4_harden_yearly_billing_and_owner_schedule`
+  - `20261204105503_phase4_yearly_rpc_null_input_validation`
 - [x] Verified live counts after migration: 561 published Free listings, 5 archived test paid listings, 0 Finance assignments, 0 receipts, 0 receipt adjustments, 0 published rows with missing publication date.
 - [x] GitHub CI run `47314651929` passed for main commit `c025252bcfa24184178fa52fa23ffde9605c630b`.
 - [x] Final application main commit `4cfb300707470bf1e8659045cd8e7d1923fd30bc` passed CI `47320622513`; Cloudflare Pages deployment `2f76f793-ea5d-48f5-b6f7-f707ac4902ec` succeeded for the exact commit with canonical alias `https://hellosadiqabad.com`.
