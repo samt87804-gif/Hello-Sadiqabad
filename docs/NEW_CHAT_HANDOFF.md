@@ -1,3 +1,19 @@
+## Latest checkpoint — Phase 6 Increment 2 backend foundation deployed (5 December 2026)
+
+- Owner approved the recommended evidence retention policy: private payment screenshots are retained for **180 days after order completion/cancellation**; after that, a logged cleanup job will delete screenshot objects and evidence metadata while preserving order/payment audit history. Implement cleanup in Increment 3; no evidence objects exist yet.
+- Active plan: docs/PHASE_6_GUEST_CHECKOUT_MANUAL_PAYMENT_PROOF_PLAN.md.
+- Increment 2 backend foundation is deployed: private store_orders and store_order_items tables; server-authoritative order transaction; public Data API wrapper executable only by service_role; and Supabase Edge Function create-guest-store-order version 4 (verify_jwt=false with publishable-key/origin/input checks, HMAC IP/phone rate limiting and high-entropy guest token hash).
+- Live migration ledger versions: 20261204191302_phase6_guest_store_order_creation, 20261204191432_phase6_fix_guest_order_phone_validation, and 20261204191716_phase6_public_order_rpc_wrapper. Corresponding migration files are on GitHub main.
+- Order transaction validates published business, active Owner, effective plan product entitlement, active product/variant, server-calculated prices, quantity, valid city area, enabled payment method and COD-specific settings. Item names/variant names/unit prices are snapshotted; payment and fulfilment statuses remain separate.
+- Security checks: both private tables have RLS; anon/authenticated have no table SELECT access and cannot execute either order RPC; service_role-only wrapper access confirmed. Invalid input is rejected. Production order and item row counts are both zero.
+- GitHub CI run 47406703952 passed TypeScript, automated tests, production build and Edge Function type-check.
+- Exact-commit Cloudflare Pages deployment dc5f7882-477f-4f68-aeb4-a94371c97f6b succeeded for commit c9eeeefa7c31dab952035cad8374987563c912dd, canonical alias https://hellosadiqabad.com.
+- Increment 2 is **not complete**: Product-detail Add to Cart, single-business cart, checkout UI and Edge Function client integration remain. Successful synthetic valid-order/replay/COD/variant rehearsal and production endpoint/customer journey verification also remain.
+- No production customer/order/payment data or subscription Finance records were modified. Do not ask Owner to test yet; combined Owner/Public manual acceptance remains deferred until Phase 6 is ready.
+- Next: implement the public cart and checkout UI, connect it to the Edge Function, then complete rollback-only integration tests. Continue to Increment 3 payment proof/Owner verification and Increment 4 Owner/Admin order operations.
+
+---
+
 ## Latest checkpoint — Phase 6 Increment 1 deployed; Owner manual acceptance deferred (4 December 2026)
 
 - Owner approved Phase 6 Guest Checkout & Manual Payment Proof. Active plan: `docs/PHASE_6_GUEST_CHECKOUT_MANUAL_PAYMENT_PROOF_PLAN.md`.

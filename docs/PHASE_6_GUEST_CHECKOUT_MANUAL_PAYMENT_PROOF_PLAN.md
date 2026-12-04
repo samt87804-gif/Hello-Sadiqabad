@@ -4,7 +4,7 @@
 **Repository:** `samt87804-gif/Hello-Sadiqabad`  
 **Branch:** `main` only  
 **Owner approval:** Explicitly approved 4 December 2026.  
-**Status:** Discovery complete; implementation not yet started.
+**Status:** Increment 1 deployed; Increment 2 secure order-creation backend deployed. Public cart/checkout UI and successful-order integration verification remain in progress.
 
 ## Goal
 
@@ -87,9 +87,9 @@ Enable a customer to order an eligible published business's priced products with
 - [ ] No production customer/business test orders. Use synthetic fixtures inside explicit rollback transactions only.
 - [ ] Provide numbered Owner manual test steps. Manual acceptance remains pending until the Owner confirms.
 
-## Owner decision required — evidence retention
+## Owner-confirmed decision — evidence retention (5 December 2026)
 
-The master requirements require a retention and deletion policy for payment screenshots, but do not specify a duration. Recommended default: retain evidence for **180 days after an order is completed or cancelled**, then delete the private R2 object and evidence metadata through a logged cleanup job, while preserving the order/payment audit trail. Do not implement automatic deletion until the Owner confirms the retention period.
+The Owner approved the recommended **180-day retention period after an order is completed or cancelled**. Once Increment 3 creates the private evidence metadata and R2 object lifecycle, implement a logged cleanup job that deletes the private screenshot object and its evidence metadata after 180 days while preserving order/payment audit history. Do not delete evidence before the retention deadline; cleanup must be retry-safe and auditable.
 
 ## Explicitly out of scope
 
@@ -110,3 +110,20 @@ The master requirements require a retention and deletion policy for payment scre
 - Rollback-only SQL rehearsal and synthetic fixture checks passed for Owner save/read, cross-Owner denial, invalid delivery-area rejection, enabled/disabled method visibility and audit creation. All fixtures rolled back; post-test settings, method, area, audit, synthetic Auth and business row counts are zero.
 - Post-migration RLS/privilege checks: all three tables have RLS and two policies each; anon has SELECT only, authenticated cannot directly INSERT/UPDATE; public Owner-save RPC is executable by authenticated only. Existing Supabase warning baseline remains 19 authenticated SECURITY DEFINER warnings; no new public SECURITY DEFINER warning was introduced.
 - Owner manual UI acceptance is deferred until the complete Phase 6 feature set is ready. Do not mark this increment manually accepted yet.
+
+
+## Increment 2 backend implementation checkpoint — 5 December 2026
+
+- [x] Added private store_orders and store_order_items tables with RLS enabled, no anon/authenticated table privileges, and service-role-only database access.
+- [x] Added the server-authoritative order transaction. It checks the published business, active Owner, effective product entitlement, active product/variant, server-side prices, quantity bounds, valid city area, and enabled payment method. COD additionally requires Owner-enabled COD, home delivery, allowed delivery area and minimum basket value; only COD receives the configured COD delivery fee.
+- [x] Added immutable product/variant name and unit-price snapshots, separate fulfilment/payment states, guest token hash only, business-scoped idempotency and conflict rejection.
+- [x] Added a public Data API wrapper that is executable only by service_role; anonymous and authenticated clients cannot invoke the database transaction directly.
+- [x] Added and deployed create-guest-store-order Edge Function (Supabase version 4, verify_jwt=false with publishable-key, origin, body-size, input, HMAC IP/phone rate-limit and high-entropy guest-token checks).
+- [x] Added migrations 20261205010000_phase6_guest_store_order_creation, 20261205011000_phase6_fix_guest_order_phone_validation, and 20261205012000_phase6_public_order_rpc_wrapper; all are applied to the live ledger as versions 20261204191302, 20261204191432, and 20261204191716 respectively.
+- [x] Verified database grants: anon/authenticated cannot execute either order RPC; service_role can. Both private order tables have RLS enabled and no anon/authenticated SELECT access.
+- [x] Verified invalid checkout input is rejected by the public wrapper. Production order and item row counts remain zero.
+- [x] GitHub CI run 47406703952 passed TypeScript, automated tests, production build and Edge Function type-check.
+- [x] Exact-commit Cloudflare Pages deployment for c9eeeefa7c31dab952035cad8374987563c912dd succeeded as deployment dc5f7882-477f-4f68-aeb4-a94371c97f6b with canonical alias https://hellosadiqabad.com.
+- [ ] Product-detail Add to Cart, one-business cart, checkout form and client integration with the Edge Function.
+- [ ] Successful synthetic order/replay/COD/variant integration rehearsal inside rollback-only transactions. No real production orders are permitted for testing.
+- [ ] Production endpoint behaviour and full customer checkout journey remain unverified; no manual acceptance is requested yet.
