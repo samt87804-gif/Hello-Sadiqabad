@@ -1,10 +1,39 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { hashRateKey, isValidUuid, readJsonObject } from "../_shared/validation.ts";
 
 const url = Deno.env.get("SUPABASE_URL");
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 if (!url || !serviceRoleKey) throw new Error("Missing Supabase service configuration");
 const db = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
+
+function isValidUuid(value: unknown): value is string {
+  return typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+async function readJsonObject(req: Request, maxBytes = 12_288): Promise<Record<string,unknown>|null> {
+  const declared = Number(req.headers.get("content-length") ?? 0);
+  if (declared > maxBytes) { await req.body?.cancel(); return null; }
+  const reader = req.body?.getReader();
+  if (!reader) return null;
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const {done,value} = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      total += value.byteLength;
+      if (total > maxBytes) { await reader.cancel(); return null; }
+      chunks.push(value);
+    }
+  } catch { return null; }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk,offset); offset += chunk.byteLength; }
+  try {
+    const parsed: unknown = JSON.parse(new TextDecoder().decode(bytes));
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed as Record<string,unknown> : null;
+  } catch { return null; }
+}
+
 const allowedOrigins = (Deno.env.get("ALLOWED_ORIGINS") ??
   "https://hellosadiqabad.com,https://www.hellosadiqabad.com,http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173")
   .split(",").map((value) => value.trim()).filter(Boolean);
@@ -115,7 +144,13 @@ Deno.serve(async (req: Request) => {
     if (error) {
       const status = error.code === "42501" ? 403 : error.code === "P0002" ? 404 :
         error.code === "23505" ? 409 : error.code === "22023" ? 400 : 503;
-      return reply(req, { ok:false,error: status === 503 ? "Checkout could not be completed. Please try again." : error.message },status);
+      return reply(req, { ok:false,error:
+        status === 429 ? "Too many checkout attempts. Please try again later." :
+        status === 400 ? "Checkout details could not be verified." :
+        status === 403 ? "This business or payment method is not available." :
+        status === 404 ? "This business is not available for checkout." :
+        status === 409 ? "This checkout was already submitted with different details." :
+        "Checkout could not be completed. Please try again." },status);
     }
     return reply(req, { ok:true, order:data, guest_access_token:body.guest_access_token });
   } catch {
