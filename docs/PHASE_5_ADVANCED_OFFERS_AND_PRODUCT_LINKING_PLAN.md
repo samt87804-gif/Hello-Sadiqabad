@@ -53,8 +53,9 @@ The database remains authoritative for these limits. Active offer counting uses 
 - [x] Add Owner editor fields for discount, terms, SEO metadata and active product selection.
 - [x] Show approved discount labels in Owner/public offers listings and product names in Admin review payload.
 - [x] Add unit tests for discount labels.
-- [ ] GitHub CI for exact implementation commit.
-- [ ] Cloudflare Pages deployment and production read-only verification.
+- [x] GitHub CI run `47340864374` passed for exact commit `7c25785cda2ba4bb4b7cf4c98a8d7b07418fa14`.
+- [x] Cloudflare Pages production deployment `d901c99f-6c5d-422c-aaac-ba03a6828323` succeeded for the same commit and canonical alias `https://hellosadiqabad.com`.
+- [ ] Production read-only route verification.
 - [ ] Owner/Admin manual acceptance (deferred by Owner).
 
 ### Increment 2 — Offer poster/gallery media
@@ -79,5 +80,5 @@ The database remains authoritative for these limits. Active offer counting uses 
 - Live Supabase migration `20261204130455_phase5_advanced_offer_fields_and_product_links` applied successfully on 4 December 2026.
 - Read-only verification confirmed the new columns, RLS policies and triggers. Existing live offers and offer-product links both remain at zero rows; one live product row was not modified.
 - A rollback-only DDL rehearsal succeeded before applying the migration.
-- Automated CI, Pages deployment, production endpoint behavior and Owner manual acceptance remain pending.
+- GitHub CI run `47340864374` passed both build and Edge Function jobs. Cloudflare Pages deployment `d901c99f-6c5d-422c-aaac-ba03a6828323` succeeded for exact commit `7c25785cda2ba4bb4b7cf4c98a8d7b07418fa14` and canonical alias `https://hellosadiqabad.com` is attached. Production route behavior and Owner manual acceptance remain pending.
 - Owner deferred all manual acceptance until the complete planned Owner Portal and public-side feature set is implemented.

@@ -64,8 +64,9 @@ Give each approved public product a stable, indexable URL with its own detail pa
 - [x] Added crawler-facing `functions/product/[slug].js` with published-product-only lookup and 404/noindex behavior.
 - [x] Added active public product slugs to dynamic sitemap and product detail analytics routes.
 - [x] Live migrations `20261204123056` and `20261204124311` applied; rollback-only SQL tests passed.
-- [x] GitHub CI run `47337725255` passed for exact main commit `b3a5c03fb4f14e1857e58c1d495a8cdf791129f3`.
-- [ ] Cloudflare Pages deployment and production read-only verification.
+- [x] GitHub CI run `47340864374` passed for exact main commit `7c25785cda2ba4bb4b7cf4c98a8d7b07418fa14d`.
+- [x] Cloudflare Pages production deployment `d901c99f-6c5d-422c-aaac-ba03a6828323` succeeded for the same commit and canonical alias `https://hellosadiqabad.com`.
+- [ ] Production read-only route verification; Owner/Admin manual acceptance remains deferred until the full planned feature set is ready.
 - [ ] Owner/Admin manual acceptance deferred until the full planned feature set is ready.
 
 ## Deferred
