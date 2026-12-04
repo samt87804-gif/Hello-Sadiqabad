@@ -16,7 +16,7 @@ const offer = {
   products: [],
 };
 
-function jsonResponse(value) {
+function jsonResponse(value: unknown) {
   return new Response(JSON.stringify(value), { status: 200, headers: { 'content-type': 'application/json' } });
 }
 function crawlerContext(next = () => new Response('<html><head><title>Old</title></head><body>Offer</body></html>', {
