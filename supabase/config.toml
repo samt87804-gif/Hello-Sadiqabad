@@ -77,3 +77,6 @@ verify_jwt = true
 
 [functions.purge-legacy-supabase-media]
 verify_jwt = true
+
+[functions.owner-delete-business-media]
+verify_jwt = true

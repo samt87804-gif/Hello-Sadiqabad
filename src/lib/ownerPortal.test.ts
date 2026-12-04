@@ -247,7 +247,7 @@ test('1. Creating a new offer defaults to active', async () => {
   assert.ok(newOffer.id.startsWith('offer-'));
 
   // Clean up
-  await deleteOffer(newOffer.id);
+  await deleteOffer(newOffer.id, newOffer.business_id);
 });
 
 test('2. Editing an existing offer preserves current status (paused stays paused)', async () => {
@@ -275,7 +275,7 @@ test('2. Editing an existing offer preserves current status (paused stays paused
   assert.equal(updated.status, 'paused');
 
   // Clean up
-  await deleteOffer(created.id);
+  await deleteOffer(created.id, created.business_id);
 });
 
 test('3. Activating and pausing are separate intentional actions', async () => {
@@ -303,7 +303,7 @@ test('3. Activating and pausing are separate intentional actions', async () => {
   assert.equal(activated.status, 'active');
 
   // Clean up
-  await deleteOffer(offer.id);
+  await deleteOffer(offer.id, offer.business_id);
 });
 
 test('4. Correct offer expiry calculation with Pakistan local date', () => {

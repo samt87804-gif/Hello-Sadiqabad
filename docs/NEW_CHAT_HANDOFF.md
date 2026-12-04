@@ -1,5 +1,17 @@
 
-## Latest checkpoint — Owner content self-deletion, Increment 1 (4 December 2026)
+## Latest checkpoint — Owner content self-deletion, Increment 2 (4 December 2026)
+
+- Owner-approved scope implemented in the working changes: direct Owner deletion of pending/published/rejected Gallery Photos, Product Photos and Offer Posters; Product/Offer soft-delete also queues linked media cleanup. New uploads and edits still follow the existing Admin approval flow. Orders, customers, payments, receipts, financial history, business listings and Owner/Auth accounts remain protected.
+- Live migrations applied: `20261204171723_owner_media_cleanup_queue_and_direct_delete`, `20261204172144_fix_owner_media_cleanup_business_guard`, `20261204172217_grant_private_schema_usage_to_service_role_for_media_cleanup`, and `20261204172253_fix_owner_media_cleanup_service_role_claims`. Source files for these migrations are being committed together with the feature code.
+- The database RPC removes the public URL/reference and marks the asset `unpublished` in the same transaction, writes `owner.media_deleted` audit history, and inserts one private cleanup job per asset. Product/Offer tombstones remain; tracked linked media is queued without hard-deleting structured records or relationships.
+- `owner-delete-business-media` validates the active Owner and exact business ownership, claims due cleanup jobs, deletes R2 objects through single-use capabilities, and removes legacy Supabase Storage objects. Failures remain in a private retry queue with exponential backoff. Retry is Owner-triggered from the media managers or Product/Offer pages; no background cron was added.
+- Rollback-only synthetic SQL test passed for Gallery direct delete, Product and Offer media cascade, immediate public-reference removal, Product/Offer tombstones, cross-Owner denial, idempotency, audit rows, service-role job claim and completion. All synthetic Auth/profile/business/Product/Offer/media/audit/job fixtures rolled back. No live business/customer/media data was changed.
+- Live media inventory before the test contained no active Gallery/Product/Offer assets (two historical Gallery assets were already unpublished); no production R2 object deletion was attempted. Real R2 deletion behavior remains to be verified after an Owner has eligible media.
+- GitHub CI, Edge Function deployment, exact-commit Cloudflare Pages deployment and production behavior verification are pending the feature commit. Owner manual acceptance remains pending; do not mark it passed before the Owner completes the numbered test steps.
+- Historical ledger entry `20261204151327_owner_direct_media_removal` still has no matching source migration file and no corresponding direct-delete objects were present in the live schema. It was not guessed or recreated; the additive migrations listed above are the verified implementation source.
+- Active plan: `docs/OWNER_CONTENT_SELF_DELETION_PLAN.md`.
+
+## Previous checkpoint — Owner content self-deletion, Increment 1 (4 December 2026)
 
 - Owner explicitly approved the policy: Owners may directly remove their own eligible content without an Admin request; new publication and edits remain Admin-approved. Orders, payments, receipts, financial history, business listing/account and Auth accounts remain protected.
 - Live Supabase migration `20261204150206_owner_direct_content_deletion` adds `deleted_at` tombstones for Products and Offers, owner-checked soft-delete RPCs, audit records, idempotency and anti-reactivation/edit guards.

@@ -4,6 +4,7 @@ import type { BusinessPublicView } from '../../types/directory';
 import type { PlanRow } from '../../types/database';
 import { effectivePlanCode } from '../../lib/searchFilter';
 import { getSupabaseClient } from '../../lib/supabase';
+import { deleteOwnerBusinessMediaAsset, retryOwnerBusinessMediaCleanup } from '../../lib/api';
 import { compressBusinessImage, getApprovedBusinessMediaUrl } from '../../lib/businessMedia';
 import { useRealtimeRefreshKey } from '../../hooks/useRealtimeRefreshKey';
 import { Badge, Card } from '../ui/Surface';
@@ -11,6 +12,7 @@ import { Button } from '../ui/Button';
 import { Input } from '../ui/FormFields';
 import { ImageWithFallback } from '../ui/ImageWithFallback';
 import { useToast } from '../ui/Toast';
+import { ConfirmDialog } from '../ui/Modal';
 
 interface GalleryAsset {
   id: string;
@@ -27,6 +29,7 @@ export function OwnerPhotoGalleryManager({ business, plans }: { business: Busine
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const realtimeRefreshKey = useRealtimeRefreshKey(['business_media_assets', 'businesses']);
   const planCode = effectivePlanCode(business.plan_code, business.plan_expires_at);
   const activePlan = plans.find((plan) => plan.code === planCode) ?? plans[0];
@@ -153,17 +156,29 @@ export function OwnerPhotoGalleryManager({ business, plans }: { business: Busine
     }
   };
 
-  const requestRemoval = async (assetId: string) => {
-    const client = getSupabaseClient();
-    if (!client) return;
+  const deletePhoto = async (assetId: string) => {
     try {
-      const { error } = await client.rpc('request_business_gallery_removal', { p_asset_id: assetId });
-      if (error) throw error;
-      showToast('Photo removal request sent to Admin. The photo stays public until approval.', 'success');
+      const cleanupComplete = await deleteOwnerBusinessMediaAsset(assetId, business.id);
+      showToast(
+        cleanupComplete
+          ? 'Photo public gallery se remove ho gayi aur storage cleanup bhi complete hai.'
+          : 'Photo public gallery se foran remove ho gayi hai. Storage cleanup retry queue mein hai.',
+        cleanupComplete ? 'success' : 'info'
+      );
       await reload();
     } catch (error) {
-      showToast(error instanceof Error ? error.message : 'Photo removal request could not be sent.', 'error');
+      showToast(error instanceof Error ? error.message : 'Photo delete nahi ho saki.', 'error');
+    } finally {
+      setConfirmDeleteId(null);
     }
+  };
+
+  const retryCleanup = async () => {
+    const complete = await retryOwnerBusinessMediaCleanup(business.id);
+    showToast(
+      complete ? 'Media storage cleanup complete hai.' : 'Kuch media cleanup abhi pending hai; dobara Retry kar sakte hain.',
+      complete ? 'success' : 'info'
+    );
   };
 
   return (
@@ -228,13 +243,30 @@ export function OwnerPhotoGalleryManager({ business, plans }: { business: Busine
                 <p className="text-xs font-semibold text-on-surface">{new Date(asset.created_at).toLocaleDateString()}</p>
                 <p className="text-[11px] text-on-surface-variant capitalize">{asset.status.replaceAll('_', ' ')}</p>
               </div>
-              <Badge variant={published ? 'success' : asset.status === 'rejected' ? 'danger' : 'warning'}>{published ? 'Public' : asset.status === 'rejected' ? 'Rejected' : 'Pending'}</Badge>
-              {published && <Button size="sm" variant="outline" onClick={() => void requestRemoval(asset.id)}>Request removal</Button>}
-              {asset.status === 'removal_requested' && <span className="text-[10px] text-warning">Waiting for Admin</span>}
+              <Badge variant={published ? 'success' : asset.status === 'rejected' ? 'danger' : asset.status === 'unpublished' ? 'neutral' : 'warning'}>
+                {published ? 'Public' : asset.status === 'rejected' ? 'Rejected' : asset.status === 'unpublished' ? 'Removed' : asset.status === 'removal_requested' ? 'Removal requested' : 'Pending'}
+              </Badge>
+              {['pending_review','approved_pending_promotion','approved_published','removal_requested','rejected'].includes(asset.status) && (
+                <Button size="sm" variant="danger" onClick={() => setConfirmDeleteId(asset.id)}>Delete</Button>
+              )}
+              {asset.status === 'unpublished' && (
+                <Button size="sm" variant="outline" onClick={() => void retryCleanup()}>Retry cleanup</Button>
+              )}
             </div>
           );
         })}
       </div>
+      <ConfirmDialog
+        open={Boolean(confirmDeleteId)}
+        onClose={() => setConfirmDeleteId(null)}
+        destructive
+        title="Delete gallery photo"
+        message="Yeh photo foran public gallery se hata di jayegi. Storage cleanup fail ho to system usay retry queue mein rakhega."
+        confirmLabel="Delete photo"
+        onConfirm={async () => {
+          if (confirmDeleteId) await deletePhoto(confirmDeleteId);
+        }}
+      />
     </Card>
   );
 }

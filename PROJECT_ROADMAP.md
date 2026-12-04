@@ -6,9 +6,13 @@
 - [x] Live Supabase migration `20261204150206_owner_direct_content_deletion`: Product/Offer `deleted_at` tombstones, ownership-checked soft-delete RPCs, server-derived audit actor, idempotency and anti-reactivation guards.
 - [x] Rollback-only SQL tests passed for own Product/Offer deletion, cross-Owner rejection, repeat-delete idempotency, anti-reactivation and audit rows. Synthetic fixture Auth users/businesses/products/offers and audit effects were rolled back; live records unchanged.
 - [x] Owner UI/API, public crawler and sitemap changes committed in `27913a71cc847debf757f4720e74693f6d9c3ffb`; CI run `47361272385` passed `build` and `edge-functions`; exact-commit Cloudflare Pages deployment `6cf33b27-e770-440f-811a-77e4f5bd6d7c` succeeded with the canonical alias. Positive route verification and Owner manual acceptance remain pending.
-- [ ] Direct Owner removal of Gallery Photos, Product Photos and Offer Posters, including pending private R2 files and published public R2 objects.
+- [x] Direct Owner removal of Gallery Photos, Product Photos and Offer Posters: atomic public-reference removal, audited media tombstones, private cleanup queue, R2 single-use delete capabilities and legacy Supabase Storage cleanup.
+- [x] Product/Offer soft-delete also queues linked media cleanup while retaining Product/Offer records, variants, links and history.
+- [x] Rollback-only synthetic SQL tests passed: own-media delete, Product/Offer cascade, public-reference removal, cross-Owner denial, idempotency, audit, cleanup-job claim/completion; all synthetic fixtures rolled back.
+- [x] Migrations applied and represented in `supabase/migrations/`: `20261204171723`, `20261204172144`, `20261204172217`, `20261204172253`.
+- [ ] GitHub CI, Edge Function deployment, exact-commit Pages deployment and live R2 object cleanup verification.
+- [ ] Owner manual acceptance remains pending until the deployed deletion workflow is tested.
 - [ ] Direct removal of eligible optional business content (services, videos and social links) with the existing field/audit safeguards.
-- [ ] Owner/Admin manual acceptance remains pending until the full deletion workflow is deployed.
 
 See `docs/OWNER_CONTENT_SELF_DELETION_PLAN.md`.
 

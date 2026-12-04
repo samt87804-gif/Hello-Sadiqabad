@@ -3,6 +3,7 @@ import type { BusinessPublicView } from '../../types/directory';
 import type { OfferRow } from '../../types/database';
 import { effectivePlanCode } from '../../lib/searchFilter';
 import { getSupabaseClient } from '../../lib/supabase';
+import { deleteOwnerBusinessMediaAsset, retryOwnerBusinessMediaCleanup } from '../../lib/api';
 import { compressImageFile } from '../../lib/imageCompression';
 import { useRealtimeRefreshKey } from '../../hooks/useRealtimeRefreshKey';
 import { Badge, Card } from '../ui/Surface';
@@ -10,6 +11,7 @@ import { Button } from '../ui/Button';
 import { Input } from '../ui/FormFields';
 import { ImageWithFallback } from '../ui/ImageWithFallback';
 import { useToast } from '../ui/Toast';
+import { ConfirmDialog } from '../ui/Modal';
 
 interface OfferPosterAsset { id: string; offer_id: string; status: string; created_at: string; }
 const RESERVED_STATUSES = ['pending_review', 'approved_pending_promotion', 'approved_published', 'removal_requested'];
@@ -21,6 +23,7 @@ export function OwnerOfferPosterManager({ business, offer }: { business: Busines
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const realtimeRefreshKey = useRealtimeRefreshKey(['business_media_assets', 'offers']);
   const planCode = effectivePlanCode(business.plan_code, business.plan_expires_at);
   const canUpload = planCode === 'basic' || planCode === 'premium';
@@ -114,17 +117,29 @@ export function OwnerOfferPosterManager({ business, offer }: { business: Busines
     } finally { setBusy(false); }
   };
 
-  const requestRemoval = async (assetId: string) => {
-    const client = getSupabaseClient();
-    if (!client) return;
+  const deletePoster = async (assetId: string) => {
     try {
-      const { error } = await client.rpc('request_business_offer_poster_removal', { p_asset_id: assetId });
-      if (error) throw error;
-      showToast('Offer poster removal request Admin ko bhej di gayi hai.', 'success');
+      const cleanupComplete = await deleteOwnerBusinessMediaAsset(assetId, business.id);
+      showToast(
+        cleanupComplete
+          ? 'Offer poster public se remove ho gaya aur storage cleanup complete hai.'
+          : 'Offer poster public se foran remove ho gaya hai. Storage cleanup retry queue mein hai.',
+        cleanupComplete ? 'success' : 'info'
+      );
       await reload();
     } catch (error) {
-      showToast(error instanceof Error ? error.message : 'Offer poster removal request failed.', 'error');
+      showToast(error instanceof Error ? error.message : 'Offer poster delete nahi ho saka.', 'error');
+    } finally {
+      setConfirmDeleteId(null);
     }
+  };
+
+  const retryCleanup = async () => {
+    const complete = await retryOwnerBusinessMediaCleanup(business.id);
+    showToast(
+      complete ? 'Media storage cleanup complete hai.' : 'Kuch media cleanup abhi pending hai; dobara Retry kar sakte hain.',
+      complete ? 'success' : 'info'
+    );
   };
 
   return (
@@ -174,17 +189,30 @@ export function OwnerOfferPosterManager({ business, offer }: { business: Busines
               <p className="text-[10px] text-on-surface-variant">{asset.status.replaceAll('_', ' ')}</p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
-              <Badge variant={asset.status === 'approved_published' ? 'success' : asset.status === 'rejected' || asset.status === 'unpublished' ? 'danger' : 'warning'}>
-                {asset.status === 'approved_published' ? 'Public' : asset.status === 'rejected' ? 'Rejected' : asset.status === 'unpublished' ? 'Removed' : 'Pending'}
+              <Badge variant={asset.status === 'approved_published' ? 'success' : asset.status === 'rejected' ? 'danger' : asset.status === 'unpublished' ? 'neutral' : 'warning'}>
+                {asset.status === 'approved_published' ? 'Public' : asset.status === 'rejected' ? 'Rejected' : asset.status === 'unpublished' ? 'Removed' : asset.status === 'removal_requested' ? 'Removal requested' : 'Pending'}
               </Badge>
-              {asset.status === 'approved_published' && (
-                <Button size="sm" variant="outline" onClick={() => void requestRemoval(asset.id)}>Request removal</Button>
+              {['pending_review','approved_pending_promotion','approved_published','removal_requested','rejected'].includes(asset.status) && (
+                <Button size="sm" variant="danger" onClick={() => setConfirmDeleteId(asset.id)}>Delete</Button>
               )}
-              {asset.status === 'removal_requested' && <span className="text-[10px] text-warning">Waiting for Admin</span>}
+              {asset.status === 'unpublished' && (
+                <Button size="sm" variant="outline" onClick={() => void retryCleanup()}>Retry cleanup</Button>
+              )}
             </div>
           </div>
         ))}
       </div>
+      <ConfirmDialog
+        open={Boolean(confirmDeleteId)}
+        onClose={() => setConfirmDeleteId(null)}
+        destructive
+        title="Delete offer poster"
+        message="Yeh poster foran offer se hata diya jayega. Storage cleanup fail ho to system retry queue mein rakhega."
+        confirmLabel="Delete poster"
+        onConfirm={async () => {
+          if (confirmDeleteId) await deletePoster(confirmDeleteId);
+        }}
+      />
     </Card>
   );
 }

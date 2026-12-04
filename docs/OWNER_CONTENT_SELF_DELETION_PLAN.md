@@ -34,12 +34,13 @@
 
 ### Increment 2 — Photos and media
 
-- [ ] Gallery Photos: Owner can remove own pending or published gallery assets without Admin approval; public URL is removed immediately, audit row is retained and R2 object cleanup is retryable.
-- [ ] Product Photos: Owner can remove own pending or published photos directly; maintain product photo caps, private/public R2 lifecycle and audit history.
-- [ ] Offer Posters: Owner can remove own pending or published poster directly; preserve one-poster entitlement and cleanup retry behavior.
-- [ ] Product/Offer soft-delete should also clean all linked media objects safely, including partial cleanup recovery.
-- [ ] Keep upload moderation unchanged: new media still requires Admin approval before publication.
-- [ ] Never bypass single-use R2 capabilities, image compression, byte/MIME/signature validation or service-role finalizers.
+- [x] Gallery Photos: Owner can directly remove own pending, published or rejected gallery assets; public URL is removed in the same database transaction, audit row is retained and object cleanup is queued.
+- [x] Product Photos: Owner can directly remove own pending, published or rejected photos; product photo URLs are removed immediately and plan caps are freed.
+- [x] Offer Posters: Owner can directly remove own pending, published or rejected posters; offer image URL is removed immediately and the one-poster slot is freed.
+- [x] Product/Offer soft-delete queues all linked media assets for cleanup while preserving Product/Offer tombstones, variants, links and operational history.
+- [x] Private/public R2 cleanup and legacy Supabase Storage cleanup use server-issued capabilities/service-role storage access. Failed cleanup remains in a private retry queue with exponential backoff; Owner can retry from the relevant manager or Product/Offer page.
+- [x] Upload moderation is unchanged: new media still requires Admin approval before publication.
+- [x] Single-use R2 capabilities, image compression, byte/MIME/signature validation and service-role review finalizers remain in place.
 
 ### Increment 3 — Optional business content
 
@@ -63,3 +64,14 @@
 - Rollback-only SQL tests passed; all synthetic Auth/business/Product/Offer/audit fixtures were rolled back.
 - Live data was not changed. At audit time, one Product existed with no legacy image and zero approved product-photo URLs; Offers count was zero.
 - Application source and migration file are committed to `main` at `27913a71cc847debf757f4720e74693f6d9c3ffb`; CI and exact-commit Pages deployment passed. Production route and Owner manual acceptance remain pending.
+
+
+## Current checkpoint — 4 December 2026 (Increment 2 implementation)
+
+- Live migrations applied: `20261204171723_owner_media_cleanup_queue_and_direct_delete`, `20261204172144_fix_owner_media_cleanup_business_guard`, `20261204172217_grant_private_schema_usage_to_service_role_for_media_cleanup`, and `20261204172253_fix_owner_media_cleanup_service_role_claims`.
+- Owner direct-delete RPCs immediately remove Gallery/Product Photo/Offer Poster public references, set media assets to `unpublished`, and create one private cleanup job per asset. Product/Offer soft-delete now queues all linked tracked media without deleting business/product/offer rows or history.
+- The cleanup Edge Function validates active Owner + exact business ownership, claims jobs service-side, uses single-use R2 delete capabilities or the existing Supabase Storage backend for legacy objects, and retries failures with exponential backoff. Retry is Owner-triggered from the UI; no scheduled background cron was added.
+- Rollback-only synthetic SQL tests passed for Gallery direct deletion, Product and Offer media cascade, immediate public-reference removal, soft-delete tombstones, cross-Owner denial, idempotency, audit rows, cleanup-job claim and completion. All synthetic Auth/profile/business/Product/Offer/media/audit/job fixtures were rolled back. No live media objects or customer/business records were changed.
+- GitHub CI, Edge Function deployment, exact-commit Pages deployment and production R2 object behavior remain pending until the application commit is released. Existing production media counts contained no active Gallery/Product/Offer assets, so live-object deletion could not be safely exercised.
+- Owner manual acceptance remains pending. Do not mark Increment 2 owner-tested until the Owner completes the manual steps after deployment.
+- Historical migration ledger entry `20261204151327_owner_direct_media_removal` remains without a matching source file; its live schema contained none of the expected direct-removal objects. It was not guessed or recreated. The additive follow-up migrations above are fully represented in `supabase/migrations/`.

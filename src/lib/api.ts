@@ -2376,11 +2376,33 @@ export async function upsertBusinessProduct(product: Partial<ProductRow> & { bus
   const { error } = await client.rpc('submit_owner_content_request', { p_business_id: product.business_id, p_type: 'owner_product', p_payload: payload });
   if (error) throw error;
 }
-export async function deleteBusinessProduct(productId: string): Promise<void> {
+export async function retryOwnerBusinessMediaCleanup(businessId: string): Promise<boolean> {
+  const client = getSupabaseClient();
+  if (!client) return false;
+  try {
+    const { data, error } = await client.functions.invoke('owner-delete-business-media', {
+      body: { mode: 'retry', business_id: businessId },
+    });
+    return !error && data?.ok === true && data?.cleanup_complete === true;
+  } catch {
+    return false;
+  }
+}
+
+export async function deleteOwnerBusinessMediaAsset(assetId: string, businessId: string): Promise<boolean> {
+  const client = getSupabaseClient();
+  if (!client) throw new Error('Media deletion is unavailable while the app is offline.');
+  const { error } = await client.rpc('owner_delete_business_media_asset', { p_asset_id: assetId });
+  if (error) throw error;
+  return retryOwnerBusinessMediaCleanup(businessId);
+}
+
+export async function deleteBusinessProduct(productId: string, businessId: string): Promise<boolean> {
   const client = getSupabaseClient();
   if (!client) throw new Error('Product catalogue is unavailable while the app is offline.');
   const { error } = await client.rpc('owner_delete_business_product', { p_product_id: productId });
   if (error) throw error;
+  return retryOwnerBusinessMediaCleanup(businessId);
 }
 
 export async function fetchBusinessOffers(businessId: string): Promise<OfferRow[]> {
@@ -2459,16 +2481,17 @@ export async function upsertOffer(offer: Partial<OfferRow> & { business_id: stri
   return created;
 }
 
-export async function deleteOffer(offerId: string): Promise<void> {
+export async function deleteOffer(offerId: string, businessId: string): Promise<boolean> {
   const client = getSupabaseClient();
   if (client) {
     const { error } = await client.rpc('owner_delete_offer', { p_offer_id: offerId });
     if (error) throw error;
-    return;
+    return retryOwnerBusinessMediaCleanup(businessId);
   }
   const db = loadDemoDb();
   db.offers = db.offers.filter((offer) => offer.id !== offerId);
   saveDemoDb(db);
+  return true;
 }
 
 export async function fetchOwnerReviews(businessIds: string[]): Promise<ReviewRow[]> {

@@ -1114,8 +1114,9 @@ export function OwnerProducts() {
             await data.reload();
           }}
           onDelete={async (id) => {
-            await deleteBusinessProduct(id);
+            const cleanupComplete = await deleteBusinessProduct(id, business.id);
             await data.reload();
+            return cleanupComplete;
           }}
         />
       ) : (
@@ -1153,8 +1154,9 @@ export function OwnerOffers() {
             await data.reload();
           }}
           onDeleteOffer={async (id) => {
-            await deleteOffer(id);
+            const cleanupComplete = await deleteOffer(id, biz.id);
             await data.reload();
+            return cleanupComplete;
           }}
         />
       )}

@@ -54,7 +54,7 @@ import { ConfirmDialog, Modal } from '../ui/Modal';
 import { LineChartSvg } from '../ui/Charts';
 import { useToast } from '../ui/Toast';
 import { ImageWithFallback } from '../ui/ImageWithFallback';
-import { fetchOwnerPaymentHistory, fetchPublicSiteSettings, submitPlanUpgradeRequest, type OwnerPlanSchedule } from '../../lib/api';
+import { fetchOwnerPaymentHistory, fetchPublicSiteSettings, retryOwnerBusinessMediaCleanup, submitPlanUpgradeRequest, type OwnerPlanSchedule } from '../../lib/api';
 import { DEFAULT_PLAN_PAYMENT_SETTINGS, type PlanPaymentMethodKey, type PlanPaymentSettings } from '../../lib/siteSettings';
 import { getActiveProductLimit } from '../../lib/productEntitlements';
 import { OwnerProductPhotoManager } from './OwnerProductPhotoManager';
@@ -73,7 +73,7 @@ export function ProductCatalogueManager({
   requests: SubmissionRow[];
   plan: PlanRow | null;
   onSave: (product: Partial<ProductRow> & { business_id: string; name_en: string }) => Promise<void>;
-  onDelete: (id: string) => Promise<void>;
+  onDelete: (id: string) => Promise<boolean | void>;
 }) {
   const { showToast } = useToast();
   const productRequests = requests.filter((request) => request.type === 'owner_product' && request.business_id === business.id).slice(0, 6);
@@ -217,9 +217,17 @@ export function ProductCatalogueManager({
           <p className="font-urdu text-xs text-primary mt-1" dir="rtl">فعال مصنوعات کی حد آپ کے پلان کے مطابق ہے</p>
           {pendingNewProductCount > 0 && <p className="text-xs text-warning">New product requests awaiting approval: {pendingNewProductCount}</p>}
         </div>
-        <Button onClick={openNew} disabled={!canAddProduct} leftIcon={<Plus className="w-4 h-4" />}>
-          Add Product ({activeProductCount}/{maxProducts})
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button size="sm" variant="outline" onClick={async () => {
+            const complete = await retryOwnerBusinessMediaCleanup(business.id);
+            showToast(complete ? 'Media cleanup complete hai.' : 'Kuch media cleanup abhi pending hai.', complete ? 'success' : 'info');
+          }}>
+            Retry media cleanup
+          </Button>
+          <Button onClick={openNew} disabled={!canAddProduct} leftIcon={<Plus className="w-4 h-4" />}>
+            Add Product ({activeProductCount}/{maxProducts})
+          </Button>
+        </div>
       </div>
 
       {productRequests.length > 0 && <Card className="p-4 space-y-2 border border-secondary/30"><h3 className="text-sm font-bold text-on-surface">Product approval requests</h3>{productRequests.map((request)=><div key={request.id} className="flex items-center justify-between gap-3 text-xs border-t border-outline-variant/20 pt-2"><span className="min-w-0 truncate text-on-surface">{String(request.payload.name_en??request.payload.action??'Product change')}</span><Badge variant={request.status==='done'?'success':request.status==='rejected'?'danger':'warning'}>{request.status==='done'?'Approved':request.status==='rejected'?'Rejected':'Awaiting Admin'}</Badge></div>)}</Card>}
@@ -295,8 +303,13 @@ export function ProductCatalogueManager({
         onConfirm={async () => {
           if (!confirmDeleteId) return;
           try {
-            await onDelete(confirmDeleteId);
-            showToast('Product removed from the public listing. Its record and history are preserved.', 'success');
+            const cleanupComplete = await onDelete(confirmDeleteId);
+            showToast(
+              cleanupComplete === false
+                ? 'Product public listing se remove ho gaya hai. Linked media storage cleanup retry queue mein hai.'
+                : 'Product removed from the public listing. Its record and history are preserved.',
+              cleanupComplete === false ? 'info' : 'success'
+            );
           } catch (error) {
             showToast(error instanceof Error ? error.message : 'Product could not be deleted.', 'error');
           } finally {
@@ -390,7 +403,7 @@ export function OffersManager({
   onSaveOffer: (
     offer: Partial<OfferRow> & { business_id: string; title: string; valid_from: string; valid_to: string }
   ) => Promise<void>;
-  onDeleteOffer: (id: string) => Promise<void>;
+  onDeleteOffer: (id: string) => Promise<boolean | void>;
 }) {
   const { showToast } = useToast();
   const offerRequests = requests.filter((request) => request.type === 'owner_offer' && request.business_id === business.id).slice(0, 6);
@@ -601,13 +614,21 @@ export function OffersManager({
             <span className="tabular-nums">{maxOffers}</span> active offers used on your current plan
           </p>
         </div>
-        <Button
-          disabled={isAtLimit}
-          onClick={openNewModal}
-          leftIcon={maxOffers === 0 ? <Lock className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-        >
-          {maxOffers === 0 ? 'Upgrade to Unlock Offers' : 'New Offer'}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button size="sm" variant="outline" onClick={async () => {
+            const complete = await retryOwnerBusinessMediaCleanup(business.id);
+            showToast(complete ? 'Media cleanup complete hai.' : 'Kuch media cleanup abhi pending hai.', complete ? 'success' : 'info');
+          }}>
+            Retry media cleanup
+          </Button>
+          <Button
+            disabled={isAtLimit}
+            onClick={openNewModal}
+            leftIcon={maxOffers === 0 ? <Lock className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+          >
+            {maxOffers === 0 ? 'Upgrade to Unlock Offers' : 'New Offer'}
+          </Button>
+        </div>
       </div>
 
       {offerRequests.length > 0 && <Card className="p-4 space-y-2 border border-secondary/30"><h3 className="text-sm font-bold text-on-surface">Offer approval requests</h3>{offerRequests.map((request)=><div key={request.id} className="flex items-center justify-between gap-3 text-xs border-t border-outline-variant/20 pt-2"><span className="min-w-0 truncate text-on-surface">{String(request.payload.title??request.payload.action??'Offer change')}</span><Badge variant={request.status==='done'?'success':request.status==='rejected'?'danger':'warning'}>{request.status==='done'?'Approved':request.status==='rejected'?'Rejected':'Awaiting Admin'}</Badge></div>)}</Card>}
@@ -749,8 +770,13 @@ export function OffersManager({
         onConfirm={async () => {
           if (confirmDeleteId) {
             try {
-              await onDeleteOffer(confirmDeleteId);
-              showToast('Offer removed from the public listing. Its record and history are preserved.', 'success');
+              const cleanupComplete = await onDeleteOffer(confirmDeleteId);
+              showToast(
+                cleanupComplete === false
+                  ? 'Offer public listing se remove ho gaya hai. Poster storage cleanup retry queue mein hai.'
+                  : 'Offer removed from the public listing. Its record and history are preserved.',
+                cleanupComplete === false ? 'info' : 'success'
+              );
             } catch (err) {
               showToast(err instanceof Error ? err.message : 'Failed to delete offer.', 'error');
             }
