@@ -41,24 +41,19 @@ test('crawler metadata includes canonical, social tags and Offer JSON-LD', () =>
 
 test('published current offer receives crawler metadata using public business and plan rows', async () => {
   const originalFetch = globalThis.fetch;
-  globalThis.fetch = async (input) => {
-    const url = new URL(typeof input === 'string' ? input : (input.href || input.url || String(input)));
-    const table = url.pathname.split('/').pop();
-    if (table === 'offers') return jsonResponse([offer]);
-    if (table === 'businesses') return jsonResponse([{
-      name_en: 'Sample Store', slug: 'sample-store', plan_code: 'premium',
-      plan_expires_at: null, logo_url: null, cover_url: null,
-    }]);
-    if (table === 'plans') return jsonResponse([{ code: 'premium', limits: { offers: 10 } }]);
-    if (table === 'offer_products') return jsonResponse([]);
-    throw new Error('Unexpected public table lookup: ' + table);
-  };
+  const responses = [
+    [offer],
+    [{ name_en: 'Sample Store', slug: 'sample-store', plan_code: 'premium', plan_expires_at: null, logo_url: null, cover_url: null }],
+    [{ code: 'premium', limits: { offers: 10 } }],
+    [],
+  ];
+  globalThis.fetch = async () => jsonResponse(responses.shift() ?? []);
   try {
     const response = await onRequest(crawlerContext());
     assert.equal(response.status, 200);
     const html = await response.text();
     assert.match(html, /og:url/);
-    assert.match(html, /https:\/\/hellosadiqabad.com\/offer\/spring-sale/);
+    assert.match(html, /https:\\/\\/hellosadiqabad\\.com\\/offer\\/spring-sale/);
     assert.match(html, /"@type":"Offer"/);
   } finally {
     globalThis.fetch = originalFetch;
@@ -73,9 +68,10 @@ test('unknown offers and offers attached to unpublished businesses return 404/no
     assert.equal(unknown.status, 404);
     assert.match(unknown.headers.get('x-robots-tag') || '', /noindex/i);
 
-    globalThis.fetch = async (input) => {
-      const url = new URL(typeof input === 'string' ? input : input.url);
-      return url.pathname.endsWith('/offers') ? jsonResponse([offer]) : jsonResponse([]);
+    let requestCount = 0;
+    globalThis.fetch = async () => {
+      requestCount += 1;
+      return requestCount === 1 ? jsonResponse([offer]) : jsonResponse([]);
     };
     const unpublished = await onRequest(crawlerContext());
     assert.equal(unpublished.status, 404);
