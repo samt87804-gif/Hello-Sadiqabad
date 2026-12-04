@@ -36,6 +36,14 @@
 - Migrations applied: `20261204111323_phase4_admin_configured_monthly_installment_schedules`, `20261204111856_phase4_consolidate_monthly_schedule_into_finance_rpc`, and `20261204112358_phase4_require_future_monthly_installment_due_date`. Schedule setup uses the existing protected `admin_record_plan_installment` RPC; the internal helper is private and not directly executable by clients. The final migration enforces a strictly future first due date. Verified cron jobs: yearly 02:05 PKT and monthly 02:10 PKT; the first migration also re-established the missing yearly cron.
 - Controlled rollback-only SQL tests passed for schedule creation, equal split/final-paisa rounding, future-date/count/duplicate/plan/payment guards, reminder deduplication, 10-day grace/default and later-receipt recovery. GitHub CI and exact Cloudflare Pages deployment passed for the latest application commit. Admin/Owner manual UI acceptance remains pending.
 
+
+
+## Designated monthly-schedule UI test record — 4 December 2026
+
+- Owner selected the existing `Test Business Awais` record (`test-business-awais-x1z`) for the remaining Admin/Owner monthly schedule UI acceptance.
+- Live inspection: business status is `archived`; an active Owner account is linked; there is currently no Finance plan assignment, no receipt and no installment for this business. Global Finance ledger is also empty (0 assignments, 0 receipts, 0 installments).
+- Do not unarchive/publish the business, change its plan period, create a receipt, or fabricate a payment as part of this test selection. The monthly schedule RPC requires an existing genuine initial receipt and an outstanding balance. Once an actual payment is received and independently verified, create the explicitly approved test assignment using that verified amount, then complete the Admin/Owner UI checks. Until then, manual acceptance remains blocked.
+
 ## Backend and security
 
 - Private plan assignments snapshot monthly/yearly billing cycle at assignment time.
