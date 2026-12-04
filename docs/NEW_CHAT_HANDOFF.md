@@ -1,3 +1,18 @@
+## Latest checkpoint — Phase 6 Guest Checkout & Manual Payment Proof approved (4 December 2026)
+
+- Owner explicitly approved Phase 6 implementation on 4 December 2026.
+- Active plan: `docs/PHASE_6_GUEST_CHECKOUT_MANUAL_PAYMENT_PROOF_PLAN.md`.
+- Read-only production audit: no dedicated order/cart/customer-payment tables exist; existing subscription Finance workflows must remain separate. Live product/variant schema and product RLS are present.
+- Existing Cloudflare Pages production project `hello-sadiqabad` has `MEDIA_PRIVATE` and `MEDIA_PUBLIC` R2 bindings. Existing single-use R2 capability, private image read route, WebP compression helper and server-side `check_rate_limit` RPC are available for reuse.
+- Latest baseline main commit `165a25f16427cc902994114bd40d5b10fa95dd9a`; CI run `47394410311` passed; exact commit Pages deployment `52643289-8f80-4372-b430-cedcbe6fa17b` succeeded and has canonical alias `https://hellosadiqabad.com`.
+- No production business/customer/order/payment data was changed during discovery.
+- Implementation is staged: (1) Owner payment/COD settings, (2) guest cart/order creation, (3) private payment proof + Owner verification, (4) Owner operations + Super Admin read-only inspection.
+- Payment screenshot retention policy needs Owner confirmation before automatic deletion is implemented. Recommended default is 180 days after order completion/cancellation. No evidence deletion job is authorized yet.
+- Phase 5 product/offer implementation remains deployed; combined Owner/Public manual acceptance stays deferred until planned Owner Portal/public-side features are ready.
+- **Next action:** continue Phase 6 Increment 1 after resolving any required policy decisions; preserve all existing subscription Finance records, RLS, private media, and production data.
+
+---
+
 ## Latest checkpoint — Owner optional business content removal, Increment 3 manually accepted (4 December 2026)
 
 - Owner explicitly confirmed all six supplied production manual checks passed: saved service removal updates the public listing while the business remains published; saved social links and promotional video URLs can be removed; pending service approval does not restore a deleted service.
