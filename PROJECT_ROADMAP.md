@@ -1,5 +1,18 @@
 ## Business Growth, Owner Operations & Store — Owner-approved planning baseline (4 December 2026)
 
+## Owner content self-deletion — approved 4 December 2026
+
+- [x] Owner approved direct deletion of eligible own content without Admin requests; new publication and edits still require Admin approval.
+- [x] Live Supabase migration `20261204150206_owner_direct_content_deletion`: Product/Offer `deleted_at` tombstones, ownership-checked soft-delete RPCs, server-derived audit actor, idempotency and anti-reactivation guards.
+- [x] Rollback-only SQL tests passed for own Product/Offer deletion, cross-Owner rejection, repeat-delete idempotency, anti-reactivation and audit rows. Synthetic fixture Auth users/businesses/products/offers and audit effects were rolled back; live records unchanged.
+- [~] Owner UI/API, public crawler and sitemap changes prepared in source; exact-commit CI and deployment verification pending.
+- [ ] Direct Owner removal of Gallery Photos, Product Photos and Offer Posters, including pending private R2 files and published public R2 objects.
+- [ ] Direct removal of eligible optional business content (services, videos and social links) with the existing field/audit safeguards.
+- [ ] Owner/Admin manual acceptance remains pending until the full deletion workflow is deployed.
+
+See `docs/OWNER_CONTENT_SELF_DELETION_PLAN.md`.
+
+
 - [x] Consolidate Owner-confirmed requirements, plan matrix, subscription policy, order payment proof rules and phased implementation sequence in [docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md](docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md).
 - [x] Confirmed manual order payment requires both transaction ID/reference and screenshot; order payment remains Pending until Owner explicitly verifies it.
 - [x] Record future effective-dated prices: Free 6 months from publication; Basic Rs. 500/month or Rs. 4,500/year; Premium Rs. 1,200/month or Rs. 9,999/year.

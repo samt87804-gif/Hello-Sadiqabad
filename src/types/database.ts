@@ -445,6 +445,7 @@ export interface ProductRow {
   sort_order: number;
   created_at: string;
   updated_at: string;
+  deleted_at?: string | null;
   variants?: ProductVariantInput[];
 }
 
@@ -459,6 +460,7 @@ export interface OfferRow {
   status: OfferStatus;
   created_at: string;
   updated_at: string;
+  deleted_at?: string | null;
   slug?: string | null;
   discount_type?: 'none' | 'percentage' | 'fixed_amount';
   discount_value?: number | null;

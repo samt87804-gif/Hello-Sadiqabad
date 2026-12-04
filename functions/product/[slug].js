@@ -106,6 +106,7 @@ async function fetchPublishedProduct(env, slug) {
     select: 'id,business_id,slug,name_en,name_ur,description_en,description_ur,price,image_url,photo_urls,meta_title_en,meta_description_en,updated_at',
     slug: 'eq.' + slug,
     is_active: 'eq.true',
+    deleted_at: 'is.null',
     limit: '1',
   });
   const product = products[0];

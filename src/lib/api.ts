@@ -2226,7 +2226,7 @@ export async function fetchBusinessProductsForOffline(businessIds: string[]): Pr
   for (let index = 0; index < eligibleIds.length; index += 100) {
     const batch = eligibleIds.slice(index, index + 100);
     const { data, error } = await client.from('business_products').select('*')
-      .eq('is_active', true).in('business_id', batch)
+      .eq('is_active', true).is('deleted_at', null).in('business_id', batch)
       .order('sort_order', { ascending: true }).order('created_at', { ascending: true });
     if (error) throw error;
     products.push(...((data ?? []) as ProductRow[]));
@@ -2248,7 +2248,7 @@ export async function fetchBusinessProducts(
   if (isBrowserOffline()) {
     const snapshot = await getActiveOfflineDirectorySnapshot();
     return ((snapshot?.public_content?.business_products ?? []) as unknown as ProductRow[])
-      .filter((product) => product.business_id === businessId && product.is_active)
+      .filter((product) => product.business_id === businessId && product.is_active && !product.deleted_at)
       .sort((a, b) => a.sort_order - b.sort_order || a.created_at.localeCompare(b.created_at));
   }
   const client = getSupabaseClient();
@@ -2262,6 +2262,7 @@ export async function fetchBusinessProducts(
     .from('business_products')
     .select('*')
     .eq('business_id', businessId)
+    .is('deleted_at', null)
     .order('sort_order', { ascending: true })
     .order('created_at', { ascending: true });
   if (!includeInactive) query = query.eq('is_active', true);
@@ -2278,7 +2279,7 @@ export async function fetchPublicProductBySlug(slug: string): Promise<PublicProd
     const snapshot = await getActiveOfflineDirectorySnapshot();
     if (!snapshot) return null;
     const product = ((snapshot.public_content?.business_products ?? []) as unknown as ProductRow[])
-      .find((row) => row.slug === safeSlug && row.is_active);
+      .find((row) => row.slug === safeSlug && row.is_active && !row.deleted_at);
     if (!product) return null;
     const sourceBusiness = snapshot.businesses.find((row) => row.id === product.business_id && row.status === 'published');
     if (!sourceBusiness) return null;
@@ -2292,6 +2293,7 @@ export async function fetchPublicProductBySlug(slug: string): Promise<PublicProd
     .select('*')
     .eq('slug', safeSlug)
     .eq('is_active', true)
+    .is('deleted_at', null)
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
@@ -2326,7 +2328,7 @@ export async function fetchPublicOfferBySlug(slug: string): Promise<PublicOfferD
   if (!client) return null;
   const today = getPakistanDateString();
   const { data: offerData, error: offerError } = await client.from('offers').select('*')
-    .eq('slug', safeSlug).eq('status', 'active').lte('valid_from', today).gte('valid_to', today).maybeSingle();
+    .eq('slug', safeSlug).eq('status', 'active').is('deleted_at', null).lte('valid_from', today).gte('valid_to', today).maybeSingle();
   if (offerError) throw offerError;
   if (!offerData) return null;
 
@@ -2345,7 +2347,7 @@ export async function fetchPublicOfferBySlug(slug: string): Promise<PublicOfferD
   let products: ProductRow[] = [];
   if (ids.length) {
     const { data: rows, error: productsError } = await client.from('business_products').select('*')
-      .eq('business_id', offerData.business_id).eq('is_active', true).in('id', ids);
+      .eq('business_id', offerData.business_id).eq('is_active', true).is('deleted_at', null).in('id', ids);
     if (productsError) throw productsError;
     const order = new Map(ids.map((id, index) => [id, index]));
     const visible = (rows ?? []).sort((a, b) => (order.get(a.id) ?? 999) - (order.get(b.id) ?? 999)) as ProductRow[];
@@ -2375,10 +2377,9 @@ export async function upsertBusinessProduct(product: Partial<ProductRow> & { bus
   if (error) throw error;
 }
 export async function deleteBusinessProduct(productId: string): Promise<void> {
-  const client = getSupabaseClient(); if (!client) throw new Error('Product catalogue is unavailable while the app is offline.');
-  const { data, error: readError } = await client.from('business_products').select('id,business_id,name_en').eq('id', productId).single();
-  if (readError || !data) throw readError ?? new Error('Product not found.');
-  const { error } = await client.rpc('submit_owner_content_request', { p_business_id: data.business_id, p_type: 'owner_product', p_payload: { action: 'delete', id: data.id, name_en: data.name_en } });
+  const client = getSupabaseClient();
+  if (!client) throw new Error('Product catalogue is unavailable while the app is offline.');
+  const { error } = await client.rpc('owner_delete_business_product', { p_product_id: productId });
   if (error) throw error;
 }
 
@@ -2389,6 +2390,7 @@ export async function fetchBusinessOffers(businessId: string): Promise<OfferRow[
       .from('offers')
       .select('*')
       .eq('business_id', businessId)
+      .is('deleted_at', null)
       .order('created_at', { ascending: false });
     if (error) throw error;
     const rows = (data ?? []) as OfferRow[];
@@ -2407,7 +2409,7 @@ export async function fetchBusinessOffers(businessId: string): Promise<OfferRow[
     }
     return rows.map((offer) => ({ ...offer, product_ids: linkedByOffer.get(offer.id) ?? [] }));
   }
-  return loadDemoDb().offers.filter((o) => o.business_id === businessId);
+  return loadDemoDb().offers.filter((o) => o.business_id === businessId && !o.deleted_at);
 }
 
 export async function upsertOffer(offer: Partial<OfferRow> & { business_id: string; title: string; valid_from: string; valid_to: string }): Promise<OfferRow> {
@@ -2460,12 +2462,13 @@ export async function upsertOffer(offer: Partial<OfferRow> & { business_id: stri
 export async function deleteOffer(offerId: string): Promise<void> {
   const client = getSupabaseClient();
   if (client) {
-    const { data, error: readError } = await client.from('offers').select('id,business_id,title').eq('id', offerId).single();
-    if (readError || !data) throw readError ?? new Error('Offer not found.');
-    const { error } = await client.rpc('submit_owner_content_request', { p_business_id: data.business_id, p_type: 'owner_offer', p_payload: { action: 'delete', id: data.id, title: data.title } });
-    if (error) throw error; return;
+    const { error } = await client.rpc('owner_delete_offer', { p_offer_id: offerId });
+    if (error) throw error;
+    return;
   }
-  const db = loadDemoDb(); db.offers = db.offers.filter((o) => o.id !== offerId); saveDemoDb(db);
+  const db = loadDemoDb();
+  db.offers = db.offers.filter((offer) => offer.id !== offerId);
+  saveDemoDb(db);
 }
 
 export async function fetchOwnerReviews(businessIds: string[]): Promise<ReviewRow[]> {

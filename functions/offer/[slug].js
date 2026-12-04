@@ -89,7 +89,7 @@ async function fetchPublishedOffer(env, slug) {
   const today = getPakistanDateString();
   const offers = await fetchPublicRows(baseUrl, publicKey, 'offers', {
     select: 'id,business_id,slug,title,description,image_url,valid_from,valid_to,status,discount_type,discount_value,terms_and_conditions,meta_title_en,meta_description_en',
-    slug: 'eq.' + slug, status: 'eq.active', valid_from: 'lte.' + today, valid_to: 'gte.' + today, limit: '1',
+    slug: 'eq.' + slug, status: 'eq.active', deleted_at: 'is.null', valid_from: 'lte.' + today, valid_to: 'gte.' + today, limit: '1',
   });
   const offer = offers[0];
   if (!offer || typeof offer.business_id !== 'string') return null;
@@ -117,7 +117,7 @@ async function fetchPublishedOffer(env, slug) {
     if (ids.length) {
       products = await fetchPublicRows(baseUrl, publicKey, 'business_products', {
         select: 'name_en,name_ur,slug', id: 'in.(' + ids.join(',') + ')',
-        business_id: 'eq.' + offer.business_id, is_active: 'eq.true',
+        business_id: 'eq.' + offer.business_id, is_active: 'eq.true', deleted_at: 'is.null',
       });
     }
   }

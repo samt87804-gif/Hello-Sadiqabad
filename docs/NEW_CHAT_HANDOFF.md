@@ -1,3 +1,13 @@
+
+## Latest checkpoint — Owner content self-deletion, Increment 1 (4 December 2026)
+
+- Owner explicitly approved the policy: Owners may directly remove their own eligible content without an Admin request; new publication and edits remain Admin-approved. Orders, payments, receipts, financial history, business listing/account and Auth accounts remain protected.
+- Live Supabase migration `20261204150206_owner_direct_content_deletion` adds `deleted_at` tombstones for Products and Offers, owner-checked soft-delete RPCs, audit records, idempotency and anti-reactivation/edit guards.
+- Rollback-only SQL verification passed for own Product/Offer deletion, cross-Owner denial, repeat-delete idempotency, reactivation blocking and audit history. All synthetic test users, businesses, products, offers and audit rows were rolled back; no live business/customer data was mutated.
+- Current live catalogue snapshot before implementation: one Product with no legacy image and zero approved product-photo URLs; zero Offers. The existing Product was not modified.
+- Source/UI/API/crawler/sitemap changes are in this commit; CI and exact-commit Pages deployment are pending. Direct Owner removal of Gallery Photos, Product Photos, Offer Posters and optional business content remains in the next increments.
+- Active policy/implementation plan: `docs/OWNER_CONTENT_SELF_DELETION_PLAN.md`.
+
 ## Latest checkpoint — Phase 5 public Offer detail pages & SEO (4 December 2026)
 
 - Public Offer detail route `/offer/:slug`, offer-by-slug public API, Offers-list links and internal business/product links are implemented.
@@ -7,7 +17,7 @@
 - Automated tests cover published offers, unknown slugs, unpublished businesses, crawler metadata and structured data. GitHub CI run `47354421681` passed TypeScript, all automated tests, production build, dependency security gate and Edge Function checks.
 - Implementation commit on `main`: `bd4952524f1eea82a35e54ef57b2bfa2359e519a`. Cloudflare Pages exact-commit deployment `4ccfccd7-9c9f-46f4-b9eb-970bac009f4e` succeeded and serves `https://hellosadiqabad.com`.
 - No database migration or production data mutation was required. Live offers count remains zero; no fake Offer/business data was created. Positive production route verification with a real approved Offer is still pending. Manual Owner/Admin acceptance remains deferred until the full Phase 5 Owner/Public feature set is ready.
-- The Owner's suggestion that Owners should delete their own content without an Admin request was discussed as a policy proposal only. No deletion permissions or workflows were changed; confirm exact content/data categories and safeguards before implementing that separate scope.
+- Owner confirmed the direct self-deletion policy on 4 December 2026. Increment 1 implements Product/Offer soft-deletion; see the latest checkpoint and `docs/OWNER_CONTENT_SELF_DELETION_PLAN.md`. Remaining media and optional business-content deletion increments are still pending.
 
 ## Latest checkpoint — Phase 5 moderated Offer posters (4 December 2026)
 

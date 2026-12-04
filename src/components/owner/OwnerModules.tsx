@@ -211,7 +211,7 @@ export function ProductCatalogueManager({
           <h2 className="text-lg font-bold text-on-surface">Products Catalogue</h2>
           <p className="text-xs text-on-surface-variant">
             {maxProducts > 0
-              ? `Your plan allows up to ${maxProducts} active products for ${business.name_en}. Every change needs Admin approval.`
+              ? `Your plan allows up to ${maxProducts} active products for ${business.name_en}. New products and edits need Admin approval; deletion is immediate.`
               : `Product catalogue is available on Basic and Premium plans for ${business.name_en}.`}
           </p>
           <p className="font-urdu text-xs text-primary mt-1" dir="rtl">فعال مصنوعات کی حد آپ کے پلان کے مطابق ہے</p>
@@ -290,13 +290,13 @@ export function ProductCatalogueManager({
         onClose={() => setConfirmDeleteId(null)}
         destructive
         title="Delete Product"
-        message="A deletion request will be sent to Admin. The product stays visible until approval. Any product photos must first be rejected or unpublished by Admin before deletion can be completed."
+        message="This product will be hidden from the public website immediately. Its database record, variants and related history will be preserved."
         confirmLabel="Delete Product"
         onConfirm={async () => {
           if (!confirmDeleteId) return;
           try {
             await onDelete(confirmDeleteId);
-            showToast('Product deletion request submitted for Admin approval.', 'success');
+            showToast('Product removed from the public listing. Its record and history are preserved.', 'success');
           } catch (error) {
             showToast(error instanceof Error ? error.message : 'Product could not be deleted.', 'error');
           } finally {
@@ -595,7 +595,7 @@ export function OffersManager({
       {/* Header & Plan Summary */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
-          <h2 className="text-lg font-bold text-on-surface">Promotional Offers</h2><p className="text-xs text-on-surface-variant">New offers and all changes are reviewed by Admin before going live.</p>
+          <h2 className="text-lg font-bold text-on-surface">Promotional Offers</h2><p className="text-xs text-on-surface-variant">New offers and edits are reviewed by Admin. Deletion hides an offer immediately.</p>
           <p className="text-xs text-on-surface-variant">
             <span className="font-bold text-primary tabular-nums">{activeCount}</span> /{' '}
             <span className="tabular-nums">{maxOffers}</span> active offers used on your current plan
@@ -744,13 +744,13 @@ export function OffersManager({
         onClose={() => setConfirmDeleteId(null)}
         destructive
         title="Delete Promotional Offer"
-        message="Are you sure you want to permanently remove this promotional offer from your listing?"
+        message="This offer will be hidden from the public website immediately. Its database record, linked products and related history will be preserved."
         confirmLabel="Delete Offer"
         onConfirm={async () => {
           if (confirmDeleteId) {
             try {
               await onDeleteOffer(confirmDeleteId);
-              showToast('Offer deletion request sent to Admin for approval.', 'info');
+              showToast('Offer removed from the public listing. Its record and history are preserved.', 'success');
             } catch (err) {
               showToast(err instanceof Error ? err.message : 'Failed to delete offer.', 'error');
             }

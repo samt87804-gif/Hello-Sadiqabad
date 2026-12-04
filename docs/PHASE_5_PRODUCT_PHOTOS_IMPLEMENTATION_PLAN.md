@@ -41,7 +41,7 @@ These values are stored in `plans.limits.product_photos` and enforced by both th
 - Approved public URLs are stored in `business_products.photo_urls`, which is already subject to product public-read RLS and effective-plan gating.
 - Owner upload/removal actions use authenticated, ownership-checked RPCs.
 - Admin finalization is callable only by `service_role`.
-- Product deletion is blocked while any photo is pending, approved, or awaiting removal. Once all photos are rejected/unpublished, media audit rows are preserved with the deleted product link detached.
+- Owner product deletion is now a soft-delete: the product is immediately made inactive and hidden from public product/profile/sitemap reads, while the product row, variants, photo URLs and media audit links are retained. Hard database deletion remains protected by the existing live-photo guard. Direct Owner removal of individual product-photo objects is a separate next increment.
 - Existing logo, cover and gallery fields, paths, requests, approval RPCs and legacy media behavior remain unchanged.
 
 ## Implementation checkpoint

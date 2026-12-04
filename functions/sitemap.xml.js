@@ -72,7 +72,7 @@ function addSlugEntries(entries, rows, prefix) {
 }
 
 export async function onRequestGet({ request, env }) {
-  const cacheKey = new Request(SITE_ORIGIN + '/sitemap.xml?v=8');
+  const cacheKey = new Request(SITE_ORIGIN + '/sitemap.xml?v=9');
   try {
     const cached = await caches.default.match(cacheKey);
     if (cached) return cached;
@@ -99,14 +99,14 @@ export async function onRequestGet({ request, env }) {
       fetchPublicRows(baseUrl, publicKey, 'categories', 'id,slug,updated_at', { is_active: 'eq.true' }, 'slug.asc'),
       fetchPublicRows(baseUrl, publicKey, 'areas', 'id,slug,updated_at', { is_active: 'eq.true' }, 'slug.asc'),
       fetchPublicRows(baseUrl, publicKey, 'businesses', 'slug,updated_at,category_id,area_id', { status: 'eq.published' }, 'slug.asc'),
-      fetchPublicRows(baseUrl, publicKey, 'business_products', 'slug,updated_at', { is_active: 'eq.true' }, 'slug.asc'),
+      fetchPublicRows(baseUrl, publicKey, 'business_products', 'slug,updated_at', { is_active: 'eq.true', deleted_at: 'is.null' }, 'slug.asc'),
       fetchPublicRows(baseUrl, publicKey, 'news_articles', 'slug,published_at,updated_at', { status: 'eq.published', published_at: 'lte.' + nowIso }, 'slug.asc'),
       fetchPublicRows(baseUrl, publicKey, 'pages', 'slug,updated_at', { is_published: 'eq.true' }, 'slug.asc'),
       fetchPublicRows(baseUrl, publicKey, 'authority_profiles', 'slug,updated_at', { is_active: 'eq.true' }, 'slug.asc'),
       fetchPublicRows(baseUrl, publicKey, 'owner_public_profile_directory', 'owner_id', {}, 'owner_id.asc'),
       fetchPublicRows(baseUrl, publicKey, 'local_authorities', 'id,updated_at', { is_active: 'eq.true' }),
       fetchPublicRows(baseUrl, publicKey, 'emergency_contacts', 'id,category,updated_at', { is_active: 'eq.true' }),
-      fetchPublicRows(baseUrl, publicKey, 'offers', 'id,slug,valid_from,valid_to,updated_at', { status: 'eq.active', valid_from: 'lte.' + today, valid_to: 'gte.' + today }),
+      fetchPublicRows(baseUrl, publicKey, 'offers', 'id,slug,valid_from,valid_to,updated_at', { status: 'eq.active', deleted_at: 'is.null', valid_from: 'lte.' + today, valid_to: 'gte.' + today }),
       fetchPublicRows(baseUrl, publicKey, 'announcements', 'id,start_date,end_date,updated_at', { is_active: 'eq.true' }),
       fetchPublicRows(baseUrl, publicKey, 'government_jobs', 'slug,published_at,updated_at,status', { status: 'in.(published,closed,expired)', published_at: 'lte.' + nowIso }, 'slug.asc'),
       fetchPublicRows(baseUrl, publicKey, 'government_schemes', 'slug,published_at,updated_at,status', { status: 'eq.published', published_at: 'lte.' + nowIso }, 'slug.asc'),

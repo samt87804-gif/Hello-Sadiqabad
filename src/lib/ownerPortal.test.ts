@@ -30,7 +30,7 @@ import { parseStepParam, STEPS } from './listingWizard';
 import { buildTelUrl } from './phone';
 import { countOwnerRequestsAwaitingReview } from './ownerPortal';
 import { getSafeOwnerNotificationPath } from './notifications';
-import type { ReviewRow, SubmissionRow } from '../types/database';
+import type { OfferRow, ReviewRow, SubmissionRow } from '../types/database';
 
 test('Owner request history page safely returns an empty page without a live session', async () => {
   const page = await fetchOwnerSubmissionsPage('demo-owner', 0, 20);
@@ -211,6 +211,28 @@ test('Owner can mark one notification read and unread in demo mode', async () =>
   await setNotificationRead('user-owner-1', notification.id, false);
   assert.equal(db.notifications.find((item) => item.id === notification.id)?.is_read, false);
   db.notifications = db.notifications.filter((item) => item.id !== notification.id);
+});
+
+
+test('Owner offers list excludes soft-deleted offers but keeps paused offers', async () => {
+  const db = loadDemoDb();
+  const businessId = `owner-delete-filter-${Date.now()}`;
+  const now = new Date().toISOString();
+  const base: OfferRow = {
+    id: `offer-delete-filter-active-${Date.now()}`, business_id: businessId,
+    title: 'TEST ONLY Active Offer', description: null, image_url: null,
+    valid_from: '2026-01-01', valid_to: '2027-12-31', status: 'paused',
+    created_at: now, updated_at: now,
+  };
+  const deleted: OfferRow = { ...base, id: `offer-delete-filter-deleted-${Date.now()}`,
+    title: 'TEST ONLY Deleted Offer', deleted_at: now };
+  db.offers.push(base, deleted);
+  try {
+    const rows = await fetchBusinessOffers(businessId);
+    assert.deepEqual(rows.map((offer) => offer.id), [base.id]);
+  } finally {
+    db.offers = db.offers.filter((offer) => offer.business_id !== businessId);
+  }
 });
 
 test('1. Creating a new offer defaults to active', async () => {
