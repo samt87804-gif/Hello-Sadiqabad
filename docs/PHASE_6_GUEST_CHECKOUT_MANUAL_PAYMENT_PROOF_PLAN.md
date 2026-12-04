@@ -4,7 +4,7 @@
 **Repository:** `samt87804-gif/Hello-Sadiqabad`  
 **Branch:** `main` only  
 **Owner approval:** Explicitly approved 4 December 2026.  
-**Status:** Increment 1–3 backend and public cart/proof UI are deployed. Increment 4 Owner order inbox/review UI and Super Admin read-only inspection UI are now integrated in source; exact-commit CI/deployment and end-to-end integration verification are the remaining gates. Checkout remains launch-locked.
+**Status:** Increment 1–4 Owner/Admin implementation is deployed. Phase 6 final verification is in progress but BLOCKED: the live guest-order SQL RPC rejects valid Pakistani E.164 numbers because its regex contains two literal backslashes. Checkout remains locked. Reconcile migration source/ledger history before applying a forward-only SQL correction.
 
 ## Goal
 
@@ -71,26 +71,27 @@ Enable a customer to order an eligible published business's priced products with
 - [x] Add Owner-only Verify/Reject database action; only the authenticated active Owner of the exact business can set payment Verified or Rejected. Rejection requires a reason; repeated same decision is idempotent.
 - [x] Keep payment and fulfilment states separate; append audit events for proof upload start/submission, Owner preview, Owner decision and cleanup.
 - [x] Implement the Owner-approved 180-day evidence retention cleanup: daily 02:00 UTC pg_cron job, Vault-held cron token and publishable key, retry-safe private R2 deletion, evidence metadata deletion and preserved audit history. Abandoned upload objects are also cleaned after 10 minutes.
-- [ ] Connect Owner preview and Verify/Reject actions to the Owner order inbox UI (Increment 4).
-- [ ] Set retention_delete_after to 180 days after completion/cancellation from the authorized fulfilment transition RPC (Increment 4).
+- [x] Connect Owner preview and Verify/Reject actions to the Owner order inbox UI (Increment 4; deployed).
+- [x] Set retention_delete_after to 180 days after completion/cancellation from the authorized fulfilment transition RPC (Increment 4; live rollback-only test passed).
 - [ ] Complete successful synthetic proof upload/confirm/Owner review/cleanup integration rehearsal in rollback-only transactions. No real production orders or evidence for testing.
 
 ### Increment 4 — Owner order operations and Admin read-only inspection
 
-- [ ] Add Owner order inbox/detail with customer, items, totals, method, payment state and fulfilment state scoped to the Owner's own business.
-- [ ] Allow only valid fulfilment transitions; do not let fulfilment actions verify payment.
-- [ ] Add Super Admin read-only dashboard inspection for Owner/business orders and payment records, with clear view-mode banner and server-enforced no-write behavior.
-- [ ] Audit Admin inspection access and prevent impersonation or write-capable Owner sessions.
+- [x] Add Owner order inbox/detail with customer, items, totals, method, payment state and fulfilment state scoped to the Owner's own business.
+- [x] Allow only valid fulfilment transitions; do not let fulfilment actions verify payment.
+- [x] Add Super Admin read-only dashboard inspection for Owner/business orders and payment records, with clear view-mode banner and server-enforced no-write behavior.
+- [x] Audit Admin inspection access and prevent impersonation or write-capable Owner sessions.
 
 ### Phase 6 verification and acceptance
 
-- [ ] Rollback-only SQL tests for RLS/ownership, price snapshots, cross-business isolation, idempotency, rate limits, COD rules, invalid products/variants, payment transitions, evidence binding and Admin read-only restrictions.
-- [ ] Automated tests for missing/forged reference, missing screenshot, invalid image signature, oversized image, compression-not-smaller, duplicate/replayed proof, cross-business access and private evidence leakage.
-- [ ] TypeScript, unit tests, production build, Edge Function checks and exact-commit GitHub CI.
-- [ ] Live migration/schema/RLS/privilege and Supabase advisor review.
-- [ ] Exact-commit Cloudflare Pages deployment and production endpoint verification.
-- [ ] No production customer/business test orders. Use synthetic fixtures inside explicit rollback transactions only.
-- [ ] Provide numbered Owner manual test steps. Manual acceptance remains pending until the Owner confirms.
+- [x] Rollback-only SQL tests for Owner list/detail, cross-Owner isolation, payment Verify/Reject, manual-payment fulfilment gates, COD cash receipt, 180-day retention and Super Admin read-only list/detail restrictions.
+- [ ] Guest-order rollback-only tests for server-side price/variant snapshots, idempotency/replay, disabled methods, COD minimum/area/fee and invalid products/variants. Current valid-phone test is blocked by the live SQL regex defect described below.
+- [ ] Automated private-proof upload/confirmation, image signature/size/compression, duplicate/replayed proof, cleanup retry and private-evidence capability tests.
+- [x] TypeScript, unit tests, production build, Edge Function checks and exact-commit GitHub CI (run 47415132009; 272 + 69 automated tests passed).
+- [x] Live schema/RLS/privilege checks and Supabase issue/advisor review. All three private order/evidence tables have RLS and no anon/authenticated direct SELECT/INSERT/UPDATE. Owner RPCs are authenticated-only; Admin inspection RPCs are service_role-only.
+- [x] Exact-commit Cloudflare Pages deployment (deployment 65c93cf9-ac80-4c56-811b-718179271092) succeeded for commit 0c4f3a8a1fd590d2c340d21652297ccbd5662119 and canonical alias https://hellosadiqabad.com. Authenticated Owner/Admin browser behavior remains unverified.
+- [x] No production customer/business test orders. Rollback-only fixtures left zero Auth users, businesses, orders, items or payment evidence.
+- [ ] Provide numbered Owner manual test steps after all automated blockers are resolved. Manual acceptance remains pending until the Owner confirms.
 
 ## Owner-confirmed decision — evidence retention (5 December 2026)
 
@@ -182,3 +183,29 @@ The Owner approved the recommended **180-day retention period after an order is 
 **Migration-ledger reconciliation note:** Live Supabase records two Phase 6 Owner/Admin order-operation migration entries (`20261204194902` and `20261204195021`), while the current repository contains the consolidated source file `supabase/migrations/20261205030000_phase6_owner_orders_admin_readonly.sql`. Do not replay or reapply this SQL. Reconcile exact historical migration source files in a separate safe documentation/source-control task before any future schema change. Current UI integration uses the already-live RPCs and makes no database changes.
 
 **Launch safety:** Keep both the frontend checkout submission flag and `create-guest-store-order` server launch lock closed. Enable neither until the final verification phase passes all automated, security, endpoint and Owner acceptance gates.
+
+
+## Final verification blocker — guest-order phone validation and migration history (5 December 2026)
+
+**Confirmed live defect:** The live `private.create_guest_store_order` function contains the SQL regex `'^\\+923[0-9]{9}` (two literal backslashes). PostgreSQL therefore does not match a normal phone such as `+923001234567`. The Edge Function normalizes and validates the same number correctly using `/^[+]923[0-9]{9}$/`, but the database RPC then rejects it with `Invalid checkout details` (SQLSTATE 22023). The DB order phone CHECK constraint expects the normal `+923...` format. The SQL expression should be aligned with the Edge Function using `'^[+]923[0-9]{9}$'` (no backslash escape required).
+
+**Impact:** If the launch lock were opened, standard Pakistani guest checkout submissions would be rejected at the database layer. The frontend checkout lock and server-side `create-guest-store-order` launch lock are both still closed, so no customer order could be created through the public checkout.
+
+**Migration source/ledger mismatch:** Live Supabase ledger versions for Phase 6 guest checkout are `20261204191302` (`phase6_guest_store_order_creation`), `20261204191432` (`phase6_fix_guest_order_phone_validation`) and `20261204191716` (`phase6_public_order_rpc_wrapper`); repository files currently use the different prefixes `20261205010000`, `20261205011000` and `20261205012000`. The Owner/Admin source also consolidates two live ledger entries (`20261204194902`, `20261204195021`) into one differently versioned file `20261205030000`. Do not run `supabase db push` or reapply/rename these migrations blindly. Reconcile the exact historical source files and versions first, then add a new forward-only migration for the phone regex correction.
+
+**Read-only verification:** The corrected Edge Function/client validation, current live SQL function and repository migration source were compared. A rollback-only guest-order attempt failed at the SQL phone check; the transaction rolled back. Post-test counts are zero for synthetic Auth users, synthetic businesses, orders, order items and payment evidence. No live database change was made.
+
+**Supabase issue review:** Security, performance and health checks completed. Current warnings include leaked-password protection disabled, 19 authenticated SECURITY DEFINER function warnings, one duplicate index on `public.offers`, and six multiple-permissive-policy findings. The new private order/evidence tables and Admin inspection RPCs were not identified as findings. Do not change unrelated existing policies/functions as part of this fix.
+
+**Next authorized work required:** Reconcile Phase 6 migration history in GitHub, create a new forward-only SQL migration using the correct phone pattern, apply it only after source/ledger alignment, and rerun the complete guest-order rollback-only test matrix. Keep checkout locked until that and private-proof end-to-end verification pass.
+` (two literal backslashes). PostgreSQL therefore does not match a normal phone such as `+923001234567`. The Edge Function normalizes and validates the same number correctly using `/^[+]923[0-9]{9}$/`, but the database RPC then rejects it with `Invalid checkout details` (SQLSTATE 22023). The DB order phone CHECK constraint expects the normal `+923...` format. The SQL expression should be aligned with the Edge Function using `'^[+]923[0-9]{9}$'` (no backslash escape required).
+
+**Impact:** If the launch lock were opened, standard Pakistani guest checkout submissions would be rejected at the database layer. The frontend checkout lock and server-side `create-guest-store-order` launch lock are both still closed, so no customer order could be created through the public checkout.
+
+**Migration source/ledger mismatch:** Live Supabase ledger versions for Phase 6 guest checkout are `20261204191302` (`phase6_guest_store_order_creation`), `20261204191432` (`phase6_fix_guest_order_phone_validation`) and `20261204191716` (`phase6_public_order_rpc_wrapper`); repository files currently use the different prefixes `20261205010000`, `20261205011000` and `20261205012000`. The Owner/Admin source also consolidates two live ledger entries (`20261204194902`, `20261204195021`) into one differently versioned file `20261205030000`. Do not run `supabase db push` or reapply/rename these migrations blindly. Reconcile the exact historical source files and versions first, then add a new forward-only migration for the phone regex correction.
+
+**Read-only verification:** The corrected Edge Function/client validation, current live SQL function and repository migration source were compared. A rollback-only guest-order attempt failed at the SQL phone check; the transaction rolled back. Post-test counts are zero for synthetic Auth users, synthetic businesses, orders, order items and payment evidence. No live database change was made.
+
+**Supabase issue review:** Security, performance and health checks completed. Current warnings include leaked-password protection disabled, 19 authenticated SECURITY DEFINER function warnings, one duplicate index on `public.offers`, and six multiple-permissive-policy findings. The new private order/evidence tables and Admin inspection RPCs were not identified as findings. Do not change unrelated existing policies/functions as part of this fix.
+
+**Next authorized work required:** Reconcile Phase 6 migration history in GitHub, create a new forward-only SQL migration using the correct phone pattern, apply it only after source/ledger alignment, and rerun the complete guest-order rollback-only test matrix. Keep checkout locked until that and private-proof end-to-end verification pass.

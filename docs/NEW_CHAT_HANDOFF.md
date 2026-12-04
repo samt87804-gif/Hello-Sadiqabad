@@ -1,19 +1,19 @@
-## Latest checkpoint — Phase 6 Increment 4 Owner/Admin order interfaces integrated (5 December 2026)
+## Latest checkpoint — Phase 6 final verification blocked (5 December 2026)
 
 - Active plan: `docs/PHASE_6_GUEST_CHECKOUT_MANUAL_PAYMENT_PROOF_PLAN.md`. Owner-approved private evidence retention remains 180 days after order completion/cancellation.
-- Current main baseline before this UI increment: `9652621aa6bcf9af085da3ff72797b2fb2cf41cc`. CI `47412528070` passed; Pages deployment `74d4d2f6-6b3a-4400-b7e1-f3147c4b5445` succeeded for that exact commit and carries canonical alias `https://hellosadiqabad.com`.
-- Super Admin inspection backend: `admin-store-order-inspection` v1 ACTIVE with JWT verification; `store-payment-proof` v5 ACTIVE supports Owner and Super Admin private proof preview. Admin inspection endpoint accepts list/detail only and is read-only.
-- Live database security check: private order/items/evidence tables all have RLS enabled; anon/authenticated direct SELECT is false. Owner public RPCs are authenticated-only; Admin list/detail RPCs are service_role-only.
-- Existing live Owner RPCs enforce business ownership, audited proof Verify/Reject, valid fulfilment transitions, manual-payment verification before processing, COD cash receipt only after completion, and evidence retention deadline at completion/cancellation + 180 days.
-- Increment 4 UI source now adds Owner Portal → Store Orders (order list/detail, private proof preview, Verify/Reject, fulfilment transitions and COD cash receipt) and Admin → Finance → Store Orders (clearly labelled read-only list/detail/private proof preview; no write controls). Automated transition tests added.
-- Current UI commit, CI and Pages deployment are pending until the atomic source/documentation commit is pushed and checked. Do not claim this increment deployed before exact-commit verification.
-- Migration-ledger note: live ledger includes Phase 6 entries `20261204194902` and `20261204195021`; repository currently contains consolidated source `20261205030000_phase6_owner_orders_admin_readonly.sql`. Do not reapply it. Reconcile historical migration source files before future schema changes.
-- Production order/item/evidence counts remain zero; no customer, business or Finance records have been created/modified for testing.
-- Checkout remains locked in both frontend and `create-guest-store-order` Edge Function. Do not enable until final Phase 6 verification passes.
-- Next: verify exact-commit CI/Pages, then complete rollback-only integration/security tests for order creation/replay/COD/variants, proof upload/review, fulfilment retention and Admin read-only boundaries. Final Phase 6 verification and Owner/Public manual acceptance are still pending.
+- Current GitHub `main`: `0c4f3a8a1fd590d2c340d21652297ccbd5662119`. CI `47415132009` passed TypeScript, 272 + 69 automated tests, dependency gate, Edge Function type-check and production build. Cloudflare Pages deployment `65c93cf9-ac80-4c56-811b-718179271092` succeeded for this exact commit with canonical alias `https://hellosadiqabad.com`.
+- Increment 4 deployed UI: Owner Portal → Store Orders (list/detail, private proof preview, Verify/Reject, fulfilment transitions and COD cash receipt); Admin → Finance → Store Orders (Super Admin read-only list/detail/private proof preview; no write controls).
+- Live Supabase Owner/Admin rollback-only SQL tests passed for Owner list/detail, cross-Owner isolation, Verify/Reject, manual-payment fulfilment gates, 180-day evidence retention, COD cash receipt and Admin read-only list/detail.
+- **Critical final-verification blocker:** live `private.create_guest_store_order` phone regex contains two literal backslashes and rejects a valid Pakistani number such as `+923001234567` with `Invalid checkout details` (SQLSTATE 22023). Edge Function regex is correct (`/^[+]923[0-9]{9}$/`), but the database function is not. If unlocked, valid guest orders would fail.
+- Frontend checkout lock and server-side `create-guest-store-order` launch lock remain closed. No customer order can be placed through the public checkout while this is unresolved.
+- Migration source/ledger mismatch: live guest-order versions are `20261204191302`, `20261204191432`, `20261204191716`; repo uses `20261205010000`, `20261205011000`, `20261205012000`. Owner/Admin live versions `20261204194902` and `20261204195021` are consolidated in repo file `20261205030000`. Do not run `supabase db push` or replay/rename migrations blindly. Restore exact historical source/version mapping before any forward migration.
+- A rollback-only guest-order test exposed the phone regex failure and rolled back. Synthetic Auth users/businesses/orders/items/evidence counts all verified zero. No production database change was made for this blocker.
+- Security: private order/items/evidence tables have RLS enabled and no anon/authenticated direct SELECT/INSERT/UPDATE; Owner RPCs authenticated-only; Admin inspection RPCs service_role-only. `admin-store-order-inspection` v1 ACTIVE with JWT verification; `store-payment-proof` v5 ACTIVE; cleanup function v1 ACTIVE; retention cron job 9 active daily at 02:00 UTC.
+- Supabase issue review completed: leaked-password protection disabled, 19 authenticated SECURITY DEFINER findings, one duplicate index on `public.offers`, six multiple-permissive-policy findings. New private order/evidence tables and Admin inspection RPCs were not flagged. Do not change unrelated findings.
+- Next required task: reconcile Phase 6 migration history and create/apply a forward-only SQL fix for the phone regex, then rerun guest-order, proof-upload/confirmation, Owner review and cleanup integration tests. User approval is required before changing migration history or applying the forward migration.
+- Phase 6 is not complete; do not enable checkout. Authenticated Owner/Admin browser behavior and Owner manual acceptance remain pending.
 
----
-## Latest checkpoint — Phase 6 Increment 2 backend and cart UI deployed; checkout launch locked (5 December 2026)
+---## Latest checkpoint — Phase 6 Increment 2 backend and cart UI deployed; checkout launch locked (5 December 2026)
 
 - Owner approved 180-day payment screenshot retention after order completion/cancellation. Increment 3 must implement a retry-safe logged cleanup of private R2 screenshot objects and evidence metadata while preserving order/payment audit history.
 - Active plan: docs/PHASE_6_GUEST_CHECKOUT_MANUAL_PAYMENT_PROOF_PLAN.md.
