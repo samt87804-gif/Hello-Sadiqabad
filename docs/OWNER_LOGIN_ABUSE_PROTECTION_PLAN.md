@@ -1,6 +1,6 @@
 # Owner Login Abuse Protection & Presence — Phase 2B Plan
 
-**Status:** 2B-2 Owner presence implemented in source and live schema; Edge Functions deployed; final CI/Pages verification and Owner manual acceptance pending. 2B-1 login lockout is blocked pending a Supabase plan decision.  
+**Status:** 2B-2 Owner presence source, live schema, Edge Functions, GitHub CI and Cloudflare Pages production deployment verified for code commit 11cde7954b5a7e557eeb2196899b7c05d8875855; Owner/Admin manual acceptance pending. 2B-1 login lockout is blocked pending a Supabase plan decision.  
 **Date:** 4 December 2026 (PKT)  
 **Repository:** `samt87804-gif/Hello-Sadiqabad` — `main` only  
 **Umbrella requirements:** `docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md`
