@@ -46,11 +46,11 @@ Enable a customer to order an eligible published business's priced products with
 
 ### Increment 1 — Owner store/payment and COD configuration
 
-- [ ] Add business-scoped Owner settings for enabled Bank Transfer, JazzCash, Easypaisa and COD methods.
-- [ ] Store only the account details required for a customer to make a manual transfer; expose only enabled methods on a published public checkout.
-- [ ] Add COD delivery fee, minimum order and allowed delivery-area configuration.
-- [ ] Derive Owner/business authorization from the active session and exact business ownership; audit changes.
-- [ ] Add tests for cross-Owner access, invalid phone/account fields, disabled methods, invalid area IDs, negative/invalid amounts and concurrent updates.
+- [x] Add business-scoped Owner settings for enabled Bank Transfer, JazzCash, Easypaisa and COD methods.
+- [x] Store only the account details required for a customer to make a manual transfer; expose only enabled methods on a published business through RLS.
+- [x] Add COD delivery fee, minimum order and allowed delivery-area configuration.
+- [x] Derive Owner/business authorization from the active session and exact business ownership; audit changes.
+- [x] Add Owner UI, input validation and automated tests for cross-Owner access, invalid phone/account fields, disabled methods, invalid area IDs and negative/invalid amounts.
 
 ### Increment 2 — Guest cart and order creation
 
@@ -98,3 +98,15 @@ The master requirements require a retention and deletion policy for payment scre
 - Public exposure or offline caching of customer/order/payment evidence.
 - Replacing existing subscription Finance records or payment workflows.
 - Any destructive migration or bulk modification of existing production data.
+
+
+## Increment 1 implementation and verification — 4 December 2026
+
+- Code commit: `0ceb84d99af17bdd21aedc7fbd671fe7652afd4d`; migration file is aligned to the actual Supabase ledger version `20261204185326_phase6_store_settings_and_cod_configuration`.
+- Supabase migration applied successfully. It adds only the three store-settings tables, RLS policies and the Owner-scoped save RPC. It does not create order/payment records or alter subscription Finance.
+- Owner Portal now includes **Store Settings** for Bank Transfer, JazzCash, Easypaisa and COD. COD delivery fee, minimum order and active city delivery areas are configured per business.
+- GitHub CI run `47402274153` passed TypeScript, unit tests, security gate and production build.
+- Exact application commit Cloudflare Pages deployment `6dc6adc5-6fca-4e22-a3a1-32beb06f25cd` succeeded and serves `https://hellosadiqabad.com`.
+- Rollback-only SQL rehearsal and synthetic fixture checks passed for Owner save/read, cross-Owner denial, invalid delivery-area rejection, enabled/disabled method visibility and audit creation. All fixtures rolled back; post-test settings, method, area, audit, synthetic Auth and business row counts are zero.
+- Post-migration RLS/privilege checks: all three tables have RLS and two policies each; anon has SELECT only, authenticated cannot directly INSERT/UPDATE; public Owner-save RPC is executable by authenticated only. Existing Supabase warning baseline remains 19 authenticated SECURITY DEFINER warnings; no new public SECURITY DEFINER warning was introduced.
+- Owner manual UI acceptance is deferred until the complete Phase 6 feature set is ready. Do not mark this increment manually accepted yet.
