@@ -27,7 +27,7 @@
 - [x] Phase 2B-2 presence: migration 20261204084101_owner_presence_foundation applied; Edge Functions owner-presence-heartbeat v1 and get-owner-presence v1 ACTIVE with verify_jwt=true. CI run 47300359972 passed; Pages deployment 8811099c-7582-4d84-951a-9be3c299dbb0 succeeded for exact main commit b9a442287cbbee1058f1fe6a999eac429f5fab74; Owner/Admin manual acceptance passed 4 December 2026.
 - [~] Phase 2B-1 login-attempt lockout intentionally skipped by explicit Owner direction (4 December 2026). No Supabase plan upgrade or weaker bypassable gateway was shipped.
 - [x] Phase 3 Admin business WhatsApp controls, global contact setting/floating action and private audit metadata implemented/deployed. CI run 47304254271 passed; application Pages deployment 1176f331-1395-4f8d-9870-e9189fcde168 succeeded for release commit 38855d21771b044abbd99667b91cc4a7c5a31e67. Owner confirmed all seven manual tests passed on 4 December 2026.
-- **Next action:** complete safe rollback-fixture tests for yearly approval/installment reminders/default and Free expiry; implement Admin-configured monthly installment schedules. Phase 1 remains last, after Phases 2–9.
+- **Next action:** arrange a separately approved, clearly labelled test assignment with a genuine verified initial payment and linked test Owner for monthly Admin/Owner UI acceptance; otherwise keep manual acceptance pending until a genuine eligible payment exists. Then complete final Phase 4 regression. Phase 1 remains last, after Phases 2–9.
 - Umbrella plan: [docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md](docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md).
 
 ## Free WhatsApp & Business Profile mobile UX — 3 December 2026
