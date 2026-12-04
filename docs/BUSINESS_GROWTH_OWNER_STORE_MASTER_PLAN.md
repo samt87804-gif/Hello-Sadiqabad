@@ -235,24 +235,39 @@ Each phase is a separate implementation task. Re-read the active documents and i
 
 ### Phase 4 — Subscription pricing and lifecycle policy
 
-**Read-only live audit checkpoint — 4 December 2026**
-- [x] Re-read the canonical rules, handoff, roadmap, umbrella plan, Admin Finance plan, Owner Financial Profile/Payment History plan and current payment acceptance checklist; inspected the live schema, migration ledger, RPC definitions, expiry function and cron jobs.
-- [x] Current plan catalog: Free is labelled "Free forever"; Basic is Rs. 700/month; Premium is Rs. 1,500/month. New owner-approved future prices remain Free 6 months, Basic Rs. 500/month or Rs. 4,500/year, Premium Rs. 1,200/month or Rs. 9,999/year.
-- [x] Live published inventory: 566 total — 561 Free, 2 Basic and 3 Premium. All 561 Free rows currently have no expiry; both Basic rows have an expiry; all 3 Premium rows currently have no expiry.
-- [x] Publication-date quality: only 106/566 published businesses have `published_at`; 460 are missing it. All known publication timestamps are between 14 November and 2 December 2026; none has reached six months. Do not infer publication time from `created_at` or bulk-change existing records.
-- [x] Finance source of truth: 5 existing assignment snapshots (all Basic, including one `unknown` assignment kind), 6 immutable receipts totalling Rs. 2,900. Existing assignment price snapshots and receipt rows must remain unchanged.
-- [x] Existing automation: `pg_cron` is active. `hello-sadiqabad-expire-plans` runs daily at 21:00 UTC (02:00 PKT) and currently downgrades expired paid plans to Free and expires offers. It does not unpublish Free listings, send 10/7/3/1-day reminders, manage grace periods or installment due schedules.
-- [x] Existing installment recording accepts arbitrary later receipt amounts against outstanding balances; it does not implement a scheduled 40/30/30 yearly collection plan or due-date reminders.
-- [x] Price values are currently hard-coded in the Admin assignment modal and database RPCs for assignment, Owner request submission and Admin approval. Owner-facing plan cards read `plans.price_note`, while the Owner payment confirmation still formats monthly values directly. `private.plan_assignments` already snapshots standard/agreed/waived amounts and `private.plan_receipts` is append-only.
-- [ ] Agree the effective date for the new price and lifecycle policy before publishing new prices or activating expiry enforcement.
-- [ ] Decide the safe transition for existing Free businesses with missing `published_at` (460 records). Do not use `created_at` as a substitute. Recommended: preserve all existing records and grant legacy Free listings a fresh six-month transition from the approved effective date; use verified `published_at` for new listings.
-- [ ] Design and implement effective-dated price catalog and immutable per-assignment price snapshots; preserve Rs. 700/Rs. 1,500 historic values.
-- [ ] Implement new Basic/Premium monthly/yearly prices only after effective date and owner-facing display approval.
-- [ ] Add Free six-month publication validity, reminders (10/7/3/1 days), 7-day grace and safe unpublish behavior.
-- [ ] Add yearly 40/30/30 installment schedule, due dates, reminders and 10-day grace; preserve the existing Finance ledger and append-only receipt/adjustment rules.
-- [ ] Add Admin-configured monthly installments per assignment only.
-- [ ] On paid expiry/default, retain publication on Free entitlements and preserve all data.
-- [ ] Test boundary dates/timezone, duplicate reminders, delayed jobs, partial payment, overdue grace, renewal, waivers and historic receipt immutability.
+**Owner decision confirmed — 4 December 2026 (PKT):** New pricing and Free validity policy are to take effect immediately on 4 December 2026, not 1 January 2027. The Owner explicitly instructed that every currently published business missing `published_at` must receive a publication date of 4 December 2026 and start its six-month Free validity from that date. Do not substitute `created_at`.
+
+**Owner-approved prices and validity**
+- Free: Rs. 0; six calendar months from the verified/backfilled publication date.
+- Basic: Rs. 500/month or Rs. 4,500/year.
+- Premium: Rs. 1,200/month or Rs. 9,999/year.
+- Free expiry reminders: 10, 7, 3 and 1 day(s) before expiry; then a 7-day grace period; unpublish after grace without deleting business data.
+- Yearly paid schedule: 40% at activation, 30% due one month later, 30% due two months later. Each missed instalment receives 10 days' grace; after grace, remove paid entitlements while retaining publication on Free entitlements and preserving all data.
+- Monthly instalments are allowed only where Super Admin explicitly configures them for the individual assignment.
+- New prices apply immediately to new assignments/renewals from 4 December 2026. Existing assignment snapshots and receipt history must not be repriced.
+
+**Cleanup scope confirmed by Owner**
+- All 5 existing Finance assignments, all 6 receipts (gross Rs. 2,900) and their 2 linked reversal/adjustment rows are identified by the Owner as test data and approved for cleanup.
+- All 5 currently published Basic/Premium businesses are identified by the Owner as test businesses.
+- Live dependency audit found these five businesses collectively reference 1 product, 1 ad, 185 business events, 26 daily statistics rows, 5 media-asset rows, 1 image-change request, 2 SDK Jobs rows, 4 submissions and 1 Owner registration request. Business deletion cascades several of these records; two SDK Jobs foreign keys use ON DELETE RESTRICT. The safer default is to archive/unpublish the test listings and preserve dependent operational history. Do not hard-delete business rows or linked history unless the Owner separately confirms that exact cascade impact.
+- The linked Owner Auth accounts are outside the approved business/Finance cleanup scope and must not be deleted.
+
+**Implementation checkpoint — discovery**
+- [x] Re-read canonical rules, handoff, roadmap, umbrella plan, Finance plan, Owner financial history plan, payment acceptance checklist, live schema/migrations, Finance RPCs, immutable triggers and expiry cron.
+- [x] Confirmed 566 published listings at audit snapshot: 561 Free, 2 Basic, 3 Premium; 460 missing publication dates.
+- [x] Confirmed Finance test ledger dependencies: 5 assignments, 6 immutable receipts, 2 append-only adjustments; no payment-correction requests reference these receipts.
+- [x] Confirmed current catalog labels Free as "Free forever", Basic Rs. 700/month and Premium Rs. 1,500/month. Prices are hard-coded in Admin assignment, Owner request submission/approval and Owner payment UI in addition to `plans.price_note`.
+- [x] Confirmed current daily expiry cron runs at 02:00 PKT and only downgrades expired paid plans/expires offers; it has no Free validity/grace/reminder or scheduled yearly instalment lifecycle.
+- [ ] Complete approved test Finance cleanup using a narrowly scoped, recoverable operation while retaining normal append-only protections.
+- [ ] Archive/unpublish the five confirmed test Basic/Premium listings without cascading deletion of their dependent operational history; preserve their linked Auth accounts.
+- [ ] Backfill `published_at` to 4 December 2026 (PKT start of day) for all remaining published businesses where it is NULL; verify the resulting count and six-month expiry date.
+- [ ] Introduce effective-dated monthly/yearly price configuration and immutable assignment billing-cycle/price snapshots.
+- [ ] Update Admin assignment, Owner plan cards/request flow, payment confirmation and approval validation to use the new monthly/yearly prices.
+- [ ] Implement yearly 40/30/30 schedule, configured monthly instalments, due reminders and 10-day paid grace using the existing Finance ledger.
+- [ ] Implement Free 6-month expiry, 10/7/3/1 reminders, 7-day grace and safe unpublish; retain all business data/media.
+- [ ] On paid expiry/default, preserve publication on Free entitlements and preserve all business/product/order/customer/financial data.
+- [ ] Test PKT date boundaries, duplicate reminder prevention, delayed cron runs, partial receipts, waivers, renewals, grace periods, legacy snapshots and append-only receipt protections.
+- [ ] Complete automated checks, CI, exact deployment verification and Owner manual acceptance.
 
 ### Phase 5 — Store foundation and public product pages
 - [ ] Audit/reuse current Owner product, offer, media, approval and public sharing modules.
