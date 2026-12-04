@@ -82,8 +82,11 @@ Keep the two releases isolated. The live Supabase organization is currently on t
 - [x] UI displays Online/Offline and last-seen time in Pakistan time. Failed presence requests display “Presence unavailable”, not a false Offline state.
 - [x] Presence is not added to public APIs, analytics, offline snapshots or public Owner profiles.
 - [x] Supabase Edge Functions owner-presence-heartbeat v1 and get-owner-presence v1 are ACTIVE with verify_jwt=true.
-- [ ] Latest corrected source commit CI, exact Cloudflare Pages deployment and production browser behavior verification.
-- [ ] Owner/Admin manual acceptance: online after Owner sign-in, heartbeat refresh, offline after 2 minutes without heartbeat, PKT last-seen, staff permission boundary and direct table/API access denial.
+- [x] GitHub CI run 47300032858 passed for exact main commit 11cde7954b5a7e557eeb2196899b7c05d8875855: TypeScript, automated tests, production build, dependency audit gate and Supabase Edge Function type-check.
+- [x] Cloudflare Pages production deployment 0468242d-5cdb-4126-8498-c6afc2cb2b24 succeeded for exact commit 11cde7954b5a7e557eeb2196899b7c05d8875855; canonical alias https://hellosadiqabad.com verified.
+- [x] Both Edge Functions were re-queried after deployment and remain ACTIVE v1 with verify_jwt=true.
+- [x] Database grants verified: anon/authenticated have no SELECT/INSERT/UPDATE privilege; service_role has required access. RLS is enabled and deny-all policy is present.
+- [ ] Owner/Admin manual acceptance: online after Owner sign-in, heartbeat refresh, offline after 2 minutes without heartbeat, PKT last-seen, staff permission boundary and direct table/API access denial. Production browser behavior is not marked verified until these tests pass.
 
 
 ## 6. Current manual acceptance status
@@ -99,4 +102,15 @@ The primary provisioning and first-login journey is manually accepted. Keep dupl
 
 ## 7. Next safe action
 
-Finish exact-commit CI and Pages verification for the 2B-2 presence release, then obtain Owner/Admin manual acceptance. Return to 2B-1 only after the Owner decides whether to upgrade the Supabase organization to Teams/Enterprise (billing approval required) or accept a clearly labelled best-effort alternative. Do not weaken the login path or claim a bypassable gateway is server-enforced.
+Owner/Admin should now perform the numbered 2B-2 manual acceptance tests below. Return to 2B-1 only after the Owner decides whether to upgrade the Supabase organization to Teams/Enterprise (billing approval required) or accept a clearly labelled best-effort alternative. Do not weaken the login path or claim a bypassable gateway is server-enforced.
+
+## 8. Owner/Admin manual acceptance — Phase 2B-2
+
+1. Owner: sign in to the production site with an active Owner account and leave the browser tab visible and online for at least 60 seconds.
+2. Admin: open Admin → Owners in a separate browser/session. Confirm that the same Owner shows Online and that Last seen is displayed in Pakistan time.
+3. Owner: sign out from all Owner sessions or close all Owner tabs. Keep the Admin Owners page open; wait at least 2 minutes plus one 30-second refresh interval. Confirm the Owner changes to Offline.
+4. Owner: sign in again and confirm the Admin view changes back to Online within the next heartbeat/refresh cycle.
+5. If an existing active staff account has owners.create permission, confirm it can see presence on the Owners page. An active staff account without that permission must not see the page or retrieve presence from the Edge Function.
+6. Confirm an Owner account cannot retrieve the Admin presence list and cannot read/write another Owner's presence directly. Database grants and server-side permission checks have already been verified independently; do not alter roles or production records just to manufacture a test case.
+
+Record each result. Do not mark manual acceptance passed until the Owner reports the outcome.

@@ -218,7 +218,7 @@ Each phase is a separate implementation task. Re-read the active documents and i
 - [x] Owner manually confirmed the Create Owner Account screen, eligible published/unassigned dropdown, required fields and identity verification (4 December 2026).
 - [x] Owner manually confirmed actual Owner account creation, business assignment, temporary-password reveal/copy and first-login password replacement (4 December 2026).
 - [ ] Duplicate-email rejection and the normal later Admin-approved password-change workflow remain separate pending negative/returning-user checks.
-- [~] Phase 2B-2 Owner presence implementation: migration 20261204084101_owner_presence_foundation; two JWT-protected Edge Functions active; latest Pages/CI verification and manual acceptance pending.
+- [~] Phase 2B-2 Owner presence implementation: migration 20261204084101_owner_presence_foundation; two JWT-protected Edge Functions active; GitHub CI run 47300032858 passed and Cloudflare Pages deployment 0468242d-5cdb-4126-8498-c6afc2cb2b24 succeeded for exact main commit 11cde7954b5a7e557eeb2196899b7c05d8875855; canonical alias verified. Owner/Admin manual acceptance pending.
 - [ ] Phase 2B-1 login lockout remains blocked pending an explicit Supabase Teams/Enterprise billing decision or acceptance of a weaker best-effort alternative. See docs/OWNER_LOGIN_ABUSE_PROTECTION_PLAN.md.
 
 ### Phase 3 — Admin business controls and global contact
