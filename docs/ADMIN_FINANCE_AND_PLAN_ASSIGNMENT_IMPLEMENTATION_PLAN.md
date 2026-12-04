@@ -2,14 +2,18 @@
 
 **Status:** Original Admin Finance & Direct Plan Assignment Phases A–F are implemented, tested and deployed; Owner manual acceptance remains pending. Follow-on Owner Financial Profile, Payment History and audited receipt correction work is tracked separately in [docs/OWNER_FINANCIAL_PROFILE_AND_PAYMENT_HISTORY_PLAN.md](OWNER_FINANCIAL_PROFILE_AND_PAYMENT_HISTORY_PLAN.md), with its manual checklist at [docs/OWNER_FINANCIAL_PROFILE_ACCEPTANCE_CHECKLIST.md](OWNER_FINANCIAL_PROFILE_ACCEPTANCE_CHECKLIST.md). This document remains the acceptance source for the original direct plan-assignment workflow.
 
-## Phase 4 yearly Owner billing extension — 4 December 2026
+## Phase 4 yearly and Admin-configured monthly installment extension — 4 December 2026
 
 - Owner Portal plan page compares Free/Basic/Premium entitlements from live plan limits/features and supports Monthly/Yearly selection.
 - Yearly Owner request collects the approved 40% initial payment only; Admin independently verifies the transaction before activating the 12-month plan. Remaining 30% installments are due one and two calendar months after activation.
 - The existing private immutable Finance ledger is reused. Assignment snapshots record billing cycle; private installment rows track due dates/status and sync from immutable receipts plus append-only receipt adjustments.
 - Daily reminders: 7 days before, on due date and on the final grace day (due date + 10). The yearly lifecycle job runs at 02:05 PKT; after grace, paid entitlements downgrade to Free while the business remains published and data is retained.
 - New yearly flow final main commit `4cfb300707470bf1e8659045cd8e7d1923fd30bc`, CI `47320622513`, Pages deployment `2f76f793-ea5d-48f5-b6f7-f707ac4902ec` succeeded with canonical alias. Controlled rollback-only tests for yearly and Free lifecycle boundaries passed; Owner UI acceptance remains pending.
-- Admin-configured monthly installments per assignment are still pending; existing Admin direct assignments remain monthly and backward-compatible.
+- Super Admin can configure 2–12 future monthly installments for an individual monthly assignment after an initial receipt. Remaining net balance is split evenly, the final installment absorbs paisa rounding, and the initial receipt remains immutable.
+- Admin Finance exposes the one-time schedule configuration; Owner My Payments exposes the read-only due-date/amount/status schedule through the existing Owner-scoped history RPC.
+- Monthly reminders run at 02:10 PKT (7 days before, due date and grace final day); a missed installment is marked defaulted after the 10-day grace but the outstanding debt remains payable. Monthly schedules do not alter the assignment's original subscription expiry or entitlements.
+- Migration `20261204111323_phase4_admin_configured_monthly_installment_schedules` is applied. It re-established the yearly reminder cron at 02:05 PKT after live inspection found it absent, and scheduled the monthly reminder cron.
+- Monthly Admin installment implementation is in main; CI, Pages deployment, rollback-only tests and manual acceptance are pending.
 
 ## 1. Owner-approved goals
 
@@ -17,10 +21,10 @@ Build a secure Admin-only financial management area while preserving the existin
 
 Add a direct Admin plan-assignment workflow so an authorized Admin can assign Free, Basic or Premium to any business without waiting for an Owner payment request. The Admin must enter the agreed plan fee, amount actually received and any outstanding balance. A plan may be activated with partial payment or zero fee at the Admin's discretion.
 
-Confirmed existing plan configuration remains unchanged:
-- Free: existing limits and features; Website URL unavailable.
-- Basic: Rs. 700/month; existing limits and features; Website URL enabled.
-- Premium: Rs. 1,500/month; existing limits and features; Website URL enabled.
+Current Owner-approved plan configuration (effective 4 December 2026):
+- Free: existing limits and features; six calendar months from publication; Website URL unavailable.
+- Basic: Rs. 500/month or Rs. 4,500/year; existing limits and features; Website URL enabled.
+- Premium: Rs. 1,200/month or Rs. 9,999/year; existing limits and features; Website URL enabled.
 
 Do not change plan limits, feature entitlements, public prices or the existing one-month Owner-request activation/renewal rule as part of this work.
 
