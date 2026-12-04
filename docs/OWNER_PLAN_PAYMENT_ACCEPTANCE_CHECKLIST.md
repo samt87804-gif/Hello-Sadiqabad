@@ -41,3 +41,20 @@
 - Never use a real customer's account or business to run destructive tests.
 - Do not delete existing business records, plan history, payment references or images during acceptance testing.
 - If any step fails, report the step number and what appeared on screen; do not repeatedly submit the same payment request.
+
+
+## Phase 4 — Owner plan comparison and yearly billing (4 December 2026)
+
+- [ ] Sign in to the Owner Portal and open My Businesses → select a published business → Plan & Payment.
+- [ ] Confirm Free, Basic and Premium cards are visible and the feature comparison lists actual photo/video/offer/social-link limits, WhatsApp, website URL, cover, gallery, verified badge, QR, inquiry, analytics and search priority.
+- [ ] Switch Monthly and Yearly. Basic should show Rs. 500/month or Rs. 4,500/year; Premium Rs. 1,200/month or Rs. 9,999/year. Confirm yearly savings are Rs. 1,500 and Rs. 4,401 respectively.
+- [ ] Open the Basic yearly selection dialog without submitting. Confirm total Rs. 4,500, pay-now 40% = Rs. 1,800, then Rs. 1,350 after one month and Rs. 1,350 after two months.
+- [ ] Open the Premium yearly selection dialog without submitting. Confirm total Rs. 9,999, pay-now 40% = Rs. 3,999.60, then Rs. 2,999.70 and Rs. 2,999.70.
+- [ ] Confirm the dialog states that Admin must verify the payment before the yearly plan activates and each missed installment has a 10-day grace period.
+- [ ] Do not submit a real payment request or use a real Owner/business for expiry testing. Admin queue display should be verified only with a designated test Owner/request if one is approved.
+- [ ] After a controlled yearly test assignment exists, confirm the Owner sees installment due dates/status in Plan & Payment and My Payments; confirm reminders appear in Owner notifications at 7 days before, due date and grace final day.
+- [ ] Confirm no paid plan is downgraded before the 10-day grace ends; after default it returns to Free entitlements while the business remains published and data/history remain intact.
+
+Owner acceptance: [ ] Accepted  [ ] Issues found
+Tester/date:
+Notes:

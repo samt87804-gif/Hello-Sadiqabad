@@ -263,13 +263,19 @@ Each phase is a separate implementation task. Re-read the active documents and i
 - [ ] Backfill `published_at` to 4 December 2026 (PKT start of day) for all remaining published businesses where it is NULL; verify the resulting count and six-month expiry date.
 - [ ] Introduce effective-dated monthly/yearly price configuration and immutable assignment billing-cycle/price snapshots.
 - [ ] Update Admin assignment, Owner plan cards/request flow, payment confirmation and approval validation to use the new monthly/yearly prices.
-- [ ] Implement yearly 40/30/30 schedule, configured monthly instalments, due reminders and 10-day paid grace using the existing Finance ledger.
+- [x] Implement yearly Owner billing selection, 40/30/30 installment snapshots and schedule generation in the existing immutable Finance ledger; CI/Pages deployed on `ae43faab5130ba545307788287c73190b1ef24b7` (CI `47319597606`, deployment `3a311f21-feba-4a36-87cf-8590172f1bd8`). Owner manual acceptance remains pending.
+- [x] Implement due reminders 7 days before, on due date and on the final day of the 10-day grace period; after grace, paid entitlements return to Free while the listing/data are preserved. Daily job is scheduled at 02:05 PKT; real boundary behavior still requires rollback-fixture testing.
+- [ ] Implement Admin-configured monthly installment schedules per assignment.
 - [ ] Implement Free 6-month expiry, 10/7/3/1 reminders, 7-day grace and safe unpublish; retain all business data/media.
 - [ ] On paid expiry/default, preserve publication on Free entitlements and preserve all business/product/order/customer/financial data.
 - [ ] Test PKT date boundaries, duplicate reminder prevention, delayed cron runs, partial receipts, waivers, renewals, grace periods, legacy snapshots and append-only receipt protections.
-- [ ] Complete automated checks, CI, exact deployment verification and Owner manual acceptance.
+- [x] Automated checks, exact CI and Pages deployment passed for Owner yearly plan comparison/selection UI commit `ae43faab5130ba545307788287c73190b1ef24b7`.
+- [ ] Safe rollback-fixture tests for yearly approval, receipt allocation, reminder deduplication, delayed cron, 10-day grace/default and Free expiry boundaries.
+- [ ] Owner manual acceptance of plan-benefit comparison, monthly/yearly selection, savings, annual initial payment and installment display.
 
-### Phase 5 — Store foundation and public product pages
+#Active subscription UI/billing feature plan: `docs/PHASE_4_SUBSCRIPTION_BILLING_AND_OWNER_PLAN_COMPARISON_PLAN.md`.
+
+## Phase 5 — Store foundation and public product pages
 - [ ] Audit/reuse current Owner product, offer, media, approval and public sharing modules.
 - [ ] Define product, variant, product-photo, offer, stock and order data model with owner isolation and Admin moderation where existing policy requires.
 - [ ] Enforce active product/photo/video/offer limits server-side from effective plan flags; UI locking is not security.

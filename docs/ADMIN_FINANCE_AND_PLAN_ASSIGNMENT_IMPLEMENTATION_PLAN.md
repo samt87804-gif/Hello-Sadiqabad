@@ -2,6 +2,15 @@
 
 **Status:** Original Admin Finance & Direct Plan Assignment Phases A–F are implemented, tested and deployed; Owner manual acceptance remains pending. Follow-on Owner Financial Profile, Payment History and audited receipt correction work is tracked separately in [docs/OWNER_FINANCIAL_PROFILE_AND_PAYMENT_HISTORY_PLAN.md](OWNER_FINANCIAL_PROFILE_AND_PAYMENT_HISTORY_PLAN.md), with its manual checklist at [docs/OWNER_FINANCIAL_PROFILE_ACCEPTANCE_CHECKLIST.md](OWNER_FINANCIAL_PROFILE_ACCEPTANCE_CHECKLIST.md). This document remains the acceptance source for the original direct plan-assignment workflow.
 
+## Phase 4 yearly Owner billing extension — 4 December 2026
+
+- Owner Portal plan page compares Free/Basic/Premium entitlements from live plan limits/features and supports Monthly/Yearly selection.
+- Yearly Owner request collects the approved 40% initial payment only; Admin independently verifies the transaction before activating the 12-month plan. Remaining 30% installments are due one and two calendar months after activation.
+- The existing private immutable Finance ledger is reused. Assignment snapshots record billing cycle; private installment rows track due dates/status and sync from immutable receipts plus append-only receipt adjustments.
+- Daily reminders: 7 days before, on due date and on the final grace day (due date + 10). The yearly lifecycle job runs at 02:05 PKT; after grace, paid entitlements downgrade to Free while the business remains published and data is retained.
+- New yearly flow CI/Pages release: commit `ae43faab5130ba545307788287c73190b1ef24b7`, CI `47319597606`, deployment `3a311f21-feba-4a36-87cf-8590172f1bd8`. Owner acceptance and controlled boundary tests remain pending.
+- Admin-configured monthly installments per assignment are still pending; existing Admin direct assignments remain monthly and backward-compatible.
+
 ## 1. Owner-approved goals
 
 Build a secure Admin-only financial management area while preserving the existing Free, Basic and Premium plan rules and the Owner-initiated payment-request workflow.

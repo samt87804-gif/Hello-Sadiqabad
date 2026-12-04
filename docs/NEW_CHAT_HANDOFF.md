@@ -1,5 +1,14 @@
 # Hello Sadiqabad — New Chat Handoff
 
+## Current Phase 4 continuation — 4 December 2026
+- Owner manually confirmed the four initial monthly-pricing/cleanup checks passed. That acceptance covers only the monthly pricing slice and archived test-data visibility.
+- Yearly Owner billing and plan comparison UI are implemented in code commit ae43faab5130ba545307788287c73190b1ef24b7; CI run 47319597606 passed TypeScript, automated tests, production build and Edge Function checks. Cloudflare Pages deployment 3a311f21-feba-4a36-87cf-8590172f1bd8 succeeded for the exact commit and canonical alias https://hellosadiqabad.com.
+- Live Supabase migrations applied: 20261204104731 phase4_yearly_billing_and_installment_lifecycle; 20261204104811 phase4_harden_yearly_billing_and_owner_schedule. Yearly 40/30/30 ledger, Owner-scoped schedule response, 7-day/due-day/grace-last-day notifications, 10-day grace and paid-entitlement downgrade to Free are implemented. No annual subscription assignments exist yet; real expiry boundaries have not been tested.
+- Owner Portal now displays Free/Basic/Premium entitlements side-by-side, monthly/yearly pricing, yearly savings, 40% first payment and the 30/30 due schedule. Admin review displays annual total and initial amount to verify before activating 12 months.
+- Remaining Phase 4: Owner manual acceptance of plan comparison and yearly billing display; safe rollback-fixture tests for yearly approval, receipts, reminders and default; Admin-configured monthly installments per assignment; final regression/production behavior checks. Do not mark Phase 4 complete.
+- Next safe task: run controlled rollback-only test fixtures for yearly billing and reminder/default boundaries, then finish Admin-configured monthly installment schedules. Preserve all real business and financial records.
+
+
 ## Current status — 4 December 2026
 - Phase 2A primary Owner provisioning/first-login journey: Owner manually confirmed passed. Separate duplicate-email and normal later Admin-approved password-change checks remain pending.
 - Phase 2B-2 Owner presence: Owner confirmed all applicable manual tests passed. Release commit `b9a442287cbbee1058f1fe6a999eac429f5fab74`, CI `47300359972` passed, and Pages deployment `8811099c-7582-4d84-951a-9be3c299dbb0` succeeded.

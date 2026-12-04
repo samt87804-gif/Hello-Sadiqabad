@@ -1,0 +1,50 @@
+# Phase 4 — Subscription Billing & Owner Plan Comparison
+
+**Status:** Monthly-price initial slice manually accepted. Yearly billing backend and Owner comparison/selection UI implemented, CI-passed and deployed; Owner acceptance and controlled lifecycle boundary tests pending. Admin-configured monthly installment schedules remain unimplemented.
+
+## Approved pricing and lifecycle
+
+- Free: Rs. 0, six calendar months from publication; existing 10/7/3/1 reminders, seven-day grace and safe unpublish remain in force.
+- Basic: Rs. 500 monthly or Rs. 4,500 yearly.
+- Premium: Rs. 1,200 monthly or Rs. 9,999 yearly.
+- Yearly: 40% at activation, 30% due one calendar month later, final 30% due two calendar months later.
+- Reminder schedule per unpaid installment: seven days before due date, on due date, and on the final day of the ten-day grace period.
+- After grace, paid entitlements downgrade to Free; listing publication and all business/financial data remain preserved.
+- Monthly installment schedules are allowed only when Super Admin explicitly configures them for the individual assignment.
+- Existing historic assignments/receipts are not repriced.
+
+## Owner Portal experience
+
+- Plan & Payment compares Free, Basic and Premium using live plan limits/features; no future store features are advertised.
+- Monthly/Yearly switch updates prices, yearly effective monthly equivalent and savings.
+- Basic yearly savings: Rs. 1,500 versus 12 monthly payments.
+- Premium yearly savings: Rs. 4,401 versus 12 monthly payments.
+- Yearly request asks the Owner to pay/confirm only the 40% initial installment. It remains pending until an authorized Admin verifies the transaction.
+- After approval, Owner sees total annual price, paid/remaining balance, three installment amounts, due dates and statuses.
+- Admin review shows billing cycle, total fee, amount reported paid and the 30/30 due structure before verification.
+
+## Backend and security
+
+- Private plan assignments snapshot monthly/yearly billing cycle at assignment time.
+- Private installment rows are RLS-enabled, deny-all to direct clients and accessed through the existing Owner payment-history RPC and trusted database functions.
+- Receipts remain append-only; installment status is recalculated from net receipts and append-only receipt adjustments.
+- Owner schedule data is included in the existing owner payment-history response after active Owner identity validation; no new public Owner RPC was retained.
+- Existing six-argument Owner RPC clients remain compatible through default monthly billing on the updated seven-argument function.
+- Yearly cron: hello-sadiqabad-yearly-installments, daily 02:05 PKT. Reminder events are deduplicated through private plan lifecycle events.
+- Security Advisor after migration: existing 19 authenticated-callable SECURITY DEFINER warnings remain unchanged; no additional warning was introduced by the final RPC design. Existing unrelated Auth leaked-password warning remains.
+
+## Implementation and release evidence
+
+- Supabase migrations: 20261204104731 phase4_yearly_billing_and_installment_lifecycle; 20261204104811 phase4_harden_yearly_billing_and_owner_schedule.
+- Application commit: ae43faab5130ba545307788287c73190b1ef24b7.
+- CI run 47319597606: TypeScript, automated tests, production build and Edge Function checks passed.
+- Cloudflare Pages deployment 3a311f21-feba-4a36-87cf-8590172f1bd8: build and deploy succeeded for the exact commit; canonical alias attached.
+- No yearly Owner payment or live assignment has been submitted during implementation.
+- [ ] Owner manual acceptance of the comparison UI and billing-cycle/amount display.
+- [ ] Controlled rollback-fixture tests for yearly request, Admin approval, receipt/installment allocation, reminder deduplication, delayed cron, grace/default and Free lifecycle boundaries.
+- [ ] Admin-configured monthly installment schedules per assignment.
+- [ ] Final Phase 4 regression and acceptance.
+
+## Manual acceptance
+
+See the Phase 4 section in docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md. Never submit a real payment solely to test this workflow.
