@@ -53,7 +53,7 @@ The poster entitlement is separate from the active-offer count. An Owner can upl
 - After an offer is approved, its Owner may upload one compressed WebP poster on Basic or Premium; Free has no poster entitlement.
 - Poster upload uses the existing single-use private R2 capability workflow, then an Owner-scoped media request RPC. Pending files remain private until Admin approval.
 - Admin approval validates the private object bytes/MIME/signature, promotes it to public R2, and atomically writes `offers.image_url` through a service-role-only finalizer. Rejection/unpublish clears/removes media through the same moderation lifecycle.
-- Direct deletion of an approved Offer now soft-hides the Offer immediately and preserves its row, linked products and history. Poster object cleanup and direct Owner removal of individual pending/published posters remain a separate next increment; the existing Admin moderation path remains available until that increment is deployed.
+- Direct deletion of an approved Offer now soft-hides the Offer immediately and preserves its row, linked products and history. This code is deployed in commit `27913a71cc847debf757f4720e74693f6d9c3ffb` (CI `47361272385`, Pages deployment `6cf33b27-e770-440f-811a-77e4f5bd6d7c`). Poster object cleanup and direct Owner removal of individual pending/published posters remain a separate next increment; the existing Admin moderation path remains available until that increment is deployed.
 - Multi-image offer galleries are not part of this increment.
 - Plan limits remain Free 0, Basic 2, Premium 10; database enforcement remains authoritative.
 

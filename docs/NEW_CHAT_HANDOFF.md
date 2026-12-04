@@ -5,7 +5,7 @@
 - Live Supabase migration `20261204150206_owner_direct_content_deletion` adds `deleted_at` tombstones for Products and Offers, owner-checked soft-delete RPCs, audit records, idempotency and anti-reactivation/edit guards.
 - Rollback-only SQL verification passed for own Product/Offer deletion, cross-Owner denial, repeat-delete idempotency, reactivation blocking and audit history. All synthetic test users, businesses, products, offers and audit rows were rolled back; no live business/customer data was mutated.
 - Current live catalogue snapshot before implementation: one Product with no legacy image and zero approved product-photo URLs; zero Offers. The existing Product was not modified.
-- Source/UI/API/crawler/sitemap changes are in this commit; CI and exact-commit Pages deployment are pending. Direct Owner removal of Gallery Photos, Product Photos, Offer Posters and optional business content remains in the next increments.
+- Implementation commit on `main`: `27913a71cc847debf757f4720e74693f6d9c3ffb`. GitHub CI run `47361272385` passed both `build` and `edge-functions` jobs. Cloudflare Pages deployment `6cf33b27-e770-440f-811a-77e4f5bd6d7c` succeeded for the exact commit and has the canonical `https://hellosadiqabad.com` alias. Live schema and function privileges were rechecked; no Product/Offer or audit rows were changed. Positive public-route verification with a real active Product/Offer and Owner manual acceptance remain pending. Direct Owner removal of Gallery Photos, Product Photos, Offer Posters and optional business content remains in the next increments.
 - Active policy/implementation plan: `docs/OWNER_CONTENT_SELF_DELETION_PLAN.md`.
 
 ## Latest checkpoint — Phase 5 public Offer detail pages & SEO (4 December 2026)

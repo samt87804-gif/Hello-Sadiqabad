@@ -27,7 +27,9 @@
 - [x] Owner APIs omit deleted records. Public product/offer APIs, crawler routes and sitemap explicitly exclude deleted rows.
 - [x] Owner UI explains immediate public hiding and history retention; it no longer sends Product/Offer deletion requests to Admin.
 - [x] Rollback-only SQL tests: owner deletion, cross-Owner denial, idempotency, anti-reactivation and audit. All synthetic fixtures were rolled back.
-- [ ] GitHub CI, Pages deployment and production endpoint verification.
+- [x] GitHub CI run `47361272385` passed `build` and `edge-functions` for commit `27913a71cc847debf757f4720e74693f6d9c3ffb`.
+- [x] Exact-commit Cloudflare Pages deployment `6cf33b27-e770-440f-811a-77e4f5bd6d7c` succeeded and received `https://hellosadiqabad.com`.
+- [ ] Positive production route verification with a real active Product/Offer; live Offer count is zero and the existing Product was not modified.
 - [ ] Owner manual acceptance.
 
 ### Increment 2 — Photos and media
@@ -60,4 +62,4 @@
 - Live migration `20261204150206_owner_direct_content_deletion` is applied.
 - Rollback-only SQL tests passed; all synthetic Auth/business/Product/Offer/audit fixtures were rolled back.
 - Live data was not changed. At audit time, one Product existed with no legacy image and zero approved product-photo URLs; Offers count was zero.
-- Application source and the migration file are committed to `main`; CI/Pages verification and manual acceptance must be recorded against the exact implementation commit.
+- Application source and migration file are committed to `main` at `27913a71cc847debf757f4720e74693f6d9c3ffb`; CI and exact-commit Pages deployment passed. Production route and Owner manual acceptance remain pending.

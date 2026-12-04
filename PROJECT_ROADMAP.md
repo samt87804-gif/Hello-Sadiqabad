@@ -5,7 +5,7 @@
 - [x] Owner approved direct deletion of eligible own content without Admin requests; new publication and edits still require Admin approval.
 - [x] Live Supabase migration `20261204150206_owner_direct_content_deletion`: Product/Offer `deleted_at` tombstones, ownership-checked soft-delete RPCs, server-derived audit actor, idempotency and anti-reactivation guards.
 - [x] Rollback-only SQL tests passed for own Product/Offer deletion, cross-Owner rejection, repeat-delete idempotency, anti-reactivation and audit rows. Synthetic fixture Auth users/businesses/products/offers and audit effects were rolled back; live records unchanged.
-- [~] Owner UI/API, public crawler and sitemap changes prepared in source; exact-commit CI and deployment verification pending.
+- [x] Owner UI/API, public crawler and sitemap changes committed in `27913a71cc847debf757f4720e74693f6d9c3ffb`; CI run `47361272385` passed `build` and `edge-functions`; exact-commit Cloudflare Pages deployment `6cf33b27-e770-440f-811a-77e4f5bd6d7c` succeeded with the canonical alias. Positive route verification and Owner manual acceptance remain pending.
 - [ ] Direct Owner removal of Gallery Photos, Product Photos and Offer Posters, including pending private R2 files and published public R2 objects.
 - [ ] Direct removal of eligible optional business content (services, videos and social links) with the existing field/audit safeguards.
 - [ ] Owner/Admin manual acceptance remains pending until the full deletion workflow is deployed.
