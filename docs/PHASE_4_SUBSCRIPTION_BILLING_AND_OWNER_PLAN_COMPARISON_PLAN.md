@@ -41,7 +41,9 @@
 - Cloudflare Pages deployment 3a311f21-feba-4a36-87cf-8590172f1bd8: build and deploy succeeded for the exact commit; canonical alias attached.
 - No yearly Owner payment or live assignment has been submitted during implementation.
 - [ ] Owner manual acceptance of the comparison UI and billing-cycle/amount display.
-- [ ] Controlled rollback-fixture tests for yearly request, Admin approval, receipt/installment allocation, reminder deduplication, delayed cron, grace/default and Free lifecycle boundaries.
+- [x] Controlled rollback-only tests passed for yearly request/Admin approval, 40/30/30 receipt allocation, Owner-scoped schedule, reminder delivery/deduplication, no early downgrade and post-grace default with listing preserved.
+- [x] Controlled rollback-only tests passed for Free 10/7/3/1 reminders, Owner/Admin notifications, reminder deduplication, seven-day grace and safe suspension with business/Owner data retained.
+- [x] All temporary test Auth users, businesses, submissions, receipts, installment rows, notifications and lifecycle events rolled back; verified zero leftovers.
 - [ ] Admin-configured monthly installment schedules per assignment.
 - [ ] Final Phase 4 regression and acceptance.
 
