@@ -263,7 +263,7 @@ Each phase is a separate implementation task. Re-read the active documents and i
 - [ ] Backfill `published_at` to 4 December 2026 (PKT start of day) for all remaining published businesses where it is NULL; verify the resulting count and six-month expiry date.
 - [ ] Introduce effective-dated monthly/yearly price configuration and immutable assignment billing-cycle/price snapshots.
 - [ ] Update Admin assignment, Owner plan cards/request flow, payment confirmation and approval validation to use the new monthly/yearly prices.
-- [x] Implement yearly Owner billing selection, 40/30/30 installment snapshots and schedule generation in the existing immutable Finance ledger; CI/Pages deployed on `ae43faab5130ba545307788287c73190b1ef24b7` (CI `47319597606`, deployment `3a311f21-feba-4a36-87cf-8590172f1bd8`). Owner manual acceptance remains pending.
+- [x] Implement yearly Owner billing selection, 40/30/30 installment snapshots and schedule generation in the existing immutable Finance ledger. Final main commit `4cfb300707470bf1e8659045cd8e7d1923fd30bc` passed CI `47320622513` and Pages deployment `2f76f793-ea5d-48f5-b6f7-f707ac4902ec` succeeded with canonical alias. Owner manual acceptance remains pending.
 - [x] Implement due reminders 7 days before, on due date and on the final day of the 10-day grace period; after grace, paid entitlements return to Free while the listing/data are preserved. Daily job is scheduled at 02:05 PKT; real boundary behavior still requires rollback-fixture testing.
 - [ ] Implement Admin-configured monthly installment schedules per assignment.
 - [ ] Implement Free 6-month expiry, 10/7/3/1 reminders, 7-day grace and safe unpublish; retain all business data/media.
