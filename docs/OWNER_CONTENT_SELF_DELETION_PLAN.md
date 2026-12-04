@@ -50,11 +50,20 @@
 - [ ] Record server-derived actor/time and retain the existing field-change audit history.
 - [ ] New/changed values remain Admin-approved; only removal is immediate.
 
-## Current acceptance checkpoint — 4 December 2026
+## Current checkpoint — 4 December 2026 (Increment 3 release)
 
-- Increment 1 Product/Offer soft-delete and Increment 2 Gallery/Product Photo/Offer Poster direct deletion plus Product/Offer linked-media cleanup are Owner-manually accepted. The Owner confirmed all six supplied test steps passed on production.
-- Automated/CI/deployment evidence for Increment 2 remains recorded above. The earlier absence of eligible live media meant no independent pre-acceptance R2 object inspection was possible; the Owner's end-to-end confirmation is recorded without overstating a separate storage audit.
-- **Next planned increment:** Increment 3 — direct removal of eligible optional service entries, video URLs and social links. Core business identity/contact fields and listing/account deletion remain out of scope. Obtain explicit approval for this increment before implementation.
+- Increment 1 Product/Offer soft-delete and Increment 2 Gallery/Product Photo/Offer Poster direct deletion plus Product/Offer linked-media cleanup are Owner-manually accepted. The Owner confirmed all six supplied Increment 2 test steps passed on production.
+- Increment 3 was explicitly approved by the Owner on 4 December 2026. The live Supabase migration `20261204175626_owner_optional_content_removal_increment_3` is applied; its rollback-only synthetic test passed. No production business, Owner or submission rows were modified.
+- Production inventory at implementation time: 24 businesses had English service entries; no businesses had Urdu service entries, saved video URLs or social links. This is an inventory observation only; no real business content was removed to test the feature.
+- Application source is committed at `5c6aa540c9409b65b9cb6716a984750138379095`; CI and exact-commit Pages deployment passed. Owner manual acceptance remains pending.
+
+## Current checkpoint — 4 December 2026 (Increment 3 implementation)
+
+- The new public wrapper `public.owner_remove_optional_business_content(uuid,text,text)` delegates to a private SECURITY DEFINER helper. It accepts only the Owner's own services, saved video URLs and four supported social fields; website URL and core identity/contact fields are not accepted.
+- The helper uses active-Owner and exact business ownership checks, locks pending service submissions before the business row (matching Admin approval lock order), updates any pending service payload, changes only the selected optional value, and writes server-derived audit history.
+- The plan-limit bypass is scoped to the transaction-local `app.owner_content_removal` flag set inside the helper. Existing additions/edits, image upload compression/moderation, product/offer/media deletion and financial operations are unchanged.
+- Rollback-only synthetic SQL test passed for English service, video and all four social-link removals; cross-Owner denial; repeat-delete rejection; pending service payload synchronization; published-status/core-field preservation; Free-plan legacy cleanup; and six audit events. All synthetic fixtures rolled back.
+- GitHub CI run `47392920926` and exact-commit Pages deployment `fed7f1d1-dd31-4c1f-a102-d190426859e0` passed for commit `5c6aa540c9409b65b9cb6716a984750138379095`. Owner manual acceptance remains pending.
 
 ## Security and recovery rules
 

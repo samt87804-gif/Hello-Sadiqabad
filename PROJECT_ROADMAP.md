@@ -12,7 +12,11 @@
 - [x] Migrations applied and represented in `supabase/migrations/`: `20261204171723`, `20261204172144`, `20261204172217`, `20261204172253`, `20261204173003`.
 - [x] GitHub CI run `47387058665` passed build and Edge Function checks; Pages deployment `7a460c36-b40a-4521-9e58-2235658c2d72` succeeded for exact commit `fdc1ffeef71810798293abecbebc1390c0c19db1`; Supabase Edge Function `owner-delete-business-media` v2 is ACTIVE with JWT verification and exact source match.
 - [x] Owner manually confirmed all six deployed Increment 2 tests passed on 4 December 2026: Gallery Photo, Product Photo and Offer Poster deletion; Product/Offer soft-delete with linked media; and cleanup retry when pending.
-- [ ] Increment 3 — direct removal of eligible optional business content (services, videos and social links) with the existing field/audit safeguards; obtain explicit Owner approval before implementation.
+- [x] Owner approved Increment 3 on 4 December 2026: direct removal of saved English/Urdu services, video URLs and Facebook/Instagram/YouTube/TikTok links. Required identity/contact fields, website URL, Owner/Auth, listing and financial data remain protected.
+- [x] Applied migration `20261204175626_owner_optional_content_removal_increment_3`; rollback-only synthetic SQL tests passed for Owner scope, immediate removal, pending service-request synchronization, plan downgrade, published status preservation and audit history. All fixtures rolled back; no live business content changed.
+- [x] Application commit `5c6aa540c9409b65b9cb6716a984750138379095`; GitHub CI run `47392920926` passed TypeScript, automated tests, production build, dependency security gate and Edge Function checks.
+- [x] Exact-commit Cloudflare Pages deployment `fed7f1d1-dd31-4c1f-a102-d190426859e0` succeeded and serves `https://hellosadiqabad.com`.
+- [ ] Owner manual acceptance for Increment 3; production UI behavior awaits the Owner's confirmation.
 
 See `docs/OWNER_CONTENT_SELF_DELETION_PLAN.md`.
 
