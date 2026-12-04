@@ -228,7 +228,7 @@ Each phase is a separate implementation task. Re-read the active documents and i
 - [x] Add configurable Admin WhatsApp contact setting (default `03283212342`); the existing live setting was verified and Admin Settings now validates changes.
 - [~] Add responsive floating contact action to public and Owner routes. Implementation is deployed; mobile/desktop/RTL placement and no-obstruction checks await Owner manual acceptance.
 - [x] Add private, immutable-creator/latest-editor actor/time metadata. Backfill uses `businesses.created_by` and the latest `audit_logs` UPDATE actor only; unknown history remains NULL. Metadata table is RLS-protected and not readable by anon/public or writable by authenticated clients.
-- [x] Migration `20261204123000_phase3_business_whatsapp_and_audit_metadata` applied. Current metadata rows: 566 total; 544 known creators and 526 known latest editors; unknown history remains unknown.
+- [x] Migration `20261204090102_phase3_business_whatsapp_and_audit_metadata` applied. Current metadata rows: 566 total; 544 known creators and 526 known latest editors; unknown history remains unknown.
 - [x] Code commit `5397bf66dd60bd196907d1fc3909b7f805d3f80f`; CI run `47303406776` passed TypeScript, automated tests, dependency audit gate, production build and Edge Function type-check. Cloudflare Pages deployment `c9a9f079-a4cf-4ebf-bc3d-adfb9feb8702` succeeded for the exact commit and canonical alias.
 - [ ] Owner manual acceptance of Admin business WhatsApp controls, public/Owner floating contact, global number changes, audit display, mobile/desktop/RTL layout and existing Owner edit regression.
 

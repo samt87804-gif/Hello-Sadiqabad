@@ -4,7 +4,7 @@
 - Phase 2A primary Owner provisioning/first-login journey: Owner manually confirmed passed. Separate duplicate-email and normal later Admin-approved password-change checks remain pending.
 - Phase 2B-2 Owner presence: Owner confirmed all applicable manual tests passed. Release commit `b9a442287cbbee1058f1fe6a999eac429f5fab74`, CI `47300359972` passed, and Pages deployment `8811099c-7582-4d84-951a-9be3c299dbb0` succeeded.
 - Phase 2B-1 login-attempt lockout: intentionally skipped by explicit Owner direction. No Supabase plan/billing upgrade and no bypassable gateway-only workaround.
-- Phase 3 Admin business controls/global WhatsApp contact: migration `20261204123000_phase3_business_whatsapp_and_audit_metadata` applied; private audit metadata/RLS verified; code commit `5397bf66dd60bd196907d1fc3909b7f805d3f80f`, CI `47303406776` passed, and Pages deployment `c9a9f079-a4cf-4ebf-bc3d-adfb9feb8702` succeeded for the exact commit. Owner manual acceptance remains pending.
+- Phase 3 Admin business controls/global WhatsApp contact: migration `20261204090102_phase3_business_whatsapp_and_audit_metadata` applied; private audit metadata/RLS verified; code commit `5397bf66dd60bd196907d1fc3909b7f805d3f80f`, CI `47303406776` passed, and Pages deployment `c9a9f079-a4cf-4ebf-bc3d-adfb9feb8702` succeeded for the exact commit. Owner manual acceptance remains pending.
 - Next: Owner tests the Phase 3 numbered checklist in this handoff/active plan. After confirmation, proceed to Phase 4. Phase 1 remains last after Phases 2–9.
 
 
