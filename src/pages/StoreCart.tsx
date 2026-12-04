@@ -7,8 +7,12 @@ import { useToast } from '../components/ui/Toast';
 import { useI18n } from '../lib/i18n';
 import { useStoreCart, type StoreCartItemRef } from '../lib/storeCart';
 import { updatePageSeo } from '../lib/seo';
+import { compressImageFile } from '../lib/imageCompression';
 import {
   createGuestStoreOrder,
+  createGuestStorePaymentProofUpload,
+  retryGuestStorePaymentProofUpload,
+  confirmGuestStorePaymentProofUpload,
   fetchPublicProductBySlug,
   fetchPublicStoreCheckoutOptions,
   type GuestStoreOrderResult,
@@ -59,6 +63,13 @@ export function StoreCartPage() {
   const [paymentMethod, setPaymentMethod] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [orderResult, setOrderResult] = useState<GuestStoreOrderResult | null>(null);
+  const [orderPaymentDetails, setOrderPaymentDetails] = useState<PublicStoreCheckoutOptions['payment_methods'][number] | null>(null);
+  const [proofReference, setProofReference] = useState('');
+  const [proofFile, setProofFile] = useState<File | null>(null);
+  const [proofEvidenceId, setProofEvidenceId] = useState('');
+  const [proofUploading, setProofUploading] = useState(false);
+  const [proofSubmitted, setProofSubmitted] = useState(false);
+  const compressedProofRef = useRef<File | null>(null);
   const attemptRef = useRef<{ idempotencyKey: string; token: string } | null>(null);
 
   useEffect(() => {
@@ -172,6 +183,7 @@ export function StoreCartPage() {
           quantity: item.quantity,
         })),
       });
+      setOrderPaymentDetails(selectedPaymentDetails);
       setOrderResult(result);
       attemptRef.current = null;
       clearCart();
@@ -182,19 +194,125 @@ export function StoreCartPage() {
     }
   };
 
+
+  const uploadCompressedProof = async (uploadUrl: string, capability: string, file: File) => {
+    const response = await fetch(uploadUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'image/webp', 'X-Media-Capability': capability },
+      body: file,
+    });
+    if (!response.ok) {
+      const result = await response.json().catch(() => null);
+      throw new Error(typeof result?.error === 'string' ? result.error : 'Compressed screenshot upload failed. Please retry.');
+    }
+  };
+
+  const submitPaymentProof = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!orderResult || orderResult.order.payment_method === 'cod' || proofSubmitted) return;
+    if (!proofEvidenceId && (!proofFile || proofReference.trim().length < 3)) {
+      showToast(lang === 'ur' ? 'Transaction reference aur screenshot dono zaroori hain.' : 'Both transaction reference and screenshot are required.', 'error');
+      return;
+    }
+    setProofUploading(true);
+    try {
+      let compressed = compressedProofRef.current;
+      if (!proofEvidenceId) {
+        if (!proofFile) throw new Error('Select your transfer screenshot first.');
+        const result = await compressImageFile(proofFile, { maxInputBytes: 15 * 1024 * 1024, maxOutputBytes: 8 * 1024 * 1024 });
+        compressed = result.file;
+        compressedProofRef.current = compressed;
+        const upload = await createGuestStorePaymentProofUpload(
+          orderResult.order.order_id, orderResult.guest_access_token, proofReference.trim(), compressed.size,
+        );
+        setProofEvidenceId(upload.evidence_id);
+        await uploadCompressedProof(upload.upload_url, upload.upload_capability, compressed);
+        await confirmGuestStorePaymentProofUpload(orderResult.order.order_id, upload.evidence_id, orderResult.guest_access_token);
+      } else {
+        const retry = await retryGuestStorePaymentProofUpload(
+          orderResult.order.order_id, proofEvidenceId, orderResult.guest_access_token,
+        );
+        if (!retry.already_uploaded) {
+          if (!retry.upload_url || !retry.upload_capability || !compressed) {
+            throw new Error('The compressed screenshot is no longer available. Start a new proof upload.');
+          }
+          await uploadCompressedProof(retry.upload_url, retry.upload_capability, compressed);
+        }
+        await confirmGuestStorePaymentProofUpload(orderResult.order.order_id, proofEvidenceId, orderResult.guest_access_token);
+      }
+      setProofSubmitted(true);
+      showToast(lang === 'ur' ? 'Payment proof submit ho gaya. Owner verification pending hai.' : 'Payment proof submitted. Owner verification is pending.', 'success');
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Payment proof could not be submitted. Please retry.', 'error');
+    } finally {
+      setProofUploading(false);
+    }
+  };
+
   if (orderResult) {
+    const manualPayment = orderResult.order.payment_method !== 'cod';
     return (
       <AppShell>
-        <div className="mx-auto max-w-xl px-4 py-10">
+        <div className="mx-auto max-w-xl space-y-4 px-4 py-10">
           <Card className="space-y-4 p-6">
             <h1 className="text-2xl font-bold text-on-surface">{lang === 'ur' ? 'Order request receive ho gayi' : 'Order request received'}</h1>
             <p className="text-sm text-on-surface-variant">{lang === 'ur' ? 'Aap ka order number:' : 'Your order number:'} <strong>{orderResult.order.order_number}</strong></p>
+            <p className="text-sm text-on-surface-variant">{lang === 'ur' ? 'Total:' : 'Total:'} <strong>{formatPrice(orderResult.order.total_pkr)}</strong></p>
             <p className="text-sm text-on-surface-variant">{lang === 'ur' ? 'Guest access code ko private rakhein.' : 'Keep this guest access code private.'}</p>
             <code className="block break-all rounded-lg bg-surface-container-low p-3 text-sm">{orderResult.guest_access_token}</code>
             <button type="button" onClick={() => void navigator.clipboard?.writeText(orderResult.guest_access_token)}
               className="min-h-11 rounded-xl border border-outline-variant px-4 text-sm font-bold">{lang === 'ur' ? 'Access code copy karein' : 'Copy access code'}</button>
-            <Link to="/" className="text-sm font-semibold text-primary hover:underline">{lang === 'ur' ? 'Home par wapas' : 'Back to home'}</Link>
           </Card>
+
+          {manualPayment && orderPaymentDetails && (
+            <Card className="space-y-3 p-5">
+              <h2 className="font-bold text-on-surface">{lang === 'ur' ? 'Transfer account details' : 'Transfer account details'}</h2>
+              <p className="font-semibold text-on-surface">{orderPaymentDetails.account_title}</p>
+              {orderPaymentDetails.method === 'bank_transfer' ? (
+                <>
+                  <p>{orderPaymentDetails.bank_name}</p>
+                  <p>Account: {orderPaymentDetails.account_number}</p>
+                  {orderPaymentDetails.iban && <p>IBAN: {orderPaymentDetails.iban}</p>}
+                </>
+              ) : <p>{orderPaymentDetails.mobile_number}</p>}
+              {proofSubmitted ? (
+                <div className="rounded-xl bg-surface-container-low p-3 text-sm">
+                  <p className="font-semibold text-on-surface">{lang === 'ur' ? 'Payment proof receive ho gaya' : 'Payment proof received'}</p>
+                  <p className="text-on-surface-variant">{lang === 'ur' ? 'Payment status: Owner ki verification pending. Abhi payment verified mark nahi hui.' : 'Payment status: pending Owner verification. It has not been marked as paid.'}</p>
+                </div>
+              ) : (
+                <form onSubmit={(event) => void submitPaymentProof(event)} className="space-y-3">
+                  <p className="text-sm text-on-surface-variant">{lang === 'ur' ? 'Transfer ke baad transaction reference aur screenshot dono submit karein.' : 'After transferring, submit both the transaction reference and screenshot.'}</p>
+                  <label className="block space-y-1 text-sm">
+                    <span className="font-medium text-on-surface">{lang === 'ur' ? 'Transaction reference' : 'Transaction reference'}</span>
+                    <input value={proofReference} onChange={(event) => setProofReference(event.target.value)}
+                      maxLength={100} required disabled={Boolean(proofEvidenceId)}
+                      className="min-h-11 w-full rounded-xl border border-outline-variant bg-surface px-3" />
+                  </label>
+                  <label className="block space-y-1 text-sm">
+                    <span className="font-medium text-on-surface">{lang === 'ur' ? 'Transfer screenshot' : 'Transfer screenshot'}</span>
+                    <input type="file" accept="image/jpeg,image/png,image/webp,image/avif"
+                      required={!proofEvidenceId} disabled={Boolean(proofEvidenceId)}
+                      onChange={(event) => { setProofFile(event.target.files?.[0] ?? null); compressedProofRef.current = null; }}
+                      className="block min-h-11 w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-surface-container-low file:px-3 file:py-2" />
+                    <span className="block text-xs text-on-surface-variant">JPG, PNG, WebP or AVIF; max original 15 MB. Screenshot is compressed to WebP (max 8 MB) before private upload.</span>
+                  </label>
+                  {proofEvidenceId && <p className="text-xs text-on-surface-variant">Upload is in progress or awaiting confirmation. Retry keeps the same evidence record and checks R2 before requesting another upload permission.</p>}
+                  <button type="submit" disabled={proofUploading || (!proofEvidenceId && (!proofFile || proofReference.trim().length < 3))}
+                    className="min-h-12 w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">
+                    {proofUploading ? (lang === 'ur' ? 'Uploading...' : 'Uploading…') : (proofEvidenceId ? (lang === 'ur' ? 'Retry proof submission' : 'Retry proof submission') : (lang === 'ur' ? 'Submit payment proof' : 'Submit payment proof'))}
+                  </button>
+                </form>
+              )}
+            </Card>
+          )}
+          {!manualPayment && (
+            <Card className="p-4 text-sm">
+              <p className="font-semibold text-on-surface">Cash on Delivery</p>
+              <p className="text-on-surface-variant">Payment remains cash_due until collected. It is not marked as paid at order placement.</p>
+            </Card>
+          )}
+          <Link to="/" className="text-sm font-semibold text-primary hover:underline">{lang === 'ur' ? 'Home par wapas' : 'Back to home'}</Link>
         </div>
       </AppShell>
     );
