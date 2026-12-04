@@ -270,7 +270,7 @@ Each phase is a separate implementation task. Re-read the active documents and i
 - [ ] On paid expiry/default, preserve publication on Free entitlements and preserve all business/product/order/customer/financial data.
 - [ ] Test PKT date boundaries, duplicate reminder prevention, delayed cron runs, partial receipts, waivers, renewals, grace periods, legacy snapshots and append-only receipt protections.
 - [x] Automated checks, exact CI and Pages deployment passed for Owner yearly plan comparison/selection UI commit `ae43faab5130ba545307788287c73190b1ef24b7`.
-- [ ] Safe rollback-fixture tests for yearly approval, receipt allocation, reminder deduplication, delayed cron, 10-day grace/default and Free expiry boundaries.
+- [x] Controlled rollback-only tests passed for yearly approval, receipt allocation, Owner schedule, reminder delivery/deduplication, 10-day grace/default, plus Free 10/7/3/1 reminders, seven-day grace and safe suspension. All test-only rows were rolled back and zero leftovers were verified.
 - [ ] Owner manual acceptance of plan-benefit comparison, monthly/yearly selection, savings, annual initial payment and installment display.
 
 #Active subscription UI/billing feature plan: `docs/PHASE_4_SUBSCRIPTION_BILLING_AND_OWNER_PLAN_COMPARISON_PLAN.md`.
