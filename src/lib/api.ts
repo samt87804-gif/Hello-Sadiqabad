@@ -1,5 +1,5 @@
 import { getSupabaseClient, supabaseConfig } from './supabase';
-import { createEmptyOwnerStoreSettings, validateOwnerStoreSettings, type OwnerStoreSettingsConfig } from './storeSettings';
+import { createEmptyOwnerStoreSettings, validateOwnerStoreSettings, type OwnerStoreSettingsConfig, type StorePaymentMethodKey } from './storeSettings';
 import { compressImageFile } from './imageCompression';
 import { isSafeGovernmentJobUrl } from './governmentJobs';
 import { getGovernmentPublicationErrors } from './governmentPublication';
@@ -4715,4 +4715,109 @@ export async function saveOwnerStoreSettings(settings: OwnerStoreSettingsConfig)
     p_delivery_area_ids: settings.delivery_area_ids,
   });
   if (error) throw error;
+}
+
+
+export interface PublicStorePaymentMethod {
+  method: StorePaymentMethodKey;
+  account_title: string;
+  bank_name: string;
+  account_number: string;
+  iban: string;
+  mobile_number: string;
+}
+export interface PublicStoreCheckoutOptions {
+  home_delivery: boolean;
+  areas: AreaRow[];
+  payment_methods: PublicStorePaymentMethod[];
+  cod_enabled: boolean;
+  cod_delivery_fee_pkr: number;
+  cod_minimum_order_pkr: number;
+  cod_area_ids: string[];
+}
+export interface GuestStoreOrderPayload {
+  business_id: string;
+  area_id: string;
+  idempotency_key: string;
+  guest_access_token: string;
+  customer_name: string;
+  phone: string;
+  delivery_address: string;
+  payment_method: StorePaymentMethodKey | 'cod';
+  items: Array<{ product_id: string; variant_id: string | null; quantity: number }>;
+}
+export interface GuestStoreOrderResult {
+  order: {
+    order_id: string;
+    order_number: string;
+    items_subtotal_pkr: number;
+    delivery_fee_pkr: number;
+    total_pkr: number;
+    payment_method: string;
+    payment_status: string;
+    fulfillment_status: string;
+    replayed: boolean;
+  };
+  guest_access_token: string;
+}
+
+export async function fetchPublicStoreCheckoutOptions(businessId: string): Promise<PublicStoreCheckoutOptions> {
+  const client = getSupabaseClient();
+  if (!client || isBrowserOffline()) throw new Error('Checkout details require an active internet connection.');
+  const { data: business, error: businessError } = await client.from('businesses')
+    .select('city_id,home_delivery').eq('id', businessId).eq('status', 'published').maybeSingle();
+  if (businessError) throw businessError;
+  if (!business?.city_id) throw new Error('This business is not available for checkout.');
+
+  const [methodsResult, settingsResult, areasResult] = await Promise.all([
+    client.from('business_store_payment_methods')
+      .select('method,account_title,bank_name,account_number,iban,mobile_number')
+      .eq('business_id', businessId).eq('is_enabled', true),
+    client.from('business_store_settings')
+      .select('cod_enabled,cod_delivery_fee_pkr,cod_minimum_order_pkr')
+      .eq('business_id', businessId).eq('cod_enabled', true).maybeSingle(),
+    client.from('areas').select('id,city_id,name_en,name_ur,slug,is_active,created_at,updated_at')
+      .eq('city_id', business.city_id).eq('is_active', true).order('name_en', { ascending: true }),
+  ]);
+  if (methodsResult.error) throw methodsResult.error;
+  if (settingsResult.error) throw settingsResult.error;
+  if (areasResult.error) throw areasResult.error;
+
+  const codEnabled = settingsResult.data?.cod_enabled === true && business.home_delivery === true;
+  let codAreaIds: string[] = [];
+  if (codEnabled) {
+    const { data, error } = await client.from('business_store_delivery_areas')
+      .select('area_id').eq('business_id', businessId);
+    if (error) throw error;
+    codAreaIds = (data ?? []).map((row) => row.area_id);
+  }
+  const methods = (methodsResult.data ?? []).filter((row) =>
+    row.method === 'bank_transfer' || row.method === 'jazzcash' || row.method === 'easypaisa'
+  ).map((row) => ({
+    method: row.method as StorePaymentMethodKey,
+    account_title: row.account_title ?? '',
+    bank_name: row.bank_name ?? '',
+    account_number: row.account_number ?? '',
+    iban: row.iban ?? '',
+    mobile_number: row.mobile_number ?? '',
+  }));
+  return {
+    home_delivery: business.home_delivery === true,
+    areas: (areasResult.data ?? []) as AreaRow[],
+    payment_methods: methods,
+    cod_enabled: codEnabled,
+    cod_delivery_fee_pkr: Number(settingsResult.data?.cod_delivery_fee_pkr ?? 0),
+    cod_minimum_order_pkr: Number(settingsResult.data?.cod_minimum_order_pkr ?? 0),
+    cod_area_ids: codAreaIds,
+  };
+}
+
+export async function createGuestStoreOrder(payload: GuestStoreOrderPayload): Promise<GuestStoreOrderResult> {
+  const client = getSupabaseClient();
+  if (!client || isBrowserOffline()) throw new Error('Internet connection is required to place an order.');
+  const { data, error } = await client.functions.invoke('create-guest-store-order', { body: payload });
+  if (error || !data?.ok || !data?.order || typeof data.guest_access_token !== 'string') {
+    throw new Error(typeof data?.error === 'string' ? data.error : 'Order could not be submitted. Please try again.');
+  }
+  return data as GuestStoreOrderResult;
 }

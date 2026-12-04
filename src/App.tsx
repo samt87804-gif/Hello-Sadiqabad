@@ -5,6 +5,7 @@ import { I18nProvider } from './lib/i18n';
 import { AuthProvider } from './lib/auth';
 import { RequireAuth, RequireRole } from './lib/permissions';
 import { ToastProvider } from './components/ui/Toast';
+import { StoreCartProvider } from './lib/storeCart';
 import { ErrorBoundary, Skeleton } from './components/ui/Feedback';
 import { restoreAdminRecoverySnapshot, saveAdminRecoverySnapshot } from './lib/adminRecovery';
 import { startPortalRealtimeDataSync, startPublicRealtimeDataSync } from './lib/realtimeDataSync';
@@ -24,6 +25,7 @@ const BusinessProfile = lazy(() =>
 const ProductDetailPage = lazy(() =>
   import('./pages/ProductDetail').then((m) => ({ default: m.ProductDetailPage }))
 );
+const StoreCartPage = lazy(() => import('./pages/StoreCart').then((m) => ({ default: m.StoreCartPage })));
 const OfferDetailPage = lazy(() =>
   import('./pages/OfferDetail').then((m) => ({ default: m.OfferDetailPage }))
 );
@@ -421,6 +423,7 @@ export default function App() {
         <I18nProvider>
           <AuthProvider>
             <ToastProvider>
+              <StoreCartProvider>
               <BrowserRouter>
                 <RealtimeDataSync />
                 <AdminScrollPersistence />
@@ -438,6 +441,7 @@ export default function App() {
                     <Route path="/area/:slug" element={<AreaDetail />} />
                     <Route path="/business/:slug" element={<BusinessProfile />} />
                     <Route path="/product/:slug" element={<ProductDetailPage />} />
+                    <Route path="/cart" element={<StoreCartPage />} />
                     <Route path="/offer/:slug" element={<OfferDetailPage />} />
                     <Route path="/owner-profile/:ownerId" element={<OwnerPublicProfile />} />
                     <Route path="/offers" element={<Offers />} />
@@ -652,6 +656,7 @@ export default function App() {
                   </Routes>
                 </Suspense>
               </BrowserRouter>
+              </StoreCartProvider>
             </ToastProvider>
           </AuthProvider>
         </I18nProvider>

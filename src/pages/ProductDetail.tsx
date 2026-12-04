@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ExternalLink, MessageCircle, Phone, Share2, Store } from 'lucide-react';
+import { ArrowLeft, ExternalLink, MessageCircle, Minus, Phone, Plus, Share2, ShoppingCart, Store } from 'lucide-react';
 import { AppShell } from '../components/layout/AppShell';
 import { Badge, Card } from '../components/ui/Surface';
 import { Button } from '../components/ui/Button';
@@ -14,6 +14,7 @@ import { buildProductJsonLd, buildProductSeoMetadata, safeProductImageUrl } from
 import { updatePageSeo } from '../lib/seo';
 import { buildTelUrl, buildWhatsAppUrl, formatPkPhoneDisplay, isValidPkMobile, isValidPkPhone } from '../lib/phone';
 import { isPlanFeatureEnabled } from '../lib/searchFilter';
+import { useStoreCart } from '../lib/storeCart';
 
 function formatPrice(value: number): string {
   return new Intl.NumberFormat('en-PK', {
@@ -27,9 +28,12 @@ export function ProductDetailPage() {
   const { slug = '' } = useParams<{ slug: string }>();
   const { lang } = useI18n();
   const { showToast } = useToast();
+  const { addItem, itemCount } = useStoreCart();
   const [detail, setDetail] = useState<PublicProductDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const [selectedVariantId, setSelectedVariantId] = useState('');
+  const [quantity, setQuantity] = useState(1);
   const refreshKey = useRealtimeRefreshKey(['business_products', 'business_product_variants', 'businesses', 'plans']);
 
   const loadProduct = useCallback(async () => {
@@ -89,6 +93,7 @@ export function ProductDetailPage() {
     () => (product?.variants ?? []).filter((variant) => variant.is_active !== false),
     [product],
   );
+  useEffect(() => { setSelectedVariantId(''); setQuantity(1); }, [product?.id]);
   const prices = useMemo(() => {
     if (!product) return [];
     const values = activeVariants.length
@@ -98,6 +103,11 @@ export function ProductDetailPage() {
   }, [product, activeVariants]);
   const minPrice = prices.length ? Math.min(...prices) : null;
   const maxPrice = prices.length ? Math.max(...prices) : null;
+  const selectedVariant = activeVariants.find((variant) => variant.id === selectedVariantId) ?? null;
+  const selectedUnitPrice = activeVariants.length
+    ? (selectedVariant ? selectedVariant.price_override ?? product?.price ?? null : null)
+    : product?.price ?? null;
+  const canAddToCart = Boolean(product && business && product.slug && typeof selectedUnitPrice === 'number' && Number.isFinite(selectedUnitPrice) && selectedUnitPrice >= 0);
 
   const canWhatsApp = Boolean(business
     && business.whatsapp_enabled !== false
@@ -137,6 +147,25 @@ export function ProductDetailPage() {
   const productDescription = product
     ? (lang === 'ur' ? product.description_ur || product.description_en : product.description_en || product.description_ur)
     : '';
+
+  const handleAddToCart = () => {
+    if (!product || !business || !product.slug || !canAddToCart) return;
+    if (activeVariants.length > 0 && (!selectedVariant || !selectedVariant.id)) {
+      showToast(lang === 'ur' ? 'Pehle product ki aik option select karein.' : 'Select a product option first.', 'error');
+      return;
+    }
+    const added = addItem(business.id, business.slug, {
+      productId: product.id,
+      productSlug: product.slug,
+      variantId: selectedVariant?.id ?? null,
+      quantity,
+    });
+    if (!added) {
+      showToast(lang === 'ur' ? 'Aik order mein sirf aik business ke products ho sakte hain. Pehle cart clear karein.' : 'One order can contain products from one business only. Clear the current cart first.', 'error');
+      return;
+    }
+    showToast(lang === 'ur' ? 'Cart mein add ho gaya.' : 'Added to cart.', 'success');
+  };
 
   return (
     <AppShell>
@@ -227,15 +256,46 @@ export function ProductDetailPage() {
                         const label = lang === 'ur' ? variant.name_ur || variant.name_en : variant.name_en;
                         const price = variant.price_override ?? product.price;
                         return (
-                          <div key={variant.id ?? variant.name_en} className="rounded-xl bg-surface-container-low p-3">
-                            <p className={lang === 'ur' ? 'font-urdu font-semibold text-on-surface' : 'font-semibold text-on-surface'}>{label}</p>
-                            {price !== null && price !== undefined && <p className="mt-1 text-sm font-bold text-primary">{formatPrice(price)}</p>}
-                          </div>
+                          <button type="button" key={variant.id ?? variant.name_en}
+                            disabled={!variant.id}
+                            onClick={() => setSelectedVariantId(variant.id ?? '')}
+                            className={'rounded-xl border p-3 text-left transition ' + (selectedVariantId === variant.id ? 'border-primary bg-primary/5' : 'border-outline-variant bg-surface-container-low hover:border-primary/60')}>
+                            <span className={lang === 'ur' ? 'font-urdu font-semibold text-on-surface' : 'font-semibold text-on-surface'}>{label}</span>
+                            {price !== null && price !== undefined && <span className="mt-1 block text-sm font-bold text-primary">{formatPrice(price)}</span>}
+                          </button>
                         );
                       })}
                     </div>
                   </Card>
                 )}
+
+                <Card className="p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="font-bold text-on-surface">{lang === 'ur' ? 'Cart mein add karein' : 'Add to cart'}</p>
+                      <p className="text-xs text-on-surface-variant">{lang === 'ur' ? 'Checkout par price dobara server se verify hogi.' : 'The server re-checks current prices at checkout.'}</p>
+                    </div>
+                    <p className="text-lg font-bold text-primary">{typeof selectedUnitPrice === 'number' ? formatPrice(selectedUnitPrice) : (lang === 'ur' ? 'Option select karein' : 'Select an option')}</p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="inline-flex items-center rounded-xl border border-outline-variant">
+                      <button type="button" aria-label="Decrease quantity" disabled={quantity <= 1}
+                        onClick={() => setQuantity((value) => Math.max(1, value - 1))}
+                        className="min-h-11 min-w-11 flex items-center justify-center disabled:opacity-40"><Minus className="h-4 w-4" /></button>
+                      <span className="min-w-10 text-center font-semibold tabular-nums">{quantity}</span>
+                      <button type="button" aria-label="Increase quantity" disabled={quantity >= 99}
+                        onClick={() => setQuantity((value) => Math.min(99, value + 1))}
+                        className="min-h-11 min-w-11 flex items-center justify-center disabled:opacity-40"><Plus className="h-4 w-4" /></button>
+                    </div>
+                    <button type="button" disabled={!canAddToCart} onClick={handleAddToCart}
+                      className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">
+                      <ShoppingCart className="h-4 w-4" />{lang === 'ur' ? 'Cart mein add karein' : 'Add to cart'}
+                    </button>
+                    <Link to="/cart" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-outline-variant px-4 py-2 text-sm font-bold text-on-surface hover:bg-surface-container-low">
+                      <ShoppingCart className="h-4 w-4" />{lang === 'ur' ? 'Cart dekhein' : 'View cart'}{itemCount > 0 ? ' (' + itemCount + ')' : ''}
+                    </Link>
+                  </div>
+                </Card>
 
                 <div className="flex flex-wrap gap-2">
                   {whatsappUrl && (
