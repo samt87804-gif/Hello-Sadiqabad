@@ -128,6 +128,43 @@ Deno.serve(async(req:Request)=>{
         upload_capability:capability.token,expires_at:capability.expiresAt});
     }
 
+
+    if(action==="retry_upload"){
+      const tokenHash=await guestTokenHash(body.guest_access_token);
+      if(!tokenHash||!isUuid(body.order_id)||!isUuid(body.evidence_id)){
+        return reply(req,{ok:false,error:"Payment proof retry details are invalid"},400);
+      }
+      if(!await rateLimit(req,tokenHash))return reply(req,{ok:false,error:"Too many proof attempts. Try again later."},429);
+      const {data:target,error:targetError}=await db.rpc("get_guest_store_payment_proof_target",{
+        p_order_id:body.order_id,p_evidence_id:body.evidence_id,p_guest_token_hash:tokenHash,
+      });
+      if(targetError)return reply(req,{ok:false,error:"Payment proof upload could not be resumed."},rpcStatus(targetError));
+      if(target?.already_submitted)return reply(req,{ok:true,already_uploaded:true,payment_status:"pending_verification"});
+      if(!target?.object_key||target.content_type!=="image/webp"||!Number.isInteger(target.size_bytes)){
+        return reply(req,{ok:false,error:"Payment proof upload is no longer active."},409);
+      }
+      const inspectCapability=await issueR2MediaCapability(db,{
+        operation:"inspect_private",bucketScope:"private",objectKey:target.object_key,createdBy:null,
+        metadata:{workflow:"guest_store_payment_proof_retry_check",order_id:body.order_id,evidence_id:body.evidence_id},
+      });
+      const inspectResponse=await fetch(MEDIA_API_BASE+"/ops",{method:"POST",headers:{"X-Media-Capability":inspectCapability.token}});
+      const inspect=await inspectResponse.json().catch(()=>null);
+      if(inspectResponse.ok){
+        if(!inspect?.ok||inspect.data?.size_bytes!==target.size_bytes||inspect.data?.content_type!=="image/webp"){
+          return reply(req,{ok:false,error:"Stored proof image did not match its upload details."},409);
+        }
+        return reply(req,{ok:true,already_uploaded:true,evidence_id:body.evidence_id});
+      }
+      if(inspectResponse.status!==404)return reply(req,{ok:false,error:"Stored proof could not be checked. Please retry."},503);
+      const capability=await issueR2MediaCapability(db,{
+        operation:"upload",bucketScope:"private",objectKey:target.object_key,
+        contentType:"image/webp",expectedSizeBytes:target.size_bytes,createdBy:null,
+        metadata:{workflow:"guest_store_payment_proof",order_id:body.order_id,evidence_id:body.evidence_id},
+      });
+      return reply(req,{ok:true,already_uploaded:false,evidence_id:body.evidence_id,
+        upload_url:MEDIA_API_BASE+"/upload",upload_capability:capability.token,expires_at:capability.expiresAt});
+    }
+
     if(action==="confirm_upload"){
       const tokenHash=await guestTokenHash(body.guest_access_token);
       if(!tokenHash||!isUuid(body.order_id)||!isUuid(body.evidence_id)){

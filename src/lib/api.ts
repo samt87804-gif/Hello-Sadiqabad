@@ -4821,3 +4821,57 @@ export async function createGuestStoreOrder(payload: GuestStoreOrderPayload): Pr
   }
   return data as GuestStoreOrderResult;
 }
+
+
+export interface GuestStorePaymentProofUpload {
+  evidence_id: string;
+  upload_url: string;
+  upload_capability: string;
+  expires_at: string;
+}
+export interface GuestStorePaymentProofRetry {
+  evidence_id: string;
+  already_uploaded: boolean;
+  upload_url?: string;
+  upload_capability?: string;
+  expires_at?: string;
+}
+export async function createGuestStorePaymentProofUpload(
+  orderId: string, guestAccessToken: string, transactionReference: string, sizeBytes: number,
+): Promise<GuestStorePaymentProofUpload> {
+  const client = getSupabaseClient();
+  if (!client || isBrowserOffline()) throw new Error('Internet connection is required to submit payment proof.');
+  const { data, error } = await client.functions.invoke('store-payment-proof', {
+    body: { action: 'create_upload', order_id: orderId, guest_access_token: guestAccessToken,
+      transaction_reference: transactionReference, size_bytes: sizeBytes },
+  });
+  if (error || !data?.ok || typeof data.evidence_id !== 'string' ||
+      typeof data.upload_url !== 'string' || typeof data.upload_capability !== 'string') {
+    throw new Error(typeof data?.error === 'string' ? data.error : 'Payment proof upload could not be started.');
+  }
+  return data as GuestStorePaymentProofUpload;
+}
+export async function retryGuestStorePaymentProofUpload(
+  orderId: string, evidenceId: string, guestAccessToken: string,
+): Promise<GuestStorePaymentProofRetry> {
+  const client = getSupabaseClient();
+  if (!client || isBrowserOffline()) throw new Error('Internet connection is required to retry payment proof.');
+  const { data, error } = await client.functions.invoke('store-payment-proof', {
+    body: { action: 'retry_upload', order_id: orderId, evidence_id: evidenceId, guest_access_token: guestAccessToken },
+  });
+  if (error || !data?.ok) throw new Error(typeof data?.error === 'string' ? data.error : 'Payment proof upload could not be resumed.');
+  return data as GuestStorePaymentProofRetry;
+}
+export async function confirmGuestStorePaymentProofUpload(
+  orderId: string, evidenceId: string, guestAccessToken: string,
+): Promise<{ payment_status: 'pending_verification'; replayed: boolean }> {
+  const client = getSupabaseClient();
+  if (!client || isBrowserOffline()) throw new Error('Internet connection is required to confirm payment proof.');
+  const { data, error } = await client.functions.invoke('store-payment-proof', {
+    body: { action: 'confirm_upload', order_id: orderId, evidence_id: evidenceId, guest_access_token: guestAccessToken },
+  });
+  if (error || !data?.ok || data.payment_status !== 'pending_verification') {
+    throw new Error(typeof data?.error === 'string' ? data.error : 'Payment proof could not be submitted. Please retry.');
+  }
+  return data as { payment_status: 'pending_verification'; replayed: boolean };
+}
