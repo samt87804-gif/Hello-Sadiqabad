@@ -1,12 +1,12 @@
 # Owner Plan & Payment — Manual Acceptance Checklist
 
-**Status:** Implemented and deployed; owner acceptance pending.
+**Status:** Initial Owner plan comparison/monthly-yearly selection acceptance passed 4 December 2026. Admin-configured monthly installment workflow is implemented; Admin/Owner manual acceptance pending.
 
 ## Confirmed plan configuration
 
 - Free plan: existing feature set and limits retained; Website URL is not available. WhatsApp button is included when a valid WhatsApp number is saved; gallery, videos, offers, social links and other paid entitlements remain unchanged.
-- Basic: **Rs. 700 per month**; existing feature limits retained; Website URL enabled.
-- Premium: **Rs. 1,500 per month**; existing feature limits retained; Website URL enabled.
+- Basic: **Rs. 500/month or Rs. 4,500/year**; existing feature limits retained; Website URL enabled.
+- Premium: **Rs. 1,200/month or Rs. 9,999/year**; existing feature limits retained; Website URL enabled.
 - Existing saved Free-plan website URLs are preserved in the database, but hidden publicly and read-only in the Free Owner editor.
 - Plan activation begins only after Admin independently verifies payment. Approval grants one month. Renewal extends from the later of the current expiry or approval time by one month.
 
@@ -60,3 +60,30 @@ Automated rollback-only tests for yearly billing and Free lifecycle boundaries p
 Owner acceptance: [ ] Accepted  [ ] Issues found
 Tester/date:
 Notes:
+
+
+## Phase 4 — Owner plan comparison and yearly selection acceptance (4 December 2026)
+
+- [x] Owner opened My Businesses → selected a business → Plan & Payment.
+- [x] Owner confirmed Free, Basic and Premium cards and the complete benefits comparison.
+- [x] Owner confirmed Monthly Basic Rs. 500 and Premium Rs. 1,200.
+- [x] Owner confirmed Yearly Basic Rs. 4,500 and Premium Rs. 9,999.
+- [x] Owner checked Basic yearly: Rs. 1,800 initial, Rs. 1,350 second and Rs. 1,350 final; cancelled without submitting.
+- [x] Owner checked Premium yearly: Rs. 3,999.60 initial, Rs. 2,999.70 second and Rs. 2,999.70 final; cancelled without submitting.
+- [ ] Yearly live assignment/reminder display acceptance remains separate; do not submit a real payment just to test.
+
+## Phase 4 — Admin-configured monthly installment schedule acceptance
+
+**Implementation:** Super Admin configures 2–12 future monthly installments for the outstanding balance after a genuine initial receipt. The first receipt remains immutable and appears as the paid initial row. Plan expiry/entitlements are not extended or shortened by this collection schedule.
+
+- [ ] In Admin → Finance & Payments → Plan assignment history, find a designated test monthly assignment with a recorded initial payment and a remaining balance. Confirm **Configure schedule** is available only for eligible monthly assignments.
+- [ ] Open Configure schedule, choose 2–12 future installments and a first due date. Confirm the preview splits the outstanding balance evenly and assigns any rounding remainder to the final installment.
+- [ ] Save the schedule. Confirm the initial payment appears as Paid and future installments show the expected monthly due dates, amounts and Pending status.
+- [ ] Refresh Finance. Confirm the schedule remains saved and a second schedule cannot be created or overwrite the first one.
+- [ ] Record a genuine/controlled test receipt through the existing Record installment action. Confirm the immutable receipt is added and the schedule status/outstanding amount reconciles.
+- [ ] Sign in as the linked Owner → My Payments. Confirm only that Owner's schedule appears with amount, due date and status. Confirm the schedule is read-only.
+- [ ] Verify 7-day-before, due-date and final-grace-day reminders and default status using rollback-only fixtures. Confirm defaulting does not alter plan expiry, publication or entitlements, and a later receipt can settle a monthly defaulted installment.
+- [ ] Confirm yearly 40/30/30 schedules and Free expiry behavior remain unchanged.
+
+**Important test-data restriction:** Current live Finance ledger was empty at implementation time. Do not use a real customer/business or submit a fabricated payment. UI acceptance requires a separately approved, clearly labelled test assignment; until one exists, use rollback-only SQL fixtures for backend verification and leave these manual UI items pending.
+
