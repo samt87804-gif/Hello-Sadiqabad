@@ -267,26 +267,6 @@ export function BusinessManager({
   const canDeleteBusiness = profiles.some((profile) => profile.id === actorId && profile.role === 'super_admin');
   const canReadAuditMetadata = canPublish || canDeleteBusiness;
 
-  useEffect(() => {
-    if (!canReadAuditMetadata || pageItems.length === 0) {
-      setBusinessAuditMetadata({});
-      return;
-    }
-    let active = true;
-    fetchBusinessAuditMetadata(pageItems.map((business) => business.id))
-      .then((rows) => {
-        if (active) {
-          setBusinessAuditMetadata(Object.fromEntries(rows.map((row) => [row.business_id, row])));
-        }
-      })
-      .catch(() => {
-        if (active) setBusinessAuditMetadata({});
-      });
-    return () => {
-      active = false;
-    };
-  }, [canReadAuditMetadata, pageItems]);
-
   const emptyForm = (): AdminBusinessForm => ({
     name_en: '',
     name_ur: '',
@@ -338,6 +318,26 @@ export function BusinessManager({
     () => filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
     [filtered, page]
   );
+  useEffect(() => {
+    if (!canReadAuditMetadata || pageItems.length === 0) {
+      setBusinessAuditMetadata({});
+      return;
+    }
+    let active = true;
+    fetchBusinessAuditMetadata(pageItems.map((business) => business.id))
+      .then((rows) => {
+        if (active) {
+          setBusinessAuditMetadata(Object.fromEntries(rows.map((row) => [row.business_id, row])));
+        }
+      })
+      .catch(() => {
+        if (active) setBusinessAuditMetadata({});
+      });
+    return () => {
+      active = false;
+    };
+  }, [canReadAuditMetadata, pageItems]);
+
   const firstVisible = filtered.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const lastVisible = Math.min(page * PAGE_SIZE, filtered.length);
 
