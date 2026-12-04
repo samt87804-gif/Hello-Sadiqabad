@@ -4,15 +4,16 @@
 - Phase 2A primary Owner provisioning/first-login journey: Owner manually confirmed passed. Separate duplicate-email and normal later Admin-approved password-change checks remain pending.
 - Phase 2B-2 Owner presence: Owner confirmed all applicable manual tests passed. Release commit `b9a442287cbbee1058f1fe6a999eac429f5fab74`, CI `47300359972` passed, and Pages deployment `8811099c-7582-4d84-951a-9be3c299dbb0` succeeded.
 - Phase 2B-1 login-attempt lockout: intentionally skipped by explicit Owner direction. No Supabase plan/billing upgrade and no bypassable gateway-only workaround.
-- Phase 3 Admin business controls/global WhatsApp contact: migrations `20261204090102_phase3_business_whatsapp_and_audit_metadata` and `20261204091050_phase3_audit_metadata_reconcile_from_reliable_events` applied; private audit metadata/RLS verified. Current metadata: 545/566 creators and 555/566 latest meaningful editors known; remaining history stays Unknown. Application code commit `5397bf66dd60bd196907d1fc3909b7f805d3f80f`, type alignment commit `1790374ce72479a3e3e7a2438292a979cec71e1f`, final CI `47304254271` passed, and application Pages deployment `1176f331-1395-4f8d-9870-e9189fcde168` succeeded for release commit `38855d21771b044abbd99667b91cc4a7c5a31e67` with canonical alias. Owner manual acceptance remains pending.
+- Phase 3 Admin business controls/global WhatsApp contact: migrations `20261204090102_phase3_business_whatsapp_and_audit_metadata` and `20261204091050_phase3_audit_metadata_reconcile_from_reliable_events` applied; private audit metadata/RLS verified. Current metadata: 545/566 creators and 555/566 latest meaningful editors known; remaining history stays Unknown. Application code commit `5397bf66dd60bd196907d1fc3909b7f805d3f80f`, type alignment commit `1790374ce72479a3e3e7a2438292a979cec71e1f`, final CI `47304254271` passed, and application Pages deployment `1176f331-1395-4f8d-9870-e9189fcde168` succeeded for release commit `38855d21771b044abbd99667b91cc4a7c5a31e67` with canonical alias. Owner confirmed all seven manual tests passed on 4 December 2026.
 - Security Advisor after Phase 3: new metadata table is RLS-protected (anon SELECT denied; authenticated SELECT only under Admin/staff policy; authenticated writes denied); new capture trigger function is not reported. Existing project-wide warnings remain: 19 authenticated-callable SECURITY DEFINER RPCs and leaked-password protection disabled.
-- Next: Owner tests the Phase 3 numbered checklist in this handoff/active plan. After confirmation, proceed to Phase 4. Phase 1 remains last after Phases 2–9.
+- Phase 4 live audit: 566 published businesses (561 Free, 2 Basic, 3 Premium); 460/566 lack `published_at`, so their six-month Free validity cannot safely be backdated. Existing Finance ledger has 5 assignments and 6 immutable receipts totalling Rs. 2,900. Daily paid-plan expiry cron is active, but Free unpublish/reminders/grace and scheduled yearly instalments are not implemented. New prices remain blocked pending an effective date and legacy Free transition decision.
+- Next: obtain the effective date and legacy Free listing transition decision, then implement Phase 4 in small backward-compatible slices. Login-attempt lockout remains skipped. Phase 1 remains last after Phases 2–9.
 
 
 ## Mandatory first step
 Read **`docs/PROJECT_WORKING_RULES.md`** before any project work. It is the permanent canonical user-rules file. The user's approval applies only to the scope they explicitly approve.
 
-## Phase 3 — Admin business controls and global contact: Owner manual acceptance
+## Phase 3 — Admin business controls and global contact: Owner manual acceptance passed (4 December 2026)
 
 1. Super Admin: open Admin → Businesses, edit an existing published business and confirm **Enable public WhatsApp button** can be switched OFF and ON.
 2. Set **Use primary phone as WhatsApp number** ON; change the primary phone and confirm the WhatsApp value follows it. Switch it OFF and confirm a dedicated WhatsApp number can be entered.
@@ -23,7 +24,7 @@ Read **`docs/PROJECT_WORKING_RULES.md`** before any project work. It is the perm
 7. Admin → Businesses: confirm Created and Updated timestamps display in PKT with actor names where known. Historical unknown actors must remain labelled Unknown; no fabricated name/time is acceptable.
 8. Confirm the Owner can still edit allowed business contact fields, while the Admin-only enable/same-as-phone controls cannot be changed through Owner APIs. Confirm public/anon users cannot read the private audit metadata table.
 
-Manual acceptance remains pending until the Owner reports results. Do not use real customer data or create test businesses; use existing approved records and restore any edited business settings after the test.
+Owner confirmed all seven supplied tests passed on 4 December 2026. Manual acceptance is complete. Do not use real customer data or create test businesses for any future regression tests.
 
 ## Repository workflow
 - Repository: `samt87804-gif/Hello-Sadiqabad`

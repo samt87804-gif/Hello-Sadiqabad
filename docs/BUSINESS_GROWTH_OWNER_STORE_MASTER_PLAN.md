@@ -222,20 +222,31 @@ Each phase is a separate implementation task. Re-read the active documents and i
 - [~] Phase 2B-1 login-attempt lockout was skipped by explicit Owner direction on 4 December 2026. No Supabase billing/plan change and no weaker bypassable gateway were introduced. See `docs/OWNER_LOGIN_ABUSE_PROTECTION_PLAN.md` for the platform capability findings.
 
 ### Phase 3 — Admin business controls and global contact
-**Status:** Implementation committed to `main`, live schema applied and Pages deployment successful on 4 December 2026. Owner manual acceptance remains pending.
+**Status:** Implementation committed to `main`, live schema applied, Pages deployment successful, and Owner manual acceptance confirmed passed on 4 December 2026.
 - [x] Add Admin WhatsApp enable/disable and number/same-as-phone controls for existing businesses.
 - [x] Reuse the current Free WhatsApp plan entitlement and strict Pakistani mobile-number validation. Existing non-empty numbers are preserved; public WhatsApp actions require a valid mobile number and the Admin enable flag.
 - [x] Add configurable Admin WhatsApp contact setting (default `03283212342`); the existing live setting was verified and Admin Settings now validates changes.
-- [~] Add responsive floating contact action to public and Owner routes. Implementation is deployed; mobile/desktop/RTL placement and no-obstruction checks await Owner manual acceptance.
+- [x] Add responsive floating contact action to public and Owner routes. Owner confirmed mobile/desktop/RTL placement and no-obstruction checks passed on 4 December 2026.
 - [x] Add private, immutable-creator/latest-editor actor/time metadata. Backfill uses `businesses.created_by` and the latest `audit_logs` UPDATE actor only; unknown history remains NULL. Metadata table is RLS-protected and not readable by anon/public or writable by authenticated clients.
 - [x] Migrations `20261204090102_phase3_business_whatsapp_and_audit_metadata` and `20261204091050_phase3_audit_metadata_reconcile_from_reliable_events` applied. Current metadata rows: 566 total; creator actor/time is known for 545 records and unknown for 21; latest meaningful update actor/time is known for 555 and unknown for 11. Backfill uses only audit-log INSERT events and UPDATE events with changed-field evidence.
 - [x] Application code commit `5397bf66dd60bd196907d1fc3909b7f805d3f80f`; nullable audit-time type alignment commit `1790374ce72479a3e3e7a2438292a979cec71e1f`; final CI run `47304254271` passed TypeScript, automated tests, dependency audit gate, production build and Edge Function type-check. Application Pages deployment `1176f331-1395-4f8d-9870-e9189fcde168` succeeded for release commit `38855d21771b044abbd99667b91cc4a7c5a31e67` and canonical alias.
 - [x] Supabase Security Advisor checked after migration: the new metadata table has RLS enabled, anon SELECT is denied, authenticated clients have SELECT only through the Admin/staff policy, and authenticated writes are denied. The new capture trigger function is not among the advisor findings. Existing project-wide warnings remain: 19 authenticated-callable SECURITY DEFINER RPCs and leaked-password protection disabled; not changed in this Phase 3 scope.
-- [ ] Owner manual acceptance of Admin business WhatsApp controls, public/Owner floating contact, global number changes, audit display, mobile/desktop/RTL layout and existing Owner edit regression.
+- [x] Owner manual acceptance passed on 4 December 2026: all seven supplied tests passed, covering per-business WhatsApp enable/disable, same-as-primary behavior, Pakistani mobile validation, configurable global contact, blank-setting hide behavior, mobile/desktop/RTL layout, audit actor/time display and Owner permission regression.
 
 ### Phase 4 — Subscription pricing and lifecycle policy
-- [ ] Audit live plans, feature flags, subscriptions, finance assignments, immutable receipts, current reminders and expiry jobs.
-- [ ] Design effective-dated prices and immutable per-assignment price snapshots; preserve Rs. 700/Rs. 1,500 historic values.
+
+**Read-only live audit checkpoint — 4 December 2026**
+- [x] Re-read the canonical rules, handoff, roadmap, umbrella plan, Admin Finance plan, Owner Financial Profile/Payment History plan and current payment acceptance checklist; inspected the live schema, migration ledger, RPC definitions, expiry function and cron jobs.
+- [x] Current plan catalog: Free is labelled "Free forever"; Basic is Rs. 700/month; Premium is Rs. 1,500/month. New owner-approved future prices remain Free 6 months, Basic Rs. 500/month or Rs. 4,500/year, Premium Rs. 1,200/month or Rs. 9,999/year.
+- [x] Live published inventory: 566 total — 561 Free, 2 Basic and 3 Premium. All 561 Free rows currently have no expiry; both Basic rows have an expiry; all 3 Premium rows currently have no expiry.
+- [x] Publication-date quality: only 106/566 published businesses have `published_at`; 460 are missing it. All known publication timestamps are between 14 November and 2 December 2026; none has reached six months. Do not infer publication time from `created_at` or bulk-change existing records.
+- [x] Finance source of truth: 5 existing assignment snapshots (all Basic, including one `unknown` assignment kind), 6 immutable receipts totalling Rs. 2,900. Existing assignment price snapshots and receipt rows must remain unchanged.
+- [x] Existing automation: `pg_cron` is active. `hello-sadiqabad-expire-plans` runs daily at 21:00 UTC (02:00 PKT) and currently downgrades expired paid plans to Free and expires offers. It does not unpublish Free listings, send 10/7/3/1-day reminders, manage grace periods or installment due schedules.
+- [x] Existing installment recording accepts arbitrary later receipt amounts against outstanding balances; it does not implement a scheduled 40/30/30 yearly collection plan or due-date reminders.
+- [x] Price values are currently hard-coded in the Admin assignment modal and database RPCs for assignment, Owner request submission and Admin approval. Owner-facing plan cards read `plans.price_note`, while the Owner payment confirmation still formats monthly values directly. `private.plan_assignments` already snapshots standard/agreed/waived amounts and `private.plan_receipts` is append-only.
+- [ ] Agree the effective date for the new price and lifecycle policy before publishing new prices or activating expiry enforcement.
+- [ ] Decide the safe transition for existing Free businesses with missing `published_at` (460 records). Do not use `created_at` as a substitute. Recommended: preserve all existing records and grant legacy Free listings a fresh six-month transition from the approved effective date; use verified `published_at` for new listings.
+- [ ] Design and implement effective-dated price catalog and immutable per-assignment price snapshots; preserve Rs. 700/Rs. 1,500 historic values.
 - [ ] Implement new Basic/Premium monthly/yearly prices only after effective date and owner-facing display approval.
 - [ ] Add Free six-month publication validity, reminders (10/7/3/1 days), 7-day grace and safe unpublish behavior.
 - [ ] Add yearly 40/30/30 installment schedule, due dates, reminders and 10-day grace; preserve the existing Finance ledger and append-only receipt/adjustment rules.

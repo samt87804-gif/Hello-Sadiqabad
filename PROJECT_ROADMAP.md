@@ -15,8 +15,8 @@
 - [ ] Persisted public cache-first rendering, freshness display and safe automatic snapshot refresh after reconnect/Admin changes.
 - [ ] Slow/absent network, interrupted refresh, storage quota and private-data exclusion verification.
 - [~] Phase 2 — Owner provisioning and first-login primary journey implemented/deployed and Owner-confirmed manually passed. Duplicate-email and later Admin-approved password-change negative/returning-user checks remain pending. Phase 2B-2 Owner presence is deployed and Owner/Admin manual acceptance passed 4 December 2026. Phase 2B-1 login-attempt lockout was skipped by explicit Owner direction; no billing upgrade or bypassable gateway was introduced.
-- [~] Phase 3 Admin WhatsApp business controls, configurable global floating contact and private business audit metadata implemented/deployed; Owner mobile/desktop/RTL and end-to-end manual acceptance pending.
-- [ ] Effective-dated subscription pricing, Free expiry, yearly instalments and reminder/grace workflows.
+- [x] Phase 3 Admin WhatsApp business controls, configurable global floating contact and private business audit metadata implemented/deployed; Owner confirmed all seven manual tests passed on 4 December 2026.
+- [~] Phase 4 read-only audit complete: 566 published businesses (561 Free, 2 Basic, 3 Premium); 460 lack `published_at`; 5 finance assignments and 6 immutable receipts total Rs. 2,900; daily paid expiry cron exists, but Free expiry/reminders/grace and scheduled yearly instalments are absent. Implementation is gated on effective date and legacy Free transition decision.
 - [ ] Product/offer public pages, guest checkout, mandatory transaction ID + screenshot, Owner payment verification and read-only Admin dashboard inspection.
 - [ ] Premium inventory/accounting, QR/review enhancements and product conversion analytics.
 - [ ] SEO, CI, deployment and Owner acceptance for each authorized implementation phase.
@@ -26,8 +26,8 @@
 - [ ] Duplicate-email rejection and normal subsequent Admin-approved password-change workflow remain pending.
 - [x] Phase 2B-2 presence: migration 20261204084101_owner_presence_foundation applied; Edge Functions owner-presence-heartbeat v1 and get-owner-presence v1 ACTIVE with verify_jwt=true. CI run 47300359972 passed; Pages deployment 8811099c-7582-4d84-951a-9be3c299dbb0 succeeded for exact main commit b9a442287cbbee1058f1fe6a999eac429f5fab74; Owner/Admin manual acceptance passed 4 December 2026.
 - [~] Phase 2B-1 login-attempt lockout intentionally skipped by explicit Owner direction (4 December 2026). No Supabase plan upgrade or weaker bypassable gateway was shipped.
-- [~] Phase 3 Admin business WhatsApp controls, global contact setting/floating action and private audit metadata implemented/deployed. CI run 47303406776 passed; Pages deployment c9a9f079-a4cf-4ebf-bc3d-adfb9feb8702 succeeded for exact commit 5397bf66dd60bd196907d1fc3909b7f805d3f80f. Owner manual acceptance remains pending.
-- **Next action:** Owner manually tests Phase 3 controls/contact/audit display on mobile, desktop and RTL. After confirmation, proceed to Phase 4. Phase 1 remains last, after Phases 2–9.
+- [x] Phase 3 Admin business WhatsApp controls, global contact setting/floating action and private audit metadata implemented/deployed. CI run 47304254271 passed; application Pages deployment 1176f331-1395-4f8d-9870-e9189fcde168 succeeded for release commit 38855d21771b044abbd99667b91cc4a7c5a31e67. Owner confirmed all seven manual tests passed on 4 December 2026.
+- **Next action:** Phase 4 subscription pricing/lifecycle implementation is next, after the Owner confirms the effective date and legacy Free-listing transition. Phase 1 remains last, after Phases 2–9.
 - Umbrella plan: [docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md](docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md).
 
 ## Free WhatsApp & Business Profile mobile UX — 3 December 2026
