@@ -16,7 +16,7 @@
 - [ ] Slow/absent network, interrupted refresh, storage quota and private-data exclusion verification.
 - [~] Phase 2 — Owner provisioning and first-login primary journey implemented/deployed and Owner-confirmed manually passed. Duplicate-email and later Admin-approved password-change negative/returning-user checks remain pending. Phase 2B-2 Owner presence is deployed and Owner/Admin manual acceptance passed 4 December 2026. Phase 2B-1 login-attempt lockout was skipped by explicit Owner direction; no billing upgrade or bypassable gateway was introduced.
 - [x] Phase 3 Admin WhatsApp business controls, configurable global floating contact and private business audit metadata implemented/deployed; Owner confirmed all seven manual tests passed on 4 December 2026.
-- [~] Phase 4 — initial monthly-pricing slice manually accepted (four tests). Free lifecycle and yearly 40/30/30 billing foundations are implemented; yearly Owner comparison/selection UI and Admin verification flow are deployed on commit `ae43faab5130ba545307788287c73190b1ef24b7` (CI `47319597606` passed; Pages deployment `3a311f21-feba-4a36-87cf-8590172f1bd8` succeeded for exact commit/canonical alias). Owner manual acceptance of the new UI is pending. Controlled rollback-fixture tests for yearly reminders/default and Free 10/7/3/1 + grace/unpublish have passed; final main commit `4cfb300707470bf1e8659045cd8e7d1923fd30bc` CI `47320622513` and Pages deployment `2f76f793-ea5d-48f5-b6f7-f707ac4902ec` passed. Admin-configured monthly installment schedules remain pending.
+- [~] Phase 4 — initial monthly-pricing slice and Owner plan comparison/yearly selection UI manually accepted. Free lifecycle and yearly 40/30/30 billing are implemented and rollback-tested. Admin-configured monthly installment scheduling is implemented, live-migrated, rollback-tested, CI-passed and deployed on exact application commit `23832982ad92417d1d87df77e86645aa012da3e2` (CI `47324920583`; Pages deployment `3a7f3bc3-3501-4ea5-ae0e-bc02c912766e`; canonical alias confirmed). Monthly Admin/Owner UI acceptance and final regression remain pending.
 - [ ] Product/offer public pages, guest checkout, mandatory transaction ID + screenshot, Owner payment verification and read-only Admin dashboard inspection.
 - [ ] Premium inventory/accounting, QR/review enhancements and product conversion analytics.
 - [ ] SEO, CI, deployment and Owner acceptance for each authorized implementation phase.
@@ -2231,14 +2231,14 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Yearly Owner billing selection, 40/30/30 installment schedule, 7-day/due-day/grace-final-day reminders and 10-day grace/default are implemented. Controlled rollback-only yearly lifecycle tests passed.
 - [x] Free six-month expiry reminders, 7-day grace, safe suspension and deduplicated Owner/Admin notifications are implemented. Controlled rollback-only tests passed for 10/7/3/1 reminders, grace and suspension with data retained.
 - [x] Owner manually confirmed all six Plan & Payment comparison/monthly-yearly selection tests passed on 4 December 2026.
-- [x] Admin-configured monthly schedule backend and Admin Finance configuration UI implemented: initial recorded receipt is preserved as paid row; remaining balance is split into 2–12 equal monthly installments with first due date selected by Super Admin and final paisa remainder.
+- [x] Admin-configured monthly schedule backend and Admin Finance configuration UI implemented: initial recorded receipt is preserved as paid row; remaining balance is split into 2–12 equal monthly installments with first future due date selected by Super Admin and final paisa remainder. Same-day/past dates are rejected.
 - [x] Owner My Payments exposes monthly schedules read-only through the existing Owner-scoped payment-history RPC. Private installment table remains deny-all to direct clients.
-- [x] Migration 20261204111323_phase4_admin_configured_monthly_installment_schedules applied. Live cron verified: yearly reminders 02:05 PKT and monthly reminders 02:10 PKT; Free expiry remains 02:00 PKT.
-- [ ] GitHub CI, exact Cloudflare Pages deployment/canonical alias and production UI behavior verification for the monthly installment release pending.
-- [ ] Rollback-only monthly schedule/reminder/payment-reconciliation tests pending.
+- [x] Migrations 20261204111323, 20261204111856 and 20261204122100 applied. Live cron verified: yearly reminders 02:05 PKT and monthly reminders 02:10 PKT; Free expiry remains 02:00 PKT.
+- [x] GitHub CI `47324920583` and exact Cloudflare Pages deployment `3a7f3bc3-3501-4ea5-ae0e-bc02c912766e` passed for commit `23832982ad92417d1d87df77e86645aa012da3e2`; canonical alias confirmed. Production browser behavior has not been independently tested.
+- [x] Rollback-only monthly schedule/reminder/payment-reconciliation tests passed; post-rollback live counts are zero for assignments, receipts, installments, test businesses and test notifications.
 - [ ] Admin/Owner manual acceptance of monthly installment UI pending. Live Finance ledger was empty; do not use real businesses or fabricated payments for testing.
 
-**Important:** Do not describe Phase 4 as complete. Monthly pricing is manually accepted; yearly billing and Free lifecycle automation are implemented and rollback-tested. Owner acceptance of the new comparison UI and Admin-configured monthly installments remain active work.
+**Important:** Do not describe Phase 4 as complete. Monthly pricing, yearly plan comparison and yearly selection UI are manually accepted; yearly billing and Free lifecycle automation are implemented and rollback-tested. Admin/Owner monthly schedule UI acceptance and final Phase 4 regression remain active.
 
 
 ### Phase 4 Free lifecycle automation — 4 December 2026
@@ -2249,6 +2249,6 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Added private RLS-protected `private.plan_lifecycle_events` for per-business event deduplication; no anon/authenticated access is granted.
 - [x] Live verification: 561 published Free listings have a Free clock; zero published Free listings lack a clock; existing cron job remains active at `0 21 * * *` UTC.
 - [x] Controlled rollback-only tests passed for yearly reminder delivery/deduplication, 10-day grace/default and Free 10/7/3/1 reminders, seven-day grace and safe suspension. All temporary fixture records were rolled back; zero leftovers verified.
-- [x] Yearly billing selection and 40/30/30 installment schedule, due reminders and 10-day grace/default are implemented. Admin-configured monthly installments remain pending.
+- [x] Yearly billing selection and 40/30/30 installment schedule, due reminders and 10-day grace/default are implemented. Admin-configured monthly installment backend/UI is also implemented and deployed; its manual UI acceptance remains pending.
 - [x] Final application main commit `4cfb300707470bf1e8659045cd8e7d1923fd30bc` passed CI `47320622513`; Pages deployment `2f76f793-ea5d-48f5-b6f7-f707ac4902ec` succeeded with canonical alias. Owner manual acceptance of the new UI remains pending.
 
