@@ -37,3 +37,48 @@ WHERE metadata.business_id::text = inserts.entity_id;
 
 COMMENT ON COLUMN public.business_audit_metadata.updated_at IS
   'Timestamp of the latest meaningful business UPDATE audit event; NULL when no reliable event exists.';
+
+-- Keep future audit metadata timestamps server-generated rather than accepting
+-- client-supplied business timestamps.
+CREATE OR REPLACE FUNCTION public.capture_business_audit_metadata()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+DECLARE
+  v_actor uuid := auth.uid();
+  v_now timestamptz := clock_timestamp();
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    INSERT INTO public.business_audit_metadata (
+      business_id, created_by, created_at, updated_by, updated_at
+    )
+    VALUES (
+      NEW.id,
+      COALESCE(v_actor, NEW.created_by),
+      v_now,
+      COALESCE(v_actor, NEW.created_by),
+      v_now
+    )
+    ON CONFLICT (business_id) DO NOTHING;
+  ELSE
+    INSERT INTO public.business_audit_metadata (
+      business_id, created_by, created_at, updated_by, updated_at
+    )
+    VALUES (
+      NEW.id,
+      OLD.created_by,
+      OLD.created_at,
+      v_actor,
+      v_now
+    )
+    ON CONFLICT (business_id) DO UPDATE
+      SET updated_by = EXCLUDED.updated_by,
+          updated_at = EXCLUDED.updated_at;
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.capture_business_audit_metadata() FROM PUBLIC, anon, authenticated, service_role;
