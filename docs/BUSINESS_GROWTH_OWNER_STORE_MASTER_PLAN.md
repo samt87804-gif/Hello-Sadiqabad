@@ -423,3 +423,16 @@ A phase is not complete merely because code exists or build passes. Record separ
 - [ ] Production browser journey, reminder timing, expiry boundaries, paid approval and failure-path tests remain pending.
 
 **Important:** Do not describe Phase 4 as complete. The initial safe data cleanup, publication-date transition and monthly-price slice are implemented; lifecycle automation and yearly/monthly installment workflows remain active work.
+
+
+### Phase 4 Free lifecycle automation — 4 December 2026
+
+- [x] Added protected `businesses.free_plan_started_at`; existing 561 published Free listings were anchored to their verified/backfilled `published_at` timestamps. New Free publications initialize the clock automatically. Paid expiry begins a fresh Free clock at downgrade, preserving publication on Free entitlements.
+- [x] Extended the existing daily `hello-sadiqabad-expire-plans` cron function (02:00 PKT) to generate deduplicated Owner + Super Admin notifications at 10/7/3/1 days before Free expiry.
+- [x] After six calendar months plus seven full grace days, the same scheduled job changes an expired Free listing from published to suspended. Business, Owner, media and dependent operational data are retained.
+- [x] Added private RLS-protected `private.plan_lifecycle_events` for per-business event deduplication; no anon/authenticated access is granted.
+- [x] Live verification: 561 published Free listings have a Free clock; zero published Free listings lack a clock; existing cron job remains active at `0 21 * * *` UTC.
+- [ ] Scheduled notification/unpublish behavior has not yet been exercised at a real expiry boundary; test with isolated, rolled-back SQL fixtures or controlled test-only rows before owner acceptance.
+- [ ] Yearly billing selection and 40/30/30 installment schedule, installment due reminders/10-day grace and Admin-configured monthly installments remain unimplemented.
+- [ ] Exact CI/Pages verification for the latest migration-file synchronization commits is pending; owner manual acceptance remains pending.
+
