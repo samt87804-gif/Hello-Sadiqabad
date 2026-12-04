@@ -8,7 +8,7 @@ import { Input, Select, Textarea } from '../ui/FormFields';
 import { Modal } from '../ui/Modal';
 import { useToast } from '../ui/Toast';
 
-const STANDARD_PRICES: Record<PlanCode, number> = { free: 0, basic: 700, premium: 1500 };
+const STANDARD_PRICES: Record<PlanCode, number> = { free: 0, basic: 500, premium: 1200 };
 const money = (value: number) => 'Rs. ' + value.toLocaleString('en-PK', { maximumFractionDigits: 2 });
 
 export function PlanAssignmentModal({
@@ -123,8 +123,8 @@ export function PlanAssignmentModal({
 
           <Select label="New Plan" value={planCode} onChange={(event) => changePlan(event.target.value)}>
             <option value="free">Free — Rs. 0</option>
-            <option value="basic">Basic — Rs. 700 / month</option>
-            <option value="premium">Premium — Rs. 1,500 / month</option>
+            <option value="basic">Basic — Rs. 500 / month</option>
+            <option value="premium">Premium — Rs. 1,200 / month</option>
           </Select>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
