@@ -67,6 +67,7 @@ export function classifySiteAnalyticsPath(pathname: string): string | null {
     [/^\/area\/[a-z0-9]+(?:-[a-z0-9]+)*$/, 'area'],
     [/^\/business\/[a-z0-9]+(?:-[a-z0-9]+)*$/, 'business'],
     [/^\/product\/[a-z0-9]+(?:-[a-z0-9]+)*$/, 'product'],
+    [/^\/offer\/[a-z0-9]+(?:-[a-z0-9]+)*$/, 'offers'],
     [/^\/news\/[a-z0-9]+(?:-[a-z0-9]+)*$/, 'news'],
     [/^\/authority-profiles\/[a-z0-9]+(?:-[a-z0-9]+)*$/, 'authority_profiles'],
   ];
