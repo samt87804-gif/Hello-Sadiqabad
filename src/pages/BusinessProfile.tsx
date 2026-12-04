@@ -589,6 +589,17 @@ export function BusinessProfile() {
                               {new Intl.NumberFormat('en-PK', { style: 'currency', currency: 'PKR', maximumFractionDigits: 2 }).format(product.price)}
                             </p>
                           )}
+                          {product.variants?.some((variant) => variant.is_active) && (
+                            <p className={lang === 'ur' ? 'font-urdu text-xs text-on-surface-variant leading-6' : 'text-xs text-on-surface-variant'}>
+                              {lang === 'ur' ? 'دستیاب اقسام: ' : 'Options: '}
+                              {product.variants.filter((variant) => variant.is_active).map((variant) => {
+                                const label = lang === 'ur' ? variant.name_ur || variant.name_en : variant.name_en;
+                                return variant.price_override !== null && variant.price_override !== undefined
+                                  ? `${label} — Rs. ${variant.price_override.toLocaleString('en-PK')}`
+                                  : label;
+                              }).join(' · ')}
+                            </p>
+                          )}
                         </div>
                       </div>
                     ))}

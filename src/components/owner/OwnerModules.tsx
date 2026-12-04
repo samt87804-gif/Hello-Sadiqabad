@@ -30,6 +30,7 @@ import type {
   OfferRow,
   PlanRow,
   ProductRow,
+  ProductVariantInput,
   ReviewRow,
   SubmissionRow,
 } from '../../types/database';
@@ -92,6 +93,7 @@ export function ProductCatalogueManager({
   const [descriptionUr, setDescriptionUr] = useState('');
   const [price, setPrice] = useState('');
   const [imageUrl, setImageUrl] = useState('');
+  const [variants, setVariants] = useState<ProductVariantInput[]>([]);
   const [isActive, setIsActive] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -112,6 +114,7 @@ export function ProductCatalogueManager({
     setDescriptionUr('');
     setPrice('');
     setImageUrl('');
+    setVariants([]);
     setIsActive(true);
     setModalOpen(true);
   };
@@ -124,6 +127,7 @@ export function ProductCatalogueManager({
     setDescriptionUr(product.description_ur ?? '');
     setPrice(product.price === null ? '' : String(product.price));
     setImageUrl(product.image_url ?? '');
+    setVariants((product.variants ?? []).map((variant) => ({ ...variant })));
     setIsActive(product.is_active);
     setModalOpen(true);
   };
@@ -140,6 +144,27 @@ export function ProductCatalogueManager({
       showToast('Enter a valid non-negative price in PKR.', 'error');
       return;
     }
+    if (variants.length > 30) {
+      showToast('A product can have at most 30 variants.', 'error');
+      return;
+    }
+    const normalizedVariants = variants.map((variant, index) => ({
+      ...(variant.id ? { id: variant.id } : {}),
+      name_en: variant.name_en.trim(),
+      name_ur: variant.name_ur?.trim() || null,
+      price_override: variant.price_override ?? null,
+      is_active: variant.is_active ?? true,
+      sort_order: index,
+    }));
+    const variantNames = normalizedVariants.map((variant) => variant.name_en.toLocaleLowerCase());
+    if (normalizedVariants.some((variant) => !variant.name_en || variant.name_en.length > 80) ||
+        new Set(variantNames).size !== variantNames.length ||
+        normalizedVariants.some((variant) => variant.name_ur && variant.name_ur.length > 80) ||
+        normalizedVariants.some((variant) => variant.price_override !== null &&
+          (!Number.isFinite(variant.price_override) || variant.price_override < 0))) {
+      showToast('Check variant names and optional prices. Names must be unique and no longer than 80 characters.', 'error');
+      return;
+    }
     setSaving(true);
     try {
       await onSave({
@@ -151,6 +176,7 @@ export function ProductCatalogueManager({
         description_ur: descriptionUr.trim() || null,
         price: parsedPrice,
         image_url: imageUrl.trim() || null,
+        variants: normalizedVariants,
         is_active: isActive,
         sort_order: editing?.sort_order ?? products.length,
       });
@@ -207,6 +233,15 @@ export function ProductCatalogueManager({
               {product.name_ur && <p className="font-urdu text-sm text-primary" dir="rtl">{product.name_ur}</p>}
               {product.description_en && <p className="text-xs text-on-surface-variant">{product.description_en}</p>}
               {product.price !== null && <p className="text-sm font-bold text-on-surface">{new Intl.NumberFormat('en-PK', { style: 'currency', currency: 'PKR', maximumFractionDigits: 2 }).format(product.price)}</p>}
+              {product.variants?.some((variant) => variant.is_active) && (
+                <p className="text-xs text-on-surface-variant">
+                  Options: {product.variants.filter((variant) => variant.is_active).map((variant) =>
+                    variant.price_override !== null && variant.price_override !== undefined
+                      ? `${variant.name_en} — Rs. ${variant.price_override.toLocaleString('en-PK')}`
+                      : variant.name_en
+                  ).join(' · ')}
+                </p>
+              )}
               <div className="flex justify-end gap-2 border-t border-outline-variant/30 pt-3">
                 <Button size="sm" variant="outline" onClick={() => openEdit(product)} leftIcon={<Pencil className="w-3.5 h-3.5" />}>Edit</Button>
                 <Button
@@ -257,6 +292,40 @@ export function ProductCatalogueManager({
           <Textarea label="Description (English)" rows={3} value={descriptionEn} onChange={(event) => setDescriptionEn(event.target.value)} />
           <Textarea label="Description (Urdu)" rows={3} value={descriptionUr} onChange={(event) => setDescriptionUr(event.target.value)} />
           <Input label="Price in PKR (optional)" type="number" min="0" step="0.01" value={price} onChange={(event) => setPrice(event.target.value)} />
+          <div className="rounded-xl border border-outline-variant/40 p-3 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="text-sm font-semibold text-on-surface">Product variants / options</p>
+                <p className="text-xs text-on-surface-variant">Up to 30 options. Leave price override blank to use the base product price.</p>
+              </div>
+              <Button type="button" size="sm" variant="outline" disabled={variants.length >= 30}
+                onClick={() => setVariants((current) => [...current, { name_en: '', name_ur: '', price_override: null, is_active: true, sort_order: current.length }])}>
+                Add Variant
+              </Button>
+            </div>
+            {variants.length === 0 && <p className="text-xs text-on-surface-variant">No variants added. Example: Small, Medium, Large.</p>}
+            {variants.map((variant, index) => (
+              <div key={variant.id ?? `new-variant-${index}`} className="rounded-lg bg-surface-container-low p-3 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-bold text-on-surface">Variant {index + 1}</p>
+                  <Button type="button" size="sm" variant="ghost" onClick={() => setVariants((current) => current.filter((_, itemIndex) => itemIndex !== index))}>Remove</Button>
+                </div>
+                <Input label="Variant Name (English)" required maxLength={80} value={variant.name_en}
+                  onChange={(event) => setVariants((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, name_en: event.target.value } : item))} />
+                <Input label="Variant Name (Urdu)" dir="rtl" className="font-urdu" maxLength={80} value={variant.name_ur ?? ''}
+                  onChange={(event) => setVariants((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, name_ur: event.target.value } : item))} />
+                <Input label="Price Override in PKR (optional)" type="number" min="0" step="0.01"
+                  value={variant.price_override === null || variant.price_override === undefined ? '' : String(variant.price_override)}
+                  onChange={(event) => setVariants((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, price_override: event.target.value.trim() ? Number(event.target.value) : null } : item))} />
+                <label className="flex items-center gap-2 text-xs text-on-surface">
+                  <input type="checkbox" checked={variant.is_active ?? true}
+                    onChange={(event) => setVariants((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, is_active: event.target.checked } : item))}
+                    className="accent-primary" />
+                  Available to customers
+                </label>
+              </div>
+            ))}
+          </div>
           <div className="rounded-xl bg-surface-container-low p-3 space-y-2"><p className="text-xs font-semibold text-on-surface">Product image</p>{imageUrl ? <ImageWithFallback src={imageUrl} alt={nameEn || 'Product image'} className="w-full max-h-36 rounded-lg object-cover" fallbackLabel="Image unavailable"/> : <p className="text-xs text-on-surface-variant">Product images are managed by Hello Sadiqabad Admin. Existing images will remain unchanged when you edit product details.</p>}</div>
           <label className="flex items-center gap-2 text-sm text-on-surface">
             <input type="checkbox" checked={isActive} onChange={(event) => setIsActive(event.target.checked)} className="accent-primary" />

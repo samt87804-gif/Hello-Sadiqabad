@@ -84,6 +84,7 @@ import type {
   NotificationRow,
   OfferRow,
   ProductRow,
+  ProductVariantRow,
   PageRow,
   PlanRow,
   ProfileRow,
@@ -2187,6 +2188,34 @@ async function getProductEntitledBusinessIds(
     .map((business) => business.id);
 }
 
+async function attachBusinessProductVariants(
+  client: NonNullable<ReturnType<typeof getSupabaseClient>>,
+  products: ProductRow[],
+  includeInactive = false
+): Promise<ProductRow[]> {
+  if (products.length === 0) return [];
+  const productIds = products.map((product) => product.id);
+  let query = client
+    .from('business_product_variants')
+    .select('*')
+    .in('product_id', productIds);
+  if (!includeInactive) query = query.eq('is_active', true);
+  const { data, error } = await query
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: true });
+  if (error) throw error;
+  const variantsByProduct = new Map<string, ProductVariantRow[]>();
+  for (const variant of (data ?? []) as ProductVariantRow[]) {
+    const current = variantsByProduct.get(variant.product_id) ?? [];
+    current.push(variant);
+    variantsByProduct.set(variant.product_id, current);
+  }
+  return products.map((product) => ({
+    ...product,
+    variants: variantsByProduct.get(product.id) ?? [],
+  }));
+}
+
 export async function fetchBusinessProductsForOffline(businessIds: string[]): Promise<ProductRow[]> {
   const client = getSupabaseClient();
   if (!client || businessIds.length === 0) return [];
@@ -2202,7 +2231,7 @@ export async function fetchBusinessProductsForOffline(businessIds: string[]): Pr
     if (error) throw error;
     products.push(...((data ?? []) as ProductRow[]));
   }
-  return products;
+  return attachBusinessProductVariants(client, products);
 }
 
 export async function fetchBusinessProducts(
@@ -2233,7 +2262,7 @@ export async function fetchBusinessProducts(
   if (!includeInactive) query = query.eq('is_active', true);
   const { data, error } = await query.limit(includeInactive ? 200 : 80);
   if (error) throw error;
-  return (data ?? []) as ProductRow[];
+  return attachBusinessProductVariants(client, (data ?? []) as ProductRow[], includeInactive);
 }
 
 export async function upsertBusinessProduct(product: Partial<ProductRow> & { business_id: string; name_en: string }): Promise<void> {
@@ -2241,7 +2270,16 @@ export async function upsertBusinessProduct(product: Partial<ProductRow> & { bus
   const payload = { ...(product.id ? { id: product.id } : {}), name_en: product.name_en.trim(), name_ur: product.name_ur?.trim() || null,
     description_en: product.description_en?.trim() || null, description_ur: product.description_ur?.trim() || null,
     price: product.price ?? null, image_url: product.image_url?.trim() || null, is_active: product.is_active ?? true,
-    sort_order: product.sort_order ?? 0, action: 'upsert' };
+    sort_order: product.sort_order ?? 0,
+    ...(product.variants ? { variants: product.variants.map((variant, index) => ({
+      ...(variant.id ? { id: variant.id } : {}),
+      name_en: variant.name_en.trim(),
+      name_ur: variant.name_ur?.trim() || null,
+      price_override: variant.price_override ?? null,
+      is_active: variant.is_active ?? true,
+      sort_order: variant.sort_order ?? index,
+    })) } : {}),
+    action: 'upsert' };
   const { error } = await client.rpc('submit_owner_content_request', { p_business_id: product.business_id, p_type: 'owner_product', p_payload: payload });
   if (error) throw error;
 }

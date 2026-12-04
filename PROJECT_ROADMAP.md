@@ -30,7 +30,7 @@
 - **Next action:** Phase 4 monthly-schedule Admin/Owner UI acceptance and final regression are deferred until the combined Owner/Public feature-testing window. Do not unarchive `Test Business Awais` or fabricate a payment. Continue Phase 5 development now; Phase 1 remains last, after Phases 2–9.
 - Umbrella plan: [docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md](docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md).
 
-- [~] Phase 5 Store foundation — first slice implemented: plan-based active product limits (Free 0, Basic 10, Premium 80), server trigger, public entitlement gating, Owner Products UI and removal of hard-coded two-product fetch caps. Migration `20261204114938` applied; rollback-only SQL checks passed. Variants, multi-photo R2 lifecycle, product/offer detail URLs, advanced offers and combined Owner/Public manual acceptance remain pending. Owner requested all manual testing be deferred until the full feature set is ready.
+- [~] Phase 5 Store foundation — product limits (Free 0, Basic 10, Premium 80) and product variants (up to 30 per product, optional price override, Urdu label and availability) are implemented with server enforcement, existing Admin approval, public entitlement RLS and Owner/Public UI. Migrations `20261204114938` and `20261204120015` applied; rollback-only SQL checks passed. Multi-photo R2 lifecycle, product/offer detail URLs, advanced offers and combined Owner/Public manual acceptance remain pending. Owner requested all manual testing be deferred until the full feature set is ready.
 
 ## Free WhatsApp & Business Profile mobile UX — 3 December 2026
 

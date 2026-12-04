@@ -457,5 +457,17 @@ A phase is not complete merely because code exists or build passes. Record separ
 - [x] Owner Products UI reads the active plan limit, counts active products and reserves slots for pending new-product approval requests. Existing product records and Admin approval flow are preserved.
 - [x] Existing product fetch hard-caps of two were removed; public fetch is bounded to the Premium maximum and Owner management fetch remains bounded separately.
 - [x] Live Supabase migration applied: `20261204114938` (`phase5_plan_based_active_product_entitlements`). Rollback-only SQL tests passed for Basic 10/11, Premium 80/81 and Free 0-active behavior; all fixture rows and temporary plan changes were rolled back.
-- [ ] Product variants, multiple product photos through compressed R2 approval lifecycle, stable product detail pages, WhatsApp inquiry/share actions and expanded offers remain to be implemented.
+- [x] Product variants implemented with English/Urdu labels, optional price override (blank inherits base product price), availability toggle and Admin approval. Maximum 30 variants per product is a technical payload-safety cap; SKU and stock are intentionally deferred to Phase 7.
+- [ ] Multiple product photos through compressed R2 approval lifecycle, stable product detail pages, WhatsApp inquiry/share actions and expanded offers remain to be implemented.
 - [ ] Combined Owner/Public manual acceptance is deferred by Owner until the full planned feature set is ready.
+
+
+## Phase 5 — product variants checkpoint (4 December 2026)
+
+- [x] Added `business_product_variants` with composite product/business ownership FK, unique case-insensitive names per product, optional non-negative price override, Urdu label, visibility and sort order. Parent product deletion cascades variants.
+- [x] Owner variant create/edit/hide/remove is submitted as part of the existing `owner_product` request; Admin approval atomically applies the parent product and its complete variant set. Omitting a variant from an approved replacement removes only that product's omitted variants.
+- [x] Server validation enforces a maximum of 30 variants per product, unique names, bounded labels, non-negative numeric price overrides, valid visibility/order and product-scoped variant IDs.
+- [x] RLS permits read-only Owner/Admin review and public reads only for active variants on active products belonging to published businesses with a positive effective product entitlement. Direct authenticated writes are revoked; writes occur only through the existing security-definer approval workflow.
+- [x] Public profile cards and offline public-package reads include active variants; Owner management can read hidden variants. Variant price overrides display independently; blank values inherit the product's base price.
+- [x] Live migration applied: `20261204120015_phase5_product_variants`. Rollback-only SQL tests passed for create, update/replacement, duplicate-name rejection, negative-price rejection, delete cascade and direct-write privilege denial. All fixture requests/products/variants and audit/notification effects were rolled back.
+- [ ] Product photos through the existing compressed private-R2 → Admin approval → public-R2 lifecycle, product detail URLs, WhatsApp product inquiry/share and expanded offers remain pending.

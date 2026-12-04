@@ -1,3 +1,13 @@
+## Latest checkpoint — Phase 5 product variants (4 December 2026)
+
+- Product variant feature is implemented in the code change currently being prepared for main: Owner can add/edit/remove/hide up to 30 variants per product, with English/Urdu names and optional PKR price override (blank inherits the product's base price). SKU and stock are deferred to Phase 7.
+- Live migration `20261204120015_phase5_product_variants` is applied. Variants are normalized in `public.business_product_variants`, linked to both product and business with a composite FK, unique case-insensitive name per product, non-negative price override and delete cascade.
+- Owner changes go through the existing `owner_product` submission and Admin approval flow; variant changes are applied atomically with product approval. Direct authenticated table writes are revoked. Public RLS returns only active variants for active products on published businesses with a positive effective product entitlement.
+- Rollback-only SQL tests passed for create, update/replacement, duplicate-name rejection, negative-price rejection, product delete cascade and direct-write privilege denial. All synthetic submissions, products, variants, notifications and audit records were rolled back. No persistent business/product data was changed.
+- Public Business Profile and offline public package include active variant labels and optional override prices; Owner management reads hidden variants as well.
+- First product-entitlement slice is deployed: commit `ac3660e488829c968825f6eae183414b0e613548`, GitHub CI run `47329498582` passed, Cloudflare Pages deployment `c54c7fae-4bca-466f-8320-f80ee5c5b77b` succeeded with canonical alias `hellosadiqabad.com`. Production browser behavior has not been manually accepted.
+- Manual UI acceptance remains deferred until all Owner Portal and public-side features are implemented, per Owner instruction.
+
 ## Current active work — Phase 5 Store foundation (4 December 2026)
 
 - Owner approved continuing the Phase 5 store work and explicitly deferred all manual testing until the planned Owner Portal and public-side feature set is implemented. Do not ask for incremental UI testing during these phases; keep automated checks and security verification active.
