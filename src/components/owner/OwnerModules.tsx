@@ -1238,7 +1238,7 @@ export function PlanCard({ business, plans, requests, onReload }: { business: Bu
       if (active) setPlanSchedule(null);
     });
     return () => { active = false; };
-  }, [business.id]);
+  }, [business.id, business.plan_code, business.plan_expires_at]);
 
   const selectedTotal = selectedPlan ? getPlanPrice(selectedPlan, selectedCycle) : 0;
   const initialPayment = selectedCycle === 'yearly' ? Math.round(selectedTotal * 0.4 * 100) / 100 : selectedTotal;
