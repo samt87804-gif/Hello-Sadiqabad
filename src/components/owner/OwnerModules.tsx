@@ -58,6 +58,7 @@ import { fetchOwnerPaymentHistory, fetchPublicSiteSettings, submitPlanUpgradeReq
 import { DEFAULT_PLAN_PAYMENT_SETTINGS, type PlanPaymentMethodKey, type PlanPaymentSettings } from '../../lib/siteSettings';
 import { getActiveProductLimit } from '../../lib/productEntitlements';
 import { OwnerProductPhotoManager } from './OwnerProductPhotoManager';
+import { OwnerOfferPosterManager } from './OwnerOfferPosterManager';
 
 export function ProductCatalogueManager({
   business,
@@ -681,13 +682,11 @@ export function OffersManager({
                     </span>
                   </div>
 
-                  {offer.image_url && (
-                    <ImageWithFallback src={offer.image_url} alt={offer.title} className="w-full h-28 object-cover rounded-xl mt-2.5 border border-outline-variant/30" fallbackLabel="Image unavailable"/>
-                  )}
                   <h3 className="text-base font-bold text-on-surface mt-2">{offer.title}</h3>
                   {offer.description && (
                     <p className="text-xs text-on-surface-variant mt-1">{offer.description}</p>
                   )}
+                  <OwnerOfferPosterManager business={business} offer={offer} />
                   {getOfferDiscountLabel(offer) && <Badge variant="gold">{getOfferDiscountLabel(offer)}</Badge>}
                   {(offer.product_ids?.length ?? 0) > 0 && (
                     <p className="text-xs text-on-surface-variant mt-1">Linked products: {offer.product_ids?.length ?? 0}</p>
@@ -846,7 +845,7 @@ export function OffersManager({
             <Input label="SEO Title (optional)" value={metaTitleEn} onChange={(event) => setMetaTitleEn(event.target.value)} placeholder="Offer page title" />
             <Input label="SEO Description (optional)" value={metaDescriptionEn} onChange={(event) => setMetaDescriptionEn(event.target.value)} placeholder="Short search description" />
           </div>
-          <div className="rounded-xl bg-surface-container-low p-3 space-y-2"><p className="text-xs font-semibold text-on-surface">Offer banner image</p>{imageUrl ? <ImageWithFallback src={imageUrl} alt={title || 'Offer banner'} className="w-full max-h-36 rounded-lg object-cover" fallbackLabel="Image unavailable"/> : <p className="text-xs text-on-surface-variant">Offer images are managed by Hello Sadiqabad Admin. Existing images will remain unchanged when you edit offer details.</p>}</div>
+          <div className="rounded-xl bg-surface-container-low p-3 space-y-2"><p className="text-xs font-semibold text-on-surface">Offer banner image</p>{imageUrl ? <ImageWithFallback src={imageUrl} alt={title || 'Offer banner'} className="w-full max-h-36 rounded-lg object-cover" fallbackLabel="Image unavailable"/> : <p className="text-xs text-on-surface-variant">Offer poster upload unlocks after Admin approves the offer. Poster images are compressed and sent through a separate Admin review before becoming public.</p>}</div>
           <div className="grid grid-cols-2 gap-3">
             <Input
               label="Valid From"

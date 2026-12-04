@@ -1,3 +1,12 @@
+## Latest checkpoint — Phase 5 moderated Offer posters (4 December 2026)
+
+- Owner confirmed one poster per approved offer for Basic and Premium; Free has no poster entitlement. Multiple-image offer galleries are deferred.
+- Owner workflow: Admin approves the Offer first, then its Owner can upload one poster. Uploads are resized/re-encoded to WebP (max 1600px / 5 MB) and blocked unless output is strictly smaller than original.
+- Uses the existing single-use private R2 media capability flow and `business_media_assets`; pending files remain private. Server checks Owner/business/approved Offer association, effective plan, one-poster capacity and consumed capability.
+- Admin moderation uses the existing Business Field Approval → Business, Product & Offer Photo Reviews queue. Approval validates bytes/MIME/signature, promotes to public R2 and writes `offers.image_url` through a service-role-only finalizer. Rejection/unpublish and Owner removal requests are audited.
+- Live migration `20261204134129_phase5_offer_posters_moderated_r2` applied after rollback-only DDL rehearsal. Read-only verification confirmed the offer media column, same-business composite FK, offer media check, and RPC execution privileges. Existing 11 media rows unchanged; zero live offer rows and zero offer media rows at migration time.
+- Source implementation and GitHub commit/CI/Pages deployment verification are the next checkpoint. Owner manual acceptance remains deferred until the full Phase 5 Owner/Public feature set is ready.
+
 ## Latest checkpoint — Phase 5 advanced offers & product linking (4 December 2026)
 
 - Owner approved the first implementation increment. Existing `offers` table and `owner_offer` submission/Admin approval workflow are being extended; no parallel offer system is being introduced.

@@ -85,15 +85,16 @@ Deno.serve(async (req: Request) => {
     }
 
     const { data: asset, error: assetError } = await db.from("business_media_assets")
-      .select("id,submission_id,business_id,product_id,media_field,bucket_id,storage_path,mime_type,status")
+      .select("id,submission_id,business_id,product_id,offer_id,media_field,bucket_id,storage_path,mime_type,status")
       .eq("id", assetId).maybeSingle();
     if (assetError || !asset) return response(req, { ok: false, error: "Business media asset not found" }, 404);
     if (!asset.bucket_id || !asset.storage_path) {
       return response(req, { ok: false, error: "This legacy media object was permanently purged and must be uploaded again." }, 410);
     }
     const isR2 = asset.bucket_id === "sadiqabad-media-private";
-    if ((!isR2 && asset.bucket_id !== pendingBucket) || !["logo", "cover", "gallery", "product"].includes(asset.media_field) ||
-        (asset.media_field === "product" && !asset.product_id && asset.status !== "unpublished")) {
+    if ((!isR2 && asset.bucket_id !== pendingBucket) || !["logo", "cover", "gallery", "product", "offer"].includes(asset.media_field) ||
+        (asset.media_field === "product" && !asset.product_id && asset.status !== "unpublished") ||
+        (asset.media_field === "offer" && !asset.offer_id && !["unpublished", "rejected"].includes(asset.status))) {
       return response(req, { ok: false, error: "Invalid private media asset" }, 400);
     }
     if (action === "preview") {
@@ -122,12 +123,16 @@ Deno.serve(async (req: Request) => {
 
     const extension = asset.mime_type === "image/jpeg" ? "jpg" : asset.mime_type === "image/png" ? "png" : "webp";
     const productId = asset.product_id ?? asset.storage_path?.match(/\/products\/([0-9a-f-]{36})\//i)?.[1] ?? null;
+    const offerId = asset.offer_id ?? asset.storage_path?.match(/\/offers\/([0-9a-f-]{36})\//i)?.[1] ?? null;
     const publicPath = businessId
       ? asset.media_field === "product"
         ? productId ? `businesses/${businessId}/products/${productId}/${asset.id}.webp` : null
-        : `businesses/${businessId}/${asset.media_field}/${asset.id}.${extension}`
+        : asset.media_field === "offer"
+          ? offerId ? `businesses/${businessId}/offers/${offerId}/${asset.id}.webp` : null
+          : `businesses/${businessId}/${asset.media_field}/${asset.id}.${extension}`
       : null;
     let productPublicUrl: string | null = null;
+    let offerPosterPublicUrl: string | null = null;
     let publicCleanupPending = false;
     const column = asset.media_field === "logo" ? "logo_url" : "cover_url";
     let approvalRollback: { businessId: string; column: string; previousUrl: string | null; publicUrl: string; publicPath: string } | null = null;
@@ -151,7 +156,11 @@ Deno.serve(async (req: Request) => {
           ? await db.rpc("finalize_business_product_photo_review", {
               p_asset_id: assetId, p_action: "approved_pending_promotion", p_actor_id: auth.user.id, p_admin_note: note,
             })
-          : await db.rpc("finalize_business_media_review", {
+          : asset.media_field === "offer"
+            ? await db.rpc("finalize_business_offer_poster_review", {
+                p_asset_id: assetId, p_action: "approved_pending_promotion", p_actor_id: auth.user.id, p_admin_note: note,
+              })
+            : await db.rpc("finalize_business_media_review", {
               p_asset_id: assetId, p_action: "approved_pending_promotion", p_actor_id: auth.user.id, p_admin_note: note,
             });
         if (deferError) throw deferError;
@@ -190,6 +199,27 @@ Deno.serve(async (req: Request) => {
           if (deferError) throw deferError;
           return response(req, { ok: true, status: "approved_pending_promotion", waiting_for_plan_or_product: true, changed: deferred === true });
         }
+      }
+
+      if (asset.media_field === "offer") {
+        const effectivePlan = business.plan_expires_at && new Date(business.plan_expires_at).getTime() < Date.now()
+          ? "free" : business.plan_code;
+        const [{ data: plan, error: planError }, { data: offer, error: offerError }] = await Promise.all([
+          db.from("plans").select("limits,features").eq("code", effectivePlan).eq("is_active", true).maybeSingle(),
+          db.from("offers").select("id,business_id,status,image_url").eq("id", offerId).eq("business_id", businessId).maybeSingle(),
+        ]);
+        if (planError) throw planError;
+        if (offerError) throw offerError;
+        if (!offer || !["active", "paused"].includes(offer.status)) throw new Error("The approved offer is no longer available");
+        if (Number(plan?.limits?.offers ?? 0) <= 0 || plan?.features?.offers !== true) {
+          const { data: deferred, error: deferError } = await db.rpc("finalize_business_offer_poster_review", {
+            p_asset_id: assetId, p_action: "approved_pending_promotion",
+            p_actor_id: auth.user.id, p_admin_note: note,
+          });
+          if (deferError) throw deferError;
+          return response(req, { ok: true, status: "approved_pending_promotion", waiting_for_plan: true, changed: deferred === true });
+        }
+        if (offer.image_url) throw new Error("This offer already has a poster; the new image was not published");
       }
 
       if (asset.media_field === "gallery") {
@@ -242,6 +272,9 @@ Deno.serve(async (req: Request) => {
       if (asset.media_field === "product") {
         productPublicUrl = publicUrl;
         updatedBusiness = { id: businessId };
+      } else if (asset.media_field === "offer") {
+        offerPosterPublicUrl = publicUrl;
+        updatedBusiness = { id: businessId };
       } else if (asset.media_field === "gallery") {
         const { data: galleryPublished, error: galleryPublishError } = await db.rpc("manage_business_gallery_publication", {
           p_asset_id: assetId, p_public_url: publicUrl, p_action: "publish",
@@ -270,12 +303,12 @@ Deno.serve(async (req: Request) => {
         else await removeIfPresent(publicBucket, publicPath).catch(() => undefined);
         throw new Error("The published business could not be updated");
       }
-      if (asset.media_field !== "product") {
+      if (asset.media_field !== "product" && asset.media_field !== "offer") {
         approvalRollback = { businessId, column, previousUrl, publicUrl, publicPath };
       }
     } else if ((action === "unpublished" || action === "rejected") && businessId && publicPath) {
-      if (asset.media_field === "product") {
-        // Product photo URL/status are changed atomically by finalize_business_product_photo_review below.
+      if (asset.media_field === "product" || asset.media_field === "offer") {
+        // Product and offer image URLs/status are changed atomically by their media finalizer.
       } else if (asset.media_field === "gallery" && action === "unpublished") {
         const { error: updateError } = await db.rpc("manage_business_gallery_publication", {
           p_asset_id: assetId, p_public_url: isR2 ? `https://media.hellosadiqabad.com/${publicPath}` : db.storage.from(publicBucket).getPublicUrl(publicPath).data.publicUrl,
@@ -293,7 +326,7 @@ Deno.serve(async (req: Request) => {
           if (clearError) throw clearError;
         }
       }
-      if (asset.media_field !== "product") {
+      if (asset.media_field !== "product" && asset.media_field !== "offer") {
         if (isR2) await deleteR2("delete_public", "public", publicPath, auth.user.id, { workflow: "business_media_unpublish", asset_id: asset.id });
         else await removeIfPresent(publicBucket, publicPath);
       }
@@ -304,15 +337,21 @@ Deno.serve(async (req: Request) => {
           p_asset_id: assetId, p_action: action, p_actor_id: auth.user.id,
           p_admin_note: note, p_public_url: productPublicUrl,
         })
-      : await db.rpc("finalize_business_media_review", {
-          p_asset_id: assetId, p_action: action, p_actor_id: auth.user.id, p_admin_note: note,
-        });
+      : asset.media_field === "offer"
+        ? await db.rpc("finalize_business_offer_poster_review", {
+            p_asset_id: assetId, p_action: action, p_actor_id: auth.user.id,
+            p_admin_note: note, p_public_url: offerPosterPublicUrl,
+          })
+        : await db.rpc("finalize_business_media_review", {
+            p_asset_id: assetId, p_action: action, p_actor_id: auth.user.id, p_admin_note: note,
+          });
     if (finalizeError) {
       const { data: latestAsset } = await db.from("business_media_assets").select("status").eq("id", assetId).maybeSingle();
       if (latestAsset?.status !== action) {
-        if (action === "approved_published" && asset.media_field === "product" && isR2 && publicPath) {
+        if (action === "approved_published" && ["product", "offer"].includes(asset.media_field) && isR2 && publicPath) {
           await deleteR2("delete_public", "public", publicPath, auth.user.id, {
-            workflow: "product_photo_approval_rollback", asset_id: asset.id,
+            workflow: asset.media_field === "offer" ? "offer_poster_approval_rollback" : "product_photo_approval_rollback",
+            asset_id: asset.id,
           }).catch(() => undefined);
         }
         if (action === "approved_published" && approvalRollback) {
@@ -335,9 +374,12 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    if (asset.media_field === "product" && action === "unpublished" && publicPath) {
+    if (["product", "offer"].includes(asset.media_field) && action === "unpublished" && publicPath) {
       try {
-        if (isR2) await deleteR2("delete_public", "public", publicPath, auth.user.id, { workflow: "product_photo_unpublish", asset_id: asset.id });
+        if (isR2) await deleteR2("delete_public", "public", publicPath, auth.user.id, {
+          workflow: asset.media_field === "offer" ? "offer_poster_unpublish" : "product_photo_unpublish",
+          asset_id: asset.id,
+        });
         else await removeIfPresent(publicBucket, publicPath);
       } catch {
         publicCleanupPending = true;

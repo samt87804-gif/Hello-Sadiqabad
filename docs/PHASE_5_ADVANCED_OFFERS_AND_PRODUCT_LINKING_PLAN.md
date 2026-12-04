@@ -20,6 +20,16 @@ The live plan catalogue already defines active offer limits:
 
 The database remains authoritative for these limits. Active offer counting uses Pakistan local date and serializes concurrent writes by locking the business row.
 
+### Offer poster entitlement — Owner-confirmed 4 December 2026
+
+| Plan | Posters per approved offer |
+|---|---:|
+| Free | 0 |
+| Basic | 1 |
+| Premium | 1 |
+
+The poster entitlement is separate from the active-offer count. An Owner can upload only after the offer has an approved row in `offers`; each poster has its own Admin moderation. Multi-image offer galleries are deferred to a separate approved increment.
+
 ## Offer fields
 
 - Title and description.
@@ -39,7 +49,12 @@ The database remains authoritative for these limits. Active offer counting uses 
 - New offer fields and product links are persisted only when the existing Admin approval workflow completes successfully.
 - Product links use composite foreign keys to both offer/business and product/business. Deleting a product or offer cascades only its link rows.
 - `offer_products` has RLS read policies for published/current public offer content and Owner/Admin access. Direct client INSERT/UPDATE/DELETE grants are revoked.
-- Existing offer images remain Admin-managed. No Owner-supplied image URL is accepted as a poster upload.
+- Owners cannot write `offers.image_url` directly or submit a poster URL through the offer editor.
+- After an offer is approved, its Owner may upload one compressed WebP poster on Basic or Premium; Free has no poster entitlement.
+- Poster upload uses the existing single-use private R2 capability workflow, then an Owner-scoped media request RPC. Pending files remain private until Admin approval.
+- Admin approval validates the private object bytes/MIME/signature, promotes it to public R2, and atomically writes `offers.image_url` through a service-role-only finalizer. Rejection/unpublish clears/removes media through the same moderation lifecycle.
+- Owner may request removal of a published poster; another poster can be uploaded only after Admin unpublishes the previous one.
+- Multi-image offer galleries are not part of this increment.
 - Plan limits remain Free 0, Basic 2, Premium 10; database enforcement remains authoritative.
 
 ## Implementation increments
@@ -58,12 +73,15 @@ The database remains authoritative for these limits. Active offer counting uses 
 - [ ] Production read-only route verification.
 - [ ] Owner/Admin manual acceptance (deferred by Owner).
 
-### Increment 2 — Offer poster/gallery media
+### Increment 2 — Offer poster media
 
-- [ ] Add offer poster/gallery through the existing compressed WebP → private R2 → Admin moderation → public R2 lifecycle.
-- [ ] Every original image must be resized/re-encoded and upload blocked unless the compressed output is smaller than the original.
-- [ ] Keep pending media private; no direct public URL writes or storage bypass.
-- [ ] Add plan entitlement limits only after the Owner-approved offer-media matrix is confirmed from the master plan and live plan data.
+- [x] Owner confirmed one poster per approved offer for Basic and Premium; Free receives no poster. Multiple-image galleries are deferred.
+- [x] Extend the existing compressed WebP → private R2 → Admin moderation → public R2 lifecycle; no parallel storage workflow.
+- [x] Owner upload is available only after Admin approval creates the offer row; the server checks ownership, business publication, current plan entitlement, one-poster capacity and the consumed single-use R2 capability.
+- [x] Enforce one pending/published poster per offer in the database; pending media remains private and direct public URL writes remain blocked.
+- [x] Admin approve/reject/unpublish and Owner removal requests use service-role-only finalization and audited status changes.
+- [ ] GitHub CI, exact-commit Pages deployment and production route checks.
+- [ ] Owner/Admin manual acceptance (deferred until the complete Phase 5 feature set is ready).
 
 ### Increment 3 — Public offer detail and SEO
 
@@ -81,4 +99,5 @@ The database remains authoritative for these limits. Active offer counting uses 
 - Read-only verification confirmed the new columns, RLS policies and triggers. Existing live offers and offer-product links both remain at zero rows; one live product row was not modified.
 - A rollback-only DDL rehearsal succeeded before applying the migration.
 - GitHub CI run `47340864374` passed both build and Edge Function jobs. Cloudflare Pages deployment `d901c99f-6c5d-422c-aaac-ba03a6828323` succeeded for exact commit `7c25785cda2ba4bb4b7cf4c98a8d7b07418fa14` and canonical alias `https://hellosadiqabad.com` is attached. Production route behavior and Owner manual acceptance remain pending.
-- Owner deferred all manual acceptance until the complete planned Owner Portal and public-side feature set is implemented.
+- Live migration `20261204134129_phase5_offer_posters_moderated_r2` applied after a rollback-only DDL rehearsal. Read-only checks confirmed `offer_id`, composite same-business FK, offer link/status constraint, and function execution privileges (request/removal: authenticated only; finalizer: service role only). Existing 11 media rows were unchanged; live offer and offer-media rows were both zero at migration time.
+- GitHub source implementation, CI and Pages deployment are pending final commit verification. Owner deferred all manual acceptance until the complete planned Owner Portal and public-side feature set is implemented.

@@ -113,7 +113,7 @@ All product limits apply to active/published products. Owners may create custom 
 - Premium inventory includes stock quantity, SKU, low-stock threshold/alerts, out-of-stock state, stock adjustments/history, cost price, selling price and calculated gross profit.
 - Premium accounting includes manual expenses, sales/income reporting and clear distinction between gross sales, verified payments, refunds/adjustments (if ever approved), expenses and profit. Do not label order totals as cash received.
 - Basic gets a simple sales summary only; do not expose Premium accounting/customer controls as functional.
-- Offer fields: title, description, start/end dates, discount type/value, terms and conditions, poster/gallery, linked product(s), WhatsApp inquiry. Premium may add one video URL per offer if included in the entitlement design.
+- Offer fields: title, description, start/end dates, discount type/value, terms and conditions, one poster per approved offer on Basic and Premium, linked product(s), WhatsApp inquiry. Free has no poster entitlement. Offer posters are uploaded only after Admin approval and pass separate Admin media moderation; multiple-image offer galleries are deferred. Premium may add one video URL per offer if included in the entitlement design.
 - Each product and offer has a stable public, indexable URL with accurate title/description, canonical, Open Graph/Twitter metadata, image preview and relevant structured data. Share previews must work for WhatsApp/Facebook crawler requests without exposing private/draft content.
 
 ### 2.9 Checkout, payments and order verification
