@@ -1758,6 +1758,7 @@ export interface AdminFinanceAssignment {
   owner_id: string | null;
   owner_name: string;
   plan_code: 'free' | 'basic' | 'premium';
+  billing_cycle: 'monthly' | 'yearly';
   standard_price_pkr: number;
   agreed_fee_pkr: number;
   waived_amount_pkr: number;
@@ -1770,6 +1771,14 @@ export interface AdminFinanceAssignment {
   assigned_at: string;
   assigned_by_name: string;
   internal_note: string | null;
+  installments: Array<{
+    installment_no: number;
+    percentage: number;
+    amount_pkr: number;
+    due_date: string;
+    status: 'pending' | 'overdue' | 'paid' | 'defaulted';
+    paid_at: string | null;
+  }>;
 }
 
 export async function assignBusinessPlan(input: {
@@ -1851,6 +1860,22 @@ export async function fetchAdminFinanceAssignments(filters: {
   });
   if (error) throw error;
   return (data ?? []) as AdminFinanceAssignment[];
+}
+
+export async function configureMonthlyPlanInstallments(input: {
+  assignmentId: string;
+  installmentCount: number;
+  firstDueDate: string;
+}): Promise<Record<string, unknown>> {
+  const client = getSupabaseClient();
+  if (!client) throw new Error('Monthly installment schedules require the live Super Admin account.');
+  const { data, error } = await client.rpc('admin_configure_monthly_plan_installments', {
+    p_assignment_id: input.assignmentId,
+    p_installment_count: input.installmentCount,
+    p_first_due_date: input.firstDueDate,
+  });
+  if (error) throw error;
+  return (data ?? {}) as Record<string, unknown>;
 }
 
 export async function recordPlanInstallment(input: {
@@ -4176,7 +4201,7 @@ export interface OwnerPlanSchedule {
   business_id: string;
   business_name: string;
   plan_code: 'basic' | 'premium';
-  billing_cycle: 'yearly';
+  billing_cycle: 'monthly' | 'yearly';
   total_price_pkr: number;
   period_start: string | null;
   period_end: string | null;
