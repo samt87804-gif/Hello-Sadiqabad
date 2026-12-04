@@ -21,6 +21,7 @@ import {
   Share2,
   Sparkles,
   Store,
+  Trash2,
   X,
 } from 'lucide-react';
 import type {
@@ -32,6 +33,7 @@ import type {
 } from '../../types/database';
 import type { BusinessPublicView } from '../../types/directory';
 import { effectivePlanCode } from '../../lib/searchFilter';
+import { removeOwnerOptionalBusinessContent, type OwnerOptionalContentField } from '../../lib/api';
 import { getSupabaseClient } from '../../lib/supabase';
 import { compressBusinessImage } from '../../lib/businessMedia';
 import { OwnerPhotoGalleryManager } from './OwnerPhotoGalleryManager';
@@ -113,12 +115,16 @@ export function ListingEditor({
   areas,
   plans,
   onSave,
+  actorId,
+  onOptionalContentRemoved,
 }: {
   business: BusinessPublicView;
   categories: CategoryRow[];
   areas: AreaRow[];
   plans: PlanRow[];
   onSave: (patch: Partial<BusinessRow>) => Promise<void>;
+  actorId: string;
+  onOptionalContentRemoved?: () => Promise<void> | void;
 }) {
   const { showToast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -140,6 +146,51 @@ export function ListingEditor({
   const [servicesUrText, setServicesUrText] = useState((business.services_ur ?? []).join('، '));
   const [tagsList, setTagsList] = useState<string[]>(() => business.tags ?? []);
   const [tagDraft, setTagDraft] = useState('');
+  const [removingOptionalContentKey, setRemovingOptionalContentKey] = useState<string | null>(null);
+
+  const removeOptionalContent = async (fieldKey: OwnerOptionalContentField, value: string | null, label: string) => {
+    const removalKey = fieldKey + ':' + (value ?? '');
+    if (removingOptionalContentKey) return;
+    if (!window.confirm('Remove this saved ' + label + ' immediately from the public listing? New additions and edits still require the existing Admin approval. This removal cannot be undone from this screen.')) return;
+    setRemovingOptionalContentKey(removalKey);
+    try {
+      const updated = await removeOwnerOptionalBusinessContent(business.id, fieldKey, value, actorId);
+      if (fieldKey === 'services_en') {
+        setServicesList(updated.services_en ?? []);
+        setForm((current) => ({ ...current, services_en: updated.services_en ?? [] }));
+      } else if (fieldKey === 'services_ur') {
+        setServicesUrText((updated.services_ur ?? []).join('، '));
+        setForm((current) => ({ ...current, services_ur: updated.services_ur ?? [] }));
+      } else if (fieldKey === 'video_urls') {
+        setForm((current) => ({ ...current, video_urls: updated.video_urls ?? [] }));
+      } else if (fieldKey === 'facebook_url') {
+        setForm((current) => ({ ...current, facebook_url: updated.facebook_url }));
+      } else if (fieldKey === 'instagram_url') {
+        setForm((current) => ({ ...current, instagram_url: updated.instagram_url }));
+      } else if (fieldKey === 'youtube_url') {
+        setForm((current) => ({ ...current, youtube_url: updated.youtube_url }));
+      } else if (fieldKey === 'tiktok_url') {
+        setForm((current) => ({ ...current, tiktok_url: updated.tiktok_url }));
+      }
+      await onOptionalContentRemoved?.();
+      showToast(label + ' removed from the public listing.', 'success');
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'The saved ' + label + ' could not be removed.', 'error');
+    } finally {
+      setRemovingOptionalContentKey(null);
+    }
+  };
+
+  const optionalContentRemoveButton = (fieldKey: OwnerOptionalContentField, value: string | null, label: string) => {
+    const removalKey = fieldKey + ':' + (value ?? '');
+    return (
+      <Button size="sm" variant="ghost" disabled={Boolean(removingOptionalContentKey)}
+        loading={removingOptionalContentKey === removalKey}
+        onClick={() => void removeOptionalContent(fieldKey, value, label)}>
+        <Trash2 className="w-3.5 h-3.5" /> Remove
+      </Button>
+    );
+  };
 
   useEffect(() => {
     setForm(buildInitialForm(business));
@@ -860,6 +911,29 @@ export function ListingEditor({
                 placeholder="https://tiktok.com/@..."
               />
             </div>
+            <div className="border-t border-outline-variant/25 pt-3 space-y-2">
+              <div>
+                <p className="text-xs font-bold text-on-surface">Remove saved social links immediately</p>
+                <p className="text-[11px] text-on-surface-variant">This only removes an existing link. Adding or changing links still follows the normal listing-save and Admin approval rules.</p>
+              </div>
+              {([
+                { fieldKey: 'facebook_url' as const, label: 'Facebook', value: business.facebook_url },
+                { fieldKey: 'instagram_url' as const, label: 'Instagram', value: business.instagram_url },
+                { fieldKey: 'youtube_url' as const, label: 'YouTube', value: business.youtube_url },
+                { fieldKey: 'tiktok_url' as const, label: 'TikTok', value: business.tiktok_url },
+              ]).filter((item) => Boolean(item.value)).map((item) => (
+                <div key={item.fieldKey} className="flex items-center justify-between gap-3 rounded-lg bg-surface-container-low px-3 py-2">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-on-surface">{item.label}</p>
+                    <p className="text-[11px] text-on-surface-variant truncate" dir="ltr">{item.value}</p>
+                  </div>
+                  {optionalContentRemoveButton(item.fieldKey, null, item.label + ' link')}
+                </div>
+              ))}
+              {!business.facebook_url && !business.instagram_url && !business.youtube_url && !business.tiktok_url && (
+                <p className="text-xs text-on-surface-variant">No saved social links are available to remove.</p>
+              )}
+            </div>
           </Card>
         </div>
       )}
@@ -1029,6 +1103,28 @@ export function ListingEditor({
               placeholder="مثال: تازہ گوشت، فرروزن فوڈز"
             />
 
+            <div className="border-t border-outline-variant/25 pt-3 space-y-2">
+              <div>
+                <p className="text-xs font-bold text-on-surface">Saved services — direct removal</p>
+                <p className="text-[11px] text-on-surface-variant">Remove only an existing entry. New services and edits remain subject to Admin approval.</p>
+              </div>
+              {business.services_en.map((service, index) => (
+                <div key={'en-' + service + '-' + index} className="flex items-center justify-between gap-3 rounded-lg bg-surface-container-low px-3 py-2">
+                  <span className="text-xs text-on-surface">{service} <span className="text-on-surface-variant">(English)</span></span>
+                  {optionalContentRemoveButton('services_en', service, 'English service')}
+                </div>
+              ))}
+              {business.services_ur.map((service, index) => (
+                <div key={'ur-' + service + '-' + index} className="flex items-center justify-between gap-3 rounded-lg bg-surface-container-low px-3 py-2">
+                  <span className="font-urdu text-xs text-on-surface" dir="rtl">{service} <span className="text-on-surface-variant">(اردو)</span></span>
+                  {optionalContentRemoveButton('services_ur', service, 'Urdu service')}
+                </div>
+              ))}
+              {business.services_en.length === 0 && business.services_ur.length === 0 && (
+                <p className="text-xs text-on-surface-variant">No saved service entries are available to remove.</p>
+              )}
+            </div>
+
             {/* Custom Search Tags Chip Input */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-on-surface">
@@ -1169,6 +1265,21 @@ export function ListingEditor({
               kind="video"
               onChange={(video_urls) => update({ video_urls })}
             />
+            <div className="border-t border-outline-variant/25 pt-3 space-y-2">
+              <div>
+                <p className="text-xs font-bold text-on-surface">Saved video URLs — direct removal</p>
+                <p className="text-[11px] text-on-surface-variant">Removing a saved URL takes it off the listing immediately. Adding or editing video URLs still follows the existing listing-save rules.</p>
+              </div>
+              {(business.video_urls ?? []).map((url, index) => (
+                <div key={'video-' + index + '-' + url} className="flex items-center justify-between gap-3 rounded-lg bg-surface-container-low px-3 py-2">
+                  <span className="text-xs text-on-surface truncate" dir="ltr">{url}</span>
+                  {optionalContentRemoveButton('video_urls', url, 'video URL')}
+                </div>
+              ))}
+              {(business.video_urls ?? []).length === 0 && (
+                <p className="text-xs text-on-surface-variant">No saved video URLs are available to remove.</p>
+              )}
+            </div>
           </Card>
 
           {/* Submission Readiness Checklist */}

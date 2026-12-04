@@ -24,6 +24,7 @@ import {
   updateInquiryStatus,
   setNotificationRead,
   updateOwnerBusiness,
+  removeOwnerOptionalBusinessContent,
   upsertOffer,
 } from './api';
 import { parseStepParam, STEPS } from './listingWizard';
@@ -533,4 +534,93 @@ test('10. Listing editor: 5-step wizard and protected fields preservation', asyn
   assert.equal(updated.is_verified, originalVerified);
   assert.equal(updated.is_featured, originalFeatured);
   assert.equal(updated.owner_id, originalOwner);
+});
+
+
+test('Owner can directly remove only their saved optional business content', async () => {
+  const db = loadDemoDb();
+  const template = db.businesses[0];
+  assert.ok(template, 'demo business fixture is available');
+  const stamp = Date.now();
+  const businessId = 'owner-optional-content-' + stamp;
+  const ownerId = 'owner-optional-content-owner-' + stamp;
+  const now = new Date(stamp).toISOString();
+  const business = {
+    ...template,
+    id: businessId,
+    owner_id: ownerId,
+    slug: 'owner-optional-content-' + stamp,
+    name_en: 'TEST ONLY Optional Content Business',
+    status: 'published' as const,
+    services_en: ['Delivery', 'Repair'],
+    services_ur: ['ڈیلیوری', 'مرمت'],
+    video_urls: ['https://vimeo.com/test-a', 'https://vimeo.com/test-b'],
+    facebook_url: 'https://facebook.com/test-only',
+    instagram_url: 'https://instagram.com/test-only',
+    youtube_url: 'https://youtube.com/@test-only',
+    tiktok_url: 'https://tiktok.com/@test-only',
+  };
+  const request: SubmissionRow = {
+    id: 'owner-service-request-' + stamp,
+    type: 'owner_service',
+    business_id: businessId,
+    payload: {
+      action: 'upsert',
+      services_en: ['Delivery', 'Repair', 'Pending Addition'],
+      services_ur: ['ڈیلیوری', 'مرمت'],
+    },
+    contact_name: null,
+    contact_phone: null,
+    submitted_by: ownerId,
+    status: 'new',
+    assigned_to: null,
+    admin_note: null,
+    created_at: now,
+    updated_at: now,
+  };
+  const originalAuditLogs = [...db.audit_logs];
+  db.businesses.push(business);
+  db.submissions.push(request);
+
+  try {
+    const afterEnglish = await removeOwnerOptionalBusinessContent(businessId, 'services_en', 'Delivery', ownerId);
+    assert.deepEqual(afterEnglish.services_en, ['Repair']);
+    const afterUrdu = await removeOwnerOptionalBusinessContent(businessId, 'services_ur', 'ڈیلیوری', ownerId);
+    assert.deepEqual(afterUrdu.services_ur, ['مرمت']);
+    const afterVideo = await removeOwnerOptionalBusinessContent(businessId, 'video_urls', 'https://vimeo.com/test-a', ownerId);
+    assert.deepEqual(afterVideo.video_urls, ['https://vimeo.com/test-b']);
+
+    for (const fieldKey of ['facebook_url', 'instagram_url', 'youtube_url', 'tiktok_url'] as const) {
+      await removeOwnerOptionalBusinessContent(businessId, fieldKey, null, ownerId);
+    }
+
+    const updated = db.businesses.find((row) => row.id === businessId);
+    assert.ok(updated);
+    assert.equal(updated.status, 'published');
+    assert.equal(updated.name_en, 'TEST ONLY Optional Content Business');
+    assert.equal(updated.phone_primary, business.phone_primary);
+    assert.deepEqual(updated.services_en, ['Repair']);
+    assert.deepEqual(updated.services_ur, ['مرمت']);
+    assert.deepEqual(updated.video_urls, ['https://vimeo.com/test-b']);
+    assert.equal(updated.facebook_url, null);
+    assert.equal(updated.instagram_url, null);
+    assert.equal(updated.youtube_url, null);
+    assert.equal(updated.tiktok_url, null);
+    assert.deepEqual(request.payload.services_en, ['Repair', 'Pending Addition']);
+    assert.deepEqual(request.payload.services_ur, ['مرمت']);
+    assert.equal(db.audit_logs.filter((row) => row.entity_id === businessId && row.action === 'owner.optional_content_deleted').length, 7);
+
+    await assert.rejects(
+      removeOwnerOptionalBusinessContent(businessId, 'services_en', 'Repair', 'another-owner'),
+      /do not own this business/i
+    );
+    await assert.rejects(
+      removeOwnerOptionalBusinessContent(businessId, 'services_en', 'Delivery', ownerId),
+      /no longer exists/i
+    );
+  } finally {
+    db.businesses = db.businesses.filter((row) => row.id !== businessId);
+    db.submissions = db.submissions.filter((row) => row.id !== request.id);
+    db.audit_logs = originalAuditLogs;
+  }
 });

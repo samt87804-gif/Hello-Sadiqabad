@@ -2111,6 +2111,89 @@ export async function updateOwnerBusiness(
   return updated;
 }
 
+export type OwnerOptionalContentField =
+  | 'services_en'
+  | 'services_ur'
+  | 'video_urls'
+  | 'facebook_url'
+  | 'instagram_url'
+  | 'youtube_url'
+  | 'tiktok_url';
+
+/** Remove one already-saved optional value. Live authorization is enforced by the Owner-scoped RPC. */
+export async function removeOwnerOptionalBusinessContent(
+  businessId: string,
+  fieldKey: OwnerOptionalContentField,
+  value: string | null,
+  actorId: string
+): Promise<BusinessRow> {
+  const client = getSupabaseClient();
+  if (client) {
+    const { data, error } = await client.rpc('owner_remove_optional_business_content', {
+      p_business_id: businessId,
+      p_field_key: fieldKey,
+      p_value: value,
+    });
+    if (error) throw error;
+    const updated = Array.isArray(data) ? data[0] : data;
+    if (!updated) throw new Error('The business content could not be refreshed after removal.');
+    return updated as BusinessRow;
+  }
+
+  const db = loadDemoDb();
+  const business = db.businesses.find((row) => row.id === businessId);
+  if (!business || business.owner_id !== actorId) throw new Error('You do not own this business.');
+
+  let removedValue: string | null = null;
+  let pendingRequestUpdated = false;
+  const removeFirst = (items: string[], target: string): string[] => {
+    const index = items.indexOf(target);
+    if (index < 0) throw new Error('This saved optional content no longer exists.');
+    removedValue = items[index];
+    return [...items.slice(0, index), ...items.slice(index + 1)];
+  };
+
+  if (fieldKey === 'services_en') {
+    if (!value || value.trim().length === 0 || value.length > 100) throw new Error('Select a valid saved service entry.');
+    business.services_en = removeFirst(business.services_en ?? [], value);
+  } else if (fieldKey === 'services_ur') {
+    if (!value || value.trim().length === 0 || value.length > 100) throw new Error('Select a valid saved service entry.');
+    business.services_ur = removeFirst(business.services_ur ?? [], value);
+  } else if (fieldKey === 'video_urls') {
+    if (!value || value.trim().length === 0 || value.length > 1000) throw new Error('Select a valid saved video URL.');
+    business.video_urls = removeFirst(business.video_urls ?? [], value);
+  } else {
+    if (value !== null) throw new Error('Social link removal does not accept a replacement value.');
+    const currentValue = business[fieldKey];
+    if (!currentValue) throw new Error('This saved optional content no longer exists.');
+    removedValue = currentValue;
+    business[fieldKey] = null;
+  }
+
+  if (fieldKey === 'services_en' || fieldKey === 'services_ur') {
+    for (const request of db.submissions) {
+      if (request.business_id !== businessId || request.submitted_by !== actorId ||
+          request.type !== 'owner_service' || (request.status !== 'new' && request.status !== 'in_review')) continue;
+      const pendingValues = request.payload?.[fieldKey];
+      if (!Array.isArray(pendingValues) || !value) continue;
+      const index = pendingValues.indexOf(value);
+      if (index < 0) continue;
+      request.payload = { ...request.payload, [fieldKey]: [...pendingValues.slice(0, index), ...pendingValues.slice(index + 1)] };
+      request.updated_at = nowIso();
+      pendingRequestUpdated = true;
+    }
+  }
+
+  business.updated_at = nowIso();
+  appendAuditDemo(db, actorId, 'owner.optional_content_deleted', 'businesses', businessId, {
+    field_key: fieldKey,
+    removed_value: removedValue,
+    pending_owner_service_request_updated: pendingRequestUpdated,
+  });
+  saveDemoDb(db);
+  return business;
+}
+
 export async function fetchOwnerPublicProfileBusinessIds(ownerId: string): Promise<string[]> {
   const client = getSupabaseClient(); if (!client) return [];
   const { data, error } = await client.from('owner_public_profile_businesses').select('business_id').eq('owner_id', ownerId);

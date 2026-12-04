@@ -1052,6 +1052,8 @@ export function OwnerListing() {
           categories={data.categories}
           areas={data.areas}
           plans={data.plans}
+          actorId={user.id}
+          onOptionalContentRemoved={async () => { await data.reload(); }}
           onSave={async (patch) => {
             await updateOwnerBusiness(biz.id, patch, user.id);
             await data.reload();
