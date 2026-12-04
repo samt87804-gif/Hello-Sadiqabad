@@ -2156,13 +2156,46 @@ export async function fetchPublicBusinessProductImageUrls(businessIds: string[])
   return imageUrls;
 }
 
+async function getProductEntitledBusinessIds(
+  client: NonNullable<ReturnType<typeof getSupabaseClient>>,
+  businessIds: string[]
+): Promise<string[]> {
+  if (businessIds.length === 0) return [];
+  const { data: businesses, error: businessError } = await client
+    .from('businesses')
+    .select('id,plan_code,plan_expires_at')
+    .eq('status', 'published')
+    .in('id', businessIds);
+  if (businessError) throw businessError;
+  if (!businesses?.length) return [];
+
+  const { data: plans, error: plansError } = await client.from('plans').select('code,limits');
+  if (plansError) throw plansError;
+  const productLimits = new Map<string, number>(
+    (plans ?? []).map((plan): [string, number] => [
+      plan.code,
+      Number((plan.limits as { products?: number } | null)?.products ?? 0),
+    ])
+  );
+  const now = Date.now();
+  return businesses
+    .filter((business) => {
+      const expired = Boolean(business.plan_expires_at && Date.parse(business.plan_expires_at) < now);
+      const effectiveCode = expired ? 'free' : business.plan_code;
+      return (productLimits.get(effectiveCode) ?? 0) > 0;
+    })
+    .map((business) => business.id);
+}
+
 export async function fetchBusinessProductsForOffline(businessIds: string[]): Promise<ProductRow[]> {
   const client = getSupabaseClient();
   if (!client || businessIds.length === 0) return [];
   const uniqueIds = [...new Set(businessIds.filter((id) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)))];
+  const eligibleIds = await getProductEntitledBusinessIds(client, uniqueIds);
+  if (eligibleIds.length === 0) return [];
   const products: ProductRow[] = [];
-  for (let index = 0; index < uniqueIds.length; index += 100) {
-    const batch = uniqueIds.slice(index, index + 100);
+  for (let index = 0; index < eligibleIds.length; index += 100) {
+    const batch = eligibleIds.slice(index, index + 100);
     const { data, error } = await client.from('business_products').select('*')
       .eq('is_active', true).in('business_id', batch)
       .order('sort_order', { ascending: true }).order('created_at', { ascending: true });
@@ -2172,25 +2205,33 @@ export async function fetchBusinessProductsForOffline(businessIds: string[]): Pr
   return products;
 }
 
-export async function fetchBusinessProducts(businessId: string): Promise<ProductRow[]> {
+export async function fetchBusinessProducts(
+  businessId: string,
+  includeInactive = false,
+  publicPlanCode?: PlanRow['code'],
+  publicPlanExpiresAt?: string | null
+): Promise<ProductRow[]> {
   if (isBrowserOffline()) {
     const snapshot = await getActiveOfflineDirectorySnapshot();
     return ((snapshot?.public_content?.business_products ?? []) as unknown as ProductRow[])
-      .filter((product) => product.business_id === businessId)
-      .sort((a, b) => a.sort_order - b.sort_order || a.created_at.localeCompare(b.created_at))
-      .slice(0, 2);
+      .filter((product) => product.business_id === businessId && product.is_active)
+      .sort((a, b) => a.sort_order - b.sort_order || a.created_at.localeCompare(b.created_at));
   }
   const client = getSupabaseClient();
   if (!client || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(businessId)) {
     return [];
   }
-  const { data, error } = await client
+  if (!includeInactive && (!publicPlanCode || effectivePlanCode(publicPlanCode, publicPlanExpiresAt) === 'free')) {
+    return [];
+  }
+  let query = client
     .from('business_products')
     .select('*')
     .eq('business_id', businessId)
     .order('sort_order', { ascending: true })
-    .order('created_at', { ascending: true })
-    .limit(2);
+    .order('created_at', { ascending: true });
+  if (!includeInactive) query = query.eq('is_active', true);
+  const { data, error } = await query.limit(includeInactive ? 200 : 80);
   if (error) throw error;
   return (data ?? []) as ProductRow[];
 }

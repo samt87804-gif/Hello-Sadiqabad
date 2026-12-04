@@ -181,6 +181,7 @@ export interface AreaRow {
 }
 
 export interface PlanLimits {
+  products?: number;
   gallery: number;
   max_photos: number;
   videos: number;

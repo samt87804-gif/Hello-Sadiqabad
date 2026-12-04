@@ -360,7 +360,7 @@ A phase is not complete merely because code exists or build passes. Record separ
 - [x] Phase 0 repository/live production discovery completed and documented in `docs/BUSINESS_GROWTH_PHASE_0_READ_ONLY_AUDIT.md`.
 - [ ] No implementation is authorized by this planning document alone beyond separately approved, narrowly scoped tasks.
 
-**Next safe action:** continue the already Owner-approved Phase 1 work by extending cache-first behavior to remaining public routes and completing safe full-package refresh using the existing offline snapshot architecture. Business Profile manual acceptance was confirmed on 4 December 2026.
+**Next safe action:** continue Phase 5 Store foundation as directed by the Owner. Phase 1's remaining performance/offline work stays deferred until after Phases 2–9. Combined manual acceptance is deferred until the planned Owner Portal and public-side feature set is implemented.
 
 
 ### Public cache-first route slice — implementation checkpoint (4 December 2026)
@@ -447,3 +447,15 @@ A phase is not complete merely because code exists or build passes. Record separ
 - [x] Free reminder/unpublish boundary behavior passed controlled rollback-only fixture tests; no fixture data remains.
 - [ ] Yearly billing selection and 40/30/30 installment schedule, paid due reminders/10-day grace and Admin-configured monthly installment schedules remain unimplemented.
 
+
+
+## Phase 5 — plan-based product entitlement checkpoint (4 December 2026)
+
+- [x] Added the owner-approved active-product matrix to the live plan catalog: Free 0, Basic 10, Premium 80.
+- [x] Replaced the database-wide hard-coded two-product trigger with a server-enforced active-product limit derived from the effective plan. Hidden products do not consume active slots; edits to an already-active product remain possible when a plan is later downgraded.
+- [x] Public product reads now require a published business and a positive effective-plan product entitlement. Owner management retains access to its own hidden products; public profile and offline-package reads are active-only and plan-gated.
+- [x] Owner Products UI reads the active plan limit, counts active products and reserves slots for pending new-product approval requests. Existing product records and Admin approval flow are preserved.
+- [x] Existing product fetch hard-caps of two were removed; public fetch is bounded to the Premium maximum and Owner management fetch remains bounded separately.
+- [x] Live Supabase migration applied: `20261204114938` (`phase5_plan_based_active_product_entitlements`). Rollback-only SQL tests passed for Basic 10/11, Premium 80/81 and Free 0-active behavior; all fixture rows and temporary plan changes were rolled back.
+- [ ] Product variants, multiple product photos through compressed R2 approval lifecycle, stable product detail pages, WhatsApp inquiry/share actions and expanded offers remain to be implemented.
+- [ ] Combined Owner/Public manual acceptance is deferred by Owner until the full planned feature set is ready.

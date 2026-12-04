@@ -1,3 +1,13 @@
+## Current active work — Phase 5 Store foundation (4 December 2026)
+
+- Owner approved continuing the Phase 5 store work and explicitly deferred all manual testing until the planned Owner Portal and public-side feature set is implemented. Do not ask for incremental UI testing during these phases; keep automated checks and security verification active.
+- Implemented first slice: plan-based active product entitlements are Free 0, Basic 10 and Premium 80. Live migration `20261204114938_phase5_plan_based_active_product_entitlements` is applied.
+- Database trigger enforces active product limits from the effective plan. Hidden products do not consume slots; editing an already-active product remains allowed even if the plan has since been downgraded. Public product reads require a published business with a positive effective product entitlement.
+- Owner Products UI displays the effective plan cap, counts active products, and accounts for pending new-product requests. Public and offline product reads are active-only and plan-gated; Owner management can still view its hidden products online. Existing Admin approval remains in place.
+- Existing product data was not deleted or modified. The one existing product row is attached to archived Premium business `ARTS APPAREL`; the designated `Test Business Awais` was not changed. Rollback-only SQL tests for Basic 10/11, Premium 80/81 and Free active-product rejection passed; all test rows and temporary plan changes were rolled back.
+- Next Phase 5 slices: custom variants, multiple product photos through mandatory compression and existing R2 moderation lifecycle, stable public product detail/share URLs and WhatsApp inquiries, then advanced offers with linked products and discount/terms fields.
+- Phase 4 monthly schedule Admin/Owner UI acceptance and final regression are also deferred until the combined feature-testing window. Do not create a fabricated receipt or Finance test assignment. Keep Awais archived.
+
 # Hello Sadiqabad — New Chat Handoff
 
 ## Current Phase 4 continuation — 4 December 2026

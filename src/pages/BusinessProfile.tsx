@@ -180,7 +180,7 @@ export function BusinessProfile() {
         applyProfile(found, relatedBusinesses);
         setUsingCachedSnapshot(typeof navigator !== 'undefined' && !navigator.onLine);
         const [nextProducts, nextOwnerProfile] = await Promise.all([
-          fetchBusinessProducts(found.id).catch(() => []),
+          fetchBusinessProducts(found.id, false, found.plan_code, found.plan_expires_at).catch(() => []),
           found.owner_id
             ? fetchPublicOwnerProfile(found.owner_id).catch(() => null)
             : Promise.resolve(null),

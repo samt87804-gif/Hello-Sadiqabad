@@ -71,3 +71,10 @@
 ## Manual acceptance
 
 See the Phase 4 section in docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md. Never submit a real payment solely to test this workflow.
+
+
+## Owner-directed manual acceptance deferral — 4 December 2026
+
+- Owner has requested that Admin/Owner monthly-schedule UI testing and final Phase 4 regression be deferred until all planned Owner Portal and public-side store features are implemented.
+- Do not create a fabricated receipt, temporary Finance assignment or schedule fixture during this development period. Keep `Test Business Awais` archived and unchanged.
+- Keep Phase 4 marked incomplete; return to its combined manual acceptance checklist during the final testing window, using only a genuine verified initial payment if a live schedule scenario is required.

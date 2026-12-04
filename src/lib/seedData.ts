@@ -85,6 +85,7 @@ export const SEED_PLANS: PlanRow[] = [
     name_en: 'Free Listing',
     name_ur: 'مفت پلان',
     limits: {
+      products: 0,
       gallery: 0,
       max_photos: 0,
       videos: 0,
@@ -118,6 +119,7 @@ export const SEED_PLANS: PlanRow[] = [
     name_en: 'Basic Verified',
     name_ur: 'بیسک تصدیق شدہ',
     limits: {
+      products: 10,
       gallery: 5,
       max_photos: 5,
       videos: 1,
@@ -151,6 +153,7 @@ export const SEED_PLANS: PlanRow[] = [
     name_en: 'Premium Plan',
     name_ur: 'پریمیم پلان',
     limits: {
+      products: 80,
       gallery: 15,
       max_photos: 15,
       videos: 3,

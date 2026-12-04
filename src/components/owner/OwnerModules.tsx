@@ -54,22 +54,35 @@ import { useToast } from '../ui/Toast';
 import { ImageWithFallback } from '../ui/ImageWithFallback';
 import { fetchOwnerPaymentHistory, fetchPublicSiteSettings, submitPlanUpgradeRequest, type OwnerPlanSchedule } from '../../lib/api';
 import { DEFAULT_PLAN_PAYMENT_SETTINGS, type PlanPaymentMethodKey, type PlanPaymentSettings } from '../../lib/siteSettings';
+import { getActiveProductLimit } from '../../lib/productEntitlements';
 
 export function ProductCatalogueManager({
   business,
   products,
   requests,
+  plan,
   onSave,
   onDelete,
 }: {
   business: BusinessPublicView;
   products: ProductRow[];
   requests: SubmissionRow[];
+  plan: PlanRow | null;
   onSave: (product: Partial<ProductRow> & { business_id: string; name_en: string }) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
 }) {
   const { showToast } = useToast();
   const productRequests = requests.filter((request) => request.type === 'owner_product' && request.business_id === business.id).slice(0, 6);
+  const maxProducts = getActiveProductLimit(plan);
+  const activeProductCount = products.filter((product) => product.is_active).length;
+  const pendingNewProductCount = requests.filter((request) =>
+    request.type === 'owner_product' &&
+    request.business_id === business.id &&
+    (request.status === 'new' || request.status === 'in_review') &&
+    (request.payload.action ?? 'upsert') === 'upsert' &&
+    !request.payload.id
+  ).length;
+  const canAddProduct = activeProductCount + pendingNewProductCount < maxProducts;
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<ProductRow | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -83,8 +96,13 @@ export function ProductCatalogueManager({
   const [saving, setSaving] = useState(false);
 
   const openNew = () => {
-    if (products.length >= 2) {
-      showToast('Each business can have a maximum of 2 products. Remove one before adding another.', 'error');
+    if (!canAddProduct) {
+      showToast(
+        maxProducts === 0
+          ? 'The product catalogue is available on Basic and Premium plans.'
+          : `Your plan allows up to ${maxProducts} active products. Hide a product or upgrade your plan to add another.`,
+        'error'
+      );
       return;
     }
     setEditing(null);
@@ -150,11 +168,16 @@ export function ProductCatalogueManager({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold text-on-surface">Products Catalogue</h2>
-          <p className="text-xs text-on-surface-variant">Add up to 2 products for {business.name_en}. Every change needs Admin approval.</p>
-          <p className="font-urdu text-xs text-primary mt-1" dir="rtl">ہر کاروبار کے لیے زیادہ سے زیادہ 2 مصنوعات</p>
+          <p className="text-xs text-on-surface-variant">
+            {maxProducts > 0
+              ? `Your plan allows up to ${maxProducts} active products for ${business.name_en}. Every change needs Admin approval.`
+              : `Product catalogue is available on Basic and Premium plans for ${business.name_en}.`}
+          </p>
+          <p className="font-urdu text-xs text-primary mt-1" dir="rtl">فعال مصنوعات کی حد آپ کے پلان کے مطابق ہے</p>
+          {pendingNewProductCount > 0 && <p className="text-xs text-warning">New product requests awaiting approval: {pendingNewProductCount}</p>}
         </div>
-        <Button onClick={openNew} disabled={products.length >= 2} leftIcon={<Plus className="w-4 h-4" />}>
-          Add Product ({products.length}/2)
+        <Button onClick={openNew} disabled={!canAddProduct} leftIcon={<Plus className="w-4 h-4" />}>
+          Add Product ({activeProductCount}/{maxProducts})
         </Button>
       </div>
 
@@ -163,8 +186,12 @@ export function ProductCatalogueManager({
         <Card className="p-8 text-center space-y-2">
           <Package className="w-9 h-9 mx-auto text-primary" />
           <p className="text-sm font-bold text-on-surface">No products added yet</p>
-          <p className="text-xs text-on-surface-variant">Add up to two products to display them on your public business profile.</p>
-          <div><Button size="sm" onClick={openNew}>Add your first product</Button></div>
+          <p className="text-xs text-on-surface-variant">
+            {maxProducts > 0
+              ? `Add up to ${maxProducts} active products to display on your public business profile.`
+              : 'Product catalogue is available on Basic and Premium plans.'}
+          </p>
+          <div><Button size="sm" onClick={openNew} disabled={!canAddProduct}>Add your first product</Button></div>
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

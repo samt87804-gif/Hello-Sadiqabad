@@ -221,7 +221,7 @@ function useOwnerPortalData(
       const [st, offs, prods, revs, inqs, reviewPage, inquiryPage] = await Promise.all([
         includeStats ? fetchOwnerDashboardStats(preferredId, days) : Promise.resolve(null),
         includeOffers ? fetchBusinessOffers(preferredId) : Promise.resolve([]),
-        includeProducts ? fetchBusinessProducts(preferredId) : Promise.resolve([]),
+        includeProducts ? fetchBusinessProducts(preferredId, true) : Promise.resolve([]),
         includeReviews ? fetchOwnerReviews([preferredId]) : Promise.resolve([]),
         includeInquiries ? fetchOwnerInquiries([preferredId]) : Promise.resolve([]),
         includePaginatedReviews ? fetchOwnerReviewsPage(preferredId, 0, 20, reviewReplyFilter) : Promise.resolve({ items: [], hasMore: false }),
@@ -1092,6 +1092,8 @@ export function OwnerPhotoGallery() {
 export function OwnerProducts() {
   const data = useOwnerPortalData(30, undefined, OWNER_PRODUCTS_DATA);
   const business = data.activeBusiness;
+  const productPlanCode = business ? effectivePlanCode(business.plan_code, business.plan_expires_at) : 'free';
+  const productPlan = data.plans.find((plan) => plan.code === productPlanCode) ?? null;
 
   return (
     <OwnerShell
@@ -1106,6 +1108,7 @@ export function OwnerProducts() {
           business={business}
           products={data.products}
           requests={data.submissions}
+          plan={productPlan}
           onSave={async (product) => {
             await upsertBusinessProduct(product);
             await data.reload();
