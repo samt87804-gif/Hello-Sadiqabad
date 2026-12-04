@@ -1603,25 +1603,24 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 
 ## Phase 4 current handoff — 4 December 2026
 
-- Production DB cleanup completed: Finance test ledger 5 assignments / 6 receipts / 2 reversals removed; all three counts verified zero. Five published Basic/Premium test businesses archived, not deleted; Owner/Auth links and dependent history preserved.
-- All 460 published listings with missing publication timestamps were backfilled to 4 Dec 2026 00:00 PKT; 457 of these remain published Free listings. Verified 0 published rows with missing date; 561 published Free listings remain.
-- Live plan catalogue updated to Free 6 months, Basic Rs. 500/month + Rs. 4,500/year, Premium Rs. 1,200/month + Rs. 9,999/year.
-- Admin monthly assignment UI, Owner monthly payment UI, Admin assignment RPC, Owner request RPC, Admin payment approval RPC and Finance trigger validation now use Rs. 500 / Rs. 1,200 monthly prices. Exact applied DB migrations committed to main: 20261204101423, 20261204101615, 20261204101650.
-- CI run 47314651929 passed for commit c025252bcfa24184178fa52fa23ffde9605c630b. At checkpoint Cloudflare Pages deployment 98af6a85 for this exact commit was still running; re-check final status and canonical alias.
-- Still to implement: yearly billing selection and 40/30/30 installment schedules, 10-day paid grace/reminders, Admin-configured monthly installments, Free 10/7/3/1 reminders + 7-day grace + safe unpublish, plus full tests and owner manual acceptance. Do not mark Phase 4 complete.
-- Next: finish subscription lifecycle schema/RPC/cron in additive slices, then run automated checks, verify exact deployment and provide owner manual test steps. Login lockout remains intentionally skipped; Phase 1 remains last.
+- Production DB cleanup completed: exactly five Owner-confirmed test Finance assignments, six receipts and two adjustments were removed; all three ledger counts verified zero. Five published Basic/Premium test businesses were archived, not deleted; linked Owner/Auth accounts and dependent history remain preserved.
+- All 460 published listings with missing publication timestamps were backfilled to 4 Dec 2026 00:00 PKT; 457 remain published Free listings. Verified zero published rows with missing date; 561 published Free listings remain.
+- Live plan catalogue: Free 6 months; Basic Rs. 500/month + Rs. 4,500/year; Premium Rs. 1,200/month + Rs. 9,999/year. Monthly prices are implemented in Admin assignment, Owner plan/payment UI and corresponding database RPC validations.
+- Owner manually confirmed all four Phase 4 initial-slice tests passed on 4 December 2026: Admin monthly prices, Owner monthly prices, five archived test businesses absent from public search, and zero Finance assignments/receipts. This acceptance applies only to the tested initial slice, not yearly billing or lifecycle automation.
+- Exact latest main commit c88fe97d35e9016e0bba99bbfb778b4be20ebde0: CI run 47315408756 passed; Cloudflare Pages deployment 2d8d5823-0a32-401c-99b4-ab458fc6e808 succeeded for this commit and canonical alias https://hellosadiqabad.com.
+- Still pending: yearly billing selection and 40/30/30 installment schedules, paid-installment reminders and 10-day grace, Admin-configured monthly installment schedules, safe boundary tests for Free expiry reminders/unpublish, full automated regression tests and remaining Owner manual acceptance. Do not mark Phase 4 complete.
+- Next: implement yearly billing and installment lifecycle in additive slices using the existing immutable Finance ledger; then implement Admin-configured monthly schedules and test expiry/reminder boundaries. Login lockout remains intentionally skipped; Phase 1 remains last.
 
 
 ### Phase 4 Free lifecycle automation — 4 December 2026
 
-- [x] Added protected `businesses.free_plan_started_at`; existing 561 published Free listings were anchored to their verified/backfilled `published_at` timestamps. New Free publications initialize the clock automatically. Paid expiry begins a fresh Free clock at downgrade, preserving publication on Free entitlements.
-- [x] Extended the existing daily `hello-sadiqabad-expire-plans` cron function (02:00 PKT) to generate deduplicated Owner + Super Admin notifications at 10/7/3/1 days before Free expiry.
+- [x] Added protected businesses.free_plan_started_at; existing 561 published Free listings were anchored to verified/backfilled published_at timestamps. New Free publications initialize the clock automatically. Paid expiry begins a fresh Free clock at downgrade, preserving publication on Free entitlements.
+- [x] Extended the existing daily hello-sadiqabad-expire-plans cron function (02:00 PKT) to generate deduplicated Owner + Super Admin notifications at 10/7/3/1 days before Free expiry.
 - [x] After six calendar months plus seven full grace days, the same scheduled job changes an expired Free listing from published to suspended. Business, Owner, media and dependent operational data are retained.
-- [x] Added private RLS-protected `private.plan_lifecycle_events` for per-business event deduplication; no anon/authenticated access is granted.
-- [x] Live verification: 561 published Free listings have a Free clock; zero published Free listings lack a clock; existing cron job remains active at `0 21 * * *` UTC.
-- [ ] Scheduled notification/unpublish behavior has not yet been exercised at a real expiry boundary; test with isolated, rolled-back SQL fixtures or controlled test-only rows before owner acceptance.
-- [ ] Yearly billing selection and 40/30/30 installment schedule, installment due reminders/10-day grace and Admin-configured monthly installments remain unimplemented.
-- [ ] Exact CI/Pages verification for the latest migration-file synchronization commits is pending; owner manual acceptance remains pending.
+- [x] Added private RLS-protected private.plan_lifecycle_events for per-business event deduplication; no anon/authenticated access is granted.
+- [x] Live verification: 561 published Free listings have a Free clock; zero published Free listings lack a clock; existing cron job remains active at 0 21 * * * UTC.
+- [ ] Scheduled notification/unpublish behavior has not yet been exercised at a real expiry boundary; test only with isolated, rolled-back SQL fixtures or clearly labelled controlled test-only rows before Owner acceptance.
+- [ ] Yearly billing selection and 40/30/30 installment schedule, due reminders/10-day grace and Admin-configured monthly installment schedules remain unimplemented.
 
 
-Next Phase 4 slice: implement yearly billing and installment schedules (40/30/30), due reminders and 10-day grace, then Admin-configured monthly installments. Free lifecycle SQL and cron are in place but require safe boundary testing and manual acceptance.
+Next Phase 4 slice: add a billing-cycle snapshot and protected installment schedule to the existing Finance assignment workflow. Keep the existing monthly path backward-compatible; yearly Owner requests must remain Pending until an authorized Admin verifies the initial 40% receipt. The two remaining 30% installments are due one and two calendar months after activation, each with a 10-day grace period.
