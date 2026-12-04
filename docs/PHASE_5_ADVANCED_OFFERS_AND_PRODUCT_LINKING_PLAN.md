@@ -80,8 +80,13 @@ The poster entitlement is separate from the active-offer count. An Owner can upl
 - [x] Owner upload is available only after Admin approval creates the offer row; the server checks ownership, business publication, current plan entitlement, one-poster capacity and the consumed single-use R2 capability.
 - [x] Enforce one pending/published poster per offer in the database; pending media remains private and direct public URL writes remain blocked.
 - [x] Admin approve/reject/unpublish and Owner removal requests use service-role-only finalization and audited status changes.
-- [ ] GitHub CI, exact-commit Pages deployment and production route checks.
+- [x] GitHub CI run `47347292187` passed, including Edge Function type-check, TypeScript, automated tests and production build.
+- [x] Cloudflare Pages production deployment `4d9b461f-cb72-4cb1-b6f8-b45282f31241` succeeded for exact commit `3e58418ae1a91df8932109fa5404312c51d50499` and serves the `https://hellosadiqabad.com` alias.
+- [x] Supabase Edge Functions deployed with JWT verification retained: `create-business-media-upload` v10 and `review-business-media` v13; deployed source matches GitHub.
+- [ ] Offer poster end-to-end production verification (no live Offer rows exist; no synthetic business/Offer was created).
 - [ ] Owner/Admin manual acceptance (deferred until the complete Phase 5 feature set is ready).
+
+Separate existing production browser smoke run `47347292279`: Add Business mobile/desktop checks and Government Jobs social preview passed. It failed an unchanged Government Schemes WhatsApp-share assertion (actual 2 vs expected 1); no Government Schemes files were changed in this Offer poster increment.
 
 ### Increment 3 — Public offer detail and SEO
 
@@ -100,4 +105,4 @@ The poster entitlement is separate from the active-offer count. An Owner can upl
 - A rollback-only DDL rehearsal succeeded before applying the migration.
 - GitHub CI run `47340864374` passed both build and Edge Function jobs. Cloudflare Pages deployment `d901c99f-6c5d-422c-aaac-ba03a6828323` succeeded for exact commit `7c25785cda2ba4bb4b7cf4c98a8d7b07418fa14` and canonical alias `https://hellosadiqabad.com` is attached. Production route behavior and Owner manual acceptance remain pending.
 - Live migration `20261204134129_phase5_offer_posters_moderated_r2` applied after a rollback-only DDL rehearsal. Read-only checks confirmed `offer_id`, composite same-business FK, offer link/status constraint, and function execution privileges (request/removal: authenticated only; finalizer: service role only). Existing 11 media rows were unchanged; live offer and offer-media rows were both zero at migration time.
-- GitHub source implementation, CI and Pages deployment are pending final commit verification. Owner deferred all manual acceptance until the complete planned Owner Portal and public-side feature set is implemented.
+- Implementation commit: `3e58418ae1a91df8932109fa5404312c51d50499`. CI passed; exact-commit Pages deployment succeeded; Supabase Edge Functions are active at versions 10 and 13. The separate public browser smoke failure is recorded above and is outside the Offer poster files. Owner deferred all manual acceptance until the complete planned Owner Portal and public-side feature set is implemented.
