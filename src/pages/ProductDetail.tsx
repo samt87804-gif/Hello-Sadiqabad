@@ -203,7 +203,7 @@ export function ProductDetailPage() {
                     {productName}
                   </h1>
                   {product.name_ur && lang !== 'ur' && <p className="font-urdu text-xl text-on-surface-variant" dir="rtl">{product.name_ur}</p>}
-                  {minPrice !== null ? (
+                  {minPrice !== null && maxPrice !== null ? (
                     <p className="text-2xl font-bold text-primary">
                       {minPrice === maxPrice ? formatPrice(minPrice) : (lang === 'ur' ? 'شروع ' : 'From ') + formatPrice(minPrice)}
                       {minPrice !== maxPrice && <span className="text-sm font-normal text-on-surface-variant"> – {formatPrice(maxPrice)}</span>}
