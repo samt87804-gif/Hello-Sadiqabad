@@ -7,6 +7,7 @@ const LegacyMediaMigration = React.lazy(() => import('../../components/admin/Leg
 const SupabaseMediaPurge = React.lazy(() => import('../../components/admin/SupabaseMediaPurge').then((m) => ({ default: m.SupabaseMediaPurge })));
 const BusinessFieldReviewQueue = React.lazy(() => import('../../components/admin/BusinessFieldReviewQueue').then((m) => ({ default: m.BusinessFieldReviewQueue })));
 const OwnerRegistrationRequests = React.lazy(() => import('../../components/admin/OwnerRegistrationRequests').then((m) => ({ default: m.OwnerRegistrationRequests })));
+const AdminStoreOrders = React.lazy(() => import('../../components/admin/AdminStoreOrders').then((m) => ({ default: m.AdminStoreOrders })));
 const NewsManager = React.lazy(() => import('../../components/admin/NewsManager').then((m) => ({ default: m.NewsManager })));
 const GovernmentJobsManager = React.lazy(() => import('../../components/admin/GovernmentJobsManager').then((m) => ({ default: m.GovernmentJobsManager })));
 const GovernmentSchemesManager = React.lazy(() => import('../../components/admin/GovernmentSchemesManager').then((m) => ({ default: m.GovernmentSchemesManager })));
@@ -540,6 +541,8 @@ export function AdminPortal() {
         return isSuperAdmin ? <AuthorityProfilesManager profiles={authorityProfiles} businesses={businesses} actorId={actorId} onReload={reload} /> : <PermissionDenied />;
       case 'finance':
         return isSuperAdmin ? <AdminFinance /> : <PermissionDenied />;
+      case 'store-orders':
+        return isSuperAdmin ? <AdminStoreOrders /> : <PermissionDenied />;
       case 'plans':
         return hasPermission('tiers.manage') ? (
           <PlansManager

@@ -1,18 +1,18 @@
-## Latest checkpoint — Phase 6 Increment 3 private proof pipeline deployed (5 December 2026)
+## Latest checkpoint — Phase 6 Increment 4 Owner/Admin order interfaces integrated (5 December 2026)
 
-- Active plan: docs/PHASE_6_GUEST_CHECKOUT_MANUAL_PAYMENT_PROOF_PLAN.md. Owner approved 180-day retention after order completion/cancellation.
-- Private payment evidence table exists with RLS and no anon/authenticated access. Guest proof requires both transaction reference and compressed screenshot. Upload is WebP only, original max 15 MB, compressed max 8 MB, and must be smaller than original.
-- Store Cart order-success UI includes private proof upload. It uses the existing imageCompression helper and R2 one-time capability upload. Confirmation inspects the private R2 object, exact MIME/size and consumed order-bound capability before setting payment_status=pending_verification.
-- Retry path checks for an already uploaded private object and avoids duplicate evidence. Guest token is SHA-256 hashed server-side; transaction reference and evidence metadata remain in private schema.
-- Owner-only preview endpoint validates active Owner and exact business ownership, issues single-use read_private capability and records audit event. Owner-only Verify/Reject RPC requires auth.uid active Owner, exact business ownership and submitted evidence; rejection reason required. Owner UI remains to be integrated in Increment 4.
-- Cleanup: pg_net and Vault configured; cleanup token and publishable key are Vault-held. Daily cron job hello-sadiqabad-store-payment-evidence-retention (jobid 9) runs 02:00 UTC. Cleanup uses delete_private R2 capabilities, removes evidence metadata only after object deletion, retries failures, preserves audit, and also reclaims abandoned uploads older than 10 minutes. Manual invocation returned HTTP 200 with zero eligible rows.
-- Live migrations: 20261204193433_phase6_store_payment_proof_pipeline, 20261204193533_phase6_store_payment_proof_rpc_grants, 20261204193831_phase6_store_payment_evidence_retention, 20261204193934_phase6_schedule_store_payment_evidence_cleanup, 20261204194018_phase6_cleanup_orphan_payment_proof_uploads.
-- Supabase Edge Functions: store-payment-proof v4 ACTIVE; cleanup-expired-store-payment-evidence v1 ACTIVE. CI 47410981170 passed. Pages deployment e9a79e38-aacf-4a66-8374-9bad18d2233c succeeded for commit 1893b5d0aa0dc93880e3327b9545951e3dcfa876, canonical alias https://hellosadiqabad.com.
-- Production counts remain 0 orders, 0 order items, 0 payment evidence. No production customer/order/payment data changed. Successful end-to-end proof/review testing remains pending; checkout frontend and server launch flags remain false.
-- Next: Increment 4 Owner order inbox/detail with private proof preview and Verify/Reject controls, fulfilment state transitions and 180-day retention deadline assignment; then Super Admin read-only order/payment inspection. Keep checkout locked until final verification.
+- Active plan: `docs/PHASE_6_GUEST_CHECKOUT_MANUAL_PAYMENT_PROOF_PLAN.md`. Owner-approved private evidence retention remains 180 days after order completion/cancellation.
+- Current main baseline before this UI increment: `9652621aa6bcf9af085da3ff72797b2fb2cf41cc`. CI `47412528070` passed; Pages deployment `74d4d2f6-6b3a-4400-b7e1-f3147c4b5445` succeeded for that exact commit and carries canonical alias `https://hellosadiqabad.com`.
+- Super Admin inspection backend: `admin-store-order-inspection` v1 ACTIVE with JWT verification; `store-payment-proof` v5 ACTIVE supports Owner and Super Admin private proof preview. Admin inspection endpoint accepts list/detail only and is read-only.
+- Live database security check: private order/items/evidence tables all have RLS enabled; anon/authenticated direct SELECT is false. Owner public RPCs are authenticated-only; Admin list/detail RPCs are service_role-only.
+- Existing live Owner RPCs enforce business ownership, audited proof Verify/Reject, valid fulfilment transitions, manual-payment verification before processing, COD cash receipt only after completion, and evidence retention deadline at completion/cancellation + 180 days.
+- Increment 4 UI source now adds Owner Portal → Store Orders (order list/detail, private proof preview, Verify/Reject, fulfilment transitions and COD cash receipt) and Admin → Finance → Store Orders (clearly labelled read-only list/detail/private proof preview; no write controls). Automated transition tests added.
+- Current UI commit, CI and Pages deployment are pending until the atomic source/documentation commit is pushed and checked. Do not claim this increment deployed before exact-commit verification.
+- Migration-ledger note: live ledger includes Phase 6 entries `20261204194902` and `20261204195021`; repository currently contains consolidated source `20261205030000_phase6_owner_orders_admin_readonly.sql`. Do not reapply it. Reconcile historical migration source files before future schema changes.
+- Production order/item/evidence counts remain zero; no customer, business or Finance records have been created/modified for testing.
+- Checkout remains locked in both frontend and `create-guest-store-order` Edge Function. Do not enable until final Phase 6 verification passes.
+- Next: verify exact-commit CI/Pages, then complete rollback-only integration/security tests for order creation/replay/COD/variants, proof upload/review, fulfilment retention and Admin read-only boundaries. Final Phase 6 verification and Owner/Public manual acceptance are still pending.
 
 ---
-
 ## Latest checkpoint — Phase 6 Increment 2 backend and cart UI deployed; checkout launch locked (5 December 2026)
 
 - Owner approved 180-day payment screenshot retention after order completion/cancellation. Increment 3 must implement a retry-safe logged cleanup of private R2 screenshot objects and evidence metadata while preserving order/payment audit history.

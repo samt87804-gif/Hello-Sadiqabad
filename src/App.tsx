@@ -81,6 +81,7 @@ const OwnerPhotoGallery = lazy(() =>
 const OwnerStoreSettings = lazy(() =>
   import('./pages/owner/OwnerPortalPages').then((m) => ({ default: m.OwnerStoreSettings }))
 );
+const OwnerOrders = lazy(() => import('./pages/owner/OwnerOrders').then((m) => ({ default: m.OwnerOrders })));
 const OwnerProducts = lazy(() =>
   import('./pages/owner/OwnerPortalPages').then((m) => ({ default: m.OwnerProducts }))
 );
@@ -557,6 +558,7 @@ export default function App() {
                       path="/owner/store-settings"
                       element={<RequireAuth><RequireRole roles={['owner']}><OwnerStoreSettings /></RequireRole></RequireAuth>}
                     />
+                    <Route path="/owner/orders" element={<RequireAuth><RequireRole roles={['owner']}><OwnerOrders /></RequireRole></RequireAuth>} />
                     <Route
                       path="/owner/offers"
                       element={

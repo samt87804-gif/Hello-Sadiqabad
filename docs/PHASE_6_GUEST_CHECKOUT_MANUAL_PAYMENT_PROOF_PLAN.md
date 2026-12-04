@@ -4,7 +4,7 @@
 **Repository:** `samt87804-gif/Hello-Sadiqabad`  
 **Branch:** `main` only  
 **Owner approval:** Explicitly approved 4 December 2026.  
-**Status:** Increment 1 and Increment 2 backend/cart UI deployed. Increment 3 private payment-proof pipeline, upload UI and scheduled retention cleanup are deployed. Owner order inbox/review UI, fulfilment retention trigger and end-to-end integration verification remain.
+**Status:** Increment 1–3 backend and public cart/proof UI are deployed. Increment 4 Owner order inbox/review UI and Super Admin read-only inspection UI are now integrated in source; exact-commit CI/deployment and end-to-end integration verification are the remaining gates. Checkout remains launch-locked.
 
 ## Goal
 
@@ -162,3 +162,23 @@ The Owner approved the recommended **180-day retention period after an order is 
 - [ ] Set each evidence row's retention_delete_after to order completed/cancelled time + 180 days when the Owner fulfilment transition RPC is implemented in Increment 4. Until then no submitted evidence rows can be created because checkout remains launch-locked.
 - [ ] Successful end-to-end proof upload and Owner review remains unverified; no production order or evidence has been created. Manual acceptance remains deferred until Phase 6 is complete.
 
+
+
+## Increment 4 Owner/Admin order interfaces — implementation checkpoint (5 December 2026)
+
+- [x] Live Supabase schema confirms the three private order/evidence tables have RLS enabled; anon and authenticated have no direct SELECT privileges. Service-role access is available for server-side operations.
+- [x] Live public RPC grants confirm Owner order list/detail, payment review, fulfilment update and COD cash-received operations are executable by authenticated users only; Admin list/detail RPCs are service_role-only.
+- [x] Existing production RPCs provide business-scoped Owner list/detail, audited Owner proof review, valid fulfilment transitions, 180-day evidence retention deadline assignment on completion/cancellation, and COD cash-received recording only after completed fulfilment.
+- [x] Super Admin Edge Function `admin-store-order-inspection` v1 is ACTIVE with JWT verification. It validates the active Super Admin profile, restricts requests to list/detail actions, and returns no write operation. Admin proof preview is separately authorized by `store-payment-proof`.
+- [x] Added Owner Orders page, Owner navigation/route, server-backed order list/detail, private evidence preview, Verify/Reject controls, valid fulfilment transitions and COD cash receipt action.
+- [x] Added Super Admin Store Orders navigation/page with a visible read-only banner, server-side list/detail inspection and private proof preview; no payment or fulfilment mutation controls are exposed.
+- [x] Added pure transition-policy tests for manual payment gating, cancellation restrictions and COD cash-receipt eligibility.
+- [ ] Exact-commit TypeScript, unit tests, production build, dependency gate and Edge Function CI.
+- [ ] Exact-commit Cloudflare Pages deployment and canonical alias verification.
+- [ ] Rollback-only end-to-end tests for valid order/replay/COD/variant, proof upload/confirmation, Owner Verify/Reject, fulfilment/retention and Admin read-only restrictions.
+- [ ] Production endpoint/browser verification. Do not create real customer orders or payment evidence.
+- [ ] Owner/Public manual acceptance remains deferred until the final Phase 6 verification phase.
+
+**Migration-ledger reconciliation note:** Live Supabase records two Phase 6 Owner/Admin order-operation migration entries (`20261204194902` and `20261204195021`), while the current repository contains the consolidated source file `supabase/migrations/20261205030000_phase6_owner_orders_admin_readonly.sql`. Do not replay or reapply this SQL. Reconcile exact historical migration source files in a separate safe documentation/source-control task before any future schema change. Current UI integration uses the already-live RPCs and makes no database changes.
+
+**Launch safety:** Keep both the frontend checkout submission flag and `create-guest-store-order` server launch lock closed. Enable neither until the final verification phase passes all automated, security, endpoint and Owner acceptance gates.

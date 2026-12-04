@@ -40,6 +40,7 @@ export function OwnerNav({ unreadCount = 0 }: { unreadCount?: number }) {
     { to: '/add-business', label: 'Add Business', icon: PlusCircle },
     { to: '/owner/products', label: 'Products', icon: Package },
     { to: '/owner/store-settings', label: 'Store Settings', icon: ShoppingBag },
+    { to: '/owner/orders', label: 'Store Orders', icon: ShoppingBag },
     { to: '/owner/offers', label: 'Offers', icon: Tag },
     { to: '/owner/reviews', label: 'Reviews', icon: Star },
     { to: '/owner/inquiries', label: 'Inquiries', icon: MessageSquare },
