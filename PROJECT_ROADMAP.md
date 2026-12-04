@@ -16,7 +16,7 @@
 - [x] Applied migration `20261204175626_owner_optional_content_removal_increment_3`; rollback-only synthetic SQL tests passed for Owner scope, immediate removal, pending service-request synchronization, plan downgrade, published status preservation and audit history. All fixtures rolled back; no live business content changed.
 - [x] Application commit `5c6aa540c9409b65b9cb6716a984750138379095`; GitHub CI run `47392920926` passed TypeScript, automated tests, production build, dependency security gate and Edge Function checks.
 - [x] Exact-commit Cloudflare Pages deployment `fed7f1d1-dd31-4c1f-a102-d190426859e0` succeeded and serves `https://hellosadiqabad.com`.
-- [ ] Owner manual acceptance for Increment 3; production UI behavior awaits the Owner's confirmation.
+- [x] Owner manually confirmed all six supplied Increment 3 production checks passed on 4 December 2026: saved service removal/public listing/published status, social-link removal, video URL removal and pending service approval does not restore deleted content.
 
 See `docs/OWNER_CONTENT_SELF_DELETION_PLAN.md`.
 
