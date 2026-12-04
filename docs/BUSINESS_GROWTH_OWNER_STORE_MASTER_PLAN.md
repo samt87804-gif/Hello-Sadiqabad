@@ -358,9 +358,9 @@ A phase is not complete merely because code exists or build passes. Record separ
 - [x] Owner requirements and key business decisions consolidated.
 - [x] Transaction ID and screenshot are both mandatory; Owner verification is required before payment becomes Verified.
 - [x] Phase 0 repository/live production discovery completed and documented in `docs/BUSINESS_GROWTH_PHASE_0_READ_ONLY_AUDIT.md`.
-- [ ] No implementation is authorized by this planning document alone beyond separately approved, narrowly scoped tasks.
+- [x] Owner explicitly approved Phase 6 Guest Checkout & Manual Payment Proof implementation on 4 December 2026. Active scope and staged acceptance criteria are recorded in `docs/PHASE_6_GUEST_CHECKOUT_MANUAL_PAYMENT_PROOF_PLAN.md`.
 
-**Next safe action:** continue Phase 5 Store foundation as directed by the Owner. Phase 1's remaining performance/offline work stays deferred until after Phases 2–9. Combined manual acceptance is deferred until the planned Owner Portal and public-side feature set is implemented.
+**Next active work:** Phase 6 Guest Checkout & Manual Payment Proof, explicitly approved by the Owner on 4 December 2026. Phase 5 product/offer implementation remains deployed; combined Owner/Public manual acceptance stays deferred until the planned Owner Portal and public-side feature set is implemented. Phase 1's remaining performance/offline work stays deferred until after Phases 2–9.
 
 
 ### Public cache-first route slice — implementation checkpoint (4 December 2026)
