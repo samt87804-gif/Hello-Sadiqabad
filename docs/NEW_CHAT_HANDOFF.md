@@ -1599,3 +1599,14 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - [ ] Cloudflare Pages deployment/canonical alias and production verification pending.
 - [ ] Owner manual acceptance for Categories cache-first behavior pending.
 - Next: wait for the Categories release, then ask the Owner to test cached-first rendering, listing counts, stale notice, online refresh and offline behavior. After acceptance, continue with the next public route slice (Home/Search) using the same snapshot architecture.
+
+
+## Phase 4 current handoff — 4 December 2026
+
+- Production DB cleanup completed: Finance test ledger 5 assignments / 6 receipts / 2 reversals removed; all three counts verified zero. Five published Basic/Premium test businesses archived, not deleted; Owner/Auth links and dependent history preserved.
+- All 460 published listings with missing publication timestamps were backfilled to 4 Dec 2026 00:00 PKT; 457 of these remain published Free listings. Verified 0 published rows with missing date; 561 published Free listings remain.
+- Live plan catalogue updated to Free 6 months, Basic Rs. 500/month + Rs. 4,500/year, Premium Rs. 1,200/month + Rs. 9,999/year.
+- Admin monthly assignment UI, Owner monthly payment UI, Admin assignment RPC, Owner request RPC, Admin payment approval RPC and Finance trigger validation now use Rs. 500 / Rs. 1,200 monthly prices. Exact applied DB migrations committed to main: 20261204101423, 20261204101615, 20261204101650.
+- CI run 47314651929 passed for commit c025252bcfa24184178fa52fa23ffde9605c630b. At checkpoint Cloudflare Pages deployment 98af6a85 for this exact commit was still running; re-check final status and canonical alias.
+- Still to implement: yearly billing selection and 40/30/30 installment schedules, 10-day paid grace/reminders, Admin-configured monthly installments, Free 10/7/3/1 reminders + 7-day grace + safe unpublish, plus full tests and owner manual acceptance. Do not mark Phase 4 complete.
+- Next: finish subscription lifecycle schema/RPC/cron in additive slices, then run automated checks, verify exact deployment and provide owner manual test steps. Login lockout remains intentionally skipped; Phase 1 remains last.
