@@ -46,13 +46,16 @@ These values are stored in `plans.limits.product_photos` and enforced by both th
 
 ## Implementation checkpoint
 
-- [x] Live migrations: `20261204121102`, `20261204121700`, `20261204121751`.
+- [x] Live migrations: `20261204121102`, `20261204121700`, `20261204121751`, `20261204122006`.
+- [x] A private trigger prevents authenticated Owner/Admin API writes from setting or changing `business_products.photo_urls`; only the approved service-role media finalizer can change the public photo list.
 - [x] Owner photo manager and compressed upload implementation.
 - [x] Admin photo moderation and retryable unpublish cleanup.
 - [x] Public Business Profile rendering.
 - [x] Rollback-only SQL tests passed; all fixture rows rolled back.
-- [ ] Commit source/docs/migrations to main.
-- [ ] GitHub CI, Edge Function deployment and Cloudflare Pages deployment.
+- [x] Source/docs/migrations initially committed to main: `52e5eb1d3a9573625c248d5a257c34aeddddfd60`.
+- [ ] Fix the legacy source-pattern unit test and rerun GitHub CI.
+- [ ] Deploy the two Supabase Edge Functions and verify their deployed versions.
+- [ ] Verify Cloudflare Pages deployment for the passing commit.
 - [ ] Production read-only verification.
 - [ ] Owner/Admin manual acceptance remains deferred until all planned Owner/Public features are ready.
 

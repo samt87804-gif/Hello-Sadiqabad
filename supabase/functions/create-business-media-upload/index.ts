@@ -259,14 +259,19 @@ Deno.serve(async (req: Request) => {
       const productFilename = productPhoto ? `${crypto.randomUUID()}.webp` : `${crypto.randomUUID()}.${extension}`;
       const r2Path = `r2-business/owners/${ownerUserId}/${String(body.business_id)}${productSegment}/${productFilename}`;
       try {
-        const workflow = productPhoto ? "owner_business_product_photo" : "owner_business_image_change";
         const upload = await issueR2MediaCapability(db, {
           operation: "upload", bucketScope: "private", objectKey: r2Path,
           contentType: String(mime), expectedSizeBytes: size, createdBy: ownerUserId,
-          metadata: {
-            workflow, business_id: String(body.business_id), media_field: String(field),
-            ...(productPhoto ? { product_id: String(body.product_id) } : {}),
-          },
+          metadata: productPhoto
+            ? {
+                workflow: "owner_business_product_photo",
+                business_id: String(body.business_id), media_field: "product",
+                product_id: String(body.product_id),
+              }
+            : {
+                workflow: "owner_business_image_change",
+                business_id: String(body.business_id), media_field: String(field),
+              },
         });
         const cleanup = await issueR2MediaCapability(db, {
           operation: "delete_private", bucketScope: "private", objectKey: r2Path, createdBy: ownerUserId,

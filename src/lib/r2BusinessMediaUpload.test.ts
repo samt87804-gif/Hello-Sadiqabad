@@ -41,6 +41,15 @@ test("Owner logo, cover and gallery uploads use scoped private R2 capabilities",
   assert.doesNotMatch(ownerEditorSource, /uploadToSignedUrl/);
 });
 
+test("Owner product photos use a separate private R2 workflow and enforce WebP plan capacity", () => {
+  assert.match(source, /field === "product" && \(mode !== "owner_change" \|\| !isValidUuid\(body\.product_id\) \|\| mime !== "image\/webp"\)/);
+  assert.match(source, /workflow: "owner_business_product_photo"/);
+  assert.match(source, /product_id: String\(body\.product_id\)/);
+  assert.match(source, /limits\?\.product_photos/);
+  assert.match(source, /\/products\/\$\{String\(body\.product_id\)\}/);
+  assert.match(source, /business_media_assets[\s\S]*?\.eq\("media_field", "product"\)/);
+});
+
 test("Owner temporary R2 cleanup remains owner- and business-scoped", () => {
   assert.match(cleanupSource, /r2-business\/owners\//);
   assert.match(cleanupSource, /r2_cleanup_capabilities/);

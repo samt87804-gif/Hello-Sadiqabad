@@ -2,11 +2,12 @@
 
 - Source implementation is prepared for direct commit to `main`: Owner product photo manager, Admin moderation cards/actions, compressed WebP upload through private R2, Admin preview/promotion/rejection/unpublish and public Business Profile rendering.
 - Plan photo caps are live in `plans.limits.product_photos`: Free 0, Basic 2, Premium 5 per product. Server upload checks and product-row-locked database RPC enforce limits; pending and published media reserve capacity.
-- Live migrations applied: `20261204121102_phase5_product_photos_moderated_r2`, `20261204121700_phase5_fix_product_photo_finalizer_plan_lookup`, `20261204121751_phase5_lock_down_product_media_trigger_function`.
+- Live migrations applied: `20261204121102_phase5_product_photos_moderated_r2`, `20261204121700_phase5_fix_product_photo_finalizer_plan_lookup`, `20261204121751_phase5_lock_down_product_media_trigger_function`, `20261204122006_phase5_protect_product_photo_urls`.
 - Product photos are represented by `business_media_assets` with `media_field='product'` and `product_id`; only Admin-approved public URLs are appended to `business_products.photo_urls`. Anonymous clients cannot read private media asset rows. Product deletion is blocked until related photo assets are rejected or unpublished; terminal audit rows are preserved.
 - Rollback-only SQL verification passed Basic two-photo capacity/third-photo rejection, capability binding, pending-photo delete guard, publish, Owner removal request, unpublish, reject, terminal asset preservation and privilege checks. All fixture rows and audit/status changes rolled back; test business count returned to zero.
 - First SQL verification attempt exposed a service-role private-schema permission issue in the finalizer; this was corrected in migration `20261204121700`, and the complete rollback-only test passed after the fix.
-- GitHub CI, Supabase Edge Function deployment and Cloudflare Pages deployment are pending for this code change. No manual UI tests have been run.
+- Source/docs commit `52e5eb1d3a9573625c248d5a257c34aeddddfd60` is on main. CI run `47333163653`: TypeScript, Edge Function type-check and production build passed; one legacy unit test failed because it expects the static literal `workflow: "owner_business_image_change"`. The upload code is being adjusted to preserve that existing literal and a new product-photo unit test is being added. Rerun CI before deployment.
+- Supabase Edge Function deployment and Cloudflare Pages deployment remain pending. No manual UI tests have been run.
 - Owner explicitly deferred all manual acceptance until all planned Owner Portal and public-side features are implemented. Do not create any fake Finance entries for Test Business Awais.
 
 ## Latest checkpoint — Phase 5 product variants (4 December 2026)
