@@ -84,6 +84,7 @@ import type {
 import type { BusinessPublicView, OwnerDashboardStats } from '../../types/directory';
 import { AppHeader } from '../../components/layout/AppHeader';
 import { AppFooter } from '../../components/layout/AppFooter';
+import { GlobalWhatsAppButton } from '../../components/layout/GlobalWhatsAppButton';
 import { OwnerNav } from '../../components/owner/OwnerNav';
 import { ListingEditor } from '../../components/owner/ListingEditor';
 import { OwnerPhotoGalleryManager } from '../../components/owner/OwnerPhotoGalleryManager';
@@ -354,6 +355,7 @@ function OwnerShell({
         </main>
       </div>
       <AppFooter variant="portal" withBottomNavOffset={false} />
+      <GlobalWhatsAppButton />
     </div>
   );
 }

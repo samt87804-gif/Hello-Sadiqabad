@@ -238,6 +238,8 @@ export interface BusinessRow {
   phone_secondary: string | null;
   phone_normalized: string;
   whatsapp: string | null;
+  whatsapp_enabled?: boolean;
+  whatsapp_same_as_phone?: boolean;
   email: string | null;
   website_url: string | null;
   facebook_url: string | null;
@@ -278,6 +280,14 @@ export interface BusinessRow {
   published_at: string | null;
   claimed_at: string | null;
   created_at: string;
+  updated_at: string;
+}
+
+export interface BusinessAuditMetadataRow {
+  business_id: string;
+  created_by: string | null;
+  created_at: string;
+  updated_by: string | null;
   updated_at: string;
 }
 

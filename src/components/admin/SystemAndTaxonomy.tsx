@@ -36,7 +36,7 @@ import type {
 } from '../../types/database';
 import type { AdminAnalyticsData, BusinessPublicView } from '../../types/directory';
 import { formatDateShort, slugify } from '../../lib/format';
-import { isValidHttpsUrl, normalizePkPhone } from '../../lib/phone';
+import { isValidHttpsUrl, isValidPkMobile, normalizePkPhone } from '../../lib/phone';
 import { STAFF_TYPE_LABELS } from '../../lib/permissions';
 import {
   adminCreateUser,
@@ -1602,8 +1602,12 @@ export function SettingsManager({
 
   const saveTextSetting = async (row: SiteSettingRow) => {
     const raw = draftValues[row.key] ?? String(row.value ?? '');
+    if (row.key === 'contact_whatsapp' && raw.trim() && !isValidPkMobile(raw.trim())) {
+      showToast('Official WhatsApp number valid Pakistani mobile hona chahiye (misal: 0328-3212342).', 'error');
+      return;
+    }
     const parsed = typeof row.value === 'number' ? Number(raw) : raw;
-    await updateSiteSetting(row.key, parsed, actorId);
+    await updateSiteSetting(row.key, row.key === 'contact_whatsapp' ? raw.trim() : parsed, actorId);
     showToast(`Saved ${row.key}.`, 'success');
     await onReload();
   };
@@ -1774,8 +1778,12 @@ export function SettingsManager({
             >
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <p className="font-bold text-on-surface">{s.key}</p>
-                  <p className="text-on-surface-variant">{s.description}</p>
+                  <p className="font-bold text-on-surface">{s.key === 'contact_whatsapp' ? 'Official WhatsApp Number' : s.key}</p>
+                  <p className="text-on-surface-variant">
+                    {s.key === 'contact_whatsapp'
+                      ? 'Floating WhatsApp contact button on public pages and Owner Portal. Blank hides the button.'
+                      : s.description}
+                  </p>
                 </div>
                 {typeof s.value === 'boolean' && (
                   <Button
@@ -1790,7 +1798,8 @@ export function SettingsManager({
               {typeof s.value !== 'boolean' && (
                 <div className="flex items-center gap-2">
                   <input
-                    type="text"
+                    type={s.key === 'contact_whatsapp' ? 'tel' : 'text'}
+                    placeholder={s.key === 'contact_whatsapp' ? '0328-3212342' : undefined}
                     value={
                       draftValues[s.key] ??
                       (typeof s.value === 'string' ? s.value : JSON.stringify(s.value))

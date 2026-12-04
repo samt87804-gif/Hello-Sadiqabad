@@ -2059,7 +2059,7 @@ export const SEED_SITE_SETTINGS: SiteSettingRow[] = [
   { key: 'plan_payment_methods', value: { instructions_en: 'Select your plan, transfer the exact monthly amount to one of the accounts below, then enter the transaction/reference number and confirm that payment has been made. Your plan changes only after Admin verifies the payment.', instructions_ur: 'اپنا پلان منتخب کریں، نیچے دیے گئے اکاؤنٹ میں مکمل ماہانہ رقم جمع کروائیں، پھر ٹرانزیکشن/حوالہ نمبر درج کریں اور ادائیگی کی تصدیق کریں۔ ایڈمن کی تصدیق کے بعد ہی پلان تبدیل ہوگا۔', methods: { jazzcash: { label: 'JazzCash', account_title: 'Adeel Khalid', account_number: '03283212342', icon_url: null }, easypaisa: { label: 'Easypaisa', account_title: 'Adeel Khalid', account_number: '03283212342', icon_url: null }, ubl: { label: 'UBL Bank Transfer', account_title: 'Adil Khalid', account_number: '2318422716936', iban: 'PK57UNIL0109000422716936', icon_url: null } } }, description: 'Public monthly plan payment instructions and accounts', is_public: true },
   { key: 'site_name', value: 'Hello Sadiqabad', description: 'Directory title', is_public: true },
   { key: 'contact_phone', value: '0300-8671234', description: 'Civic desk phone', is_public: true },
-  { key: 'contact_whatsapp', value: '0300-8671234', description: 'Civic desk WhatsApp', is_public: true },
+  { key: 'contact_whatsapp', value: '03283212342', description: 'Civic desk WhatsApp', is_public: true },
   { key: 'contact_email', value: 'salam@hellosadiqabad.com', description: 'Contact email', is_public: true },
   {
     key: 'social_links',

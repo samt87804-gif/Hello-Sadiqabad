@@ -51,6 +51,7 @@ import {
 import { effectivePlanCode, filterAndRankBusinesses, matchesDirectoryBusinessQuery, normalizeDirectorySearchText } from './searchFilter';
 import { buildBusinessSlugAliasMap, findLegacyBusinessDatabaseId, resolveBusinessBySlug, VERIFIED_LEGACY_BUSINESS_SLUGS } from './businessSlugAliases';
 import { normalizePkPhone } from './phone';
+import type { BusinessAuditMetadataRow } from '../types/database';
 import { trackSiteAnalyticsEvent } from './siteAnalytics';
 import { buildCategoryTreeWithCounts } from './categoryListingCounts';
 import { daysUntil, slugify } from './format';
@@ -2595,6 +2596,32 @@ export async function fetchAdminBusinessById(id: string): Promise<BusinessPublic
   const db = loadDemoDb();
   const business = db.businesses.find((item) => item.id === id);
   return business ? enrichBusiness(business, db) : null;
+}
+
+export async function fetchBusinessAuditMetadata(businessIds: string[]): Promise<BusinessAuditMetadataRow[]> {
+  const ids = [...new Set(businessIds.filter((id) => typeof id === 'string' && id.length > 0))];
+  if (ids.length === 0) return [];
+
+  const client = getSupabaseClient();
+  if (client) {
+    const { data, error } = await client
+      .from('business_audit_metadata')
+      .select('*')
+      .in('business_id', ids);
+    if (error) throw error;
+    return (data ?? []) as BusinessAuditMetadataRow[];
+  }
+
+  const db = loadDemoDb();
+  return db.businesses
+    .filter((business) => ids.includes(business.id))
+    .map((business) => ({
+      business_id: business.id,
+      created_by: business.created_by ?? null,
+      created_at: business.created_at,
+      updated_by: null,
+      updated_at: business.updated_at,
+    }));
 }
 
 export async function adminUpsertBusiness(

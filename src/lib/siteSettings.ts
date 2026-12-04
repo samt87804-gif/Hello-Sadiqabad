@@ -68,7 +68,7 @@ export function parseSiteSettings(rows: SiteSettingRow[] = SEED_SITE_SETTINGS): 
     })(),
     site_name: String(map.get('site_name') ?? 'Hello Sadiqabad'),
     contact_phone: String(map.get('contact_phone') ?? '0300-8671234'),
-    contact_whatsapp: String(map.get('contact_whatsapp') ?? '0300-8671234'),
+    contact_whatsapp: String(map.get('contact_whatsapp') ?? '03283212342'),
     contact_email: String(map.get('contact_email') ?? 'salam@hellosadiqabad.com'),
     social_links: (map.get('social_links') as { facebook?: string; instagram?: string }) ?? {},
     default_language: map.get('default_language') === 'ur' ? 'ur' : 'en',

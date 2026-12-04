@@ -40,7 +40,7 @@ import {
   extractSafeEmbedUrl,
   formatDateShort,
 } from '../lib/format';
-import { buildTelUrl, buildWhatsAppUrl, formatPkPhoneDisplay, isValidPkPhone } from '../lib/phone';
+import { buildTelUrl, buildWhatsAppUrl, formatPkPhoneDisplay, isValidPkPhone, isValidPkMobile } from '../lib/phone';
 import { updatePageSeo } from '../lib/seo';
 import { buildBusinessJsonLd, buildBusinessSeoMetadata } from '../lib/businessSeo';
 import { effectivePlanCode, isPlanFeatureEnabled } from '../lib/searchFilter';
@@ -259,7 +259,7 @@ export function BusinessProfile() {
   }
 
   const effPlan = effectivePlanCode(business.plan_code, business.plan_expires_at);
-  const canWhatsApp = isValidPkPhone(business.whatsapp) && isPlanFeatureEnabled(
+  const canWhatsApp = business.whatsapp_enabled !== false && isValidPkMobile(business.whatsapp) && isPlanFeatureEnabled(
     business.effective_features ?? business.plan?.features,
     'whatsapp'
   );

@@ -11,6 +11,7 @@ import { AppFooter } from './AppFooter';
 import { PopupAdModal } from '../directory/AdBanner';
 import { DemoModeNotice } from '../ui/DemoModeNotice';
 import { ChatbotWidget } from './ChatbotWidget';
+import { GlobalWhatsAppButton } from './GlobalWhatsAppButton';
 import { refreshOfflinePackageIfStale } from '../../lib/offlineUpdates';
 import { cancelOfflineDownload, getOfflineDownloadState, subscribeOfflineDownloadState, type OfflineDownloadState } from '../../lib/offlineDownloadState';
 
@@ -122,6 +123,7 @@ export function AppShell({
     };
   }, [isAdminPath, isOwnerPortalPath, lang]);
 
+  const showGlobalWhatsApp = !isAdminPath && !['/login', '/owner-register', '/forgot-password', '/reset-password', '/change-password'].includes(location.pathname);
   const showChatbot = !hideHeader && !isAdminPath && !isOwnerPortalPath &&
     !['/login', '/owner-register', '/forgot-password', '/reset-password', '/change-password'].includes(location.pathname);
 
@@ -184,6 +186,7 @@ export function AppShell({
       <PwaUpdateToast />
       {!hideHeader && <PopupAdModal />}
       {showChatbot && <ChatbotWidget />}
+      {showGlobalWhatsApp && <GlobalWhatsAppButton />}
     </div>
   );
 }

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import type {
   AreaRow,
+  BusinessAuditMetadataRow,
   BusinessNoteRow,
   BusinessRow,
   BusinessStatus,
@@ -32,13 +33,14 @@ import type {
 } from '../../types/database';
 import type { AdminDashboardCounts, BusinessPublicView } from '../../types/directory';
 import { formatDateShort, slugify } from '../../lib/format';
-import { isValidHttpsUrl } from '../../lib/phone';
+import { isValidHttpsUrl, isValidPkMobile } from '../../lib/phone';
 import {
   addBusinessNote,
   adminUpsertBusiness,
   bulkUpdateBusinesses,
   deleteBusinessPermanently,
   fetchAdminBusinessById,
+  fetchBusinessAuditMetadata,
   fetchBusinessNotes,
   findDuplicateBusinesses,
   moderateReview,
@@ -148,6 +150,8 @@ interface AdminBusinessForm {
   name_ur: string;
   phone_primary: string;
   whatsapp: string;
+  whatsapp_enabled: boolean;
+  whatsapp_same_as_phone: boolean;
   category_id: string;
   area_id: string;
   address_en: string;
@@ -167,6 +171,17 @@ interface AdminBusinessForm {
   owner_id: string;
   is_verified: boolean;
   is_featured: boolean;
+}
+
+function formatBusinessAuditTimestamp(value: string | null | undefined): string {
+  if (!value) return 'Unknown';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Unknown';
+  return new Intl.DateTimeFormat('en-PK', {
+    timeZone: 'Asia/Karachi',
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(date);
 }
 
 const STATUS_BADGE_VARIANT: Record<BusinessStatus, 'success' | 'warning' | 'danger' | 'neutral'> = {
@@ -227,6 +242,7 @@ export function BusinessManager({
   const [newNote, setNewNote] = useState('');
   const [duplicates, setDuplicates] = useState<BusinessRow[]>([]);
   const [saving, setSaving] = useState(false);
+  const [businessAuditMetadata, setBusinessAuditMetadata] = useState<Record<string, BusinessAuditMetadataRow>>({});
   const [logoSource, setLogoSource] = useState<'upload' | 'url' | null>(null);
   const [coverSource, setCoverSource] = useState<'upload' | 'url' | null>(null);
   const [uploadingMedia, setUploadingMedia] = useState<BusinessMediaKind | null>(null);
@@ -249,12 +265,35 @@ export function BusinessManager({
   const staffAssignees = profiles.filter((p) => p.role === 'staff' || p.role === 'super_admin');
   const ownerAssignees = profiles.filter((p) => p.role === 'owner' && (p.is_active !== false || p.id === editing?.owner_id));
   const canDeleteBusiness = profiles.some((profile) => profile.id === actorId && profile.role === 'super_admin');
+  const canReadAuditMetadata = canPublish || canDeleteBusiness;
+
+  useEffect(() => {
+    if (!canReadAuditMetadata || pageItems.length === 0) {
+      setBusinessAuditMetadata({});
+      return;
+    }
+    let active = true;
+    fetchBusinessAuditMetadata(pageItems.map((business) => business.id))
+      .then((rows) => {
+        if (active) {
+          setBusinessAuditMetadata(Object.fromEntries(rows.map((row) => [row.business_id, row])));
+        }
+      })
+      .catch(() => {
+        if (active) setBusinessAuditMetadata({});
+      });
+    return () => {
+      active = false;
+    };
+  }, [canReadAuditMetadata, pageItems]);
 
   const emptyForm = (): AdminBusinessForm => ({
     name_en: '',
     name_ur: '',
     phone_primary: '',
     whatsapp: '',
+    whatsapp_enabled: true,
+    whatsapp_same_as_phone: false,
     category_id: categories[0]?.id ?? '',
     area_id: areas[0]?.id ?? '',
     address_en: '',
@@ -453,6 +492,8 @@ export function BusinessManager({
         name_ur: b.name_ur ?? '',
         phone_primary: b.phone_primary,
         whatsapp: b.whatsapp ?? '',
+        whatsapp_enabled: b.whatsapp_enabled !== false,
+        whatsapp_same_as_phone: b.whatsapp_same_as_phone ?? false,
         category_id: b.category_id,
         area_id: b.area_id ?? '',
         address_en: b.address_en ?? '',
@@ -559,6 +600,22 @@ export function BusinessManager({
       setModalTab('media');
       return;
     }
+    const whatsappNumber = form.whatsapp_same_as_phone ? form.phone_primary : form.whatsapp;
+    const previousWhatsappNumber = editing?.whatsapp ?? '';
+    const whatsappControlChanged =
+      whatsappNumber.trim() !== previousWhatsappNumber.trim() ||
+      form.whatsapp_enabled !== (editing?.whatsapp_enabled !== false) ||
+      form.whatsapp_same_as_phone !== (editing?.whatsapp_same_as_phone ?? false);
+    if (
+      form.whatsapp_enabled &&
+      whatsappNumber.trim() &&
+      whatsappControlChanged &&
+      !isValidPkMobile(whatsappNumber)
+    ) {
+      showToast('WhatsApp number valid Pakistani mobile hona chahiye (misal: 0328-3212342).', 'error');
+      setModalTab('core');
+      return;
+    }
     setSaving(true);
     try {
       const possibleDuplicates = await runDuplicateCheck();
@@ -572,7 +629,9 @@ export function BusinessManager({
           ...form,
           owner_id: form.owner_id || null,
           name_ur: form.name_ur || null,
-          whatsapp: form.whatsapp || null,
+          whatsapp: whatsappNumber || null,
+          whatsapp_enabled: form.whatsapp_enabled,
+          whatsapp_same_as_phone: form.whatsapp_same_as_phone,
           area_id: form.area_id || null,
           address_en: form.address_en || null,
           address_ur: form.address_ur || null,
@@ -855,6 +914,10 @@ export function BusinessManager({
             <tbody className="divide-y divide-outline-variant/20">
               {pageItems.map((b) => {
                 const isChecked = selectedIds.includes(b.id);
+                const audit = businessAuditMetadata[b.id];
+                const auditActorName = (id: string | null) => id
+                  ? profiles.find((profile) => profile.id === id)?.full_name?.trim() || 'Former/unknown'
+                  : 'Unknown (historical)';
                 return (
                   <tr
                     key={b.id}
@@ -878,6 +941,12 @@ export function BusinessManager({
                       </div>
                       {!b.lat && (
                         <span className="text-[11px] text-error font-semibold">Missing Map Pin</span>
+                      )}
+                      {audit && (
+                        <div className="mt-1 space-y-0.5 text-[10px] leading-4 text-on-surface-variant">
+                          <p>Created {formatBusinessAuditTimestamp(audit.created_at)} · {auditActorName(audit.created_by)}</p>
+                          <p>Updated {formatBusinessAuditTimestamp(audit.updated_at)} · {auditActorName(audit.updated_by)}</p>
+                        </div>
                       )}
                     </td>
                     <td className="p-3 tabular-nums font-semibold" dir="ltr">
@@ -1085,14 +1154,47 @@ export function BusinessManager({
                   required
                   dir="ltr"
                   value={form.phone_primary}
-                  onChange={(e) => setForm({ ...form, phone_primary: e.target.value })}
+                  onChange={(e) => setForm((current) => ({
+                    ...current,
+                    phone_primary: e.target.value,
+                    ...(current.whatsapp_same_as_phone ? { whatsapp: e.target.value } : {}),
+                  }))}
                 />
-                <Input
-                  label="WhatsApp"
-                  dir="ltr"
-                  value={form.whatsapp}
-                  onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
-                />
+                <div className="sm:col-span-2 rounded-xl border border-outline-variant/50 bg-surface-container-low p-3 space-y-3">
+                  <label className="flex items-center gap-2 text-xs font-semibold text-on-surface cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={form.whatsapp_enabled}
+                      onChange={(e) => setForm((current) => ({ ...current, whatsapp_enabled: e.target.checked }))}
+                      className="w-4 h-4 accent-primary"
+                    />
+                    Enable public WhatsApp button
+                  </label>
+                  <label className="flex items-center gap-2 text-xs font-semibold text-on-surface cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={form.whatsapp_same_as_phone}
+                      onChange={(e) => setForm((current) => ({
+                        ...current,
+                        whatsapp_same_as_phone: e.target.checked,
+                        whatsapp: e.target.checked ? current.phone_primary : current.whatsapp,
+                      }))}
+                      className="w-4 h-4 accent-primary"
+                    />
+                    Use primary phone as WhatsApp number
+                  </label>
+                  <Input
+                    label="Dedicated WhatsApp Number"
+                    dir="ltr"
+                    disabled={form.whatsapp_same_as_phone}
+                    value={form.whatsapp}
+                    onChange={(e) => setForm((current) => ({ ...current, whatsapp: e.target.value }))}
+                    placeholder="0328-3212342"
+                  />
+                  <p className="text-[11px] text-on-surface-variant">
+                    Public button tabhi nazar aayega jab WhatsApp enabled ho aur valid Pakistani mobile number mojood ho.
+                  </p>
+                </div>
                 <Select
                   label="Business Owner"
                   value={form.owner_id}

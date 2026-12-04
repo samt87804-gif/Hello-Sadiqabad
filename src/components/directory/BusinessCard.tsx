@@ -4,8 +4,8 @@ import { BadgeCheck, Bookmark, MapPin, MessageCircle, Phone, Star, Tag } from 'l
 import type { BusinessPublicView } from '../../types/directory';
 import { useI18n } from '../../lib/i18n';
 import { bilingualText } from '../../lib/format';
-import { buildTelUrl, buildWhatsAppUrl, formatPkPhoneDisplay, isValidPkPhone } from '../../lib/phone';
-import { effectivePlanCode } from '../../lib/searchFilter';
+import { buildTelUrl, buildWhatsAppUrl, formatPkPhoneDisplay, isValidPkPhone, isValidPkMobile } from '../../lib/phone';
+import { effectivePlanCode, isPlanFeatureEnabled } from '../../lib/searchFilter';
 import { trackBusinessEvent } from '../../lib/api';
 import { ImageWithFallback } from '../ui/ImageWithFallback';
 import { OpenNowBadge } from './OpenNowBadge';
@@ -22,7 +22,9 @@ export function BusinessCard({
   const { lang, urduHints, t } = useI18n();
   const effPlan = effectivePlanCode(business.plan_code, business.plan_expires_at);
   const canWhatsApp =
-    isValidPkPhone(business.whatsapp) && (effPlan === 'basic' || effPlan === 'premium');
+    business.whatsapp_enabled !== false &&
+    isValidPkMobile(business.whatsapp) &&
+    isPlanFeatureEnabled(business.effective_features ?? business.plan?.features, 'whatsapp');
   const displayName = bilingualText(lang, business.name_en, business.name_ur);
   const catName = business.category
     ? bilingualText(lang, business.category.name_en, business.category.name_ur)

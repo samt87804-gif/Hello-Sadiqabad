@@ -63,6 +63,11 @@ export function isValidPkPhone(phone: string | null | undefined): boolean {
   return /^\d{2,5}$/.test(normalized) && !/^0+$/.test(normalized);
 }
 
+export function isValidPkMobile(phone: string | null | undefined): boolean {
+  const normalized = normalizePkPhone(phone);
+  return /^\+923\d{9}$/.test(normalized);
+}
+
 export function buildTelUrl(phone: string | null | undefined): string {
   const norm = normalizePkPhone(phone);
   if (!isValidPkPhone(phone)) return '#';

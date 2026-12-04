@@ -35,7 +35,7 @@ import { effectivePlanCode } from '../../lib/searchFilter';
 import { getSupabaseClient } from '../../lib/supabase';
 import { compressBusinessImage } from '../../lib/businessMedia';
 import { OwnerPhotoGalleryManager } from './OwnerPhotoGalleryManager';
-import { isValidHttpsUrl, normalizePkPhone } from '../../lib/phone';
+import { isValidHttpsUrl, isValidPkMobile, normalizePkPhone } from '../../lib/phone';
 import { validateOpeningHoursRanges } from '../../lib/hours';
 import { Badge, Card } from '../ui/Surface';
 import { Button } from '../ui/Button';
@@ -267,13 +267,15 @@ export function ListingEditor({
       return false;
     }
 
-    if (form.whatsapp && canWhatsApp) {
-      const waNorm = normalizePkPhone(form.whatsapp.trim());
-      if (!waNorm) {
-        showToast('WhatsApp number must be a valid Pakistani mobile number.', 'error');
-        goStep('contact');
-        return false;
-      }
+    if (
+      form.whatsapp &&
+      canWhatsApp &&
+      form.whatsapp.trim() !== (business.whatsapp ?? '').trim() &&
+      !isValidPkMobile(form.whatsapp.trim())
+    ) {
+      showToast('WhatsApp number must be a valid Pakistani mobile number.', 'error');
+      goStep('contact');
+      return false;
     }
 
     const originalServicesEn = business.services_en ?? [];

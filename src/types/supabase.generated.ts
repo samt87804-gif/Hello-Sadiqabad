@@ -357,6 +357,8 @@ export type Database = {
           video_urls: string[]
           view_count: number
           website_url: string | null
+          whatsapp_enabled: boolean
+          whatsapp_same_as_phone: boolean
           whatsapp: string | null
           whatsapp_count: number
           youtube_url: string | null
@@ -418,6 +420,8 @@ export type Database = {
           video_urls?: string[]
           view_count?: number
           website_url?: string | null
+          whatsapp_enabled?: boolean
+          whatsapp_same_as_phone?: boolean
           whatsapp?: string | null
           whatsapp_count?: number
           youtube_url?: string | null
@@ -534,6 +538,30 @@ export type Database = {
             referencedColumns: ["code"]
           },
         ]
+      }
+      business_audit_metadata: {
+        Row: {
+          business_id: string
+          created_at: string
+          created_by: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          created_by?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          created_by?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
       }
       categories: {
         Row: {
