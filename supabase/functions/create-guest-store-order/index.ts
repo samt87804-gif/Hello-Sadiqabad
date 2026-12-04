@@ -129,7 +129,7 @@ Deno.serve(async (req: Request) => {
       area_id: body.area_id, payment_method: body.payment_method,
     };
     const requestHash = await sha256(JSON.stringify(requestData));
-    const { data, error } = await db.schema("private").rpc("create_guest_store_order", {
+    const { data, error } = await db.rpc("create_guest_store_order", {
       p_business_id: body.business_id,
       p_items: items,
       p_customer_name: requestData.customer_name,
