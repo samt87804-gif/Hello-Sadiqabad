@@ -2230,8 +2230,13 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Owner manually confirmed all four initial monthly-pricing/cleanup tests passed on 4 December 2026.
 - [x] Yearly Owner billing selection, 40/30/30 installment schedule, 7-day/due-day/grace-final-day reminders and 10-day grace/default are implemented. Controlled rollback-only yearly lifecycle tests passed.
 - [x] Free six-month expiry reminders, 7-day grace, safe suspension and deduplicated Owner/Admin notifications are implemented. Controlled rollback-only tests passed for 10/7/3/1 reminders, grace and suspension with data retained.
-- [ ] Monthly Admin-configured installment scheduling is not implemented yet.
-- [ ] Owner manual acceptance of the new plan comparison/yearly selection UI remains pending; Admin-configured monthly installments per assignment are not implemented yet.
+- [x] Owner manually confirmed all six Plan & Payment comparison/monthly-yearly selection tests passed on 4 December 2026.
+- [x] Admin-configured monthly schedule backend and Admin Finance configuration UI implemented: initial recorded receipt is preserved as paid row; remaining balance is split into 2–12 equal monthly installments with first due date selected by Super Admin and final paisa remainder.
+- [x] Owner My Payments exposes monthly schedules read-only through the existing Owner-scoped payment-history RPC. Private installment table remains deny-all to direct clients.
+- [x] Migration 20261204111323_phase4_admin_configured_monthly_installment_schedules applied. Live cron verified: yearly reminders 02:05 PKT and monthly reminders 02:10 PKT; Free expiry remains 02:00 PKT.
+- [ ] GitHub CI, exact Cloudflare Pages deployment/canonical alias and production UI behavior verification for the monthly installment release pending.
+- [ ] Rollback-only monthly schedule/reminder/payment-reconciliation tests pending.
+- [ ] Admin/Owner manual acceptance of monthly installment UI pending. Live Finance ledger was empty; do not use real businesses or fabricated payments for testing.
 
 **Important:** Do not describe Phase 4 as complete. Monthly pricing is manually accepted; yearly billing and Free lifecycle automation are implemented and rollback-tested. Owner acceptance of the new comparison UI and Admin-configured monthly installments remain active work.
 
