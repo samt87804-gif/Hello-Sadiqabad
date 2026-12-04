@@ -45,6 +45,8 @@
 
 ## Phase 4 — Owner plan comparison and yearly billing (4 December 2026)
 
+Automated rollback-only tests for yearly billing and Free lifecycle boundaries passed; all temporary fixture records were rolled back and zero leftovers were verified.
+
 - [ ] Sign in to the Owner Portal and open My Businesses → select a published business → Plan & Payment.
 - [ ] Confirm Free, Basic and Premium cards are visible and the feature comparison lists actual photo/video/offer/social-link limits, WhatsApp, website URL, cover, gallery, verified badge, QR, inquiry, analytics and search priority.
 - [ ] Switch Monthly and Yearly. Basic should show Rs. 500/month or Rs. 4,500/year; Premium Rs. 1,200/month or Rs. 9,999/year. Confirm yearly savings are Rs. 1,500 and Rs. 4,401 respectively.
