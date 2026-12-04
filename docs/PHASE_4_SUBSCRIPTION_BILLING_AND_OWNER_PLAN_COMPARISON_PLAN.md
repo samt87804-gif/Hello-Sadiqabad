@@ -1,6 +1,6 @@
 # Phase 4 — Subscription Billing & Owner Plan Comparison
 
-**Status:** Monthly-price initial slice manually accepted. Yearly billing backend and Owner comparison/selection UI implemented, CI-passed and deployed; Owner acceptance and controlled lifecycle boundary tests pending. Admin-configured monthly installment schedules remain unimplemented.
+**Status:** Monthly-price initial slice manually accepted. Yearly billing backend and Owner comparison/selection UI implemented, CI-passed and deployed. Controlled yearly and Free lifecycle rollback tests passed; Owner acceptance remains pending. Admin-configured monthly installment schedules remain unimplemented.
 
 ## Approved pricing and lifecycle
 
@@ -36,9 +36,9 @@
 ## Implementation and release evidence
 
 - Supabase migrations: 20261204104731 phase4_yearly_billing_and_installment_lifecycle; 20261204104811 phase4_harden_yearly_billing_and_owner_schedule; 20261204105503 phase4_yearly_rpc_null_input_validation.
-- Application commit: ae43faab5130ba545307788287c73190b1ef24b7.
-- CI run 47319597606: TypeScript, automated tests, production build and Edge Function checks passed.
-- Cloudflare Pages deployment 3a311f21-feba-4a36-87cf-8590172f1bd8: build and deploy succeeded for the exact commit; canonical alias attached.
+- Application commits: ae43faab5130ba545307788287c73190b1ef24b7 (Owner comparison/yearly selection) and 121b2196893c38d11946d688e044dfc4103deb0e (refresh schedule after Admin activation).
+- Final main commit 4cfb300707470bf1e8659045cd8e7d1923fd30bc; CI run 47320622513 passed TypeScript, automated tests, production build and Edge Function checks.
+- Cloudflare Pages deployment 2f76f793-ea5d-48f5-b6f7-f707ac4902ec succeeded for the exact commit with canonical alias https://hellosadiqabad.com.
 - No yearly Owner payment or live assignment has been submitted during implementation.
 - [ ] Owner manual acceptance of the comparison UI and billing-cycle/amount display.
 - [x] Controlled rollback-only tests passed for yearly request/Admin approval, 40/30/30 receipt allocation, Owner-scoped schedule, reminder delivery/deduplication, no early downgrade and post-grace default with listing preserved.
