@@ -9,6 +9,7 @@ import { ImageWithFallback } from '../components/ui/ImageWithFallback';
 import { useToast } from '../components/ui/Toast';
 import { useI18n } from '../lib/i18n';
 import { fetchPublicOfferBySlug, type PublicOfferDetail } from '../lib/api';
+import type { ProductRow } from '../types/database';
 import { useRealtimeRefreshKey } from '../hooks/useRealtimeRefreshKey';
 import { buildOfferJsonLd, buildOfferSeoMetadata } from '../lib/offerSeo';
 import { updatePageSeo } from '../lib/seo';
@@ -26,7 +27,7 @@ export function OfferDetailPage() {
   try{setDetail(await fetchPublicOfferBySlug(slug));}catch{setDetail(null);setLoadError(true);}finally{setLoading(false);}
  },[slug]);
  useEffect(()=>{void loadOffer();},[loadOffer,refreshKey]);
- const offer=detail?.offer??null; const business=detail?.business??null; const products=detail?.products??[];
+ const offer=detail?.offer??null; const business=detail?.business??null; const products=(detail?.products??[]).filter((product): product is ProductRow & { slug: string } => typeof product.slug === 'string' && product.slug.length > 0);
  const seoRecord=useMemo(()=>offer&&business?({...offer,slug:offer.slug||slug,business,products:products.map(p=>({name_en:p.name_en,name_ur:p.name_ur,slug:p.slug}))}):null,[offer,business,products,slug]);
  const metadata=useMemo(()=>seoRecord?buildOfferSeoMetadata(seoRecord):null,[seoRecord]);
  useEffect(()=>{
