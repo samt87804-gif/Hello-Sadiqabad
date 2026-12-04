@@ -86,3 +86,6 @@ verify_jwt = false
 
 [functions.store-payment-proof]
 verify_jwt = false
+
+[functions.cleanup-expired-store-payment-evidence]
+verify_jwt = false
