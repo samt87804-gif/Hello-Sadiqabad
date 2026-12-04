@@ -85,7 +85,7 @@ declare
   v_subtotal numeric(12,2) := 0;
   v_delivery_fee numeric(12,2) := 0;
   v_cod_minimum numeric(12,2) := 0;
-  v_count integer;
+  v_cod_enabled boolean;
   v_order_id uuid;
   v_order_number text;
   v_payment_status text;
@@ -162,9 +162,9 @@ begin
       raise exception 'Cash on delivery is not available for this business' using errcode='42501';
     end if;
     select s.cod_enabled,s.cod_delivery_fee_pkr,s.cod_minimum_order_pkr
-      into v_count,v_delivery_fee,v_cod_minimum
+      into v_cod_enabled,v_delivery_fee,v_cod_minimum
     from public.business_store_settings s where s.business_id=p_business_id;
-    if not found or v_count::boolean is distinct from true then
+    if not found or v_cod_enabled is distinct from true then
       raise exception 'Cash on delivery is not available' using errcode='42501';
     end if;
     if not exists (
@@ -208,7 +208,8 @@ begin
       into v_product_name_en,v_product_name_ur,v_product_price
     from public.business_products p
     where p.id=v_product_id and p.business_id=p_business_id
-      and p.is_active=true and p.deleted_at is null;
+      and p.is_active=true and p.deleted_at is null
+    for update;
     if not found then
       raise exception 'One or more products are no longer available' using errcode='22023';
     end if;
@@ -224,7 +225,8 @@ begin
         into v_variant_name_en,v_variant_name_ur,v_variant_price
       from public.business_product_variants v
       where v.id=v_variant_id and v.product_id=v_product_id
-        and v.business_id=p_business_id and v.is_active=true;
+        and v.business_id=p_business_id and v.is_active=true
+      for update;
       if not found then
         raise exception 'One or more product options are no longer available' using errcode='22023';
       end if;
