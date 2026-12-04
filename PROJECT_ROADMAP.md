@@ -2275,3 +2275,19 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Yearly billing selection and 40/30/30 installment schedule, due reminders and 10-day grace/default are implemented. Admin-configured monthly installment backend/UI is also implemented and deployed; its manual UI acceptance remains pending.
 - [x] Final application main commit `4cfb300707470bf1e8659045cd8e7d1923fd30bc` passed CI `47320622513`; Pages deployment `2f76f793-ea5d-48f5-b6f7-f707ac4902ec` succeeded with canonical alias. Owner manual acceptance of the new UI remains pending.
 
+
+
+## Phase 6 — Guest Checkout & Manual Payment Proof (Owner-approved 4 December 2026)
+
+- [x] Owner explicitly approved Phase 6 implementation on 4 December 2026.
+- [x] Read-only discovery confirmed no dedicated store order/cart/payment tables exist in live Supabase. Existing subscription Finance receipts/assignments are separate and will not be reused.
+- [x] Confirmed existing public product/variant schema, plan-gated product RLS, private R2 binding, single-use media capability flow, private media read endpoint, WebP compression helper and server-side `check_rate_limit` RPC are available for reuse.
+- [x] Added active implementation plan: `docs/PHASE_6_GUEST_CHECKOUT_MANUAL_PAYMENT_PROOF_PLAN.md`.
+- [ ] Increment 1 — Owner-configurable Bank Transfer/JazzCash/Easypaisa/COD settings, COD delivery fee/minimum/service areas, ownership checks and audit.
+- [ ] Increment 2 — Single-business guest cart, server-authoritative product/variant price snapshots, minimal customer data, idempotent/rate-limited guest order creation and secure guest access token.
+- [ ] Increment 3 — Mandatory transaction reference + compressed WebP screenshot, private R2 evidence, Owner-only evidence access and explicit payment verification with separate fulfilment state.
+- [ ] Increment 4 — Owner order operations and Super Admin read-only Owner dashboard/payment inspection with audited view mode and no impersonation/write access.
+- [ ] Automated rollback-only security tests, TypeScript, unit tests, production build, Edge Function checks, exact CI and Pages deployment.
+- [ ] Production endpoint/browser verification and Owner manual acceptance. Do not create real customer orders or fake public business records for testing.
+
+**Important:** Phase 6 is in progress, not complete. Payment evidence automatic retention/deletion is blocked pending the Owner's decision on the evidence retention period. Recommended default in the active plan is 180 days after order completion/cancellation. Phase 7 inventory/accounting and automatic payment gateways remain out of scope.
