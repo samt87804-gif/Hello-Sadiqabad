@@ -88,11 +88,11 @@ Deno.serve(async (req: Request) => {
       return reply(req, { ok: false, error: "Checkout details are invalid or incomplete" }, 400);
     }
 
-    const digits = body.phone.replace(/\\D/g, "");
+    const digits = body.phone.replace(/[^0-9]/g, "");
     const phone = digits.startsWith("92") && digits.length === 12 ? "+" + digits :
       digits.startsWith("03") && digits.length === 11 ? "+92" + digits.slice(1) :
       digits.length === 10 && digits.startsWith("3") ? "+92" + digits : "";
-    if (!/^\\+923[0-9]{9}$/.test(phone)) return reply(req, { ok: false, error: "Enter a valid Pakistani mobile number" }, 400);
+    if (!/^[+]923[0-9]{9}$/.test(phone)) return reply(req, { ok: false, error: "Enter a valid Pakistani mobile number" }, 400);
 
     const items: Array<{product_id:string;variant_id:string|null;quantity:number}> = [];
     const seen = new Set<string>();
