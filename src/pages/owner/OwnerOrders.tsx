@@ -15,7 +15,7 @@ import {
   canOwnerRecordCodCashReceived, fetchOwnerStoreOrderDetail, fetchOwnerStoreOrders,
   fetchOwnerStorePaymentProofPreview, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions,
   markOwnerStoreOrderCashReceived, reviewOwnerStorePaymentProof, updateOwnerStoreOrderFulfillment,
-  type StoreOrderDetail, type StoreOrderEvidence, type StoreOrderFilters, type StoreOrderFulfillmentStatus,
+  type StoreOrderDetail, type StoreOrderFulfillmentStatus,
   type StoreOrderPaymentStatus, type StoreOrderSummary,
 } from '../../lib/storeOrders';
 
@@ -91,7 +91,6 @@ export function OwnerOrders() {
 
   useEffect(() => () => { if (proofPreviewUrl) URL.revokeObjectURL(proofPreviewUrl); }, [proofPreviewUrl]);
 
-  const selectedSummary = useMemo(() => orders.find((order) => order.order_id === selectedOrderId) ?? null, [orders, selectedOrderId]);
   const submittedEvidence = useMemo(() => {
     if (!detail) return null;
     return [...detail.evidence].filter((item) => ['submitted', 'verified', 'rejected'].includes(item.status))
@@ -147,7 +146,6 @@ export function OwnerOrders() {
     finally { setBusyAction(''); }
   };
 
-  const currentBusiness = businesses.find((business) => business.id === businessId);
   return (
     <div className="min-h-screen flex flex-col bg-surface text-on-surface">
       <AppHeader />

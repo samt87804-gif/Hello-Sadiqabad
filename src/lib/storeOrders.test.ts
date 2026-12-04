@@ -14,7 +14,7 @@ const base: StoreOrderSummary = {
 test('manual-payment orders can be accepted but cannot progress to fulfilment before verification', () => {
   assert.deepEqual(getOwnerAllowedFulfillmentTransitions(base), ['accepted', 'cancelled']);
   assert.deepEqual(getOwnerAllowedFulfillmentTransitions({ ...base, fulfillment_status: 'accepted' }), ['cancelled']);
-  assert.deepEqual(getOwnerAllowedFulfillmentTransitions({ ...base, payment_status: 'verified', fulfillment_status: 'accepted' }), ['processing', 'cancelled']);
+  assert.deepEqual(getOwnerAllowedFulfillmentTransitions({ ...base, payment_status: 'verified', fulfillment_status: 'accepted' }), ['processing']);
 });
 test('orders with submitted, verified or received payment cannot be cancelled from Owner UI', () => {
   for (const payment_status of ['pending_verification', 'verified', 'cash_received'] as const) {
