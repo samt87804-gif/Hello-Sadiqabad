@@ -455,7 +455,7 @@ export function AdminFinance() {
               <p className="text-on-surface-variant">The existing plan expiry and entitlements will not change.</p>
             </div>
             <Input label="Number of future monthly installments (2–12)" type="number" min="2" max="12" step="1" required value={scheduleCount} onChange={(event) => setScheduleCount(event.target.value)} />
-            <Input label="First installment due date" type="date" min={new Date(Date.now() + 5 * 60 * 60 * 1000).toISOString().slice(0, 10)} required value={scheduleFirstDueDate} onChange={(event) => setScheduleFirstDueDate(event.target.value)} />
+            <Input label="First installment due date" type="date" min={(() => { const tomorrow = new Date(Date.now() + 5 * 60 * 60 * 1000); tomorrow.setUTCDate(tomorrow.getUTCDate() + 1); return tomorrow.toISOString().slice(0, 10); })()} required value={scheduleFirstDueDate} onChange={(event) => setScheduleFirstDueDate(event.target.value)} />
             <div className="rounded-xl border border-outline-variant/50 p-3 space-y-2">
               <p className="text-xs font-bold text-on-surface">Equal monthly split preview</p>
               {(() => {
