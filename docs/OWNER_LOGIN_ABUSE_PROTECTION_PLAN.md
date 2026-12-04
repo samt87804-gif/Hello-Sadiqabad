@@ -1,6 +1,6 @@
 # Owner Login Abuse Protection & Presence — Phase 2B Plan
 
-**Status:** Approved workstream; implementation not yet started  
+**Status:** 2B-2 Owner presence implemented in source and live schema; Edge Functions deployed; final CI/Pages verification and Owner manual acceptance pending. 2B-1 login lockout is blocked pending a Supabase plan decision.  
 **Date:** 4 December 2026 (PKT)  
 **Repository:** `samt87804-gif/Hello-Sadiqabad` — `main` only  
 **Umbrella requirements:** `docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md`
@@ -12,7 +12,7 @@ Phase 2B is split into two narrow releases:
 1. **2B-1 — Login abuse protection:** route password login through a server-enforced control, count consecutive failures, apply a 15-minute lock after five failures, increase cooldown progressively on repeated lockouts, provide a Super Admin-only reset, and audit lock/reset actions.
 2. **2B-2 — Owner presence:** authenticated heartbeat, Online while the heartbeat is fresh, Offline after 2 minutes, PKT last-seen display, and private permission-checked Admin visibility.
 
-Do not combine the two releases into one large deployment. Complete and manually accept 2B-1 before starting 2B-2.
+Keep the two releases isolated. The live Supabase organization is currently on the Free plan, which does not include the Password Verification Attempt Auth Hook needed for genuine server-enforced per-account failed-password handling. Therefore 2B-2 presence is proceeding independently while 2B-1 remains blocked; do not substitute a bypassable Edge Function-only login proxy.
 
 ## 2. Read-only audit findings (4 December 2026)
 
@@ -22,6 +22,15 @@ Do not combine the two releases into one large deployment. Complete and manually
 - The live migration ledger diverges from the repository migration baseline. Latest verified live migration in this audit: `20261203090140_free_plan_whatsapp_entitlement`. Reconcile exact live schema and migration history before any DDL.
 - The existing Owners Admin screen is in `src/components/admin/GrowthAndOps.tsx`; inspect its current permission gates and data loading before adding a reset control.
 - Supabase Auth password verification must remain the source of truth. Never store passwords or raw credentials in the lockout table, audit log, analytics or browser storage.
+
+### Platform capability gate — verified 4 December 2026
+
+- Supabase organization plan is Free (tier_free).
+- Official Supabase Auth Hooks documentation lists Password Verification Attempt as available only on Teams and Enterprise plans. This is the native hook that receives user_id and whether a password attempt was valid, and can reject the attempt before Auth completes.
+- Supabase's standard /auth/v1/token rate limit is IP-based and shared by password, refresh-token, ID-token and PKCE grants. Lowering it to a five-attempt threshold could also throttle legitimate refresh-token renewal.
+- A custom login Edge Function alone cannot guarantee lockout because the public Supabase Auth password endpoint remains directly reachable using the public/publishable key; a caller can bypass the app's gateway.
+- Decision: do not ship a false-security, gateway-only lockout. 2B-1 needs either (a) Owner-approved Supabase Teams/Enterprise upgrade so the native Password Verification Attempt hook can be configured, or (b) explicit acceptance of a clearly labelled weaker, best-effort mitigation. No billing/plan change has been made.
+
 
 ## 3. Login protection design requirements
 
@@ -50,8 +59,8 @@ Do not combine the two releases into one large deployment. Complete and manually
 
 ## 4. Implementation checklist
 
-- [ ] Inspect current Owners manager UI, Admin permissions, auth state/session APIs, function config, Edge Function deployment settings, existing audit schema and all rate-limit call sites.
-- [ ] Inspect live schema, migration ledger, grants, RLS and existing SECURITY DEFINER functions before proposing a migration.
+- [x] Inspect current Owners manager UI, Admin permissions, auth state/session APIs, function config, Edge Function deployment settings, existing audit schema and all rate-limit call sites.
+- [x] Inspect live schema, migration ledger, grants, RLS and existing SECURITY DEFINER functions; verify the Supabase organization plan and native Auth hook availability.
 - [ ] Add a private lock-state table and atomic, narrowly granted server-side operations; add indexes/retention as justified.
 - [ ] Add the password-login gateway Edge Function with generic errors and abuse controls.
 - [ ] Replace direct password sign-in in `src/lib/auth.tsx` while preserving current session persistence, role hydration, inactive Owner handling and first-login password redirect.
@@ -62,26 +71,32 @@ Do not combine the two releases into one large deployment. Complete and manually
 - [ ] Deploy Edge Functions and Pages only after code/schema are mutually compatible; verify exact commit and production endpoints.
 - [ ] Provide manual acceptance steps and keep Owner acceptance pending until the Owner confirms.
 
-## 5. Owner presence — separate 2B-2 release
+## 5. Owner presence — 2B-2 implementation checkpoint
 
-- [ ] Add authenticated heartbeat; derive Owner identity from the verified JWT, never from a client-supplied Owner ID.
-- [ ] Store presence as private operational data; do not reuse anonymous `site_analytics_sessions`.
-- [ ] Online requires a heartbeat no older than 2 minutes; stale/missing heartbeat is Offline.
-- [ ] Show PKT last-seen only to authorized Admin/Super Admin users.
-- [ ] Ensure Owner can update only their own heartbeat and cannot read other Owners' presence.
-- [ ] Never expose presence publicly or include it in public offline snapshots.
-- [ ] Test spoofed Owner IDs, cross-Owner reads, expired sessions, stale heartbeat, reconnect, multiple tabs/devices and Admin permission boundaries.
+- [x] Authenticated heartbeat derives Owner identity from the verified JWT; no client-supplied Owner ID is accepted.
+- [x] Presence stored in public.owner_presence, with RLS enabled, explicit deny-all policy for anon/authenticated and table grants restricted to service_role.
+- [x] Live migration applied: 20261204084101_owner_presence_foundation; the table stores only user_id and server-generated UTC last_seen_at.
+- [x] Owner client sends a heartbeat every 45 seconds while the authenticated Owner session is active and the tab is visible/online; hidden/offline tabs stop sending. Missing/stale heartbeat becomes Offline.
+- [x] Online requires a heartbeat newer than 2 minutes; exactly 2 minutes old is Offline.
+- [x] Admin → Owners uses a server-verified endpoint. Only active Super Admins or active staff with the existing owners.create permission can read presence.
+- [x] UI displays Online/Offline and last-seen time in Pakistan time. Failed presence requests display “Presence unavailable”, not a false Offline state.
+- [x] Presence is not added to public APIs, analytics, offline snapshots or public Owner profiles.
+- [x] Supabase Edge Functions owner-presence-heartbeat v1 and get-owner-presence v1 are ACTIVE with verify_jwt=true.
+- [ ] Latest corrected source commit CI, exact Cloudflare Pages deployment and production browser behavior verification.
+- [ ] Owner/Admin manual acceptance: online after Owner sign-in, heartbeat refresh, offline after 2 minutes without heartbeat, PKT last-seen, staff permission boundary and direct table/API access denial.
+
 
 ## 6. Current manual acceptance status
 
-Phase 2A: Owner confirmed only these UI checks on 4 December 2026:
+Phase 2A: Owner confirmed the following on 4 December 2026:
 1. Admin → Owners → Create Owner Account opens.
 2. Dropdown contains only published, unassigned businesses.
-3. Required fields are present/validated.
-4. Identity verification checkbox is present.
+3. Required fields and identity-verification checkbox are present and validated.
+4. Actual Owner Auth account creation and published-business assignment succeeded.
+5. Temporary password reveal/copy handling and first-login password replacement succeeded.
 
-This does **not** yet confirm successful Auth account creation, assignment, one-time temporary password handling, first-login password replacement or duplicate-email rejection. Keep those end-to-end checks pending.
+The primary provisioning and first-login journey is manually accepted. Keep duplicate-email rejection and the later, normal Admin-approved password-change workflow as separate negative/returning-user checks until explicitly confirmed.
 
 ## 7. Next safe action
 
-Implement 2B-1 in isolation after reviewing the exact live schema/function grants and current UI. Do not start presence until login protection has passed automated checks, exact-commit CI/deployment verification and Owner manual acceptance.
+Finish exact-commit CI and Pages verification for the 2B-2 presence release, then obtain Owner/Admin manual acceptance. Return to 2B-1 only after the Owner decides whether to upgrade the Supabase organization to Teams/Enterprise (billing approval required) or accept a clearly labelled best-effort alternative. Do not weaken the login path or claim a bypassable gateway is server-enforced.

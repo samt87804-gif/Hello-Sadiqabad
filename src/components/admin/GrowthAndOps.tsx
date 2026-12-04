@@ -251,6 +251,7 @@ export function OwnersManager({
       setOwnerPresenceUnavailable(false);
       return;
     }
+    setOwnerPresenceLoading(true);
     let active = true;
     let inFlight = false;
     let hasLoaded = false;

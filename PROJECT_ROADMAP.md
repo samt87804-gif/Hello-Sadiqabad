@@ -14,16 +14,19 @@
 - [x] Business Profile direct published-row and related-listing query optimization; verified legacy slug fallback, bounded related rows, combined hydration, parallel product/Owner-profile requests. CI run `47203635820` passed and Pages deployment `e6c7927b-7d59-48b1-b02b-26354ab2f753` succeeded for exact code commit `83b4c946ceb420d145bf6624a7d0784d4a12819d`; Owner manual acceptance pending.
 - [ ] Persisted public cache-first rendering, freshness display and safe automatic snapshot refresh after reconnect/Admin changes.
 - [ ] Slow/absent network, interrupted refresh, storage quota and private-data exclusion verification.
-- [~] Phase 2 — Admin Owner account provisioning and first-login password flow implemented/deployed; manual acceptance pending. Server-enforced login lockout and online/last-seen presence remain pending.
+- [~] Phase 2 — Owner provisioning and first-login primary journey implemented/deployed and Owner-confirmed manually passed. Duplicate-email and later Admin-approved password-change negative/returning-user checks remain pending. Phase 2B-2 Owner presence is implemented with private RLS-protected schema and JWT-protected Edge Functions; final Pages/CI and manual acceptance pending. Phase 2B-1 server-enforced login lockout is blocked by Supabase Free-plan Auth Hook availability and awaits Owner plan decision.
 - [ ] Admin WhatsApp business controls, configurable floating Admin WhatsApp contact and business audit metadata.
 - [ ] Effective-dated subscription pricing, Free expiry, yearly instalments and reminder/grace workflows.
 - [ ] Product/offer public pages, guest checkout, mandatory transaction ID + screenshot, Owner payment verification and read-only Admin dashboard inspection.
 - [ ] Premium inventory/accounting, QR/review enhancements and product conversion analytics.
 - [ ] SEO, CI, deployment and Owner acceptance for each authorized implementation phase.
 - **Compatibility warning:** do not rewrite historic Finance receipts, existing plan assignments or active subscription prices. Current product/gallery/video limits differ from the proposed plan matrix.
-- [x] Phase 2A Owner provisioning implementation commit `59ca839ab1eade29670c88b6485546e0cba1472f`; GitHub CI run `47223412330` passed; Cloudflare Pages deployment `bb8cc9cd-4212-4d7b-ac57-67b1ab0ed319` succeeded; Supabase functions `admin-create-user` v8 and `complete-owner-password-change` v2 are ACTIVE with JWT verification.
-- [~] Phase 2A manual acceptance is partial: Owner confirmed the Create Owner Account screen, eligible-business dropdown, required fields and identity checkbox; account creation/assignment/first-login password and duplicate-email end-to-end checks remain pending.
-- **Next action:** implement Phase 2B server-enforced login abuse protection and Super Admin lock reset, then Owner heartbeat/presence. Phase 2A's remaining end-to-end checks stay pending. Per Owner instruction, Phase 1's remaining tasks move to the very end, after Phases 2–9.
+- [x] Phase 2A Owner provisioning implementation commit 59ca839ab1eade29670c88b6485546e0cba1472f; GitHub CI run 47223412330 passed; Cloudflare Pages deployment bb8cc9cd-4212-4d7b-ac57-67b1ab0ed319 succeeded; Supabase functions admin-create-user v8 and complete-owner-password-change v2 are ACTIVE with JWT verification.
+- [x] Owner manually confirmed actual Owner account creation, business assignment, temporary-password reveal/copy and first-login password replacement, in addition to the Create Owner form checks (4 December 2026).
+- [ ] Duplicate-email rejection and normal subsequent Admin-approved password-change workflow remain pending.
+- [~] Phase 2B-2 presence code and tests are in main; migration 20261204084101_owner_presence_foundation applied; Edge Functions owner-presence-heartbeat v1 and get-owner-presence v1 ACTIVE with verify_jwt=true. Exact final CI/Pages and manual acceptance pending.
+- [ ] Phase 2B-1 login lockout is blocked on the current Supabase Free plan: native Password Verification Attempt Auth Hook is Teams/Enterprise-only. Do not deploy a gateway-only workaround; await Owner billing/alternative decision.
+- **Next action:** finish CI/Pages verification and Owner manual acceptance for presence. Then resume login lockout after the Owner decides on the required Supabase plan or accepts a weaker best-effort approach. Phase 1 remains last, after Phases 2–9.
 - Umbrella plan: [docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md](docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md).
 
 ## Free WhatsApp & Business Profile mobile UX — 3 December 2026

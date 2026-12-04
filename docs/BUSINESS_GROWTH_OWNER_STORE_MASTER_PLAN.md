@@ -201,9 +201,9 @@ Each phase is a separate implementation task. Re-read the active documents and i
 - [x] Admin creates an active Owner account for an existing published, currently unassigned business; duplicate email is rejected without altering an existing Auth account.
 - [ ] Manually verify one Owner can manage multiple linked businesses and submit a new business request.
 - [x] Implement Admin-set temporary credentials, one-time Admin reveal/copy, first-login password change and preserve the separate Admin-approved Owner password-change request workflow.
-- [ ] Add server-enforced failed-login cooldown, lockout audit and Super Admin reset.
-- [ ] Add authenticated presence heartbeat, 2-minute stale threshold and last-seen display with strict permissions.
-- [ ] Complete manual/negative-path tests for inactive account, duplicate email, wrong password, lockout, progressive cooldown, reset authorization, session expiry and cross-Owner isolation.
+- [ ] Add server-enforced failed-login cooldown, lockout audit and Super Admin reset. Blocked: current Supabase organization is Free; native Password Verification Attempt Auth Hook is Teams/Enterprise-only. Do not ship a gateway-only workaround that direct Auth API calls can bypass.
+- [~] Add authenticated Owner presence heartbeat, 2-minute stale threshold and permission-checked PKT last-seen display. Schema and Edge Functions are implemented/deployed; exact Pages verification and manual acceptance pending.
+- [ ] Complete remaining manual/negative-path tests for duplicate email, normal later Admin-approved password change, inactive account, future login lockout/reset and cross-Owner isolation.
 
 ### Phase 2A — Admin Owner provisioning and first-login password checkpoint (4 December 2026)
 - [x] Admin → Owners now offers **Create Owner Account** for published businesses with no linked Owner.
@@ -215,9 +215,11 @@ Each phase is a separate implementation task. Re-read the active documents and i
 - [x] Cloudflare Pages production deployment `bb8cc9cd-4212-4d7b-ac57-67b1ab0ed319` succeeded for the exact code commit.
 - [x] Supabase Edge Functions deployed ACTIVE with `verify_jwt=true`: `admin-create-user` v8 and `complete-owner-password-change` v2.
 - [x] No database migration, RLS policy change, Auth setting change, existing business assignment or production test record was created/changed by this implementation.
-- [x] Owner manually confirmed the Admin → Owners Create Owner Account screen, published-and-unassigned business dropdown, required-field validation and identity-verification checkbox checks (4 December 2026).
-- [ ] End-to-end manual acceptance remains pending: successful account creation, business assignment, one-time temporary-password reveal/copy, first-login password replacement, duplicate-email rejection and subsequent Admin-approved password-change workflow.
-- [ ] Phase 2B implementation plan: `docs/OWNER_LOGIN_ABUSE_PROTECTION_PLAN.md` (server-enforced login lockout first; Owner presence second).
+- [x] Owner manually confirmed the Create Owner Account screen, eligible published/unassigned dropdown, required fields and identity verification (4 December 2026).
+- [x] Owner manually confirmed actual Owner account creation, business assignment, temporary-password reveal/copy and first-login password replacement (4 December 2026).
+- [ ] Duplicate-email rejection and the normal later Admin-approved password-change workflow remain separate pending negative/returning-user checks.
+- [~] Phase 2B-2 Owner presence implementation: migration 20261204084101_owner_presence_foundation; two JWT-protected Edge Functions active; latest Pages/CI verification and manual acceptance pending.
+- [ ] Phase 2B-1 login lockout remains blocked pending an explicit Supabase Teams/Enterprise billing decision or acceptance of a weaker best-effort alternative. See docs/OWNER_LOGIN_ABUSE_PROTECTION_PLAN.md.
 
 ### Phase 3 — Admin business controls and global contact
 - [ ] Add Admin WhatsApp enable/disable and number/same-as-phone controls for existing businesses.
@@ -351,3 +353,14 @@ A phase is not complete merely because code exists or build passes. Record separ
 - [x] Categories cache-first implementation and automated CI completed for code commit `c48bbd735e5d5acc78e8c862310b2a071af2271b`.
 - [ ] Categories Pages deployment and Owner manual acceptance remain pending.
 - **Next safe action:** verify the exact Categories deployment, then obtain Owner manual acceptance before continuing the next public route slice.
+
+## Phase 2B — Owner presence implementation & login-lockout platform gate (4 December 2026)
+
+- Owner presence is being implemented as an independent slice while the login-lockout hook is blocked by the current Supabase Free plan.
+- Live schema migration: 20261204084101_owner_presence_foundation. It adds only public.owner_presence(user_id,last_seen_at), enables RLS, denies anon/authenticated access and grants server-side service-role access.
+- Owner heartbeat is JWT-authenticated, derives the Owner ID from the verified session, and runs every 45 seconds only while the Owner session is active and the tab is visible/online.
+- Admin presence reads are server-side and require an active Super Admin or active staff member with owners.create. UI derives Online from a heartbeat newer than 2 minutes and formats last-seen in PKT.
+- Edge Functions owner-presence-heartbeat v1 and get-owner-presence v1 are deployed ACTIVE with JWT verification.
+- No existing Owner/business records were modified; no heartbeat rows were seeded for testing.
+- Login lockout is intentionally not implemented yet: official Supabase documentation gates Password Verification Attempt Auth Hook to Teams/Enterprise, while the current organization is Free. The default token endpoint rate limit is IP-based and shared with refresh-token grants; lowering it globally risks breaking sessions. A custom gateway alone is bypassable through the public Auth endpoint.
+- Next: verify final Pages deployment and run manual presence acceptance. Obtain Owner decision on Supabase plan upgrade vs. best-effort login mitigation before resuming 2B-1.
