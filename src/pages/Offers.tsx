@@ -153,12 +153,15 @@ export function Offers() {
                         {lang === 'ur' ? 'آخری تاریخ' : 'Till'} {formatDateShort(offer.valid_to)}
                       </span>
                     </div>
-                    <h2 className="text-base font-bold text-on-surface">{offer.title}</h2>
+                    {offer.slug ? (
+                      <Link to={`/offer/${offer.slug}`} className="text-base font-bold text-on-surface hover:text-primary hover:underline">{offer.title}</Link>
+                    ) : <h2 className="text-base font-bold text-on-surface">{offer.title}</h2>}
                     {offer.description && (
                       <p className="text-xs text-on-surface-variant line-clamp-2">
                         {offer.description}
                       </p>
                     )}
+                    {offer.slug && <Link to={`/offer/${offer.slug}`} className="inline-flex text-xs font-bold text-primary hover:underline">{lang === 'ur' ? 'مکمل آفر دیکھیں' : 'View offer details'}</Link>}
                   </div>
 
                   {offer.business && (

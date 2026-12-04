@@ -2311,6 +2311,49 @@ export async function fetchPublicProductBySlug(slug: string): Promise<PublicProd
   return product ? { product, business } : null;
 }
 
+
+export interface PublicOfferDetail {
+  offer: OfferRow;
+  business: BusinessPublicView;
+  products: ProductRow[];
+}
+
+/** Public offer lookup. All reads remain subject to the existing anonymous RLS policies. */
+export async function fetchPublicOfferBySlug(slug: string): Promise<PublicOfferDetail | null> {
+  const safeSlug = slug.trim();
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(safeSlug) || safeSlug.length > 120 || isBrowserOffline()) return null;
+  const client = getSupabaseClient();
+  if (!client) return null;
+  const today = getPakistanDateString();
+  const { data: offerData, error: offerError } = await client.from('offers').select('*')
+    .eq('slug', safeSlug).eq('status', 'active').lte('valid_from', today).gte('valid_to', today).maybeSingle();
+  if (offerError) throw offerError;
+  if (!offerData) return null;
+
+  const { data: businessSummary, error: businessError } = await client.from('businesses')
+    .select('slug').eq('id', offerData.business_id).eq('status', 'published').maybeSingle();
+  if (businessError) throw businessError;
+  if (!businessSummary?.slug) return null;
+  const business = await fetchBusinessBySlug(businessSummary.slug);
+  if (!business || Number(business.effective_limits?.offers ?? business.plan?.limits?.offers ?? 0) <= 0) return null;
+
+  const { data: links, error: linksError } = await client.from('offer_products')
+    .select('product_id,sort_order').eq('offer_id', offerData.id).eq('business_id', offerData.business_id)
+    .order('sort_order', { ascending: true });
+  if (linksError) throw linksError;
+  const ids = (links ?? []).map((link) => link.product_id).filter((id): id is string => typeof id === 'string');
+  let products: ProductRow[] = [];
+  if (ids.length) {
+    const { data: rows, error: productsError } = await client.from('business_products').select('*')
+      .eq('business_id', offerData.business_id).eq('is_active', true).in('id', ids);
+    if (productsError) throw productsError;
+    const order = new Map(ids.map((id, index) => [id, index]));
+    const visible = (rows ?? []).sort((a, b) => (order.get(a.id) ?? 999) - (order.get(b.id) ?? 999)) as ProductRow[];
+    products = await attachBusinessProductVariants(client, visible);
+  }
+  return { offer: offerData as OfferRow, business, products };
+}
+
 export async function upsertBusinessProduct(product: Partial<ProductRow> & { business_id: string; name_en: string }): Promise<void> {
   const client = getSupabaseClient(); if (!client) throw new Error('Product catalogue is unavailable while the app is offline.');
   const payload = { ...(product.id ? { id: product.id } : {}), name_en: product.name_en.trim(), name_ur: product.name_ur?.trim() || null,

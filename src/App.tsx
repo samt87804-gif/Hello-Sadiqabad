@@ -24,6 +24,9 @@ const BusinessProfile = lazy(() =>
 const ProductDetailPage = lazy(() =>
   import('./pages/ProductDetail').then((m) => ({ default: m.ProductDetailPage }))
 );
+const OfferDetailPage = lazy(() =>
+  import('./pages/OfferDetail').then((m) => ({ default: m.OfferDetailPage }))
+);
 const OwnerPublicProfile = lazy(() =>
   import('./pages/OwnerPublicProfile').then((m) => ({ default: m.OwnerPublicProfile }))
 );
@@ -432,6 +435,7 @@ export default function App() {
                     <Route path="/area/:slug" element={<AreaDetail />} />
                     <Route path="/business/:slug" element={<BusinessProfile />} />
                     <Route path="/product/:slug" element={<ProductDetailPage />} />
+                    <Route path="/offer/:slug" element={<OfferDetailPage />} />
                     <Route path="/owner-profile/:ownerId" element={<OwnerPublicProfile />} />
                     <Route path="/offers" element={<Offers />} />
                     <Route path="/add-business" element={<AddBusiness />} />

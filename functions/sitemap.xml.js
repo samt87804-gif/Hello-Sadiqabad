@@ -72,7 +72,7 @@ function addSlugEntries(entries, rows, prefix) {
 }
 
 export async function onRequestGet({ request, env }) {
-  const cacheKey = new Request(SITE_ORIGIN + '/sitemap.xml?v=7');
+  const cacheKey = new Request(SITE_ORIGIN + '/sitemap.xml?v=8');
   try {
     const cached = await caches.default.match(cacheKey);
     if (cached) return cached;
@@ -106,7 +106,7 @@ export async function onRequestGet({ request, env }) {
       fetchPublicRows(baseUrl, publicKey, 'owner_public_profile_directory', 'owner_id', {}, 'owner_id.asc'),
       fetchPublicRows(baseUrl, publicKey, 'local_authorities', 'id,updated_at', { is_active: 'eq.true' }),
       fetchPublicRows(baseUrl, publicKey, 'emergency_contacts', 'id,category,updated_at', { is_active: 'eq.true' }),
-      fetchPublicRows(baseUrl, publicKey, 'offers', 'id,valid_from,valid_to,updated_at', { status: 'eq.active', valid_from: 'lte.' + today, valid_to: 'gte.' + today }),
+      fetchPublicRows(baseUrl, publicKey, 'offers', 'id,slug,valid_from,valid_to,updated_at', { status: 'eq.active', valid_from: 'lte.' + today, valid_to: 'gte.' + today }),
       fetchPublicRows(baseUrl, publicKey, 'announcements', 'id,start_date,end_date,updated_at', { is_active: 'eq.true' }),
       fetchPublicRows(baseUrl, publicKey, 'government_jobs', 'slug,published_at,updated_at,status', { status: 'in.(published,closed,expired)', published_at: 'lte.' + nowIso }, 'slug.asc'),
       fetchPublicRows(baseUrl, publicKey, 'government_schemes', 'slug,published_at,updated_at,status', { status: 'eq.published', published_at: 'lte.' + nowIso }, 'slug.asc'),
@@ -136,6 +136,7 @@ export async function onRequestGet({ request, env }) {
     addSlugEntries(entries, indexableTaxonomy.areas, '/area');
     addSlugEntries(entries, businesses, '/business');
     addSlugEntries(entries, products, '/product');
+    addSlugEntries(entries, offers, '/offer');
     addSlugEntries(entries, news, '/news');
     addSlugEntries(entries, governmentJobs, '/government-jobs');
     addSlugEntries(entries, governmentSchemes, '/government-schemes');
