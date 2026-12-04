@@ -41,6 +41,7 @@
 - [x] Private/public R2 cleanup and legacy Supabase Storage cleanup use server-issued capabilities/service-role storage access. Failed cleanup remains in a private retry queue with exponential backoff; Owner can retry from the relevant manager or Product/Offer page.
 - [x] Upload moderation is unchanged: new media still requires Admin approval before publication.
 - [x] Single-use R2 capabilities, image compression, byte/MIME/signature validation and service-role review finalizers remain in place.
+- [x] Owner manual acceptance confirmed on 4 December 2026: all six supplied Gallery, Product Photo, Offer Poster, Product/Offer soft-delete and cleanup-retry test steps passed on the deployed site.
 
 ### Increment 3 — Optional business content
 
@@ -48,6 +49,12 @@
 - [ ] Preserve required business identity/contact fields and all current validation; do not permit deletion of the listing/account itself.
 - [ ] Record server-derived actor/time and retain the existing field-change audit history.
 - [ ] New/changed values remain Admin-approved; only removal is immediate.
+
+## Current acceptance checkpoint — 4 December 2026
+
+- Increment 1 Product/Offer soft-delete and Increment 2 Gallery/Product Photo/Offer Poster direct deletion plus Product/Offer linked-media cleanup are Owner-manually accepted. The Owner confirmed all six supplied test steps passed on production.
+- Automated/CI/deployment evidence for Increment 2 remains recorded above. The earlier absence of eligible live media meant no independent pre-acceptance R2 object inspection was possible; the Owner's end-to-end confirmation is recorded without overstating a separate storage audit.
+- **Next planned increment:** Increment 3 — direct removal of eligible optional service entries, video URLs and social links. Core business identity/contact fields and listing/account deletion remain out of scope. Obtain explicit approval for this increment before implementation.
 
 ## Security and recovery rules
 
@@ -73,5 +80,5 @@
 - The cleanup Edge Function validates active Owner + exact business ownership, claims jobs service-side, uses single-use R2 delete capabilities or the existing Supabase Storage backend for legacy objects, and retries failures with exponential backoff. Retry is Owner-triggered from the UI; no scheduled background cron was added.
 - Rollback-only synthetic SQL tests passed for Gallery direct deletion, Product and Offer media cascade, immediate public-reference removal, soft-delete tombstones, cross-Owner denial, idempotency, audit rows, cleanup-job claim and completion. All synthetic Auth/profile/business/Product/Offer/media/audit/job fixtures were rolled back. No live media objects or customer/business records were changed.
 - GitHub CI run `47387058665` passed `build` (TypeScript, automated tests, dependency security gate and production build) and `edge-functions`. Supabase security/performance advisors were rechecked: the new cleanup table now has an explicit deny-client RLS policy, the offer media FK is indexed, and none of the new Owner cleanup RPCs appear in the authenticated SECURITY DEFINER warning list; unrelated pre-existing advisor findings remain. Exact-commit Cloudflare Pages deployment `7a460c36-b40a-4521-9e58-2235658c2d72` succeeded for commit `fdc1ffeef71810798293abecbebc1390c0c19db1` and serves the canonical alias `https://hellosadiqabad.com`. Supabase Edge Function `owner-delete-business-media` is ACTIVE at version 2 with JWT verification enabled; deployed entrypoint and shared R2 capability helper match GitHub `main` exactly. Existing production media counts contained no active Gallery/Product/Offer assets, so live-object deletion could not be safely exercised; actual R2 object removal remains unverified.
-- Owner manual acceptance remains pending. Do not mark Increment 2 owner-tested until the Owner completes the manual steps after deployment.
+- Owner manual acceptance: **PASSED 4 December 2026**. The Owner explicitly confirmed all six deployed workflow test steps passed. This confirms the tested UI/user journeys; it does not replace independent storage-level inspection of individual R2 objects.
 - Historical migration ledger entry `20261204151327_owner_direct_media_removal` remains without a matching source file; its live schema contained none of the expected direct-removal objects. It was not guessed or recreated. The additive follow-up migrations above are fully represented in `supabase/migrations/`.
