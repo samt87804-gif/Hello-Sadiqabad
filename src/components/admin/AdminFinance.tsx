@@ -5,6 +5,7 @@ import {
   fetchAdminFinanceBalances,
   fetchAdminFinanceDashboard,
   fetchAdminFinanceLedger,
+  configureMonthlyPlanInstallments,
   recordPlanInstallment,
   type AdminFinanceAssignment,
   type AdminFinanceBalance,
@@ -16,6 +17,7 @@ import { Input, Select, Textarea } from '../ui/FormFields';
 import { Modal } from '../ui/Modal';
 import { Card } from '../ui/Surface';
 import { useToast } from '../ui/Toast';
+import { splitMonthlyInstallmentAmounts } from '../../lib/planInstallments';
 
 const money = (value: number | string | null | undefined) =>
   'Rs. ' + Number(value ?? 0).toLocaleString('en-PK', { maximumFractionDigits: 2 });
@@ -61,6 +63,10 @@ export function AdminFinance() {
   const [installmentReference, setInstallmentReference] = useState('');
   const [installmentNote, setInstallmentNote] = useState('');
   const [savingInstallment, setSavingInstallment] = useState(false);
+  const [scheduleTarget, setScheduleTarget] = useState<AdminFinanceAssignment | null>(null);
+  const [scheduleCount, setScheduleCount] = useState('3');
+  const [scheduleFirstDueDate, setScheduleFirstDueDate] = useState('');
+  const [savingSchedule, setSavingSchedule] = useState(false);
 
   const reload = useCallback(async () => {
     setLoading(true);
@@ -117,15 +123,16 @@ export function AdminFinance() {
 
   const exportAssignmentsCsv = () => {
     const columns = [
-      'Assigned at', 'Business', 'Owner', 'Plan', 'Standard fee (PKR)',
+      'Assigned at', 'Business', 'Owner', 'Plan', 'Billing cycle', 'Standard fee (PKR)',
       'Agreed fee (PKR)', 'Waived (PKR)', 'Received (PKR)', 'Outstanding (PKR)',
-      'Period start', 'Period end', 'Source', 'Assignment kind', 'Assigned by', 'Admin note',
+      'Period start', 'Period end', 'Source', 'Assignment kind', 'Assigned by', 'Admin note', 'Installment schedule',
     ];
     const rows = assignments.map((row) => [
-      row.assigned_at, row.business_name, row.owner_name, row.plan_code,
+      row.assigned_at, row.business_name, row.owner_name, row.plan_code, row.billing_cycle,
       row.standard_price_pkr, row.agreed_fee_pkr, row.waived_amount_pkr,
       row.received_pkr, row.outstanding_pkr, row.period_start, row.period_end,
       row.source, row.assignment_kind, row.assigned_by_name, row.internal_note,
+      row.installments.map((item) => '#' + item.installment_no + ' ' + item.amount_pkr + ' ' + item.status + ' ' + item.due_date).join(' | '),
     ]);
     const csv = [columns, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
     const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' });
@@ -145,6 +152,45 @@ export function AdminFinance() {
     setInstallmentMethod('');
     setInstallmentReference('');
     setInstallmentNote('');
+  };
+
+  const openMonthlySchedule = (assignment: AdminFinanceAssignment) => {
+    const tomorrow = new Date(Date.now() + 5 * 60 * 60 * 1000);
+    tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+    setScheduleTarget(assignment);
+    setScheduleCount('3');
+    setScheduleFirstDueDate(tomorrow.toISOString().slice(0, 10));
+  };
+
+  const submitMonthlySchedule = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!scheduleTarget || savingSchedule) return;
+    const count = Number(scheduleCount);
+    if (!Number.isInteger(count) || count < 2 || count > 12 || !scheduleFirstDueDate) {
+      showToast('2 se 12 installments aur pehli due date select karein.', 'error');
+      return;
+    }
+    try {
+      splitMonthlyInstallmentAmounts(scheduleTarget.outstanding_pkr, count);
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Installment amounts calculate nahi ho sakin.', 'error');
+      return;
+    }
+    setSavingSchedule(true);
+    try {
+      await configureMonthlyPlanInstallments({
+        assignmentId: scheduleTarget.assignment_id,
+        installmentCount: count,
+        firstDueDate: scheduleFirstDueDate,
+      });
+      showToast('Monthly installment schedule save ho gaya.', 'success');
+      setScheduleTarget(null);
+      await reload();
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Monthly schedule configure nahi ho saka.', 'error');
+    } finally {
+      setSavingSchedule(false);
+    }
   };
 
   const submitInstallment = async (event: React.FormEvent) => {
@@ -310,9 +356,9 @@ export function AdminFinance() {
             </div>
             <div className="flex justify-end"><Button size="sm" onClick={() => void reload()} loading={loading}>Apply assignment filters</Button></div>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[1180px] text-xs text-left">
+              <table className="w-full min-w-[1380px] text-xs text-left">
                 <thead><tr className="border-b border-outline-variant text-on-surface-variant">
-                  {['Assigned', 'Business / Owner', 'Plan', 'Standard', 'Agreed', 'Waived', 'Received', 'Outstanding', 'Period', 'Source / Type'].map((label) => <th key={label} className="p-2 font-semibold">{label}</th>)}
+                  {['Assigned', 'Business / Owner', 'Plan', 'Cycle', 'Standard', 'Agreed', 'Waived', 'Received', 'Outstanding', 'Period', 'Source / Type', 'Installment schedule'].map((label) => <th key={label} className="p-2 font-semibold">{label}</th>)}
                 </tr></thead>
                 <tbody>
                   {assignments.map((row) => (
@@ -320,6 +366,7 @@ export function AdminFinance() {
                       <td className="p-2 whitespace-nowrap">{dateTime(row.assigned_at)}</td>
                       <td className="p-2"><strong>{row.business_name}</strong><div className="text-on-surface-variant">{row.owner_name || 'No owner linked'}</div></td>
                       <td className="p-2 uppercase font-bold">{row.plan_code}</td>
+                      <td className="p-2 capitalize">{row.billing_cycle}</td>
                       <td className="p-2">{money(row.standard_price_pkr)}</td>
                       <td className="p-2">{money(row.agreed_fee_pkr)}</td>
                       <td className="p-2">{money(row.waived_amount_pkr)}</td>
@@ -327,9 +374,23 @@ export function AdminFinance() {
                       <td className="p-2 font-bold">{money(row.outstanding_pkr)}</td>
                       <td className="p-2 whitespace-nowrap">{dateOnly(row.period_start)} – {dateOnly(row.period_end)}</td>
                       <td className="p-2 capitalize">{row.source.replace('_', ' ')}<div className="text-on-surface-variant">{row.assignment_kind}</div></td>
+                      <td className="p-2 min-w-[220px]">
+                        {row.installments.length > 0 ? (
+                          <div className="space-y-1">
+                            <p className="font-semibold">{row.installments.length - 1} future installments</p>
+                            <p className="text-on-surface-variant">{row.installments.map((item) => '#' + item.installment_no + ' ' + money(item.amount_pkr) + ' · ' + item.status).join(' / ')}</p>
+                          </div>
+                        ) : row.billing_cycle === 'monthly' && row.received_pkr > 0 && row.outstanding_pkr > 0 ? (
+                          <Button size="sm" variant="outline" onClick={() => openMonthlySchedule(row)}>Configure schedule</Button>
+                        ) : row.billing_cycle === 'yearly' ? (
+                          <span className="text-on-surface-variant">Yearly schedule not available</span>
+                        ) : (
+                          <span className="text-on-surface-variant">—</span>
+                        )}
+                      </td>
                     </tr>
                   ))}
-                  {!assignments.length && <tr><td colSpan={10} className="p-6 text-center text-on-surface-variant">No plan assignments match these filters.</td></tr>}
+                  {!assignments.length && <tr><td colSpan={12} className="p-6 text-center text-on-surface-variant">No plan assignments match these filters.</td></tr>}
                 </tbody>
               </table>
             </div>
@@ -380,6 +441,37 @@ export function AdminFinance() {
             <Input label={'Transaction / reference ' + (digitalMethods.includes(installmentMethod) ? '(required)' : '(optional)')} value={installmentReference} maxLength={120} required={digitalMethods.includes(installmentMethod)} onChange={(event) => setInstallmentReference(event.target.value)} />
             <Textarea label="Internal note (optional)" rows={2} value={installmentNote} onChange={(event) => setInstallmentNote(event.target.value)} />
             <div className="flex justify-end gap-2"><Button variant="outline" disabled={savingInstallment} onClick={() => setInstallmentTarget(null)}>Cancel</Button><Button type="submit" loading={savingInstallment}>Save receipt</Button></div>
+          </form>
+        )}
+      </Modal>
+
+      <Modal open={Boolean(scheduleTarget)} onClose={() => !savingSchedule && setScheduleTarget(null)} title="Configure monthly installment schedule">
+        {scheduleTarget && (
+          <form onSubmit={submitMonthlySchedule} className="space-y-3">
+            <div className="rounded-xl bg-surface-container-low p-3 text-xs space-y-1">
+              <strong>{scheduleTarget.business_name}</strong>
+              <p className="text-on-surface-variant">Initial payment already recorded: {money(scheduleTarget.received_pkr)}</p>
+              <p className="font-bold">Remaining balance to schedule: {money(scheduleTarget.outstanding_pkr)}</p>
+              <p className="text-on-surface-variant">The existing plan expiry and entitlements will not change.</p>
+            </div>
+            <Input label="Number of future monthly installments (2–12)" type="number" min="2" max="12" step="1" required value={scheduleCount} onChange={(event) => setScheduleCount(event.target.value)} />
+            <Input label="First installment due date" type="date" min={new Date(Date.now() + 5 * 60 * 60 * 1000).toISOString().slice(0, 10)} required value={scheduleFirstDueDate} onChange={(event) => setScheduleFirstDueDate(event.target.value)} />
+            <div className="rounded-xl border border-outline-variant/50 p-3 space-y-2">
+              <p className="text-xs font-bold text-on-surface">Equal monthly split preview</p>
+              {(() => {
+                const count = Number(scheduleCount);
+                try {
+                  const amounts = splitMonthlyInstallmentAmounts(scheduleTarget.outstanding_pkr, count);
+                  return <div className="grid grid-cols-2 gap-2 text-xs">
+                    {amounts.map((amount, index) => <div key={index} className="flex justify-between gap-2"><span>Installment {index + 1}</span><strong>{money(amount)}</strong></div>)}
+                  </div>;
+                } catch {
+                  return <p className="text-xs text-on-surface-variant">Valid balance aur 2–12 installments select karein.</p>;
+                }
+              })()}
+            </div>
+            <p className="text-[11px] text-on-surface-variant">Pehli recorded payment receipt ledger mein unchanged rahegi. Remaining balance monthly due dates par split hoga. Har unpaid installment par 7-day reminder, due-date reminder aur 10-day grace ke aakhri din reminder bheja jayega.</p>
+            <div className="flex justify-end gap-2"><Button type="button" variant="outline" disabled={savingSchedule} onClick={() => setScheduleTarget(null)}>Cancel</Button><Button type="submit" loading={savingSchedule}>Save schedule</Button></div>
           </form>
         )}
       </Modal>
