@@ -471,3 +471,11 @@ A phase is not complete merely because code exists or build passes. Record separ
 - [x] Public profile cards and offline public-package reads include active variants; Owner management can read hidden variants. Variant price overrides display independently; blank values inherit the product's base price.
 - [x] Live migration applied: `20261204120015_phase5_product_variants`. Rollback-only SQL tests passed for create, update/replacement, duplicate-name rejection, negative-price rejection, delete cascade and direct-write privilege denial. All fixture requests/products/variants and audit/notification effects were rolled back.
 - [ ] Product photos through the existing compressed private-R2 → Admin approval → public-R2 lifecycle, product detail URLs, WhatsApp product inquiry/share and expanded offers remain pending.
+
+
+### Phase 5 deployment verification — 4 December 2026
+
+- Product variant code committed directly to `main`: `893151a5552cd6137b5d40bb24de47edcae4ba4a`.
+- GitHub CI run `47330581327` passed Edge Function type-check, dependency security gate, TypeScript type-check, automated tests and production build.
+- Cloudflare Pages deployment `56b31da5-7636-4a08-bc3f-4fea728dca26` succeeded and received the canonical `https://hellosadiqabad.com` alias.
+- Owner deferred manual UI acceptance until the complete planned Owner/Public feature set is ready. Production browser behavior has therefore not been manually accepted.
