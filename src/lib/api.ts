@@ -1869,8 +1869,12 @@ export async function configureMonthlyPlanInstallments(input: {
 }): Promise<Record<string, unknown>> {
   const client = getSupabaseClient();
   if (!client) throw new Error('Monthly installment schedules require the live Super Admin account.');
-  const { data, error } = await client.rpc('admin_configure_monthly_plan_installments', {
+  const { data, error } = await client.rpc('admin_record_plan_installment', {
     p_assignment_id: input.assignmentId,
+    p_amount_pkr: null,
+    p_payment_method: null,
+    p_transaction_reference: null,
+    p_admin_note: null,
     p_installment_count: input.installmentCount,
     p_first_due_date: input.firstDueDate,
   });
