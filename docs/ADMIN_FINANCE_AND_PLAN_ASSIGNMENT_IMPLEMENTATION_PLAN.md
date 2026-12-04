@@ -8,7 +8,7 @@
 - Yearly Owner request collects the approved 40% initial payment only; Admin independently verifies the transaction before activating the 12-month plan. Remaining 30% installments are due one and two calendar months after activation.
 - The existing private immutable Finance ledger is reused. Assignment snapshots record billing cycle; private installment rows track due dates/status and sync from immutable receipts plus append-only receipt adjustments.
 - Daily reminders: 7 days before, on due date and on the final grace day (due date + 10). The yearly lifecycle job runs at 02:05 PKT; after grace, paid entitlements downgrade to Free while the business remains published and data is retained.
-- New yearly flow CI/Pages release: commit `ae43faab5130ba545307788287c73190b1ef24b7`, CI `47319597606`, deployment `3a311f21-feba-4a36-87cf-8590172f1bd8`. Owner acceptance and controlled boundary tests remain pending.
+- New yearly flow CI/Pages release: commit `ae43faab5130ba545307788287c73190b1ef24b7`, CI `47319597606`, deployment `3a311f21-feba-4a36-87cf-8590172f1bd8`. Controlled rollback-only tests for yearly and Free lifecycle boundaries passed; Owner UI acceptance remains pending.
 - Admin-configured monthly installments per assignment are still pending; existing Admin direct assignments remain monthly and backward-compatible.
 
 ## 1. Owner-approved goals
