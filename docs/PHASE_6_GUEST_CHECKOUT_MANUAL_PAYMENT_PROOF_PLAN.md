@@ -4,7 +4,7 @@
 **Repository:** `samt87804-gif/Hello-Sadiqabad`  
 **Branch:** `main` only  
 **Owner approval:** Explicitly approved 4 December 2026.  
-**Status:** Increment 1 deployed; Increment 2 secure order-creation backend deployed. Public cart/checkout UI and successful-order integration verification remain in progress.
+**Status:** Increment 1 deployed; Increment 2 backend and cart/checkout preparation UI deployed. Actual order placement remains deliberately disabled until payment proof and Owner order operations are ready.
 
 ## Goal
 
@@ -54,12 +54,13 @@ Enable a customer to order an eligible published business's priced products with
 
 ### Increment 2 — Guest cart and order creation
 
-- [ ] Add product-detail add-to-cart and checkout entry points without changing existing WhatsApp inquiry/share behavior.
-- [ ] Keep cart scoped to one business and do not persist private checkout/customer data offline.
-- [ ] Create orders through a server-authoritative transaction: validate published business, product entitlement, active product/variant, current prices, quantity bounds, delivery and payment method; snapshot immutable order item names/variant labels/unit prices and totals.
-- [ ] Generate a non-guessable guest order-access token; store only a secure hash. Never use an order number alone as authorization.
-- [ ] Add idempotency and IP/phone/session rate limits; prevent replay and duplicate orders.
-- [ ] Keep payment Pending/unpaid and fulfilment status separate at order creation.
+- [x] Add Product Detail Add to Cart with active variant selection and quantity controls, plus the /cart route, without changing existing WhatsApp inquiry/share behavior.
+- [x] Keep cart scoped to one business; sessionStorage contains only business/product/variant IDs, slugs and quantities. Customer name, phone, address and guest checkout credentials are not persisted offline.
+- [x] Implement server-authoritative order creation: validate published business, active Owner, effective product entitlement, active product/variant, current prices, quantity bounds, active city area and enabled payment method; COD additionally validates Owner settings, home delivery, delivery area and minimum basket; snapshot item names/variant labels/unit prices and totals.
+- [x] Generate a 256-bit guest access token in the client; Edge Function stores only its SHA-256 hash. Never use an order number alone as authorization.
+- [x] Add business-scoped idempotency and HMAC IP/phone rate limits; reject replays with changed request/token data.
+- [x] Keep payment and fulfilment states separate. Manual methods start at awaiting_proof; COD starts at cash_due; neither is marked paid at placement.
+- [ ] Complete successful synthetic order/replay/COD/variant integration rehearsal inside rollback-only transactions and verify the full enabled endpoint. Do not create real production orders for testing.
 
 ### Increment 3 — Manual payment evidence and Owner verification
 
@@ -127,3 +128,15 @@ The Owner approved the recommended **180-day retention period after an order is 
 - [ ] Product-detail Add to Cart, one-business cart, checkout form and client integration with the Edge Function.
 - [ ] Successful synthetic order/replay/COD/variant integration rehearsal inside rollback-only transactions. No real production orders are permitted for testing.
 - [ ] Production endpoint behaviour and full customer checkout journey remain unverified; no manual acceptance is requested yet.
+
+
+## Increment 2 cart UI and launch-safety checkpoint — 5 December 2026
+
+- [x] Product Detail now offers variant selection, quantity controls and Add to Cart; /cart displays refreshed catalogue prices, quantities, removal and one-business cart contents.
+- [x] Cart persists only product IDs, variant IDs, slugs and quantities in sessionStorage. Checkout customer fields remain in component memory only; /cart is noindex,nofollow.
+- [x] Public checkout configuration reads only RLS-visible enabled payment methods, COD settings and eligible areas. UI shows account details only for enabled methods and applies COD area/minimum/fee rules for display; the server remains authoritative.
+- [x] Added frontend API integration for create-guest-store-order and client-side high-entropy guest token/idempotency generation. Customer order placement is intentionally locked in the UI until payment-proof and Owner order-management increments are complete.
+- [x] Added a separate server-side launch lock to create-guest-store-order; Supabase Edge Function version 5 is ACTIVE and returns a closed response while the lock is false. This prevents direct API callers from creating orders before the complete workflow is ready.
+- [x] UI commit 41c0b7e3975e190706ed8ca1438936e2f73d6037 passed CI run 47408488368 and Pages deployment b443e1d1-f17c-4468-973e-735a2f842062 succeeded. Latest launch-lock commit 2519feb43e6b7b27fdc0ceb8e8d38e5d5b77614a passed CI run 47408603614 and Pages deployment 6f6dc3c7-1d16-4a4f-88bf-91dc86ef8300 succeeded with canonical alias https://hellosadiqabad.com.
+- [x] No production order/customer/payment records were created; private order and item table counts remain zero.
+- [ ] Keep checkout disabled until Increment 3 private payment proof and Increment 4 Owner/Admin order operations are implemented and verified. Only then enable the frontend and server launch flags together.

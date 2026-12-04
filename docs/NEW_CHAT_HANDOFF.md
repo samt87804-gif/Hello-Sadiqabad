@@ -1,3 +1,19 @@
+## Latest checkpoint — Phase 6 Increment 2 backend and cart UI deployed; checkout launch locked (5 December 2026)
+
+- Owner approved 180-day payment screenshot retention after order completion/cancellation. Increment 3 must implement a retry-safe logged cleanup of private R2 screenshot objects and evidence metadata while preserving order/payment audit history.
+- Active plan: docs/PHASE_6_GUEST_CHECKOUT_MANUAL_PAYMENT_PROOF_PLAN.md.
+- Increment 2 backend: private store_orders/store_order_items tables, server-authoritative order transaction, immutable item snapshots, separate payment/fulfilment states, business-scoped idempotency, guest-token hash, HMAC IP/phone rate limits and service-role-only public RPC wrapper.
+- Increment 2 UI: Product Detail Add to Cart, active variant selection, quantity controls and /cart route. Cart is single-business; sessionStorage stores only product/variant IDs, slugs and quantities. Checkout customer fields and guest credentials are never persisted offline. /cart is noindex,nofollow.
+- Public checkout configuration displays only enabled RLS-visible payment methods and configured COD areas/fee/minimum. Frontend API integration is prepared; backend remains authoritative for every price, variant, area and payment-method validation.
+- Safety launch lock: frontend order submission flag is false and Supabase Edge Function create-guest-store-order version 5 also has a server-side closed flag. No customer can create an order through the UI or direct endpoint until payment-proof and Owner/Admin order operations are ready. Enable both flags together only after final Phase 6 verification.
+- Live migrations: 20261204191302_phase6_guest_store_order_creation, 20261204191432_phase6_fix_guest_order_phone_validation, 20261204191716_phase6_public_order_rpc_wrapper. Private order tables have RLS and no anon/authenticated SELECT; both RPCs are executable only by service_role.
+- Invalid checkout input is rejected by the RPC wrapper. Production order/item counts remain zero. Successful valid-order/replay/COD/variant rollback integration rehearsal remains pending; no manual acceptance has been requested.
+- Latest application commit 2519feb43e6b7b27fdc0ceb8e8d38e5d5b77614a; CI run 47408603614 passed. Cloudflare Pages deployment 6f6dc3c7-1d16-4a4f-88bf-91dc86ef8300 succeeded with canonical alias https://hellosadiqabad.com. Supabase Edge Function create-guest-store-order version 5 is ACTIVE.
+- No production customer/order/payment data or subscription Finance records were modified. Combined Owner/Public manual testing remains deferred until Phase 6 is complete.
+- Next: Increment 3 private payment proof upload (mandatory transaction reference + compressed WebP screenshot), Owner-only evidence access, explicit payment decisions, and approved 180-day cleanup workflow. Then Increment 4 Owner order inbox/fulfilment and Super Admin read-only inspection.
+
+---
+
 ## Latest checkpoint — Phase 6 Increment 2 backend foundation deployed (5 December 2026)
 
 - Owner approved the recommended evidence retention policy: private payment screenshots are retained for **180 days after order completion/cancellation**; after that, a logged cleanup job will delete screenshot objects and evidence metadata while preserving order/payment audit history. Implement cleanup in Increment 3; no evidence objects exist yet.
