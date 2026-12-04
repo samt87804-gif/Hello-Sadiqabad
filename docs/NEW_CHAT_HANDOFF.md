@@ -1,3 +1,14 @@
+## Latest checkpoint — Owner content self-deletion manually accepted (4 December 2026)
+
+- Owner explicitly confirmed that all six production manual test steps passed: direct Gallery Photo deletion, Product Photo deletion, Offer Poster deletion, Product and Offer soft-delete with linked media no longer public, and cleanup retry when pending.
+- Owner manual acceptance for Increment 2 is now **PASSED**. Do not leave it pending in future status reports.
+- Implementation, migrations, rollback-only SQL evidence, CI run `47387058665`, Pages deployment and Supabase Edge Function verification are recorded in the Increment 2 checkpoint immediately below and in `docs/OWNER_CONTENT_SELF_DELETION_PLAN.md`.
+- Do not overstate a separate R2 storage audit: the earlier pre-test production inventory had no active media assets, and the Owner's confirmation is recorded as end-to-end manual acceptance, not as an independently inspected storage-object inventory.
+- **Next planned task:** Owner content self-deletion Increment 3 — allow removal of eligible optional service entries, video URLs and social links, preserving required business identity/contact fields and existing Admin approval/audit safeguards. This is a separate scope; obtain explicit Owner approval before coding.
+- Current verified GitHub `main` head before this documentation update: `6cba668db753ce62bb9ab030352bb4cc1ad12cf7`.
+
+---
+
 
 ## Latest checkpoint — Owner content self-deletion, Increment 2 (4 December 2026)
 
