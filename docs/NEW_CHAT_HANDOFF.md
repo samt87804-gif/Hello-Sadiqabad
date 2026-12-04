@@ -1,4 +1,12 @@
-## Latest checkpoint — Owner optional business content removal, Increment 3 (4 December 2026)
+## Latest checkpoint — Owner optional business content removal, Increment 3 manually accepted (4 December 2026)
+
+- Owner explicitly confirmed all six supplied production manual checks passed: saved service removal updates the public listing while the business remains published; saved social links and promotional video URLs can be removed; pending service approval does not restore a deleted service.
+- Increment 3 manual acceptance is **PASSED**. Increment 1 Product/Offer soft-delete and Increment 2 Gallery/Product Photo/Offer Poster deletion are also recorded as manually accepted in the feature plan.
+- Implementation commit: `5c6aa540c9409b65b9cb6716a984750138379095`; migration: `20261204175626_owner_optional_content_removal_increment_3`; CI run `47392920926` passed; exact-commit Pages deployment `fed7f1d1-dd31-4c1f-a102-d190426859e0` succeeded with canonical alias.
+- No production business content was changed for testing. Manual confirmation is Owner-reported end-to-end UI acceptance; no separate independent browser/storage audit is claimed.
+- **Next active workstream:** continue the already owner-approved Phase 5 Store foundation work in the order documented in `docs/BUSINESS_GROWTH_OWNER_STORE_MASTER_PLAN.md`. Before implementation, inspect the current Phase 5 checkpoint, active store plans, source, live schema/migration ledger, RLS, and deployment config. Keep the previously deferred combined Owner/Public manual-testing window intact.
+
+---
 
 - Owner explicitly approved Increment 3 on 4 December 2026.
 - Live Supabase migration `20261204175626_owner_optional_content_removal_increment_3` is applied and its source file is tracked on GitHub `main`.
@@ -10,8 +18,7 @@
 - Production inventory at implementation time: 561 published businesses; 24 with English services; none with Urdu services, video URLs or social links. No real business records/content were changed.
 - GitHub CI run `47392920926` passed TypeScript, automated tests, production build, dependency security gate and Edge Function type-check. Exact-commit Cloudflare Pages deployment `fed7f1d1-dd31-4c1f-a102-d190426859e0` succeeded for this commit and has the canonical `https://hellosadiqabad.com` alias.
 - Supabase security review found no new public SECURITY DEFINER warning for this increment. The project still has 19 existing authenticated SECURITY DEFINER warnings and leaked-password protection disabled. Performance review still reports one pre-existing duplicate Offers index and three existing multiple-permissive-policy findings.
-- Owner manual acceptance for Increment 3 is **PENDING**. Production UI behavior has not been independently browser-tested; wait for the Owner's manual confirmation before marking it accepted.
-- **Next action:** provide simple Owner manual test steps for service, video and social removal. Current production inventory has no video/social values; do not create fake public business content merely to test. Use only optional content the Owner genuinely intends to remove, or test those UI paths when real approved values exist.
+- Owner manual acceptance for Increment 3 is **PASSED** (Owner confirmation on 4 December 2026). No fake public content was created.
 
 ---
 
