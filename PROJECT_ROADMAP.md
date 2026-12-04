@@ -9,7 +9,7 @@
 - [x] Direct Owner removal of Gallery Photos, Product Photos and Offer Posters: atomic public-reference removal, audited media tombstones, private cleanup queue, R2 single-use delete capabilities and legacy Supabase Storage cleanup.
 - [x] Product/Offer soft-delete also queues linked media cleanup while retaining Product/Offer records, variants, links and history.
 - [x] Rollback-only synthetic SQL tests passed: own-media delete, Product/Offer cascade, public-reference removal, cross-Owner denial, idempotency, audit, cleanup-job claim/completion; all synthetic fixtures rolled back.
-- [x] Migrations applied and represented in `supabase/migrations/`: `20261204171723`, `20261204172144`, `20261204172217`, `20261204172253`.
+- [x] Migrations applied and represented in `supabase/migrations/`: `20261204171723`, `20261204172144`, `20261204172217`, `20261204172253`, `20261204173003`.
 - [x] GitHub CI run `47387058665` passed build and Edge Function checks; Pages deployment `7a460c36-b40a-4521-9e58-2235658c2d72` succeeded for exact commit `fdc1ffeef71810798293abecbebc1390c0c19db1`; Supabase Edge Function `owner-delete-business-media` v2 is ACTIVE with JWT verification and exact source match.
 - [ ] Owner manual acceptance remains pending until the deployed deletion workflow is tested.
 - [ ] Direct removal of eligible optional business content (services, videos and social links) with the existing field/audit safeguards.
