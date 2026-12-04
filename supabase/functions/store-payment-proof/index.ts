@@ -139,7 +139,7 @@ Deno.serve(async(req:Request)=>{
         p_order_id:body.order_id,p_evidence_id:body.evidence_id,p_guest_token_hash:tokenHash,
       });
       if(targetError)return reply(req,{ok:false,error:"Payment proof upload could not be resumed."},rpcStatus(targetError));
-      if(target?.already_submitted)return reply(req,{ok:true,already_uploaded:true,payment_status:"pending_verification"});
+      if(target?.already_submitted)return reply(req,{ok:true,already_uploaded:true,evidence_id:body.evidence_id,payment_status:"pending_verification"});
       if(!target?.object_key||target.content_type!=="image/webp"||!Number.isInteger(target.size_bytes)){
         return reply(req,{ok:false,error:"Payment proof upload is no longer active."},409);
       }
