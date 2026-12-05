@@ -1800,3 +1800,10 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 
 - Production `GET https://hellosadiqabad.com/api/media/health` returned HTTP 200 with `storage=ready` and `authorization=ready`. This verifies live Pages media binding/config readiness only; no single-use capability or payment-proof object flow was invoked.
 - Docs checkpoint `2e6f56597f3296217f504c9d00dd231cff6f91c5`: CI run `47509034200` completed successfully; Pages deployment `24414ee2-61f3-49b6-80ce-37f8c7b85755` completed successfully for the exact commit with canonical alias.
+
+
+## Phase 6 — production media authorization checks (5 December 2026)
+- Production unauthenticated POST checks against `/api/media/upload`, `/api/media/private`, and `/api/media/ops` each returned HTTP 401 with the expected missing-capability message; no capability was supplied and no object was created.
+- Supabase Edge Functions currently ACTIVE: `store-payment-proof` v5, `cleanup-expired-store-payment-evidence` v1, `consume-r2-media-capability` v1. Each deployed entrypoint source exactly matches the corresponding GitHub `main` file.
+- Exact commit `d3ce444bee8f6cf8a7dbec1046eee6d040f8488b` CI run `47509134106` passed; Pages deployment `84f9eec2-91e8-48fd-83b9-8a944e549bd4` succeeded with canonical alias.
+- Remaining: a real capability-scoped binary WebP upload, confirm/replay through the deployed payment-proof Edge Function, authenticated Owner/Admin private preview, actual R2 cleanup failure/retry/backoff and browser compression. No safe synthetic order fixture currently exists in production; do not create one from real customer data. Keep checkout locked.
