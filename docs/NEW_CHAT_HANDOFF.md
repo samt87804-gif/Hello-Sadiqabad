@@ -1,37 +1,36 @@
-# Latest checkpoint — Admin read-only proof preview accepted; Owner order workflow next
+# Latest checkpoint — Owner order workflow accepted; Orders UX enhancement planned
 
 ## Verified on 6 December 2026
 
-- Owner confirmed all Super Admin → Admin → Finance → Store Orders (Read-only) tests passed, including private screenshot previews for the two synthetic Awais orders.
-- This does not mark Owner payment review or fulfilment actions as accepted; those still require the Owner's authenticated browser session.
-- App preview fix commit: `fc9658f4bcf6dbfdb7538f0c597d3debde6625a0`; CI and exact Pages deployment passed (deployment `cbee8bfc-aee7-44b7-af18-8d8c7ffb948f`).
-- Latest documentation checkpoint: `f65884ac12730bd955072a9528d7551f1f6e61c2`; CI run `47560754985` passed both jobs; exact Pages deployment `11cbc4bf-4ccc-4906-b751-8adcd18ef172` succeeded and carries canonical alias `https://hellosadiqabad.com`.
+- Owner confirmed all Test Business Awais Owner-side tests passed:
+  - Both synthetic private payment screenshots displayed.
+  - `QA-PH6-AWAIS-VERIFY-20261205` was Verified.
+  - `QA-PH6-AWAIS-REJECT-20261205` was Rejected with a reason.
+  - Verified order fulfilment advanced through Accepted → Processing → Ready → Out for Delivery → Completed.
+- Super Admin Store Orders read-only interface and both private proof previews were separately accepted earlier.
+- Latest pre-update docs checkpoint `af62c31010f4e40192a66a7cd7b90f895161b955` is verified: GitHub CI run `47560982599` succeeded; exact Pages production deployment `230d592d-a315-4d0d-8059-ceab876fda56` succeeded with canonical alias `https://hellosadiqabad.com`.
+- This checkpoint records Owner manual acceptance; it does not mean the newly requested Orders table/modal/activity-history enhancement is implemented.
 - Guest checkout frontend/server launch locks remain false. No paid plans or subscriptions were activated.
 
-## Next required manual Owner test
+## Owner-approved Orders UX requirements — next planned implementation
 
-1. Login as the Owner of Test Business Awais.
-2. Open Owner Portal → Store Orders.
-3. Open `QA-PH6-AWAIS-VERIFY-20261205` and `QA-PH6-AWAIS-REJECT-20261205`; confirm both private WebP screenshots display.
-4. Verify the VERIFY order.
-5. Reject the REJECT order and enter a clear reason.
-6. For the verified order, advance through Accepted → Processing → Ready → Out for Delivery → Completed, using only transitions offered by the UI.
-7. If the UI offers the valid Pending → Cancelled action for the rejected order, test it; otherwise leave it unchanged.
+1. Desktop/tablet Orders inbox must be a proper headed table with rows and clear columns: Order #, Customer, Order Date/Time, Items, Total, Payment Method, Payment Status, Fulfilment Status, Last Updated and Actions.
+2. Every row has a View Order action opening an accessible popup/modal. On mobile it becomes a full-height or near-full-height sheet, with stacked sections, touch-friendly actions and no page-wide horizontal overflow.
+3. Detail popup shows customer/delivery information, items and price snapshots, totals, payment method/status, private proof/reference, eligible actions and full activity timeline.
+4. Timeline must show order creation, proof/reference submission, payment Verified/Rejected with rejection reason, every fulfilment transition, cancellation and other supported terminal events. Each entry shows authoritative server timestamp and verified actor; never guess unknown historic actors.
+5. Use the existing append-only order audit/event source where possible. Inspect live schema, migrations, RPCs and event writers before implementation. Add only missing event coverage via narrow additive server-side/RLS-protected changes; no duplicate event system and no historic record rewrite.
+6. Include search, separate payment/fulfilment filters, sorting, bounded pagination, proper loading/empty/error states, accessible keyboard/focus behavior and automated security/event tests.
+7. Preserve Owner business scoping, Admin read-only mode, private proof security, payment/fulfilment separation and existing transition gates.
 
-After Owner acceptance, re-open Admin → Finance → Store Orders (Read-only) and confirm statuses reflect Owner actions and no mutation controls appear.
+## Remaining Phase 6 gates before cleanup/final review
 
-## After manual acceptance
+- [ ] Re-open Admin → Finance → Store Orders (Read-only) after Owner actions; confirm updated payment/fulfilment statuses and no mutation controls.
+- [ ] Clean only the two exact synthetic QA orders, evidence/item rows, exact inactive test product and associated private R2 objects; verify zero leftovers.
+- [ ] Final Phase 6 acceptance review. Preserve Test Business Awais, its Owner account and Basic plan.
+- Guest checkout stays locked; four-business subscription/store test remains on hold until every gate passes and launch is explicitly approved.
 
-- Clean only the two exact synthetic QA orders, their evidence/item rows, the exact inactive test product and the two associated private R2 objects.
-- Verify zero matching fixture records and R2 objects remain.
-- Preserve Test Business Awais, its Owner account and Basic plan.
+## Work discipline
 
-## Still pending
-
-- [ ] Owner authenticated private preview, Verify/Reject and fulfilment manual acceptance.
-- [ ] Admin read-only status refresh after Owner actions.
-- [ ] Exact synthetic fixture cleanup and zero-leftover verification.
-- [ ] Actual R2 deletion failure/retry through the deployed cleanup worker; database retry/backoff and successful R2 deletion paths are already separately verified.
-- [ ] Final Phase 6 acceptance review.
-- Guest checkout remains locked. Four-business subscription/store testing stays on hold until Phase 6 gates pass and launch is explicitly approved.
-
+- The table/modal/activity-history UX is planned only; no application code or database schema was changed in this docs checkpoint.
+- Before implementation, inspect current Owner/Admin components, order data projections, audit/event schema and writers, RPC permissions, migrations, RLS and tests.
+- Update this handoff, active plan and roadmap after each meaningful implementation checkpoint.
