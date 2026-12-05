@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Eye, RefreshCw, ShoppingBag } from 'lucide-react';
+import { Eye, RefreshCw, Search, ShoppingBag } from 'lucide-react';
 import { useAuth } from '../../lib/auth';
 import { fetchOwnerListings } from '../../lib/api';
 import type { BusinessPublicView } from '../../types/directory';
@@ -10,14 +10,15 @@ import { OwnerNav } from '../../components/owner/OwnerNav';
 import { DemoModeNotice } from '../../components/ui/DemoModeNotice';
 import { Card } from '../../components/ui/Surface';
 import { Button } from '../../components/ui/Button';
+import { Modal } from '../../components/ui/Modal';
 import { useToast } from '../../components/ui/Toast';
 import {
   canOwnerRecordCodCashReceived, fetchOwnerStoreOrderDetail, fetchOwnerStoreOrders,
   fetchOwnerStorePaymentProofPreview, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions,
   markOwnerStoreOrderCashReceived, reviewOwnerStorePaymentProof, updateOwnerStoreOrderFulfillment,
-  type StoreOrderDetail, type StoreOrderFulfillmentStatus,
-  type StoreOrderPaymentStatus, type StoreOrderSummary,
+  type StoreOrderDetail, type StoreOrderFulfillmentStatus, type StoreOrderPaymentStatus, type StoreOrderSummary,
 } from '../../lib/storeOrders';
+import { getStoreOrderHistoryActor, getStoreOrderHistoryPresentation } from '../../lib/storeOrderHistory';
 
 const paymentLabels: Record<StoreOrderPaymentStatus, string> = {
   awaiting_proof: 'Awaiting proof', pending_verification: 'Pending verification', verified: 'Verified',
@@ -31,7 +32,32 @@ const methodLabels: Record<string, string> = {
   bank_transfer: 'Bank Transfer', jazzcash: 'JazzCash', easypaisa: 'Easypaisa', cod: 'Cash on Delivery',
 };
 const money = (value: number) => new Intl.NumberFormat('en-PK', { maximumFractionDigits: 2 }).format(Number(value || 0));
-const dateTime = (value?: string | null) => value ? new Date(value).toLocaleString('en-PK', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+const dateTime = (value?: string | null) => value
+  ? new Intl.DateTimeFormat('en-PK', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Karachi' }).format(new Date(value))
+  : '—';
+
+function StatusPill({ label, tone = 'neutral' }: { label: string; tone?: 'neutral' | 'success' | 'warning' | 'danger' | 'info' }) {
+  const tones = {
+    neutral: 'bg-surface-container-high text-on-surface-variant',
+    success: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200',
+    warning: 'bg-amber-100 text-amber-950 dark:bg-amber-950/50 dark:text-amber-200',
+    danger: 'bg-red-100 text-red-900 dark:bg-red-950/50 dark:text-red-200',
+    info: 'bg-sky-100 text-sky-900 dark:bg-sky-950/50 dark:text-sky-200',
+  };
+  return <span className={`inline-flex max-w-full items-center rounded-full px-2.5 py-1 text-[11px] font-bold leading-4 ${tones[tone]}`}>{label}</span>;
+}
+function paymentTone(status: StoreOrderPaymentStatus): 'neutral' | 'success' | 'warning' | 'danger' {
+  if (status === 'verified' || status === 'cash_received') return 'success';
+  if (status === 'rejected') return 'danger';
+  if (status === 'pending_verification' || status === 'cash_due') return 'warning';
+  return 'neutral';
+}
+function fulfillmentTone(status: StoreOrderFulfillmentStatus): 'neutral' | 'success' | 'danger' | 'info' {
+  if (status === 'completed') return 'success';
+  if (status === 'cancelled') return 'danger';
+  if (status === 'pending') return 'neutral';
+  return 'info';
+}
 
 export function OwnerOrders() {
   const { user } = useAuth();
@@ -42,12 +68,22 @@ export function OwnerOrders() {
   const [orders, setOrders] = useState<StoreOrderSummary[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  const [ordersError, setOrdersError] = useState('');
   const offsetRef = useRef(0);
+  const ordersRequestRef = useRef(0);
+  const detailRequestRef = useRef(0);
+  const previewRequestRef = useRef(0);
+  const selectedOrderRef = useRef('');
   const [selectedOrderId, setSelectedOrderId] = useState('');
   const [detail, setDetail] = useState<StoreOrderDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState('');
   const [paymentFilter, setPaymentFilter] = useState<StoreOrderPaymentStatus | ''>('');
   const [fulfillmentFilter, setFulfillmentFilter] = useState<StoreOrderFulfillmentStatus | ''>('');
+  const [searchInput, setSearchInput] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
   const [busyAction, setBusyAction] = useState('');
   const [rejectionReason, setRejectionReason] = useState('');
   const [proofPreviewUrl, setProofPreviewUrl] = useState('');
@@ -66,28 +102,71 @@ export function OwnerOrders() {
     return () => { active = false; };
   }, [user, showToast]);
 
-  const loadOrders = useCallback(async (reset = true) => {
-    if (!businessId) { setOrders([]); offsetRef.current = 0; setDetail(null); setSelectedOrderId(''); return; }
-    setLoading(reset);
-    if (reset) { offsetRef.current = 0; setOrders([]); setDetail(null); setSelectedOrderId(''); }
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSearchQuery(searchInput.trim()), 300);
+    return () => window.clearTimeout(timer);
+  }, [searchInput]);
+
+  const loadOrders = useCallback(async (reset = true, preserveSelection = false) => {
+    const requestId = ++ordersRequestRef.current;
+    if (!businessId) {
+      setOrders([]); offsetRef.current = 0; setHasMore(false);
+      detailRequestRef.current += 1; previewRequestRef.current += 1; selectedOrderRef.current = '';
+      setSelectedOrderId(''); setDetail(null); setDetailLoading(false); setProofPreviewUrl('');
+      setBusyAction(''); setLoading(false); setLoadingMore(false);
+      return;
+    }
+    if (reset) {
+      setLoading(true); setOrdersError(''); offsetRef.current = 0;
+      detailRequestRef.current += 1; previewRequestRef.current += 1;
+      setProofPreviewUrl(''); setBusyAction('');
+      if (!preserveSelection) {
+        selectedOrderRef.current = '';
+        setSelectedOrderId(''); setDetail(null); setDetailLoading(false); setDetailError('');
+      }
+    } else {
+      setLoadingMore(true); setOrdersError('');
+    }
     try {
       const nextOffset = reset ? 0 : offsetRef.current;
-      const rows = await fetchOwnerStoreOrders(businessId, { paymentStatus: paymentFilter, fulfillmentStatus: fulfillmentFilter }, 50, nextOffset);
+      const rows = await fetchOwnerStoreOrders(businessId, {
+        paymentStatus: paymentFilter, fulfillmentStatus: fulfillmentFilter,
+        search: searchQuery, sortOrder,
+      }, 50, nextOffset);
+      if (requestId !== ordersRequestRef.current) return;
       setOrders((current) => reset ? rows : [...current, ...rows]);
       offsetRef.current = nextOffset + rows.length;
+      setHasMore(rows.length === 50);
     } catch (error) {
-      showToast(error instanceof Error ? error.message : 'Orders could not be loaded.', 'error');
-    } finally { setLoading(false); setLoadingMore(false); }
-  }, [businessId, paymentFilter, fulfillmentFilter, showToast]);
+      if (requestId === ordersRequestRef.current) setOrdersError(error instanceof Error ? error.message : 'Orders could not be loaded. Please retry.');
+    } finally {
+      if (requestId === ordersRequestRef.current) { setLoading(false); setLoadingMore(false); }
+    }
+  }, [businessId, paymentFilter, fulfillmentFilter, searchQuery, sortOrder]);
 
   useEffect(() => { void loadOrders(true); }, [loadOrders]);
 
   const loadDetail = useCallback(async (orderId: string) => {
-    setSelectedOrderId(orderId); setDetail(null); setDetailLoading(true); setProofPreviewUrl('');
-    try { setDetail(await fetchOwnerStoreOrderDetail(orderId)); }
-    catch (error) { showToast(error instanceof Error ? error.message : 'Order details could not be loaded.', 'error'); }
-    finally { setDetailLoading(false); }
-  }, [showToast]);
+    const requestId = ++detailRequestRef.current;
+    previewRequestRef.current += 1;
+    selectedOrderRef.current = orderId;
+    setSelectedOrderId(orderId); setDetail(null); setDetailError('');
+    setDetailLoading(true); setProofPreviewUrl(''); setRejectionReason(''); setBusyAction('');
+    try {
+      const result = await fetchOwnerStoreOrderDetail(orderId);
+      if (requestId === detailRequestRef.current) setDetail(result);
+    } catch (error) {
+      if (requestId === detailRequestRef.current) setDetailError(error instanceof Error ? error.message : 'Order details could not be loaded.');
+    } finally {
+      if (requestId === detailRequestRef.current) setDetailLoading(false);
+    }
+  }, []);
+
+  const closeDetail = useCallback(() => {
+    detailRequestRef.current += 1; previewRequestRef.current += 1; selectedOrderRef.current = '';
+    setSelectedOrderId(''); setDetail(null); setDetailError(''); setDetailLoading(false);
+    setProofPreviewUrl(''); setRejectionReason(''); setBusyAction('');
+  }, []);
 
   useEffect(() => () => { if (proofPreviewUrl) URL.revokeObjectURL(proofPreviewUrl); }, [proofPreviewUrl]);
 
@@ -96,26 +175,32 @@ export function OwnerOrders() {
     return [...detail.evidence].filter((item) => ['submitted', 'verified', 'rejected'].includes(item.status))
       .sort((a, b) => new Date(b.submitted_at ?? 0).getTime() - new Date(a.submitted_at ?? 0).getTime())[0] ?? null;
   }, [detail]);
+
   const refreshSelected = useCallback(async () => {
-    await loadOrders(true);
-    if (selectedOrderId) await loadDetail(selectedOrderId);
-  }, [loadOrders, selectedOrderId, loadDetail]);
+    const orderId = selectedOrderRef.current;
+    await loadOrders(true, true);
+    if (orderId && selectedOrderRef.current === orderId) await loadDetail(orderId);
+  }, [loadOrders, loadDetail]);
 
   const openProof = async () => {
     if (!detail || !submittedEvidence || busyAction) return;
+    const requestId = ++previewRequestRef.current;
     setBusyAction('preview');
     try {
       const preview = await fetchOwnerStorePaymentProofPreview(detail.order.order_id);
       const url = await fetchPrivateStoreProofObjectUrl(preview);
+      if (requestId !== previewRequestRef.current) { URL.revokeObjectURL(url); return; }
       setProofPreviewUrl(url);
-    } catch (error) { showToast(error instanceof Error ? error.message : 'Payment screenshot could not be opened.', 'error'); }
-    finally { setBusyAction(''); }
+    } catch (error) {
+      if (requestId === previewRequestRef.current) showToast(error instanceof Error ? error.message : 'Payment screenshot could not be opened.', 'error');
+    } finally {
+      if (requestId === previewRequestRef.current) setBusyAction('');
+    }
   };
+
   const reviewProof = async (decision: 'verify' | 'reject') => {
     if (!detail || !submittedEvidence || busyAction) return;
-    if (decision === 'reject' && rejectionReason.trim().length < 3) {
-      showToast('Rejection reason kam az kam 3 characters ka hona chahiye.', 'error'); return;
-    }
+    if (decision === 'reject' && rejectionReason.trim().length < 3) { showToast('Rejection reason kam az kam 3 characters ka hona chahiye.', 'error'); return; }
     setBusyAction(decision);
     try {
       await reviewOwnerStorePaymentProof(detail.order.order_id, submittedEvidence.evidence_id, decision, rejectionReason);
@@ -125,6 +210,7 @@ export function OwnerOrders() {
     } catch (error) { showToast(error instanceof Error ? error.message : 'Payment decision could not be saved.', 'error'); }
     finally { setBusyAction(''); }
   };
+
   const updateFulfillment = async (status: StoreOrderFulfillmentStatus) => {
     if (!detail || busyAction) return;
     setBusyAction(status);
@@ -135,6 +221,7 @@ export function OwnerOrders() {
     } catch (error) { showToast(error instanceof Error ? error.message : 'Order status could not be updated.', 'error'); }
     finally { setBusyAction(''); }
   };
+
   const recordCash = async () => {
     if (!detail || busyAction || !canOwnerRecordCodCashReceived(detail.order)) return;
     setBusyAction('cash');
@@ -146,31 +233,42 @@ export function OwnerOrders() {
     finally { setBusyAction(''); }
   };
 
+  const openOrder = (orderId: string) => { void loadDetail(orderId); };
+
   return (
     <div className="min-h-screen flex flex-col bg-surface text-on-surface">
       <AppHeader />
       <div className="pt-[93px] sm:pt-[102px]"><DemoModeNotice /></div>
       <div className="flex-1 flex flex-col lg:flex-row pb-20">
         <OwnerNav />
-        <main className="flex-1 p-4 sm:p-6 pb-10 max-w-6xl w-full mx-auto space-y-5">
+        <main className="flex-1 p-3 sm:p-6 pb-10 max-w-[1600px] w-full mx-auto space-y-5 min-w-0">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h1 className="text-xl sm:text-2xl font-extrabold">Store Orders</h1>
-              <p className="text-sm text-on-surface-variant mt-1">Apne business ke orders, payment proof aur delivery progress manage karein.</p>
-            </div>
-            <Button size="sm" variant="outline" disabled={loading || !businessId} onClick={() => void loadOrders(true)}>
-              <RefreshCw className="w-4 h-4 me-1.5" /> Refresh
-            </Button>
+            <div><h1 className="text-xl sm:text-2xl font-extrabold">Store Orders</h1><p className="text-sm text-on-surface-variant mt-1">Apne business ke orders, payment proof aur delivery progress manage karein.</p></div>
+            <Button size="sm" variant="outline" disabled={loading || !businessId} onClick={() => void loadOrders(true)}><RefreshCw className="w-4 h-4 me-1.5" /> Refresh</Button>
           </div>
-          <Card className="p-4 space-y-3">
-            <label className="block text-xs font-bold text-on-surface">Business</label>
-            {loadingBusinesses ? <p className="text-sm text-on-surface-variant">Businesses load ho rahe hain…</p> : businesses.length === 0 ? (
-              <p className="text-sm text-on-surface-variant">Aap ke account ke saath koi business linked nahi.</p>
-            ) : (
-              <select value={businessId} onChange={(event) => setBusinessId(event.target.value)} className="w-full min-h-11 rounded-xl border border-outline-variant bg-surface px-3 text-sm">
-                {businesses.map((business) => <option key={business.id} value={business.id}>{business.name_en}</option>)}
-              </select>
-            )}
+
+          <Card className="p-3 sm:p-4 space-y-3">
+            <div className="grid gap-3 lg:grid-cols-[minmax(180px,0.8fr)_minmax(260px,1.4fr)_180px]">
+              <label className="block text-xs font-bold text-on-surface">
+                Business
+                {loadingBusinesses ? <span className="block mt-2 font-normal text-on-surface-variant">Businesses load ho rahe hain…</span> : businesses.length ? (
+                  <select value={businessId} onChange={(event) => setBusinessId(event.target.value)} className="mt-1 w-full min-h-11 rounded-xl border border-outline-variant bg-surface px-3 text-sm font-normal">
+                    {businesses.map((business) => <option key={business.id} value={business.id}>{business.name_en}</option>)}
+                  </select>
+                ) : <span className="block mt-2 font-normal text-on-surface-variant">Aap ke account ke saath koi business linked nahi.</span>}
+              </label>
+              <label className="block text-xs font-bold text-on-surface">
+                Search orders
+                <span className="relative mt-1 block"><Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-on-surface-variant" />
+                  <input value={searchInput} onChange={(event) => setSearchInput(event.target.value)} maxLength={100} placeholder="Order number, customer name ya phone" className="w-full min-h-11 rounded-xl border border-outline-variant bg-surface ps-9 pe-3 text-sm font-normal" />
+                </span>
+              </label>
+              <label className="block text-xs font-bold text-on-surface">Sort by date
+                <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value as 'newest' | 'oldest')} className="mt-1 w-full min-h-11 rounded-xl border border-outline-variant bg-surface px-3 text-sm font-normal">
+                  <option value="newest">Newest first</option><option value="oldest">Oldest first</option>
+                </select>
+              </label>
+            </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="text-xs font-semibold text-on-surface-variant">Payment status
                 <select value={paymentFilter} onChange={(event) => setPaymentFilter(event.target.value as StoreOrderPaymentStatus | '')} className="mt-1 w-full min-h-10 rounded-xl border border-outline-variant bg-surface px-3 text-sm text-on-surface">
@@ -185,43 +283,131 @@ export function OwnerOrders() {
             </div>
           </Card>
 
-          {loading ? <Card className="p-6 text-sm text-on-surface-variant">Orders load ho rahe hain…</Card> : orders.length === 0 ? (
-            <Card className="p-7 text-center space-y-2"><ShoppingBag className="w-8 h-8 mx-auto text-on-surface-variant" /><p className="font-bold">Abhi koi order nahi</p><p className="text-sm text-on-surface-variant">Filters change karein ya baad mein dobara refresh karein.</p></Card>
-          ) : (
-            <div className="grid gap-4 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
-              <section className="space-y-2">
-                {orders.map((order) => (
-                  <button key={order.order_id} type="button" onClick={() => void loadDetail(order.order_id)} className={`w-full text-start rounded-2xl border p-4 space-y-2 transition-colors ${selectedOrderId === order.order_id ? 'border-primary bg-primary/5' : 'border-outline-variant/50 bg-surface-container-lowest hover:bg-surface-container-low'}`}>
-                    <div className="flex items-center justify-between gap-2"><span className="font-bold text-sm">{order.order_number}</span><span className="text-xs text-on-surface-variant">{dateTime(order.created_at)}</span></div>
-                    <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-sm">{order.customer_name}</span><span className="font-bold text-sm">Rs. {money(order.total_pkr)}</span></div>
-                    <div className="flex flex-wrap gap-2 text-[11px]"><span className="rounded-full bg-secondary-container px-2 py-1">{paymentLabels[order.payment_status]}</span><span className="rounded-full bg-surface-container-high px-2 py-1">{fulfillmentLabels[order.fulfillment_status]}</span></div>
-                  </button>
-                ))}
-                {orders.length >= 50 && <Button size="sm" variant="outline" disabled={loadingMore} onClick={() => { setLoadingMore(true); void loadOrders(false); }}>{loadingMore ? 'Loading…' : 'Load more orders'}</Button>}
-              </section>
-              <section>
-                {!selectedOrderId ? <Card className="p-6 text-sm text-on-surface-variant">Order details dekhne ke liye left side se order select karein.</Card> : detailLoading ? <Card className="p-6 text-sm text-on-surface-variant">Order detail load ho rahi hai…</Card> : detail ? (
-                  <Card className="p-4 sm:p-5 space-y-4">
-                    <div className="flex items-start justify-between gap-3"><div><h2 className="font-extrabold text-lg">{detail.order.order_number}</h2><p className="text-xs text-on-surface-variant">{dateTime(detail.order.created_at)}</p></div><span className="text-xs font-bold rounded-full bg-secondary-container px-2.5 py-1">Owner controls</span></div>
-                    <div className="grid gap-2 sm:grid-cols-2 text-sm">
-                      <p><span className="text-on-surface-variant">Customer:</span> {detail.order.customer_name}</p>
-                      <p><span className="text-on-surface-variant">Phone:</span> <a className="underline" href={`tel:${detail.order.phone}`}>{detail.order.phone}</a></p>
-                      <p className="sm:col-span-2"><span className="text-on-surface-variant">Address:</span> {detail.order.delivery_address || '—'}, {detail.order.area_name_en || ''}</p>
-                      <p><span className="text-on-surface-variant">Payment:</span> {methodLabels[detail.order.payment_method] || detail.order.payment_method}</p>
-                      <p><span className="text-on-surface-variant">Total:</span> Rs. {money(detail.order.total_pkr)}</p>
-                    </div>
-                    <div className="space-y-2"><h3 className="font-bold text-sm">Items</h3>{detail.items.map((item,index) => <div key={item.id ?? index} className="flex justify-between gap-3 border-b border-outline-variant/30 pb-2 text-sm"><span>{item.product_name_en}{item.variant_name_en ? ` — ${item.variant_name_en}` : ''} × {item.quantity}</span><span className="font-semibold whitespace-nowrap">Rs. {money(item.line_total_pkr)}</span></div>)}<div className="text-xs text-on-surface-variant flex justify-between"><span>Subtotal</span><span>Rs. {money(detail.order.items_subtotal_pkr)}</span></div><div className="text-xs text-on-surface-variant flex justify-between"><span>Delivery</span><span>Rs. {money(detail.order.delivery_fee_pkr)}</span></div><div className="font-extrabold flex justify-between"><span>Total</span><span>Rs. {money(detail.order.total_pkr)}</span></div></div>
-                    <div className="space-y-2"><h3 className="font-bold text-sm">Payment proof</h3>
-                      {submittedEvidence ? <div className="rounded-xl border border-outline-variant/40 p-3 space-y-2"><p className="text-xs">Transaction reference: <strong>{submittedEvidence.transaction_reference}</strong></p><p className="text-xs text-on-surface-variant">Evidence: {submittedEvidence.status} · {Math.ceil(submittedEvidence.size_bytes / 1024)} KB</p><Button size="sm" variant="outline" disabled={busyAction !== ''} onClick={() => void openProof()}><Eye className="w-4 h-4 me-1.5" /> {busyAction === 'preview' ? 'Opening…' : 'View private screenshot'}</Button>{proofPreviewUrl && <img src={proofPreviewUrl} alt="Private customer payment proof screenshot" className="w-full max-h-80 object-contain rounded-xl bg-surface-container-low" />}{detail.order.payment_status === 'pending_verification' && submittedEvidence.status === 'submitted' && <div className="grid gap-2 sm:grid-cols-2"><Button size="sm" disabled={busyAction !== ''} onClick={() => void reviewProof('verify')}>{busyAction === 'verify' ? 'Saving…' : 'Verify Payment'}</Button><div className="space-y-2"><input value={rejectionReason} onChange={(event) => setRejectionReason(event.target.value)} maxLength={300} placeholder="Rejection reason (required)" className="w-full min-h-10 rounded-xl border border-outline-variant bg-surface px-3 text-xs" /><Button size="sm" variant="outline" disabled={busyAction !== '' || rejectionReason.trim().length < 3} onClick={() => void reviewProof('reject')}>{busyAction === 'reject' ? 'Saving…' : 'Reject Proof'}</Button></div></div>}</div> : <p className="text-xs text-on-surface-variant">Is order ke liye submitted payment proof abhi available nahi.</p>}
-                    </div>
-                    <div className="space-y-2"><h3 className="font-bold text-sm">Fulfilment</h3><p className="text-xs text-on-surface-variant">Payment verification aur order fulfilment alag processes hain. Manual payment verify hone se pehle processing/delivery start nahi ho sakti.</p><div className="flex flex-wrap gap-2">{getOwnerAllowedFulfillmentTransitions(detail.order).map((status) => <Button key={status} size="sm" variant={status === 'cancelled' ? 'outline' : 'primary'} disabled={busyAction !== ''} onClick={() => void updateFulfillment(status)}>{busyAction === status ? 'Saving…' : fulfillmentLabels[status]}</Button>)}</div>{canOwnerRecordCodCashReceived(detail.order) && <Button size="sm" disabled={busyAction !== ''} onClick={() => void recordCash()}>{busyAction === 'cash' ? 'Saving…' : 'Record COD Cash Received'}</Button>}</div>
-                  </Card>
-                ) : null}
-              </section>
+          {ordersError && <Card className="p-4 border border-red-300 space-y-2" role="alert">
+            <p className="font-bold text-sm">Orders load nahi ho sakay</p><p className="text-sm text-on-surface-variant break-words">{ordersError}</p>
+            <Button size="sm" variant="outline" disabled={loading || loadingMore} onClick={() => void loadOrders(true)}>Retry</Button>
+          </Card>}
+
+          {loadingBusinesses ? <Card className="p-6 text-sm text-on-surface-variant">Business details load ho rahi hain…</Card>
+          : !businessId ? <Card className="p-7 text-center space-y-2"><ShoppingBag className="w-8 h-8 mx-auto text-on-surface-variant" /><p className="font-bold">Business linked nahi</p><p className="text-sm text-on-surface-variant">Store Orders dekhne ke liye Owner account ke saath business link hona zaroori hai.</p></Card>
+          : loading && orders.length === 0 ? <Card className="p-6 text-sm text-on-surface-variant">Orders load ho rahe hain…</Card>
+          : orders.length === 0 && !ordersError ? <Card className="p-7 text-center space-y-2"><ShoppingBag className="w-8 h-8 mx-auto text-on-surface-variant" /><p className="font-bold">Abhi koi order nahi</p><p className="text-sm text-on-surface-variant">Search ya filters change karein, ya baad mein dobara refresh karein.</p></Card>
+          : orders.length > 0 ? <>
+            <div className="hidden md:block rounded-2xl border border-outline-variant/50 bg-surface-container-lowest overflow-x-auto">
+              <table className="w-full min-w-[1120px] text-sm">
+                <thead className="bg-surface-container-low text-left"><tr>
+                  {['Order #','Customer','Order date / time','Items','Total','Payment method','Payment status','Fulfilment status','Last updated','Actions'].map((heading) =>
+                    <th key={heading} scope="col" className="px-3 py-3 text-[11px] font-extrabold uppercase tracking-wide text-on-surface-variant whitespace-nowrap">{heading}</th>)}
+                </tr></thead>
+                <tbody>{orders.map((order) => <tr key={order.order_id} className="border-t border-outline-variant/30 hover:bg-surface-container-low/60">
+                  <td className="px-3 py-3 font-bold whitespace-nowrap">{order.order_number}</td>
+                  <td className="px-3 py-3 min-w-40"><div className="font-semibold">{order.customer_name}</div><div className="text-xs text-on-surface-variant">{order.phone}</div></td>
+                  <td className="px-3 py-3 whitespace-nowrap text-xs">{dateTime(order.created_at)}</td>
+                  <td className="px-3 py-3 text-center tabular-nums">{order.item_count}</td>
+                  <td className="px-3 py-3 whitespace-nowrap font-bold">Rs. {money(order.total_pkr)}</td>
+                  <td className="px-3 py-3 whitespace-nowrap text-xs">{methodLabels[order.payment_method] || order.payment_method}</td>
+                  <td className="px-3 py-3"><StatusPill label={paymentLabels[order.payment_status]} tone={paymentTone(order.payment_status)} /></td>
+                  <td className="px-3 py-3"><StatusPill label={fulfillmentLabels[order.fulfillment_status]} tone={fulfillmentTone(order.fulfillment_status)} /></td>
+                  <td className="px-3 py-3 whitespace-nowrap text-xs">{dateTime(order.updated_at || order.created_at)}</td>
+                  <td className="px-3 py-3"><Button size="sm" variant="outline" onClick={() => openOrder(order.order_id)}>View Order</Button></td>
+                </tr>)}</tbody>
+              </table>
             </div>
-          )}
+
+            <div className="grid gap-3 md:hidden">{orders.map((order) => <Card key={order.order_id} className="p-4 space-y-3">
+              <div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="font-extrabold text-sm break-all">{order.order_number}</p><p className="text-xs text-on-surface-variant mt-1">{dateTime(order.created_at)}</p></div><p className="font-extrabold text-sm whitespace-nowrap">Rs. {money(order.total_pkr)}</p></div>
+              <div><p className="font-semibold text-sm">{order.customer_name}</p><p className="text-xs text-on-surface-variant">{order.phone}</p></div>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div><p className="text-on-surface-variant">Items</p><p className="font-semibold">{order.item_count}</p></div>
+                <div><p className="text-on-surface-variant">Payment method</p><p className="font-semibold">{methodLabels[order.payment_method] || order.payment_method}</p></div>
+                <div className="min-w-0"><p className="text-on-surface-variant mb-1">Payment</p><StatusPill label={paymentLabels[order.payment_status]} tone={paymentTone(order.payment_status)} /></div>
+                <div className="min-w-0"><p className="text-on-surface-variant mb-1">Fulfilment</p><StatusPill label={fulfillmentLabels[order.fulfillment_status]} tone={fulfillmentTone(order.fulfillment_status)} /></div>
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-outline-variant/30 pt-3"><p className="text-[11px] text-on-surface-variant">Updated: {dateTime(order.updated_at || order.created_at)}</p><Button size="sm" variant="outline" onClick={() => openOrder(order.order_id)}>View Order</Button></div>
+            </Card>)}</div>
+            {hasMore && <div className="flex justify-center"><Button size="sm" variant="outline" disabled={loadingMore} onClick={() => void loadOrders(false)}>{loadingMore ? 'Loading…' : 'Load more orders'}</Button></div>}
+          </> : null}
         </main>
       </div>
+
+      <Modal open={Boolean(selectedOrderId)} onClose={closeDetail}
+        title={detail?.order.order_number || 'Order details'}
+        description="Order details and complete activity history · Times shown in Pakistan Standard Time"
+        maxWidthClass="max-w-5xl" mobileSheet manageFocus>
+        {detailLoading ? <Card className="p-6 text-sm text-on-surface-variant">Order details load ho rahi hain…</Card>
+        : detailError ? <Card className="p-5 space-y-3" role="alert"><p className="font-bold">Order details load nahi ho sakin</p><p className="text-sm text-on-surface-variant break-words">{detailError}</p><Button size="sm" variant="outline" disabled={!selectedOrderId} onClick={() => void loadDetail(selectedOrderId)}>Retry</Button></Card>
+        : detail ? <div className="space-y-4 sm:space-y-5">
+          <div className="flex flex-wrap items-center gap-2"><StatusPill label={paymentLabels[detail.order.payment_status]} tone={paymentTone(detail.order.payment_status)} /><StatusPill label={fulfillmentLabels[detail.order.fulfillment_status]} tone={fulfillmentTone(detail.order.fulfillment_status)} /><span className="text-xs text-on-surface-variant">Placed {dateTime(detail.order.created_at)}</span></div>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card className="p-4 space-y-3"><h3 className="font-extrabold">Customer & delivery</h3><div className="space-y-2 text-sm">
+              <p><span className="text-on-surface-variant">Name:</span> {detail.order.customer_name}</p>
+              <p><span className="text-on-surface-variant">Phone:</span> <a className="underline font-semibold" href={`tel:${detail.order.phone}`}>{detail.order.phone}</a></p>
+              <p className="break-words"><span className="text-on-surface-variant">Address:</span> {detail.order.delivery_address || '—'}, {detail.order.area_name_en || ''}</p>
+            </div></Card>
+            <Card className="p-4 space-y-3"><h3 className="font-extrabold">Payment summary</h3><div className="space-y-2 text-sm">
+              <p><span className="text-on-surface-variant">Method:</span> {methodLabels[detail.order.payment_method] || detail.order.payment_method}</p>
+              <p><span className="text-on-surface-variant">Payment status:</span> {paymentLabels[detail.order.payment_status]}</p>
+              <p><span className="text-on-surface-variant">Order total:</span> <strong>Rs. {money(detail.order.total_pkr)}</strong></p>
+            </div></Card>
+          </div>
+
+          <Card className="p-4 space-y-3"><h3 className="font-extrabold">Order items</h3><div className="divide-y divide-outline-variant/30">
+            {detail.items.map((item,index) => <div key={item.id ?? index} className="py-3 flex flex-wrap items-start justify-between gap-2 text-sm">
+              <div className="min-w-0"><p className="font-semibold break-words">{item.product_name_en}{item.variant_name_en ? ` — ${item.variant_name_en}` : ''}</p><p className="text-xs text-on-surface-variant">Qty {item.quantity} × Rs. {money(item.unit_price_pkr)}</p></div>
+              <p className="font-bold whitespace-nowrap">Rs. {money(item.line_total_pkr)}</p>
+            </div>)}
+          </div><div className="space-y-1 text-sm">
+            <div className="flex justify-between gap-3"><span className="text-on-surface-variant">Subtotal</span><span>Rs. {money(detail.order.items_subtotal_pkr)}</span></div>
+            <div className="flex justify-between gap-3"><span className="text-on-surface-variant">Delivery fee</span><span>Rs. {money(detail.order.delivery_fee_pkr)}</span></div>
+            <div className="flex justify-between gap-3 border-t border-outline-variant/40 pt-2 font-extrabold"><span>Total</span><span>Rs. {money(detail.order.total_pkr)}</span></div>
+          </div></Card>
+
+          <Card className="p-4 space-y-3"><h3 className="font-extrabold">Payment proof & review</h3>
+            {submittedEvidence ? <div className="space-y-3">
+              <div className="grid gap-2 sm:grid-cols-2 text-sm">
+                <p className="break-words"><span className="text-on-surface-variant">Transaction reference:</span> <strong>{submittedEvidence.transaction_reference}</strong></p>
+                <p><span className="text-on-surface-variant">Evidence:</span> {submittedEvidence.status} · {Math.ceil(submittedEvidence.size_bytes / 1024)} KB</p>
+                {submittedEvidence.reviewed_at && <p><span className="text-on-surface-variant">Reviewed:</span> {dateTime(submittedEvidence.reviewed_at)}</p>}
+                {submittedEvidence.rejection_reason && <p className="sm:col-span-2 break-words"><span className="text-on-surface-variant">Rejection reason:</span> {submittedEvidence.rejection_reason}</p>}
+              </div>
+              <Button size="sm" variant="outline" disabled={busyAction !== ''} onClick={() => void openProof()}><Eye className="w-4 h-4 me-1.5" />{busyAction === 'preview' ? 'Opening screenshot…' : 'View private screenshot'}</Button>
+              {proofPreviewUrl && <img src={proofPreviewUrl} alt="Private customer payment proof screenshot" className="w-full max-h-96 object-contain rounded-xl bg-surface-container-low" />}
+              {detail.order.payment_status === 'pending_verification' && submittedEvidence.status === 'submitted' && <div className="grid gap-3 sm:grid-cols-2 border-t border-outline-variant/30 pt-3">
+                <Button size="sm" disabled={busyAction !== ''} onClick={() => void reviewProof('verify')}>{busyAction === 'verify' ? 'Saving…' : 'Verify Payment'}</Button>
+                <div className="space-y-2"><label className="block text-xs font-semibold">Rejection reason (required)
+                  <textarea value={rejectionReason} onChange={(event) => setRejectionReason(event.target.value)} maxLength={500} rows={2} placeholder="Explain why this proof is rejected" className="mt-1 w-full min-h-20 rounded-xl border border-outline-variant bg-surface px-3 py-2 text-sm" />
+                </label><Button size="sm" variant="outline" disabled={busyAction !== '' || rejectionReason.trim().length < 3} onClick={() => void reviewProof('reject')}>{busyAction === 'reject' ? 'Saving…' : 'Reject Proof'}</Button></div>
+              </div>}
+            </div> : <p className="text-sm text-on-surface-variant">Is order ke liye submitted payment proof available nahi.</p>}
+          </Card>
+
+          <Card className="p-4 space-y-3"><h3 className="font-extrabold">Fulfilment progress</h3>
+            <p className="text-xs text-on-surface-variant">Payment verification aur order fulfilment alag processes hain. Manual payment verify hone se pehle processing/delivery start nahi ho sakti.</p>
+            <div className="flex flex-wrap gap-2">{getOwnerAllowedFulfillmentTransitions(detail.order).map((status) =>
+              <Button key={status} size="sm" variant={status === 'cancelled' ? 'outline' : 'primary'} disabled={busyAction !== ''} onClick={() => void updateFulfillment(status)}>{busyAction === status ? 'Saving…' : fulfillmentLabels[status]}</Button>)}</div>
+            {canOwnerRecordCodCashReceived(detail.order) && <Button size="sm" disabled={busyAction !== ''} onClick={() => void recordCash()}>{busyAction === 'cash' ? 'Saving…' : 'Record COD Cash Received'}</Button>}
+          </Card>
+
+          <Card className="p-4 space-y-4">
+            <div><h3 className="font-extrabold">Order activity history</h3><p className="text-xs text-on-surface-variant mt-1">Server-recorded events in chronological order. Viewing an order is not shown as a lifecycle event.</p></div>
+            {(detail.history ?? []).length === 0 ? <p className="text-sm text-on-surface-variant">Abhi is order ki activity history available nahi.</p> : (
+              <ol className="relative ms-2 border-s border-outline-variant/60 space-y-0">
+                {detail.history!.map((event) => {
+                  const presentation = getStoreOrderHistoryPresentation(event);
+                  return <li key={event.event_id} className="relative ms-5 pb-5 last:pb-0">
+                    <span className="absolute -start-[25px] top-1.5 h-3 w-3 rounded-full border-2 border-primary bg-surface" />
+                    <div className="space-y-1"><p className="font-bold text-sm">{presentation.title}</p>
+                      {presentation.detail && <p className="text-sm text-on-surface-variant break-words">{presentation.detail}</p>}
+                      <p className="text-xs text-on-surface-variant">{dateTime(event.created_at)} · {getStoreOrderHistoryActor(event)}</p>
+                    </div>
+                  </li>;
+                })}
+              </ol>
+            )}
+          </Card>
+        </div> : null}
+      </Modal>
+
       <AppFooter variant="portal" withBottomNavOffset={false} />
       <GlobalWhatsAppButton />
     </div>

@@ -8,61 +8,38 @@ export type StoreOrderFulfillmentStatus =
   | 'out_for_delivery' | 'completed' | 'cancelled';
 
 export interface StoreOrderSummary {
-  order_id: string;
-  order_number: string;
-  business_id: string;
-  business_name: string;
-  owner_name?: string | null;
-  customer_name: string;
-  phone: string;
-  delivery_address?: string;
-  area_id?: string;
-  area_name_en?: string | null;
-  area_name_ur?: string | null;
-  items_subtotal_pkr: number;
-  delivery_fee_pkr: number;
-  total_pkr: number;
-  payment_method: string;
-  payment_status: StoreOrderPaymentStatus;
-  fulfillment_status: StoreOrderFulfillmentStatus;
-  item_count: number;
-  created_at: string;
-  updated_at?: string;
-  completed_at?: string | null;
-  cancelled_at?: string | null;
+  order_id: string; order_number: string; business_id: string; business_name: string;
+  owner_name?: string | null; customer_name: string; phone: string; delivery_address?: string;
+  area_id?: string; area_name_en?: string | null; area_name_ur?: string | null;
+  items_subtotal_pkr: number; delivery_fee_pkr: number; total_pkr: number;
+  payment_method: string; payment_status: StoreOrderPaymentStatus;
+  fulfillment_status: StoreOrderFulfillmentStatus; item_count: number; created_at: string;
+  updated_at?: string; completed_at?: string | null; cancelled_at?: string | null;
 }
 export interface StoreOrderItem {
-  id?: string;
-  product_name_en: string;
-  product_name_ur?: string | null;
-  variant_name_en?: string | null;
-  variant_name_ur?: string | null;
-  quantity: number;
-  unit_price_pkr: number;
-  line_total_pkr: number;
+  id?: string; product_name_en: string; product_name_ur?: string | null;
+  variant_name_en?: string | null; variant_name_ur?: string | null;
+  quantity: number; unit_price_pkr: number; line_total_pkr: number;
 }
 export interface StoreOrderEvidence {
-  evidence_id: string;
-  transaction_reference: string;
-  status: string;
-  size_bytes: number;
-  submitted_at?: string | null;
-  reviewed_at?: string | null;
+  evidence_id: string; transaction_reference: string; status: string; size_bytes: number;
+  submitted_at?: string | null; reviewed_at?: string | null; rejection_reason?: string | null;
+}
+export interface StoreOrderHistoryEvent {
+  event_id: string; action: string; actor_label?: string | null; created_at: string;
+  from_status?: string | null; to_status?: string | null; payment_status?: string | null;
   rejection_reason?: string | null;
 }
 export interface StoreOrderDetail {
-  order: StoreOrderSummary;
-  items: StoreOrderItem[];
-  evidence: StoreOrderEvidence[];
+  order: StoreOrderSummary; items: StoreOrderItem[]; evidence: StoreOrderEvidence[];
+  history?: StoreOrderHistoryEvent[];
 }
 export interface StoreOrderFilters {
-  paymentStatus?: StoreOrderPaymentStatus | '';
-  fulfillmentStatus?: StoreOrderFulfillmentStatus | '';
-  businessId?: string;
+  paymentStatus?: StoreOrderPaymentStatus | ''; fulfillmentStatus?: StoreOrderFulfillmentStatus | '';
+  search?: string; sortOrder?: 'newest' | 'oldest'; businessId?: string;
 }
 export interface StorePaymentProofPreview {
-  preview_url: string;
-  capability: string;
+  preview_url: string; capability: string;
   evidence: { order_id: string; evidence_id: string; size_bytes: number; transaction_reference?: string };
 }
 
@@ -75,9 +52,7 @@ function requireOnlineClient() {
   return client;
 }
 function assertUuid(value: string, label: string) {
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)) {
-    throw new Error(`Select a valid ${label}.`);
-  }
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)) throw new Error(`Select a valid ${label}.`);
 }
 function throwRpcError(error: { message?: string } | null, fallback: string): never {
   throw new Error(error?.message || fallback);
@@ -88,11 +63,10 @@ export async function fetchOwnerStoreOrders(
 ): Promise<StoreOrderSummary[]> {
   assertUuid(businessId, 'business');
   const client = requireOnlineClient();
-  const { data, error } = await client.rpc('owner_list_store_orders', {
-    p_business_id: businessId,
-    p_payment_status: filters.paymentStatus || null,
-    p_fulfillment_status: filters.fulfillmentStatus || null,
-    p_limit: Math.max(1, Math.min(100, limit)),
+  const { data, error } = await client.rpc('owner_query_store_orders', {
+    p_business_id: businessId, p_payment_status: filters.paymentStatus || null,
+    p_fulfillment_status: filters.fulfillmentStatus || null, p_search: filters.search?.trim() || null,
+    p_sort_order: filters.sortOrder || 'newest', p_limit: Math.max(1, Math.min(100, limit)),
     p_offset: Math.max(0, Math.min(10000, offset)),
   });
   if (error) throwRpcError(error, 'Orders could not be loaded.');
@@ -106,9 +80,7 @@ export async function fetchOwnerStoreOrderDetail(orderId: string): Promise<Store
   if (!data || typeof data !== 'object' || !('order' in data)) throw new Error('The order detail response was invalid.');
   return data as StoreOrderDetail;
 }
-export async function reviewOwnerStorePaymentProof(
-  orderId: string, evidenceId: string, decision: 'verify' | 'reject', rejectionReason = '',
-): Promise<void> {
+export async function reviewOwnerStorePaymentProof(orderId: string, evidenceId: string, decision: 'verify' | 'reject', rejectionReason = ''): Promise<void> {
   assertUuid(orderId, 'order'); assertUuid(evidenceId, 'payment evidence');
   const { error } = await requireOnlineClient().rpc('owner_review_store_payment_proof', {
     p_order_id: orderId, p_evidence_id: evidenceId, p_decision: decision,
@@ -116,13 +88,9 @@ export async function reviewOwnerStorePaymentProof(
   });
   if (error) throwRpcError(error, 'Payment decision could not be saved.');
 }
-export async function updateOwnerStoreOrderFulfillment(
-  orderId: string, nextStatus: StoreOrderFulfillmentStatus,
-): Promise<void> {
+export async function updateOwnerStoreOrderFulfillment(orderId: string, nextStatus: StoreOrderFulfillmentStatus): Promise<void> {
   assertUuid(orderId, 'order');
-  const { error } = await requireOnlineClient().rpc('owner_update_store_order_fulfillment', {
-    p_order_id: orderId, p_next_status: nextStatus,
-  });
+  const { error } = await requireOnlineClient().rpc('owner_update_store_order_fulfillment', { p_order_id: orderId, p_next_status: nextStatus });
   if (error) throwRpcError(error, 'Order status could not be updated.');
 }
 export async function markOwnerStoreOrderCashReceived(orderId: string): Promise<void> {
@@ -132,83 +100,56 @@ export async function markOwnerStoreOrderCashReceived(orderId: string): Promise<
 }
 export async function fetchOwnerStorePaymentProofPreview(orderId: string): Promise<StorePaymentProofPreview> {
   assertUuid(orderId, 'order');
-  const { data, error } = await requireOnlineClient().functions.invoke('store-payment-proof', {
-    body: { action: 'owner_preview', order_id: orderId },
-  });
+  const { data, error } = await requireOnlineClient().functions.invoke('store-payment-proof', { body: { action: 'owner_preview', order_id: orderId } });
   if (error || data?.ok !== true || typeof data.preview_url !== 'string' || typeof data.capability !== 'string') {
     throw new Error(typeof data?.error === 'string' ? data.error : 'Private payment evidence is unavailable.');
   }
   return data as StorePaymentProofPreview;
 }
 
-export async function fetchAdminStoreOrders(
-  filters: StoreOrderFilters = {}, limit = 50, offset = 0,
-): Promise<StoreOrderSummary[]> {
+export async function fetchAdminStoreOrders(filters: StoreOrderFilters = {}, limit = 50, offset = 0): Promise<StoreOrderSummary[]> {
   const { data, error } = await requireOnlineClient().functions.invoke('admin-store-order-inspection', {
     body: { action: 'list', business_id: filters.businessId || null,
       payment_status: filters.paymentStatus || null, fulfillment_status: filters.fulfillmentStatus || null,
       limit: Math.max(1, Math.min(100, limit)), offset: Math.max(0, Math.min(10000, offset)) },
   });
-  if (error || data?.ok !== true || !Array.isArray(data.orders)) {
-    throw new Error(typeof data?.error === 'string' ? data.error : 'Read-only order inspection could not be loaded.');
-  }
+  if (error || data?.ok !== true || !Array.isArray(data.orders)) throw new Error(typeof data?.error === 'string' ? data.error : 'Read-only order inspection could not be loaded.');
   return data.orders as StoreOrderSummary[];
 }
 export async function fetchAdminStoreOrderDetail(orderId: string): Promise<StoreOrderDetail> {
   assertUuid(orderId, 'order');
-  const { data, error } = await requireOnlineClient().functions.invoke('admin-store-order-inspection', {
-    body: { action: 'detail', order_id: orderId },
-  });
-  if (error || data?.ok !== true || !data.detail || typeof data.detail !== 'object') {
-    throw new Error(typeof data?.error === 'string' ? data.error : 'Order details are unavailable.');
-  }
+  const { data, error } = await requireOnlineClient().functions.invoke('admin-store-order-inspection', { body: { action: 'detail', order_id: orderId } });
+  if (error || data?.ok !== true || !data.detail || typeof data.detail !== 'object') throw new Error(typeof data?.error === 'string' ? data.error : 'Order details are unavailable.');
   return data.detail as StoreOrderDetail;
 }
 export async function fetchAdminStorePaymentProofPreview(orderId: string): Promise<StorePaymentProofPreview> {
   assertUuid(orderId, 'order');
-  const { data, error } = await requireOnlineClient().functions.invoke('store-payment-proof', {
-    body: { action: 'admin_preview', order_id: orderId },
-  });
-  if (error || data?.ok !== true || typeof data.preview_url !== 'string' || typeof data.capability !== 'string') {
-    throw new Error(typeof data?.error === 'string' ? data.error : 'Private payment evidence is unavailable.');
-  }
+  const { data, error } = await requireOnlineClient().functions.invoke('store-payment-proof', { body: { action: 'admin_preview', order_id: orderId } });
+  if (error || data?.ok !== true || typeof data.preview_url !== 'string' || typeof data.capability !== 'string') throw new Error(typeof data?.error === 'string' ? data.error : 'Private payment evidence is unavailable.');
   return data as StorePaymentProofPreview;
 }
 
 export async function fetchPrivateStoreProofObjectUrl(preview: StorePaymentProofPreview): Promise<string> {
   const response = await fetch(preview.preview_url, {
-    method: 'POST',
-    headers: { 'X-Media-Capability': preview.capability },
-    cache: 'no-store',
-    credentials: 'omit',
-    referrerPolicy: 'no-referrer',
+    method: 'POST', headers: { 'X-Media-Capability': preview.capability }, cache: 'no-store',
+    credentials: 'omit', referrerPolicy: 'no-referrer',
   });
   if (!response.ok) throw new Error('Private payment screenshot could not be opened. Please refresh and retry.');
   const blob = await response.blob();
   const contentType = (response.headers.get('content-type') || blob.type).split(';')[0].trim().toLowerCase();
-  if (contentType !== 'image/webp' || blob.size <= 0 || blob.size > 8 * 1024 * 1024) {
-    throw new Error('The private payment screenshot failed its image validation.');
-  }
+  if (contentType !== 'image/webp' || blob.size <= 0 || blob.size > 8 * 1024 * 1024) throw new Error('The private payment screenshot failed its image validation.');
   return URL.createObjectURL(blob);
 }
 
 const fulfillmentTransitions: Record<StoreOrderFulfillmentStatus, StoreOrderFulfillmentStatus[]> = {
-  pending: ['accepted', 'cancelled'],
-  accepted: ['processing', 'cancelled'],
-  processing: ['ready', 'cancelled'],
-  ready: ['out_for_delivery', 'completed', 'cancelled'],
-  out_for_delivery: ['completed', 'cancelled'],
-  completed: [],
-  cancelled: [],
+  pending: ['accepted', 'cancelled'], accepted: ['processing', 'cancelled'],
+  processing: ['ready', 'cancelled'], ready: ['out_for_delivery', 'completed', 'cancelled'],
+  out_for_delivery: ['completed', 'cancelled'], completed: [], cancelled: [],
 };
 export function getOwnerAllowedFulfillmentTransitions(order: StoreOrderSummary): StoreOrderFulfillmentStatus[] {
   let next = [...fulfillmentTransitions[order.fulfillment_status]];
-  if (order.payment_method !== 'cod' && order.payment_status !== 'verified') {
-    next = next.filter((status) => !['processing', 'ready', 'out_for_delivery', 'completed'].includes(status));
-  }
-  if (['pending_verification', 'verified', 'cash_received'].includes(order.payment_status)) {
-    next = next.filter((status) => status !== 'cancelled');
-  }
+  if (order.payment_method !== 'cod' && order.payment_status !== 'verified') next = next.filter((status) => !['processing', 'ready', 'out_for_delivery', 'completed'].includes(status));
+  if (['pending_verification', 'verified', 'cash_received'].includes(order.payment_status)) next = next.filter((status) => status !== 'cancelled');
   return next;
 }
 export function canOwnerRecordCodCashReceived(order: StoreOrderSummary): boolean {
