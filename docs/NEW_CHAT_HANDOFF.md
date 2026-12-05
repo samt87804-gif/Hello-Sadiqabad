@@ -1,3 +1,14 @@
+## Latest checkpoint — Owner-directed live upload deferral and cleanup retry review (5 December 2026)
+
+- Owner directed: skip live binary WebP upload verification for now. It is deferred, not passed. Do not bypass or weaken one-time upload capability/security checks.
+- Read-only live DB check: evidence cleanup cron job is active at 02:00 UTC; latest pg_cron record (5 December 2026 02:00 UTC) says succeeded. This only confirms the scheduled SQL request ran; it does not prove the cleanup Edge Function or R2 deletion completed.
+- Evaluated the deployed retry formula for attempts 1–8: 2, 4, 8, 16, then 24 hours capped thereafter. Formula confirmed via read-only SQL; no actual R2 failure was induced.
+- Reviewed cleanup Edge Function and migrations: capability-scoped private R2 delete, retry scheduling, and 15-minute stale-deleting reclaim are present in source. Actual R2 failure/retry integration remains unverified.
+- Owner/Admin browser workflow and Owner manual acceptance remain pending. Checkout remains locked.
+- Current main source checkpoint before this documentation update: `0ef90d632ee2d4821f63d73a564342196b640d52`. No application code or production data changed in this checkpoint.
+
+---
+
 ## Latest checkpoint — Phase 6 phone fix, proof DB state and launch lock verified (5 December 2026)
 
 - Active plan: `docs/PHASE_6_GUEST_CHECKOUT_MANUAL_PAYMENT_PROOF_PLAN.md`. Phase 6 is NOT complete; checkout remains locked. Owner-approved private evidence retention is 180 days after completion/cancellation.
