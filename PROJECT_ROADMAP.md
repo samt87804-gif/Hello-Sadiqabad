@@ -2400,3 +2400,11 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Owner screenshot and explicit confirmation accepted: WebP re-encode/compression, valid production one-time capability binary upload, private R2 metadata verification and temporary object deletion passed in the Super Admin browser. Observed compression: 2,496.6 KB original → 71.0 KB WebP.
 - [x] Temporary upload test screen, navigation/route, test-only server actions, helper and isolated tests removed after acceptance. Original Admin site-media upload path retained.
 - [ ] Verify retirement CI, exact production deployment and deployed Edge Function source. Checkout remains locked until remaining Phase 6 order/proof/cleanup gates pass.
+
+
+### Phase 6 — upload harness retirement verified — 5 December 2026
+- [x] CI run `47556209536` passed for `fb5ae727e53195109e1684c103412bba5fecc7bc` (TypeScript, automated tests, production build, Pages Function syntax and Edge Function type-check).
+- [x] Exact-commit Pages deployment `042489ad-709d-41e1-9f9e-01d86316c0b2` succeeded with canonical alias.
+- [x] Supabase Admin media function ACTIVE v4, JWT verification enabled, deployed source exactly matches main and has no Phase 6 test-only action.
+- [x] Temporary upload harness removed; regular Admin image upload remains.
+- [ ] Remaining Phase 6 gates: synthetic guest order/proof integration rehearsal, authenticated Owner/Admin order/proof browser journey, and actual R2 cleanup worker failure/retry verification. Checkout stays locked.

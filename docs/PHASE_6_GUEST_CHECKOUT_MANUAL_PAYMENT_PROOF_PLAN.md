@@ -428,3 +428,12 @@ The Owner approved the recommended **180-day retention period after an order is 
 - [x] Owner explicitly confirmed all manual tests passed. Record this as accepted for the isolated browser upload/verify/delete path only.
 - [x] Removed the temporary Admin navigation item, lazy route/component, test-only server actions, scoped test-key helper and its dedicated test file. The existing Admin site-media upload action remains restricted to its original purpose and authorization flow.
 - [ ] Verify removal CI, exact Pages deployment, and deployed Supabase function source. Checkout remains locked; the upload harness acceptance does not complete the guest checkout/payment proof workflow.
+
+
+### Temporary upload harness retirement — verified — 5 December 2026
+
+- [x] Removal commit `fb5ae727e53195109e1684c103412bba5fecc7bc` passed GitHub CI run `47556209536`: TypeScript, automated tests, production build, Pages Function syntax and Supabase Edge Function type-check all passed.
+- [x] Exact-commit Cloudflare Pages deployment `042489ad-709d-41e1-9f9e-01d86316c0b2` succeeded and carries canonical alias `https://hellosadiqabad.com`.
+- [x] Supabase `create-admin-site-media-upload` is ACTIVE v4, `verify_jwt=true`; deployed entrypoint matches main byte-for-byte and contains no temporary Phase 6 test action/helper import.
+- [x] Temporary Admin tab, route/component, helper and dedicated tests are removed. Existing Admin site-media upload flow remains.
+- [x] Owner's manual browser upload/verify/delete acceptance recorded above. Checkout remains locked.
