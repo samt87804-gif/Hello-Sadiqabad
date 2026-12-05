@@ -2300,3 +2300,10 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Cloudflare Pages deployment e17271de-3f09-4c45-823b-8c1edbfaf15a succeeded for exact main commit 7f4adf379eddd1e4ec4ab2694b5e45b27f5bcec5 with canonical alias https://hellosadiqabad.com. Earlier phone-fix source commit deployment ebc9f45d-eb12-40bf-b000-c9fbeefd4d8d also succeeded.
 - Supabase issue review (5 December): leaked-password protection disabled, 19 authenticated SECURITY DEFINER findings, one duplicate index on public.offers, six multiple-permissive-policy findings. New private order/evidence tables and Admin inspection RPCs were not flagged. Do not change unrelated findings in this Phase 6 task.
 - Launch safety: Phase 6 is NOT complete. Keep frontend checkout and server create-guest-store-order launch locks closed until proof-flow tests, security/endpoint verification and Owner manual acceptance pass. Phase 7 inventory/accounting and automatic payment gateways remain out of scope.
+
+
+### Phase 6 — Live R2 bucket smoke-test checkpoint (5 December 2026)
+- [x] Read-only Cloudflare account inspection confirmed the existing private bucket `sadiqabad-media-private`, APAC/Standard storage, disabled `r2.dev` public endpoint and no custom domains.
+- [x] Direct R2 API smoke test used a unique synthetic 64-byte WebP object outside the payment-proof namespace. Upload, object listing metadata, readback WebP signature and deletion all passed; follow-up GET returned 404. No pre-existing production object was modified.
+- [ ] This is bucket-level CRUD verification only, not the app's capability-scoped Pages upload/private-read/payment-proof workflow. Browser compression, Owner/Admin preview, app-level deletion and cleanup retry/backoff remain pending.
+- [ ] Checkout remains locked pending full end-to-end and Owner acceptance.
