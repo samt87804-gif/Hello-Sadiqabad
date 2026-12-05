@@ -2307,3 +2307,6 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Direct R2 API smoke test used a unique synthetic 64-byte WebP object outside the payment-proof namespace. Upload, object listing metadata, readback WebP signature and deletion all passed; follow-up GET returned 404. No pre-existing production object was modified.
 - [ ] This is bucket-level CRUD verification only, not the app's capability-scoped Pages upload/private-read/payment-proof workflow. Browser compression, Owner/Admin preview, app-level deletion and cleanup retry/backoff remain pending.
 - [ ] Checkout remains locked pending full end-to-end and Owner acceptance.
+
+- [x] Production Pages `/api/media/health` returned HTTP 200 (`storage=ready`, `authorization=ready`), confirming the live media Worker has both R2 bindings and the expected Supabase publishable-key configuration. This is a readiness check, not an upload/preview/delete workflow test.
+- [x] Latest documentation commit `2e6f56597f3296217f504c9d00dd231cff6f91c5` passed CI run `47509034200` and exact-commit Pages deployment `24414ee2-61f3-49b6-80ce-37f8c7b85755` succeeded with canonical alias.
