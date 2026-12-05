@@ -326,3 +326,11 @@ The Owner approved the recommended **180-day retention period after an order is 
 
 - [x] Production `GET https://hellosadiqabad.com/api/media/health` returned HTTP 200 with `storage=ready` and `authorization=ready`. This confirms the live Pages media Worker sees both configured R2 bindings and the expected public Supabase authorization configuration; it does not exercise a capability-scoped object operation.
 - [x] Documentation checkpoint commit `2e6f56597f3296217f504c9d00dd231cff6f91c5` passed GitHub CI run `47509034200` (TypeScript, automated tests, production build, Pages Function syntax and Supabase Edge Function type-check). Cloudflare Pages deployment `24414ee2-61f3-49b6-80ce-37f8c7b85755` succeeded for that exact commit; canonical alias remains `https://hellosadiqabad.com`.
+
+
+## Production media endpoint authorization smoke tests — 5 December 2026
+
+- [x] Production POST without a media capability to `/api/media/upload`, `/api/media/private`, and `/api/media/ops` returned HTTP 401 with the expected missing-capability errors. No capability token was supplied and no R2 object was created.
+- [x] Live Supabase Edge Function versions are ACTIVE: `store-payment-proof` v5, `cleanup-expired-store-payment-evidence` v1, and `consume-r2-media-capability` v1. Their deployed `index.ts` sources were compared with GitHub `main` and matched exactly.
+- [ ] These negative authorization checks do not replace a valid capability-scoped WebP upload, confirmation, Owner/Admin preview, or cleanup failure/retry test. Those end-to-end steps remain pending; checkout stays locked.
+- [x] CI run `47509134106` passed for exact commit `d3ce444bee8f6cf8a7dbec1046eee6d040f8488b`; Pages deployment `84f9eec2-91e8-48fd-83b9-8a944e549bd4` succeeded for that exact commit with canonical alias.
