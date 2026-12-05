@@ -1,13 +1,15 @@
-# Latest checkpoint — deployed cleanup worker real R2 success verified (5 December 2026)
+# Latest checkpoint — Test Business Awais Owner/Admin browser acceptance fixtures ready (6 December 2026)
 
-- Owner confirmed temporary browser upload harness PASS; WebP compression, production capability upload, private R2 verification and temporary object deletion passed (2,496.6 KB → 71.0 KB). Temporary test UI/server action/helper/tests were retired.
-- New verification: created a clearly labelled synthetic draft business, synthetic order/evidence row and unique 64-byte private R2 WebP object. Invoked deployed `cleanup-expired-store-payment-evidence` through the same Vault-token-authenticated pg_net route as cron. HTTP 200 returned `claimed=1, deleted=1, retry_scheduled=0`.
-- Exact R2 object GET returned 404 after cleanup. Synthetic evidence/order/business and test capability were removed; follow-up counts are all zero.
-- Cleanup Edge Function ACTIVE v1; deployed entrypoint matches current main. Daily cleanup cron remains active at 02:00 UTC.
-- Retry/backoff schedule and stale-deleting recovery remain verified at the database function level only. **A forced R2 delete failure through the deployed worker is not yet verified.**
-- Remaining Phase 6 gates: authenticated Owner proof-preview/Verify/Reject and fulfilment browser journey; Super Admin read-only inspection browser journey; safe worker R2 failure/retry test if a non-destructive failure injection can be established.
-- Checkout frontend/server flags remain false. Do not enable checkout or begin B1 Basic Monthly, B2 Premium Monthly, B3 Basic Yearly and B4 Premium Yearly until Phase 6 gates are complete and checkout launch is separately approved.
-- Current pre-documentation main commit `b6996ac1e3c48e91b1bb430be2255633fad8eb3e` had successful CI run `47556307695` and exact-commit Pages deployment `703d36dc-256d-488a-900a-194ae8eab81d` on canonical alias `https://hellosadiqabad.com`.
-
----
+- Owner explicitly authorized using the existing Test Business Awais and its linked active Owner account for controlled acceptance. Existing business status (published), Basic plan, ownership, listing fields and Owner account were not changed.
+- Verified no existing products or store orders existed for this business before setup.
+- Added one synthetic product fixture only; it is inactive and soft-deleted to prevent public exposure.
+- Created two synthetic orders with synthetic customer details and item snapshots:
+  - `QA-PH6-AWAIS-VERIFY-20261205`
+  - `QA-PH6-AWAIS-REJECT-20261205`
+- Uploaded two valid 58-byte WebP screenshots to private R2 and created submitted evidence metadata for each.
+- Owner manual test pending: Owner Portal → Store Orders; preview both screenshots; Verify first order, Reject second with reason; advance verified order through accepted → processing → ready → out_for_delivery → completed; cancel rejected test order if valid.
+- Super Admin manual test pending: Admin → Finance → Store Orders (Read-only); inspect both orders/proofs; confirm no mutation controls.
+- After user confirmation, remove only the exact synthetic evidence/orders/items/product and R2 objects; verify no leftovers. Do not touch the business, plan, Owner account or pre-existing data.
+- This setup tests Owner/Admin authenticated browser workflows only. It does not unlock checkout or prove guest order creation/upload through the locked customer flow.
+- Checkout frontend/server launch flags remain false. Four-business Basic/Premium monthly/yearly test is on hold until Phase 6 acceptance and separate launch approval.
 

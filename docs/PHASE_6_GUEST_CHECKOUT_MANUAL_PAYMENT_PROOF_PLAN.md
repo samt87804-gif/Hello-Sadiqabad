@@ -448,3 +448,16 @@ The Owner approved the recommended **180-day retention period after an order is 
 - [x] Cleanup Edge Function is ACTIVE v1 and its deployed entrypoint matches current main byte-for-byte. Existing daily cron remains active at 02:00 UTC.
 - [ ] This verifies actual deployed worker → capability issuance → production Pages private-R2 delete → DB completion success path. It does **not** verify a forced R2 deletion failure through the worker; retry/backoff remains proven only at the database function level (2/4/8/16/24/24-hour schedule and stale-deleting recovery).
 - [ ] Authenticated Owner proof-preview/review and Admin read-only inspection browser journeys remain pending; no authenticated Owner browser session was available here. Checkout remains locked.
+
+
+## Test Business Awais — Owner/Admin browser acceptance fixtures — 6 December 2026
+
+- [x] Owner explicitly authorized using the existing `Test Business Awais` and its active Owner account for this controlled test. Business status, plan, ownership, public listing fields and Owner account were left unchanged.
+- [x] Verified the business is published, on its existing Basic plan, linked to an active Owner profile, and has no existing product rows or store orders before test setup.
+- [x] Added one clearly labelled synthetic product fixture with `is_active=false` and `deleted_at` set, so it cannot appear as a public product. It exists only to satisfy the immutable order-item product FK and will be removed during fixture cleanup.
+- [x] Created two synthetic bank-transfer orders, each with one synthetic order-item snapshot, fake customer details and a distinct TEST order number: `QA-PH6-AWAIS-VERIFY-20261205` and `QA-PH6-AWAIS-REJECT-20261205`.
+- [x] Uploaded two valid 58-byte WebP test images to the existing private R2 bucket under exact order/evidence-scoped keys. R2 GET confirmed both objects exist. Evidence rows are submitted/pending-verification and contain synthetic transaction references only.
+- [ ] Owner browser acceptance pending: open Owner Portal → Store Orders as the Owner of Test Business Awais; view both private screenshots; Verify the VERIFY order; Reject the REJECT order with a reason; advance the verified order through accepted → processing → ready → out_for_delivery → completed; cancel the rejected test order if the UI allows the valid pending→cancelled transition.
+- [ ] Super Admin browser acceptance pending: Admin → Finance → Store Orders (Read-only); inspect both orders and private screenshots; confirm no mutation controls exist and statuses reflect Owner actions.
+- [ ] After Owner/Admin acceptance, remove only the two exact synthetic evidence/order/item rows, the exact inactive synthetic product, and the two exact private R2 objects; verify zero fixture leftovers. Do not delete or change the Test Business Awais business, its plan, Owner account or existing data.
+- [ ] This fixture setup does not exercise guest checkout/order creation or the actual guest proof upload endpoint because both checkout launch locks remain false. It specifically enables authenticated Owner/Admin order review and private screenshot preview acceptance.

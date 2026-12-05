@@ -2417,3 +2417,11 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Cleanup function ACTIVE v1; deployed source matches main. Daily 02:00 UTC cron remains active.
 - [ ] Actual worker R2 failure/retry injection remains unverified. Database retry scheduling/reclaim was separately rollback-tested.
 - [ ] Authenticated Owner proof preview/review and Admin read-only browser journey remain pending. Checkout stays locked.
+
+
+### Phase 6 — Test Business Awais Owner/Admin acceptance fixture — 6 December 2026
+- [x] Owner authorized use of the existing Test Business Awais and its active Owner account for isolated acceptance. Business/listing/plan/ownership and Owner account unchanged.
+- [x] Added one inactive, soft-deleted synthetic product FK fixture, two clearly labelled synthetic bank-transfer orders and item snapshots, and two private R2 WebP proof images (58 bytes each) with submitted evidence metadata.
+- [ ] Owner must test private screenshot preview, Verify/Reject, and fulfilment transitions in Owner Portal → Store Orders.
+- [ ] Super Admin must inspect both orders/proofs in Admin → Finance → Store Orders (Read-only) and confirm no write controls.
+- [ ] After acceptance, remove only exact test fixtures and R2 objects and verify zero leftovers. Checkout remains locked; this setup does not represent guest checkout/upload end-to-end acceptance.
