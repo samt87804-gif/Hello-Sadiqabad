@@ -1,3 +1,11 @@
+## Owner-confirmed Admin screenshot preview retest — 6 December 2026
+
+- [x] Owner confirmed all Super Admin read-only order inspection tests passed, including opening the private payment screenshot after the POST/capability fix.
+- [ ] Owner authenticated workflow remains next: both proof previews, Verify the designated test order, Reject the second with a reason, and allowed fulfilment transitions on the verified order.
+- [ ] Admin must remain read-only; after Owner workflow acceptance, verify Admin sees updated statuses without mutation controls.
+- [ ] Clean only the two exact synthetic QA orders, their evidence/items, the exact inactive test product and associated private R2 objects; then verify zero leftovers.
+- Checkout remains locked; this confirmation does not authorize guest checkout or paid-plan activation.
+
 ## Private payment proof preview method fix — 6 December 2026
 
 - [x] Diagnosed the Admin screenshot preview failure: the private Pages endpoint accepts POST with a single-use `X-Media-Capability`; the shared Owner/Admin client helper had been issuing GET.

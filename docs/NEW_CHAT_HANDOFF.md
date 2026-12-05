@@ -1,40 +1,37 @@
-# Latest checkpoint — private payment proof preview fix deployed; browser retest pending (6 December 2026)
+# Latest checkpoint — Admin private screenshot preview accepted; Owner order workflow next (6 December 2026)
 
-## Verified in this session
+## Owner-confirmed in this session
 
-- Current GitHub main commit: `fc9658f4bcf6dbfdb7538f0c597d3debde6625a0`.
-- Root cause: private media Pages endpoint requires POST with `X-Media-Capability`; shared Owner/Admin helper had used GET.
-- Fixed helper now POSTs the one-time capability, uses `cache: no-store`, omits browser credentials/referrer, and validates WebP response type/size.
-- Automated regression tests added for POST/capability/WebP response and non-success handling.
-- CI run `47558783005`: `build` and `edge-functions` both passed.
-- Exact-commit Cloudflare Pages production deployment `cbee8bfc-aee7-44b7-af18-8d8c7ffb948f` succeeded; canonical alias is `https://hellosadiqabad.com`.
-- Supabase `store-payment-proof` is ACTIVE v5; its deployed source was inspected and remains the current source. No Edge Function change was needed for the HTTP-method fix.
-- Read-only database check confirms both synthetic Test Business Awais orders remain `pending_verification`, `pending` fulfilment, and each has one previewable WebP evidence record. No order/payment state was changed in this checkpoint.
-- Checkout launch flags are `false` in both `src/pages/StoreCart.tsx` and `supabase/functions/create-guest-store-order/index.ts`.
-- No business, Owner account, subscription, order or evidence records were modified in this checkpoint.
+- Owner reported all Super Admin tests passed, including the private payment screenshot preview on Admin → Finance → Store Orders (Read-only).
+- Admin read-only browser acceptance is now recorded. This does not imply Owner payment-review or fulfilment acceptance.
+- GitHub main latest commit before this documentation checkpoint: `689afd8c9d8b78efc397beb5eaf5eee0b60d7937`.
+- CI run `47559445297`: build and edge-functions jobs both succeeded for that commit.
+- Cloudflare Pages deployment `3d0a4e20-32a7-43af-ba0b-7c9b114f76ef` succeeded for exact commit `689afd8c9d8b78efc397beb5eaf5eee0b60d7937`; canonical alias `https://hellosadiqabad.com`.
+- Guest checkout remains locked in frontend and server; no plans/subscriptions have been activated.
 
 ## Next required Owner test
 
-1. Super Admin login → Admin → Finance → Store Orders (Read-only).
-2. Open `QA-PH6-AWAIS-VERIFY-20261205`.
-3. Click **View private screenshot**. Confirm the WebP screenshot displays without the previous error.
-4. Do not perform any payment/fulfilment changes from Admin; it must remain read-only.
+1. Owner login → Owner Portal → Store Orders.
+2. Open `QA-PH6-AWAIS-VERIFY-20261205` and `QA-PH6-AWAIS-REJECT-20261205`; confirm both private WebP screenshots display.
+3. Verify the VERIFY order.
+4. Reject the REJECT order and enter a clear reason.
+5. For the verified order, use only the allowed fulfilment sequence: Accepted → Processing → Ready → Out for Delivery → Completed.
+6. Confirm no invalid status transition is offered. Do not attempt extra actions on real orders.
 
-After Admin preview passes, Owner login → Owner Portal → Store Orders:
-- Open both synthetic order screenshots.
-- Verify the first order.
-- Reject the second order with a reason.
-- Move the verified order only through allowed fulfilment transitions (Accepted → Processing → Ready → Out for Delivery → Completed).
-- Cancel the rejected order only if the UI permits the valid transition.
+After Owner tests, Super Admin may reopen Admin → Finance → Store Orders (Read-only) to confirm updated statuses and absence of all mutation controls.
 
-After Owner/Admin browser acceptance, clean up only these exact synthetic orders, their evidence records, test product and associated private R2 objects; then verify zero leftovers. Preserve Test Business Awais, its Owner account and Basic plan.
+## After manual acceptance
+
+- Clean only the two exact synthetic QA orders, their evidence/item rows, the exact inactive synthetic product and the two associated private R2 objects.
+- Verify zero matching fixture records and R2 objects remain.
+- Preserve Test Business Awais, its Owner account, Basic plan and all unrelated data.
 
 ## Still pending
 
-- [ ] Admin authenticated screenshot preview retest.
 - [ ] Owner authenticated preview, Verify/Reject and fulfilment manual acceptance.
-- [ ] Cleanup of exact synthetic fixtures after acceptance and zero-leftover verification.
-- [ ] Safely induced actual R2 deletion failure/retry through deployed cleanup worker (database retry/backoff and successful R2 deletion paths have separate prior evidence; do not conflate them).
+- [ ] Admin read-only status refresh after Owner actions.
+- [ ] Exact synthetic fixture cleanup and zero-leftover verification.
+- [ ] Safely induced actual R2 deletion failure/retry through the deployed cleanup worker (database retry/backoff and successful R2 deletion paths have separate prior evidence).
 - [ ] Complete Phase 6 acceptance review.
 - Guest checkout remains locked; four-business Basic Monthly / Premium Monthly / Basic Yearly / Premium Yearly plan tests remain on hold until Phase 6 gates pass and Owner approves launch.
 

@@ -1,3 +1,10 @@
+## Phase 6 Admin private screenshot preview — Owner-confirmed — 6 December 2026
+
+- [x] Owner confirmed all Super Admin read-only order inspection tests passed, including private screenshot preview after the deployed POST/capability fix.
+- [ ] Owner-side preview, Verify/Reject and permitted fulfilment workflow still require manual acceptance.
+- [ ] Recheck Admin read-only statuses after Owner actions; then clean exact synthetic fixtures and verify no leftovers.
+- [x] Guest checkout remains locked; no subscription plans activated.
+
 ## Phase 6 private payment-proof preview fix — 6 December 2026
 
 - [x] Fixed shared Owner/Admin private proof preview request from GET to POST with the one-time capability header.
