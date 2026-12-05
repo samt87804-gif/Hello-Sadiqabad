@@ -2425,3 +2425,9 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [ ] Owner must test private screenshot preview, Verify/Reject, and fulfilment transitions in Owner Portal → Store Orders.
 - [ ] Super Admin must inspect both orders/proofs in Admin → Finance → Store Orders (Read-only) and confirm no write controls.
 - [ ] After acceptance, remove only exact test fixtures and R2 objects and verify zero leftovers. Checkout remains locked; this setup does not represent guest checkout/upload end-to-end acceptance.
+
+
+### Phase 6 — private proof preview method correction — 6 December 2026
+- [x] Diagnosed screenshot-preview failure from Owner's Admin screenshot: client helper sent GET, while Pages private media route intentionally serves capability-scoped reads only via POST (GET returns 401).
+- [x] Corrected shared Owner/Admin preview helper to POST with the same single-use capability header; added automated success-contract and non-success rejection tests.
+- [ ] Exact-commit CI/Pages deployment and Owner/Admin browser re-test pending. No security permissions or R2 visibility changed. Checkout remains locked.

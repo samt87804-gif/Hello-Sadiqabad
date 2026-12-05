@@ -461,3 +461,13 @@ The Owner approved the recommended **180-day retention period after an order is 
 - [ ] Super Admin browser acceptance pending: Admin → Finance → Store Orders (Read-only); inspect both orders and private screenshots; confirm no mutation controls exist and statuses reflect Owner actions.
 - [ ] After Owner/Admin acceptance, remove only the two exact synthetic evidence/order/item rows, the exact inactive synthetic product, and the two exact private R2 objects; verify zero fixture leftovers. Do not delete or change the Test Business Awais business, its plan, Owner account or existing data.
 - [ ] This fixture setup does not exercise guest checkout/order creation or the actual guest proof upload endpoint because both checkout launch locks remain false. It specifically enables authenticated Owner/Admin order review and private screenshot preview acceptance.
+
+
+## Private payment proof preview method fix — 6 December 2026
+
+- [x] Owner screenshot confirmed Admin read-only order detail loaded, but clicking View private screenshot returned a generic preview failure.
+- [x] Traced the exact request contract: Cloudflare Pages `/api/media/private` explicitly permits the capability-protected private read on **POST**; GET deliberately returns HTTP 401. Other existing private-media preview callers also use POST.
+- [x] Fixed the shared `fetchPrivateStoreProofObjectUrl` helper to POST the one-time `X-Media-Capability` header. Both Owner and Admin preview flows share this helper; no RLS, capability scope, bucket visibility, or read-only permissions were changed.
+- [x] Added automated tests asserting POST + capability header + WebP blob URL and rejection of a non-success response.
+- [ ] Await exact-main CI and Pages deployment. Owner/Admin browser preview re-test is still required after deployment. Existing synthetic fixtures remain isolated pending the user's acceptance and subsequent cleanup.
+- Checkout frontend/server launch flags remain false.
