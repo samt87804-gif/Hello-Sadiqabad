@@ -139,14 +139,6 @@ Deno.serve(async (req: Request) => {
       return response(req, { ok: false, error: "You do not have permission to upload Admin site media" }, 403);
     }
 
-    const purpose = body.purpose;
-    const mime = body.mime_type;
-    const size = Number(body.file_size_bytes);
-    if (!isAdminImagePurpose(purpose) || mime !== "image/webp" ||
-        !Number.isInteger(size) || size <= 0 || size > MAX_UPLOAD_BYTES) {
-      return response(req, { ok: false, error: "Only compressed WebP Admin images up to 8 MB are accepted" }, 400);
-    }
-
     const ip = req.headers.get("cf-connecting-ip") ??
       req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
     if (ip && !await limited("admin-site-media:ip:" + await hash(ip), 120, 3_600)) {
