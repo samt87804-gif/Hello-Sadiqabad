@@ -1,5 +1,14 @@
 # Phase 6 — Guest Checkout & Manual Payment Proof Implementation Plan
 
+## Owner-directed verification deferral — 5 December 2026
+
+- Owner directed that the live binary WebP upload verification be skipped for now. This is deferred, not passed; do not add a bypass or weaken the one-time upload capability/security checks.
+- Read-only production inspection confirmed the evidence cleanup cron job is active at 02:00 UTC. Its latest recorded pg_cron execution (5 December 2026 02:00 UTC) is marked succeeded; this confirms the scheduled SQL job ran, not that the Edge Function completed an R2 deletion.
+- Evaluated the exact deployed retry-backoff expression for attempts 1–8: 2, 4, 8, 16, 24, 24, 24, 24 hours. The formula is confirmed; no real R2 deletion failure/retry was induced.
+- Source review confirms the cleanup worker claims due evidence, attempts a capability-scoped private R2 delete, schedules retry on failure, and reclaims rows stuck in deleting for over 15 minutes. This remains source-level review, not a live failure-path integration test.
+- Owner/Admin browser workflows and manual acceptance remain pending. Checkout stays locked.
+
+
 **Project:** Hello Sadiqabad  
 **Repository:** `samt87804-gif/Hello-Sadiqabad`  
 **Branch:** `main` only  
