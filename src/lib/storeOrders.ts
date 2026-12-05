@@ -177,7 +177,7 @@ export async function fetchAdminStorePaymentProofPreview(orderId: string): Promi
 
 export async function fetchPrivateStoreProofObjectUrl(preview: StorePaymentProofPreview): Promise<string> {
   const response = await fetch(preview.preview_url, {
-    method: 'GET',
+    method: 'POST',
     headers: { 'X-Media-Capability': preview.capability },
     cache: 'no-store',
     credentials: 'omit',
