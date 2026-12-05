@@ -7,6 +7,8 @@
 - Owner/Admin browser workflow and Owner manual acceptance remain pending. Checkout remains locked.
 - Current main source checkpoint before this documentation update: `0ef90d632ee2d4821f63d73a564342196b640d52`. No application code or production data changed in this checkpoint.
 
+- Documentation commits: feature-plan `a37b9a9934aefe0d314d1d174d84b80c80432585`, handoff `34625867fb21b6c9eb11f52b2b5c237c6f154e90`, roadmap `1bd5655e4efe2b7df9af8f66753296137ef4a6ac`. Latest docs commit CI run `47513287780` passed both build and Edge Functions jobs; exact-commit Pages deployment `6a1976fa-0412-4c4d-afdc-4945977ecb33` succeeded with canonical alias.
+
 ---
 
 ## Latest checkpoint — Phase 6 phone fix, proof DB state and launch lock verified (5 December 2026)
