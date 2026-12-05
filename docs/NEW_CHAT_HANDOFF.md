@@ -1,36 +1,33 @@
-# Latest checkpoint — Owner order workflow accepted; Orders UX enhancement planned
+# Latest checkpoint — Phase 6 Owner/Admin acceptance and synthetic cleanup — 6 December 2026
 
-## Verified on 6 December 2026
+## Manual acceptance confirmed
 
-- Owner confirmed all Test Business Awais Owner-side tests passed:
-  - Both synthetic private payment screenshots displayed.
-  - `QA-PH6-AWAIS-VERIFY-20261205` was Verified.
-  - `QA-PH6-AWAIS-REJECT-20261205` was Rejected with a reason.
-  - Verified order fulfilment advanced through Accepted → Processing → Ready → Out for Delivery → Completed.
-- Super Admin Store Orders read-only interface and both private proof previews were separately accepted earlier.
-- Latest pre-update docs checkpoint `af62c31010f4e40192a66a7cd7b90f895161b955` is verified: GitHub CI run `47560982599` succeeded; exact Pages production deployment `230d592d-a315-4d0d-8059-ceab876fda56` succeeded with canonical alias `https://hellosadiqabad.com`.
-- This checkpoint records Owner manual acceptance; it does not mean the newly requested Orders table/modal/activity-history enhancement is implemented.
-- Guest checkout frontend/server launch locks remain false. No paid plans or subscriptions were activated.
+- Owner confirmed both private payment screenshots displayed in Owner Portal → Store Orders.
+- `QA-PH6-AWAIS-VERIFY-20261205`: payment Verified; fulfilment advanced through Accepted → Processing → Ready → Out for Delivery → Completed.
+- `QA-PH6-AWAIS-REJECT-20261205`: payment Rejected with reason; final live state before cleanup was fulfilment Cancelled.
+- Owner then confirmed Super Admin → Admin → Finance → Store Orders (Read-only) showed both updated statuses and exposed no Verify/Reject/fulfilment mutation controls.
 
-## Owner-approved Orders UX requirements — next planned implementation
+## Exact synthetic cleanup completed and verified
 
-1. Desktop/tablet Orders inbox must be a proper headed table with rows and clear columns: Order #, Customer, Order Date/Time, Items, Total, Payment Method, Payment Status, Fulfilment Status, Last Updated and Actions.
-2. Every row has a View Order action opening an accessible popup/modal. On mobile it becomes a full-height or near-full-height sheet, with stacked sections, touch-friendly actions and no page-wide horizontal overflow.
-3. Detail popup shows customer/delivery information, items and price snapshots, totals, payment method/status, private proof/reference, eligible actions and full activity timeline.
-4. Timeline must show order creation, proof/reference submission, payment Verified/Rejected with rejection reason, every fulfilment transition, cancellation and other supported terminal events. Each entry shows authoritative server timestamp and verified actor; never guess unknown historic actors.
-5. Use the existing append-only order audit/event source where possible. Inspect live schema, migrations, RPCs and event writers before implementation. Add only missing event coverage via narrow additive server-side/RLS-protected changes; no duplicate event system and no historic record rewrite.
-6. Include search, separate payment/fulfilment filters, sorting, bounded pagination, proper loading/empty/error states, accessible keyboard/focus behavior and automated security/event tests.
-7. Preserve Owner business scoping, Admin read-only mode, private proof security, payment/fulfilment separation and existing transition gates.
+- Deleted only the two QA orders, their two payment evidence rows, two item snapshots, exact inactive synthetic product `8a600000-0000-4000-8000-000000000001`, five order-scoped expired/consumed preview capability rows, and the two exact private R2 WebP objects.
+- R2 object prefixes for both order IDs were re-listed and returned empty.
+- Post-cleanup database counts: QA orders 0, items 0, evidence 0, synthetic product 0, order-scoped capabilities 0.
+- Test Business Awais was rechecked: remains published, Basic plan, same Owner ID and unchanged `updated_at`. Business, Owner account, plan and unrelated data were preserved.
+- Checkout frontend and server launch flags remain false; no paid plans/subscriptions were activated.
 
-## Remaining Phase 6 gates before cleanup/final review
+## Next approved work — Owner Orders UX and activity history
 
-- [ ] Re-open Admin → Finance → Store Orders (Read-only) after Owner actions; confirm updated payment/fulfilment statuses and no mutation controls.
-- [ ] Clean only the two exact synthetic QA orders, evidence/item rows, exact inactive test product and associated private R2 objects; verify zero leftovers.
-- [ ] Final Phase 6 acceptance review. Preserve Test Business Awais, its Owner account and Basic plan.
-- Guest checkout stays locked; four-business subscription/store test remains on hold until every gate passes and launch is explicitly approved.
+Owner-approved requirements are fully recorded in the active Phase 6 plan and roadmap. Implement additively:
+1. Desktop/tablet headed Orders table with Order #, Customer, Order Date/Time, Items, Total, Payment Method, Payment Status, Fulfilment Status, Last Updated and Actions.
+2. View Order accessible popup/modal on desktop and mobile full-height/bottom-sheet detail.
+3. Detail sections for customer/address, item/price snapshots, totals, payment/private proof, valid actions and full activity timeline.
+4. Permanent chronological events for order creation, proof submission, Verify/Reject with reason, each fulfilment transition and cancellation, with server timestamps and verified actor attribution.
+5. Reuse existing event/audit infrastructure if present. Inspect schema, migrations and every writer first; add only missing event types via narrow additive RLS-protected server-side changes.
+6. Responsive mobile cards, accessible keyboard/focus behavior, search, filters, sort, bounded pagination, clear loading/empty/error states and automated security/event tests.
+7. Preserve Owner business scope, Admin read-only, private evidence, separate payment/fulfilment state machines and checkout lock.
 
-## Work discipline
+## Remaining constraints
 
-- The table/modal/activity-history UX is planned only; no application code or database schema was changed in this docs checkpoint.
-- Before implementation, inspect current Owner/Admin components, order data projections, audit/event schema and writers, RPC permissions, migrations, RLS and tests.
-- Update this handoff, active plan and roadmap after each meaningful implementation checkpoint.
+- The UX/activity-history enhancement is planned and approved, not yet implemented.
+- Actual forced R2 deletion failure through the deployed cleanup Edge Function has not been induced; retry/backoff logic is verified at DB level and the worker's successful R2 deletion path was separately tested.
+- Do not unlock checkout or activate the four-business Basic/Premium monthly/yearly test until Phase 6 final gates and explicit launch approval.
