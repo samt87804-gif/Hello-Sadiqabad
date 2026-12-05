@@ -1807,3 +1807,12 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - Supabase Edge Functions currently ACTIVE: `store-payment-proof` v5, `cleanup-expired-store-payment-evidence` v1, `consume-r2-media-capability` v1. Each deployed entrypoint source exactly matches the corresponding GitHub `main` file.
 - Exact commit `d3ce444bee8f6cf8a7dbec1046eee6d040f8488b` CI run `47509134106` passed; Pages deployment `84f9eec2-91e8-48fd-83b9-8a944e549bd4` succeeded with canonical alias.
 - Remaining: a real capability-scoped binary WebP upload, confirm/replay through the deployed payment-proof Edge Function, authenticated Owner/Admin private preview, actual R2 cleanup failure/retry/backoff and browser compression. No safe synthetic order fixture currently exists in production; do not create one from real customer data. Keep checkout locked.
+
+
+## Phase 6 — live capability-scoped R2 private operations (5 December 2026)
+- Created a synthetic 64-byte WebP object in the private R2 bucket and inserted only short-lived test capability rows with SHA-256 token hashes and test-workflow metadata.
+- Production `/api/media/ops` successfully inspected the real object through `inspect_private` (HTTP 200; exact key, size, MIME and ETag). Replaying the same capability returned HTTP 404.
+- Production `/api/media/private` successfully served the object through `read_private` (HTTP 200, `image/webp`, 64-byte Content-Length, `private, no-store, max-age=0`).
+- Production `/api/media/ops` successfully deleted the object through a separate `delete_private` capability (HTTP 200); subsequent R2 GET returned 404.
+- Deleted all test capability rows and verified count zero; R2 verification prefix is empty. No synthetic order, business, Owner, guest or customer data was created.
+- Remaining: binary upload through `/api/media/upload`, guest payment-proof create/confirm, authenticated Owner/Admin preview, retention cleanup Edge Function retry/backoff, and browser image compression. Keep frontend and server checkout launch locks closed.

@@ -334,3 +334,14 @@ The Owner approved the recommended **180-day retention period after an order is 
 - [x] Live Supabase Edge Function versions are ACTIVE: `store-payment-proof` v5, `cleanup-expired-store-payment-evidence` v1, and `consume-r2-media-capability` v1. Their deployed `index.ts` sources were compared with GitHub `main` and matched exactly.
 - [ ] These negative authorization checks do not replace a valid capability-scoped WebP upload, confirmation, Owner/Admin preview, or cleanup failure/retry test. Those end-to-end steps remain pending; checkout stays locked.
 - [x] CI run `47509134106` passed for exact commit `d3ce444bee8f6cf8a7dbec1046eee6d040f8488b`; Pages deployment `84f9eec2-91e8-48fd-83b9-8a944e549bd4` succeeded for that exact commit with canonical alias.
+
+
+## Live capability-scoped R2 private operations — 5 December 2026
+
+- [x] Created a unique 64-byte synthetic WebP object in the private bucket and inserted short-lived test capability rows containing only SHA-256 token hashes and explicit `phase6_live_r2_capability_test` metadata.
+- [x] Production `/api/media/ops` consumed an `inspect_private` capability and returned HTTP 200 with the exact object key, 64-byte size, `image/webp` content type and ETag.
+- [x] Replaying the same capability returned HTTP 404 (`Media operation permission is invalid or expired`), confirming one-time consumption through the deployed Supabase capability consumer.
+- [x] Production `/api/media/private` consumed a `read_private` capability and returned HTTP 200, `image/webp`, exact `Content-Length: 64`, and `Cache-Control: private, no-store, max-age=0`.
+- [x] Production `/api/media/ops` consumed a separate `delete_private` capability and returned HTTP 200; direct R2 GET then returned 404.
+- [x] Deleted every synthetic capability row and verified zero remain; listed the verification prefix and confirmed it is empty. No order, business, Owner, guest or customer records were created or changed.
+- [ ] Valid `/api/media/upload` binary WebP request through a single-use upload capability, guest proof create/confirm, authenticated Owner/Admin preview, retention cleanup Edge Function retry/backoff, and browser compression remain pending. This live test covers inspect/read/delete only; checkout remains locked.

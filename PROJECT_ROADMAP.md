@@ -2317,3 +2317,12 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Deployed Supabase Edge Function source for `store-payment-proof` v5, `cleanup-expired-store-payment-evidence` v1 and `consume-r2-media-capability` v1 exactly matches GitHub `main`.
 - [ ] Valid single-use capability upload/consume, payment-proof confirmation, Owner/Admin browser preview and actual cleanup retry/backoff remain unverified. Checkout remains locked.
 - [x] CI `47509134106` passed and Pages deployment `84f9eec2-91e8-48fd-83b9-8a944e549bd4` succeeded for exact main commit `d3ce444bee8f6cf8a7dbec1046eee6d040f8488b`.
+
+
+### Phase 6 — live capability-scoped private R2 operations (5 December 2026)
+- [x] Production Pages `/api/media/ops` consumed a synthetic one-time `inspect_private` capability and verified the real 64-byte WebP object metadata (key, size, MIME, ETag).
+- [x] Reusing the consumed inspect capability returned HTTP 404; one-time capability enforcement was confirmed end-to-end through the deployed Supabase consumer.
+- [x] Production `/api/media/private` consumed a `read_private` capability and served the object with HTTP 200, `image/webp`, 64-byte content length and private/no-store cache headers.
+- [x] Production `/api/media/ops` consumed a separate `delete_private` capability and deleted the R2 object. R2 GET returned 404 afterward.
+- [x] Removed all synthetic capability rows; count zero. The verification R2 prefix is empty. No customer/order/business/Owner data was created or changed.
+- [ ] Capability-scoped binary upload, guest payment-proof create/confirm, authenticated Owner/Admin preview, retention cleanup Edge Function failure/retry/backoff, and browser WebP compression remain pending. Keep checkout locked.
