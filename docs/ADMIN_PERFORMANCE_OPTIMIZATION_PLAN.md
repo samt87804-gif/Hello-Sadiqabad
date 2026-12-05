@@ -1,3 +1,14 @@
+
+
+## Production Admin data request warning — 5 December 2026
+
+- [x] Investigated the reported `1 admin data request(s) failed or timed out` toast using production Supabase request logs. The shared Admin business-list request returned HTTP 300 for the Businesses query embedding `categories(...)` and `areas(...)`; other inspected requests, including `admin_dashboard_counts`, returned HTTP 200.
+- [x] Read-only live schema inspection confirmed the exact relationships: `businesses_category_id_fkey`, `businesses_area_id_fkey`, and `businesses_plan_code_fkey`.
+- [x] Fixed Admin business list and detail projections to explicitly bind category, area and plan embeds to their exact foreign-key constraints. Reused the detail projection for the Owner listings and published-business ID lookup queries so the same ambiguous embed is not left elsewhere.
+- [x] Added a regression test ensuring the explicit FK hints remain in the shared query definitions.
+- [x] No database migration, RLS/permission, production data, Auth, storage or business records were changed.
+- [x] GitHub CI run `47514781419` passed both build and Edge Functions jobs. Exact-commit Cloudflare Pages deployment `a40388f1-6e44-4206-8a88-eff7c6dd16ca` succeeded for `451843da365cd9827da3e0a0dab5ece90a6f0757` and has canonical alias `https://hellosadiqabad.com`.
+- [ ] Authenticated Admin manual verification remains pending: Moderation Queue, Business Field Approval, Businesses, Data Quality and other Admin tabs should be opened/reloaded and checked for the warning and normal list data. Do not mark owner acceptance complete until the Owner confirms.
 # Admin Business & Data Quality Performance Optimization Plan
 
 **Owner decision:** 25 November 2026. Desktop is affected more than mobile. Initial Phase 1 optimizations are implemented and deployed; full acceptance remains open pending authenticated browser measurements and interaction QA.
