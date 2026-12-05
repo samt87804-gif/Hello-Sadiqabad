@@ -382,3 +382,10 @@ The Owner approved the recommended **180-day retention period after an order is 
 - [ ] Authenticated Owner/Admin production browser workflows and Owner manual acceptance remain pending. No browser session or authenticated test account was used in this verification.
 - [ ] Live binary WebP upload remains deferred by Owner instruction; it was not attempted. Do not bypass upload capability checks or unlock checkout.
 - No application code, production business/customer/order data, RLS, permissions, Auth settings or storage objects were changed by this checkpoint.
+
+## Owner manual interface acceptance — 5 December 2026
+
+- [x] Owner confirmed: signed in with an Owner account, opened Owner Portal → Store Orders, and verified the page displayed its empty state without an error.
+- [x] Owner confirmed: signed in as Super Admin, opened Admin → Finance → Store Orders (Read-only), verified the read-only banner, and confirmed Verify, Reject, Cancel and fulfilment-update controls are absent.
+- [ ] This acceptance covers the Owner/Admin page access, empty-state and read-only UI only. It does not verify a real order, binary proof upload, private proof preview, payment review or fulfilment workflow.
+- [ ] Live binary WebP upload remains deferred; checkout remains locked. Actual cleanup worker R2 failure/retry and full authenticated order/proof journey remain open.
