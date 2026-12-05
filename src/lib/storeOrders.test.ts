@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canOwnerRecordCodCashReceived, getOwnerAllowedFulfillmentTransitions, type StoreOrderSummary } from './storeOrders';
+import { canOwnerRecordCodCashReceived, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions, type StoreOrderSummary, type StorePaymentProofPreview } from './storeOrders';
 
 const base: StoreOrderSummary = {
   order_id: '123e4567-e89b-42d3-a456-426614174000', order_number: 'HS-TEST',
@@ -30,4 +30,52 @@ test('COD may move through fulfilment and cash can only be recorded after comple
 test('completed and cancelled orders have no further fulfilment transitions', () => {
   assert.deepEqual(getOwnerAllowedFulfillmentTransitions({ ...base, fulfillment_status: 'completed' }), []);
   assert.deepEqual(getOwnerAllowedFulfillmentTransitions({ ...base, fulfillment_status: 'cancelled' }), []);
+});
+
+
+test('private store payment proof preview uses POST with its single-use capability', async () => {
+  const originalFetch = globalThis.fetch;
+  const imageBytes = new Uint8Array([82, 73, 70, 70, 0, 0, 0, 0, 87, 69, 66, 80, 1, 2, 3]);
+  let requestUrl = '';
+  let requestMethod = '';
+  let requestCapability = '';
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    requestUrl = String(input);
+    requestMethod = init?.method ?? 'GET';
+    requestCapability = new Headers(init?.headers).get('X-Media-Capability') ?? '';
+    return new Response(imageBytes, { status: 200, headers: { 'Content-Type': 'image/webp' } });
+  }) as typeof fetch;
+  const preview: StorePaymentProofPreview = {
+    preview_url: 'https://hellosadiqabad.com/api/media/private',
+    capability: 'single-use-private-read-capability',
+    evidence: { order_id: base.order_id, evidence_id: '123e4567-e89b-42d3-a456-426614174002', size_bytes: imageBytes.length },
+  };
+  try {
+    const url = await fetchPrivateStoreProofObjectUrl(preview);
+    assert.equal(requestUrl, preview.preview_url);
+    assert.equal(requestMethod, 'POST');
+    assert.equal(requestCapability, preview.capability);
+    assert.match(url, /^blob:/);
+    URL.revokeObjectURL(url);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('private store payment proof preview rejects non-success responses', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async () => new Response('Not allowed', { status: 405 })) as typeof fetch;
+  const preview: StorePaymentProofPreview = {
+    preview_url: 'https://hellosadiqabad.com/api/media/private',
+    capability: 'single-use-private-read-capability',
+    evidence: { order_id: base.order_id, evidence_id: '123e4567-e89b-42d3-a456-426614174002', size_bytes: 58 },
+  };
+  try {
+    await assert.rejects(
+      fetchPrivateStoreProofObjectUrl(preview),
+      /Private payment screenshot could not be opened/,
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
