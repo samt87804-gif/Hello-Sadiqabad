@@ -1861,3 +1861,10 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - Exact code commit `7c1309d0d80654e35a84e44ba38f00abf8e02b4e` CI run `47511331699` passed (dependency audit gate, TypeScript, all automated tests, production build and Supabase Edge Function type-check). Exact Pages deployment `e1c17466-b5d2-4376-b9fd-b7bb9b2ed9d2` succeeded for that commit with canonical alias.
 - Important limitation: the production raw-binary POST to `/api/media/upload` with a valid one-time capability is still not live-verified; the connected request tools available here can issue JSON requests but cannot send the required raw binary body to the public Pages endpoint. No test bypass was added and capability validation was not weakened.
 - Remaining: isolated synthetic guest order create/upload/confirm (without real customer/business records), authenticated Owner/Admin preview, actual cleanup Edge Function failure/retry/backoff, and physical-browser compression/upload. Keep both checkout launch locks closed.
+
+## Owner manual interface acceptance — 5 December 2026
+
+- [x] Owner confirmed: signed in with an Owner account, opened Owner Portal → Store Orders, and verified the page displayed its empty state without an error.
+- [x] Owner confirmed: signed in as Super Admin, opened Admin → Finance → Store Orders (Read-only), verified the read-only banner, and confirmed Verify, Reject, Cancel and fulfilment-update controls are absent.
+- [ ] This acceptance covers the Owner/Admin page access, empty-state and read-only UI only. It does not verify a real order, binary proof upload, private proof preview, payment review or fulfilment workflow.
+- [ ] Live binary WebP upload remains deferred; checkout remains locked. Actual cleanup worker R2 failure/retry and full authenticated order/proof journey remain open.
