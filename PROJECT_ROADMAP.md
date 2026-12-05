@@ -1,3 +1,15 @@
+## Phase 6 private payment-proof preview fix — 6 December 2026
+
+- [x] Fixed shared Owner/Admin private proof preview request from GET to POST with the one-time capability header.
+- [x] Regression tests cover POST method, capability header, WebP blob response and non-success response.
+- [x] GitHub CI `47558783005`: build and Edge Function jobs passed for `fc9658f4bcf6dbfdb7538f0c597d3debde6625a0`.
+- [x] Matching Cloudflare Pages production deployment `cbee8bfc-aee7-44b7-af18-8d8c7ffb948f` succeeded with canonical domain alias.
+- [x] Deployed `store-payment-proof` Edge Function remains ACTIVE v5.
+- [x] Read-only DB check: the two labelled Awais QA orders remain pending verification with one WebP evidence record each; this task made no order-state changes.
+- [ ] Admin and Owner authenticated browser preview/action acceptance remains pending. Exact synthetic fixtures and R2 objects must be cleaned up after acceptance and verified absent.
+- [x] Guest checkout remains locked in both frontend and server.
+- Next: Super Admin re-tests private screenshot preview, then Owner completes both previews, payment Verify/Reject and allowed fulfilment tests.
+
 ## Phase 6 safe verification checkpoint — 5 December 2026
 
 - [x] Rollback-only synthetic cleanup-failure test passed: retry delay 2/4/8/16/24/24 hours, no premature reclaim, and 15-minute stale-deletion recovery. Fixture transaction rolled back; zero synthetic business/order/evidence rows remain.
