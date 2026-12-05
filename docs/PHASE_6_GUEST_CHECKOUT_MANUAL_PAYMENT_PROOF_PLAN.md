@@ -16,6 +16,34 @@
 
 **Synthetic fixture cleanup evidence — 6 December 2026:** QA orders `QA-PH6-AWAIS-VERIFY-20261205` (payment `verified`, fulfilment `completed`) and `QA-PH6-AWAIS-REJECT-20261205` (payment `rejected`, fulfilment `cancelled`) were removed only after Owner and Admin manual acceptance. Exact R2 keys were deleted and both per-order prefixes re-listed as empty. Post-cleanup DB counts: orders 0, items 0, evidence 0, synthetic product 0, order-scoped R2 capabilities 0. Test Business Awais remained published/Basic with its original Owner ID and unchanged `updated_at`.
 
+### Temporary synthetic fixtures for Owner Orders UI acceptance — 6 December 2026
+
+The previous Phase 6 fixtures were cleaned. Three new synthetic-only fixtures have now been prepared on the explicitly approved Test Business Awais for the newly deployed table, popup, timeline and proof-preview manual checks. These are temporary and must be cleaned after Owner acceptance.
+
+| Order | Payment | Fulfilment | Evidence | Timeline |
+|---|---|---|---|---:|
+| QA-PH6-UI-HISTORY-20261206 | Verified | Completed | Verified WebP | 8 events |
+| QA-PH6-UI-REJECT-20261206 | Rejected | Cancelled | Rejected WebP with synthetic reason | 4 events |
+| QA-PH6-UI-PENDING-20261206 | Pending verification | Pending | Submitted WebP | 2 events |
+
+- Synthetic inactive/soft-deleted product ID: 9a600000-0000-4000-8000-000000000001. It is not publicly listed.
+- Three private R2 WebP objects are each 408 bytes (source PNG 769 bytes; 47% smaller), with image/webp metadata.
+- Exact object prefix: store-order-evidence/a483c7b6-0eae-4172-b724-56279216da51/
+- No preview capability has been issued yet (capability count 0 at fixture verification).
+- Test Business Awais remains published on Basic; Owner link and business updated_at are unchanged.
+- After manual acceptance, clean only these three orders, their three item/evidence rows, the exact synthetic product, any capabilities issued for these evidence IDs and the three exact R2 objects. Verify zero leftovers. Preserve the business, Owner, Basic plan and all unrelated data.
+
+### Owner manual acceptance for the deployed UI
+
+1. Open Owner Portal → Store Orders and verify the desktop/tablet table headers and rows.
+2. Search by all three order numbers, customer name and synthetic phone; test separate payment/fulfilment filters and newest/oldest sorting.
+3. Open each View Order popup. Verify customer/address, item snapshots, totals, payment method/status, transaction reference, private WebP screenshot and chronological timeline.
+4. Confirm the completed fixture shows all eight events; rejected fixture shows the exact rejection reason; pending fixture shows submitted proof and only valid payment/fulfilment actions.
+5. On the pending fixture, Verify payment and advance through Accepted → Processing → Ready → Out for Delivery → Completed. This changes only the synthetic fixture.
+6. Test narrow mobile cards, near-full-height popup, internal scrolling, no page-wide horizontal overflow, close button, Escape, focus trap and focus restoration.
+7. Recheck Admin → Finance → Store Orders (Read-only): updated statuses must appear and mutation controls must remain absent.
+8. Confirm manual acceptance; then clean the exact temporary fixtures described above.
+
 ### Owner Orders interface — implementation increment 1 deployed; manual acceptance pending
 
 The existing Owner Store Orders inbox/detail is being improved additively. Existing capabilities and order/payment business rules must remain intact.
