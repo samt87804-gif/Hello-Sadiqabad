@@ -4,7 +4,7 @@
 **Repository:** `samt87804-gif/Hello-Sadiqabad`  
 **Branch:** `main` only  
 **Owner approval:** Explicitly approved 4 December 2026.  
-**Status:** Increment 1–4 Owner/Admin implementation is deployed. Phase 6 final verification is in progress but BLOCKED: the live guest-order SQL RPC rejects valid Pakistani E.164 numbers because its regex contains two literal backslashes. Checkout remains locked. Reconcile migration source/ledger history before applying a forward-only SQL correction.
+**Status:** Increment 1–4 Owner/Admin implementation is deployed. Phase 6 final verification is blocked only by the live guest-order SQL RPC rejecting valid Pakistani E.164 numbers. Phase 6 migration history has now been reconciled to the exact live ledger versions and SQL contents in GitHub main; checkout remains locked pending a forward-only SQL correction and full proof-flow verification.
 
 ## Goal
 
@@ -180,7 +180,7 @@ The Owner approved the recommended **180-day retention period after an order is 
 - [ ] Production endpoint/browser verification. Do not create real customer orders or payment evidence.
 - [ ] Owner/Public manual acceptance remains deferred until the final Phase 6 verification phase.
 
-**Migration-ledger reconciliation note:** Live Supabase records two Phase 6 Owner/Admin order-operation migration entries (`20261204194902` and `20261204195021`), while the current repository contains the consolidated source file `supabase/migrations/20261205030000_phase6_owner_orders_admin_readonly.sql`. Do not replay or reapply this SQL. Reconcile exact historical migration source files in a separate safe documentation/source-control task before any future schema change. Current UI integration uses the already-live RPCs and makes no database changes.
+**Migration-ledger reconciliation — resolved 5 December 2026:** The repository now contains one exact source file for each of the ten Phase 6 migration-ledger entries, using the live version prefixes. Each source file was compared byte-for-byte with the corresponding supabase_migrations.schema_migrations.statements content. The two Owner/Admin ledger entries (20261204194902 and 20261204195021) contain identical SQL and are represented by two separate versioned files. No SQL was reapplied and no production database state changed during this reconciliation. Do not replay or reapply these historical migrations.
 
 **Launch safety:** Keep both the frontend checkout submission flag and `create-guest-store-order` server launch lock closed. Enable neither until the final verification phase passes all automated, security, endpoint and Owner acceptance gates.
 
@@ -191,13 +191,13 @@ The Owner approved the recommended **180-day retention period after an order is 
 
 **Impact:** If the launch lock were opened, standard Pakistani guest checkout submissions would be rejected at the database layer. The frontend checkout lock and server-side `create-guest-store-order` launch lock are both still closed, so no customer order could be created through the public checkout.
 
-**Migration source/ledger mismatch:** Live Supabase ledger versions for Phase 6 guest checkout are `20261204191302` (`phase6_guest_store_order_creation`), `20261204191432` (`phase6_fix_guest_order_phone_validation`) and `20261204191716` (`phase6_public_order_rpc_wrapper`); repository files currently use the different prefixes `20261205010000`, `20261205011000` and `20261205012000`. The Owner/Admin source also consolidates two live ledger entries (`20261204194902`, `20261204195021`) into one differently versioned file `20261205030000`. Do not run `supabase db push` or reapply/rename these migrations blindly. Reconcile the exact historical source files and versions first, then add a new forward-only migration for the phone regex correction.
+**Migration source/ledger reconciliation — resolved:** The ten Phase 6 source files now use the exact versions recorded by the live ledger: 20261204191302, 20261204191432, 20261204191716, 20261204193433, 20261204193533, 20261204193831, 20261204193934, 20261204194018, 20261204194902, and 20261204195021. Each repository SQL file matched the exact applied SQL stored in the corresponding live migration record. The two Owner/Admin entries were identical in the live ledger and are now separately represented. The initial settings migration 20261204185326 was already aligned. This work was source-control-only; no migration was replayed or applied. The repository still intentionally has historical baseline differences outside Phase 6; do not run a broad db push, migration repair, or baseline rewrite as part of this task.
 
 **Read-only verification:** The corrected Edge Function/client validation, current live SQL function and repository migration source were compared. A rollback-only guest-order attempt failed at the SQL phone check; the transaction rolled back. Post-test counts are zero for synthetic Auth users, synthetic businesses, orders, order items and payment evidence. No live database change was made.
 
 **Supabase issue review:** Security, performance and health checks completed. Current warnings include leaked-password protection disabled, 19 authenticated SECURITY DEFINER function warnings, one duplicate index on `public.offers`, and six multiple-permissive-policy findings. The new private order/evidence tables and Admin inspection RPCs were not identified as findings. Do not change unrelated existing policies/functions as part of this fix.
 
-**Next authorized work required:** Reconcile Phase 6 migration history in GitHub, create a new forward-only SQL migration using the correct phone pattern, apply it only after source/ledger alignment, and rerun the complete guest-order rollback-only test matrix. Keep checkout locked until that and private-proof end-to-end verification pass.
+**Next step:** Add and apply a new forward-only migration that updates only private.create_guest_store_order to use the safe literal-plus pattern ^[+]923[0-9]{9}$. Then rerun the complete guest-order rollback-only test matrix and private-proof upload/confirmation/Owner-review/cleanup tests. Keep checkout locked until every automated, security, endpoint and Owner acceptance gate passes.
 ` (two literal backslashes). PostgreSQL therefore does not match a normal phone such as `+923001234567`. The Edge Function normalizes and validates the same number correctly using `/^[+]923[0-9]{9}$/`, but the database RPC then rejects it with `Invalid checkout details` (SQLSTATE 22023). The DB order phone CHECK constraint expects the normal `+923...` format. The SQL expression should be aligned with the Edge Function using `'^[+]923[0-9]{9}$'` (no backslash escape required).
 
 **Impact:** If the launch lock were opened, standard Pakistani guest checkout submissions would be rejected at the database layer. The frontend checkout lock and server-side `create-guest-store-order` launch lock are both still closed, so no customer order could be created through the public checkout.
@@ -209,3 +209,25 @@ The Owner approved the recommended **180-day retention period after an order is 
 **Supabase issue review:** Security, performance and health checks completed. Current warnings include leaked-password protection disabled, 19 authenticated SECURITY DEFINER function warnings, one duplicate index on `public.offers`, and six multiple-permissive-policy findings. The new private order/evidence tables and Admin inspection RPCs were not identified as findings. Do not change unrelated existing policies/functions as part of this fix.
 
 **Next authorized work required:** Reconcile Phase 6 migration history in GitHub, create a new forward-only SQL migration using the correct phone pattern, apply it only after source/ledger alignment, and rerun the complete guest-order rollback-only test matrix. Keep checkout locked until that and private-proof end-to-end verification pass.
+
+
+## Phase 6 migration source/ledger reconciliation — 5 December 2026
+
+- [x] Read the live Supabase migration ledger and repository migration tree; scoped reconciliation to Phase 6 only. The project has known historical baseline differences outside this phase; those older files/versions were not changed.
+- [x] Read the exact SQL statements stored in supabase_migrations.schema_migrations for all ten Phase 6 entries and compare them byte-for-byte with the existing repository SQL. All ten contents matched exactly; the defect is the migration filename/version mapping, not missing SQL.
+- [x] Restored the nine previously shifted Phase 6 migration files to the exact live ledger version prefixes:
+  - 20261204191302_phase6_guest_store_order_creation.sql
+  - 20261204191432_phase6_fix_guest_order_phone_validation.sql
+  - 20261204191716_phase6_public_order_rpc_wrapper.sql
+  - 20261204193433_phase6_store_payment_proof_pipeline.sql
+  - 20261204193533_phase6_store_payment_proof_rpc_grants.sql
+  - 20261204193831_phase6_store_payment_evidence_retention.sql
+  - 20261204193934_phase6_schedule_store_payment_evidence_cleanup.sql
+  - 20261204194018_phase6_cleanup_orphan_payment_proof_uploads.sql
+  - 20261204194902_phase6_owner_orders_admin_readonly.sql
+  - 20261204195021_phase6_owner_orders_admin_readonly.sql
+- [x] The two Owner/Admin migration ledger entries contain identical SQL; both exact applied versions are represented separately in the repository.
+- [x] The original settings migration 20261204185326_phase6_store_settings_and_cod_configuration.sql was already correctly versioned.
+- [x] No historical migration was re-run, no supabase_migrations ledger row was modified, and no production schema/data changed during reconciliation.
+- [ ] CI for the reconciliation commit and the follow-up forward-only phone-regex migration remain pending.
+- [ ] Valid Pakistani E.164 guest-order SQL validation remains blocked until the forward-only function correction is applied and verified.
