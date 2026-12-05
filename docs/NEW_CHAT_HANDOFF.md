@@ -1,37 +1,37 @@
-# Latest checkpoint — Admin private screenshot preview accepted; Owner order workflow next (6 December 2026)
+# Latest checkpoint — Admin read-only proof preview accepted; Owner order workflow next
 
-## Owner-confirmed in this session
+## Verified on 6 December 2026
 
-- Owner reported all Super Admin tests passed, including the private payment screenshot preview on Admin → Finance → Store Orders (Read-only).
-- Admin read-only browser acceptance is now recorded. This does not imply Owner payment-review or fulfilment acceptance.
-- GitHub main latest commit before this documentation checkpoint: `689afd8c9d8b78efc397beb5eaf5eee0b60d7937`.
-- CI run `47559445297`: build and edge-functions jobs both succeeded for that commit.
-- Cloudflare Pages deployment `3d0a4e20-32a7-43af-ba0b-7c9b114f76ef` succeeded for exact commit `689afd8c9d8b78efc397beb5eaf5eee0b60d7937`; canonical alias `https://hellosadiqabad.com`.
-- Guest checkout remains locked in frontend and server; no plans/subscriptions have been activated.
+- Owner confirmed all Super Admin → Admin → Finance → Store Orders (Read-only) tests passed, including private screenshot previews for the two synthetic Awais orders.
+- This does not mark Owner payment review or fulfilment actions as accepted; those still require the Owner's authenticated browser session.
+- App preview fix commit: `fc9658f4bcf6dbfdb7538f0c597d3debde6625a0`; CI and exact Pages deployment passed (deployment `cbee8bfc-aee7-44b7-af18-8d8c7ffb948f`).
+- Latest documentation checkpoint: `f65884ac12730bd955072a9528d7551f1f6e61c2`; CI run `47560754985` passed both jobs; exact Pages deployment `11cbc4bf-4ccc-4906-b751-8adcd18ef172` succeeded and carries canonical alias `https://hellosadiqabad.com`.
+- Guest checkout frontend/server launch locks remain false. No paid plans or subscriptions were activated.
 
-## Next required Owner test
+## Next required manual Owner test
 
-1. Owner login → Owner Portal → Store Orders.
-2. Open `QA-PH6-AWAIS-VERIFY-20261205` and `QA-PH6-AWAIS-REJECT-20261205`; confirm both private WebP screenshots display.
-3. Verify the VERIFY order.
-4. Reject the REJECT order and enter a clear reason.
-5. For the verified order, use only the allowed fulfilment sequence: Accepted → Processing → Ready → Out for Delivery → Completed.
-6. Confirm no invalid status transition is offered. Do not attempt extra actions on real orders.
+1. Login as the Owner of Test Business Awais.
+2. Open Owner Portal → Store Orders.
+3. Open `QA-PH6-AWAIS-VERIFY-20261205` and `QA-PH6-AWAIS-REJECT-20261205`; confirm both private WebP screenshots display.
+4. Verify the VERIFY order.
+5. Reject the REJECT order and enter a clear reason.
+6. For the verified order, advance through Accepted → Processing → Ready → Out for Delivery → Completed, using only transitions offered by the UI.
+7. If the UI offers the valid Pending → Cancelled action for the rejected order, test it; otherwise leave it unchanged.
 
-After Owner tests, Super Admin may reopen Admin → Finance → Store Orders (Read-only) to confirm updated statuses and absence of all mutation controls.
+After Owner acceptance, re-open Admin → Finance → Store Orders (Read-only) and confirm statuses reflect Owner actions and no mutation controls appear.
 
 ## After manual acceptance
 
-- Clean only the two exact synthetic QA orders, their evidence/item rows, the exact inactive synthetic product and the two associated private R2 objects.
+- Clean only the two exact synthetic QA orders, their evidence/item rows, the exact inactive test product and the two associated private R2 objects.
 - Verify zero matching fixture records and R2 objects remain.
-- Preserve Test Business Awais, its Owner account, Basic plan and all unrelated data.
+- Preserve Test Business Awais, its Owner account and Basic plan.
 
 ## Still pending
 
-- [ ] Owner authenticated preview, Verify/Reject and fulfilment manual acceptance.
+- [ ] Owner authenticated private preview, Verify/Reject and fulfilment manual acceptance.
 - [ ] Admin read-only status refresh after Owner actions.
 - [ ] Exact synthetic fixture cleanup and zero-leftover verification.
-- [ ] Safely induced actual R2 deletion failure/retry through the deployed cleanup worker (database retry/backoff and successful R2 deletion paths have separate prior evidence).
-- [ ] Complete Phase 6 acceptance review.
-- Guest checkout remains locked; four-business Basic Monthly / Premium Monthly / Basic Yearly / Premium Yearly plan tests remain on hold until Phase 6 gates pass and Owner approves launch.
+- [ ] Actual R2 deletion failure/retry through the deployed cleanup worker; database retry/backoff and successful R2 deletion paths are already separately verified.
+- [ ] Final Phase 6 acceptance review.
+- Guest checkout remains locked. Four-business subscription/store testing stays on hold until Phase 6 gates pass and launch is explicitly approved.
 

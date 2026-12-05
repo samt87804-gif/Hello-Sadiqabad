@@ -1,3 +1,10 @@
+## Phase 6 Admin read-only browser acceptance — 6 December 2026
+
+- [x] Owner confirmed all Super Admin Store Orders read-only tests passed, including viewing both private WebP proof screenshots after the POST/capability-header fix.
+- [x] The acceptance is limited to Admin list/detail/private-preview and read-only controls. No order payment or fulfilment state was changed as part of this confirmation.
+- [x] Documentation checkpoint commit `f65884ac12730bd955072a9528d7551f1f6e61c2` passed GitHub CI run `47560754985` (build, automated tests, TypeScript and Edge Function checks); exact-commit Cloudflare Pages deployment `11cbc4bf-4ccc-4906-b751-8adcd18ef172` succeeded with canonical alias `https://hellosadiqabad.com`.
+- [ ] Owner authenticated order review and fulfilment workflow remains the next manual gate. Guest checkout remains locked.
+
 ## Phase 6 Admin private screenshot preview — Owner-confirmed — 6 December 2026
 
 - [x] Owner confirmed all Super Admin read-only order inspection tests passed, including private screenshot preview after the deployed POST/capability fix.
