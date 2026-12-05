@@ -278,3 +278,14 @@
 - Owner invitation and Owner registration Edge Functions deployed (versions 2 and 7).
 - Transaction-scoped test confirms an Owner self-edit receives the intended approval-required error and is rolled back. No Owner account or production record was changed.
 - [ ] Owner must still verify a real authorized invitation, password save and Owner Portal sign-in.
+
+
+## Phase 4 — Owner Dashboard, Analytics & Reports — 6 December 2026
+
+- [x] Owner directly authorized an improved desktop/mobile Owner landing dashboard with analytics, reports, payments, orders and customer information.
+- [x] Added the dedicated plan docs/OWNER_DASHBOARD_ANALYTICS_REPORTS_PLAN.md; increment 1 reuses the existing dashboard stats source and business-scoped Owner Store Orders RPC without a new table or analytics counter.
+- [x] Dashboard increment 1 includes effective business/plan status, 7/30/90-day engagement KPIs, a professional responsive SVG chart, engagement CSV report, latest-five orders, latest-five payment-status snapshot, Premium analytics_full customer insight sample, profile health, action centre and quick links.
+- [x] Latest-five snapshots are labelled as such. Order value is not called income or cash received. Store payments remain separate from subscription Finance history. CSV exports omit customer phone/address and neutralize formula-leading cells.
+- [ ] Exact-main CI, production deployment and Owner desktop/mobile manual acceptance remain pending.
+- [ ] Full-range server-side sales/payment reporting and complete customer records are planned increments, not claimed as implemented. Inspect live schema/RLS/grants and approved entitlements before any aggregate RPC or customer directory.
+- Guest checkout remains locked and no paid plan/subscription was activated by this dashboard task.

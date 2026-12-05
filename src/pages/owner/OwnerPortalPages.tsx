@@ -2,26 +2,14 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRealtimeRefreshKey } from '../../hooks/useRealtimeRefreshKey';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
-  BarChart3,
-  CheckCircle2,
   Circle,
-  Clock,
-  Crown,
   Edit3,
   ExternalLink,
-  Eye,
-  Headphones,
   Inbox,
-  MessageCircle,
-  MessageSquare,
-  Navigation,
   Phone,
   PlusCircle,
-  Rocket,
   Search,
-  Star,
   Store,
-  Tag,
 } from 'lucide-react';
 import { useAuth } from '../../lib/auth';
 import {
@@ -100,13 +88,15 @@ import {
   PlanCard,
   ReviewsReply,
 } from '../../components/owner/OwnerModules';
-import { SparklineSvg } from '../../components/ui/Charts';
 import { ImageWithFallback } from '../../components/ui/ImageWithFallback';
 import { Badge, Card } from '../../components/ui/Surface';
 import { Button } from '../../components/ui/Button';
 import { Input, Textarea } from '../../components/ui/FormFields';
 import { Skeleton } from '../../components/ui/Feedback';
 import { useToast } from '../../components/ui/Toast';
+import { DemoModeNotice } from '../../components/ui/DemoModeNotice';
+import { OwnerDashboardWorkspace } from '../../components/owner/OwnerDashboardWorkspace';
+import { fetchOwnerStoreOrders, type StoreOrderSummary } from '../../lib/storeOrders';
 import { DemoModeNotice } from '../../components/ui/DemoModeNotice';
 
 interface OwnerPortalDataOptions {
@@ -574,9 +564,28 @@ export function OwnerBusinesses() {
 
 export function OwnerDashboard() {
   const { profile } = useAuth();
-  const data = useOwnerPortalData(30, undefined, OWNER_DASHBOARD_DATA);
+  const [days, setDays] = useState<7 | 30 | 90>(30);
+  const data = useOwnerPortalData(days, undefined, OWNER_DASHBOARD_DATA);
   const realtimeRefreshKey = useRealtimeRefreshKey(['businesses', 'offers', 'reviews', 'inquiries', 'daily_business_stats', 'notifications', 'site_settings']);
   const biz = data.activeBusiness;
+  const [recentOrders, setRecentOrders] = useState<StoreOrderSummary[]>([]);
+  const [recentOrdersLoading, setRecentOrdersLoading] = useState(false);
+  const [recentOrdersError, setRecentOrdersError] = useState<string | null>(null);
+  const orderRequestSequence = useRef(0);
+  const loadRecentOrders = useCallback(async (businessId: string | null) => {
+    const requestId = ++orderRequestSequence.current;
+    setRecentOrders([]);
+    if (!businessId) { setRecentOrdersError(null); setRecentOrdersLoading(false); return; }
+    setRecentOrdersLoading(true); setRecentOrdersError(null);
+    try {
+      const rows = await fetchOwnerStoreOrders(businessId, {}, 5, 0);
+      if (requestId === orderRequestSequence.current) setRecentOrders(rows);
+    } catch (error) {
+      if (requestId === orderRequestSequence.current) setRecentOrdersError(error instanceof Error ? error.message : 'Recent store orders could not be loaded.');
+    } finally {
+      if (requestId === orderRequestSequence.current) setRecentOrdersLoading(false);
+    }
+  }, []);
   const [siteSettings, setSiteSettings] = useState<SiteSettingsMap>(DEFAULT_SITE_SETTINGS);
 
   useEffect(() => {
@@ -587,6 +596,16 @@ export function OwnerDashboard() {
     if (realtimeRefreshKey > 0) void data.reload();
   }, [realtimeRefreshKey, data.reload]);
 
+  useEffect(() => {
+    void loadRecentOrders(biz?.id ?? null);
+    return () => { orderRequestSequence.current += 1; };
+  }, [biz?.id, realtimeRefreshKey, loadRecentOrders]);
+
+  const refreshDashboard = () => {
+    void data.reload();
+    void loadRecentOrders(biz?.id ?? null);
+  };
+
   const newInquiriesCount = biz
     ? data.inquiries.filter((i) => i.business_id === biz.id && i.status === 'new').length
     : 0;
@@ -595,7 +614,6 @@ export function OwnerDashboard() {
     : 0;
   const activeOffersCount = countEffectiveActiveOffers(data.offers);
   const effCode = biz ? effectivePlanCode(biz.plan_code, biz.plan_expires_at) : 'free';
-  const planDaysLeft = biz?.plan_expires_at ? daysUntil(biz.plan_expires_at) : null;
 
   const checklist = biz
     ? [
@@ -713,312 +731,12 @@ export function OwnerDashboard() {
           </div>
         </Card>
       ) : (
-        <div className="space-y-6">
-          {/* Owner Welcome & Shop Status Card (Stitch 21) */}
-          <Card className="p-5 space-y-3">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="space-y-1">
-                {profile?.full_name && (
-                  <p className="text-xs font-semibold text-primary">
-                    Welcome, {profile.full_name} ·{' '}
-                    <span className="font-urdu">خوش آمدید</span>
-                  </p>
-                )}
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h1 className="text-xl sm:text-2xl font-extrabold text-on-surface">
-                    {biz.name_en}
-                  </h1>
-                  <Badge variant={biz.status === 'published' ? 'success' : 'warning'}>
-                    {biz.status}
-                  </Badge>
-                  <Badge variant={effCode === 'premium' ? 'gold' : 'neutral'}>
-                    {effCode.toUpperCase()}
-                  </Badge>
-                  {effCode !== 'free' && planDaysLeft !== null && (
-                    <Badge variant={planDaysLeft <= 14 ? 'danger' : 'primary'}>
-                      <Clock className="w-3 h-3 inline me-1" />
-                      {planDaysLeft}d left
-                    </Badge>
-                  )}
-                </div>
-                {biz.name_ur && (
-                  <p className="font-urdu text-sm text-primary" dir="rtl">
-                    {biz.name_ur}
-                  </p>
-                )}
-                <p className="text-xs text-on-surface-variant">
-                  {biz.category?.name_en} · {biz.area?.name_en ?? 'Sadiqabad'}
-                </p>
-              </div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <Link
-                  to={`/business/${biz.slug}`}
-                  className="min-h-[40px] px-3.5 rounded-xl border border-outline-variant text-xs font-bold inline-flex items-center gap-1.5 hover:bg-surface-container-low"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" /> View Public Profile
-                </Link>
-                <Link
-                  to="/add-business"
-                  className="min-h-[40px] px-3.5 rounded-xl border border-primary/40 text-primary text-xs font-bold inline-flex items-center gap-1.5 hover:bg-primary/5"
-                >
-                  <PlusCircle className="w-3.5 h-3.5" /> Add Another Business
-                </Link>
-                <Link
-                  to="/owner/businesses"
-                  className="min-h-[40px] px-3.5 rounded-xl border border-outline-variant text-xs font-bold inline-flex items-center gap-1.5 hover:bg-surface-container-low"
-                >
-                  <Store className="w-3.5 h-3.5" /> Manage All Businesses
-                </Link>
-                <Link
-                  to={`/owner/listings/${biz.id}`}
-                  className="min-h-[40px] px-3.5 rounded-xl bg-primary text-on-primary text-xs font-bold inline-flex items-center gap-1.5"
-                >
-                  Edit Listing
-                </Link>
-              </div>
-            </div>
-          </Card>
-
-          {/* 2x2 / 4-col Performance KPI Stat Cards with SparklineSvg (Stitch 21) */}
-          {data.stats && (
-            <div className="space-y-2.5">
-              <DemoModeNotice
-                variant="sample-data"
-                contextLabelEn="Sample Preview Metrics: Views, calls, WhatsApp taps, and search trends shown below use local demo records."
-                contextLabelUr="نمونہ پیش نظارہ اعدادوشمار: نیچے دکھائے گئے ویوز، کالز اور ٹرینڈز مقامی ڈیمو ڈیٹا پر مبنی ہیں۔"
-              />
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-              {[
-                {
-                  label: 'Profile Views',
-                  ur: 'پروفائل ویوز',
-                  val: data.stats.totals.views,
-                  icon: Eye,
-                  color: '#006948',
-                  seriesKey: 'views' as const,
-                },
-                {
-                  label: 'Phone Call Taps',
-                  ur: 'کالز موصول ہوئیں',
-                  val: data.stats.totals.calls,
-                  icon: Phone,
-                  color: '#904d00',
-                  seriesKey: 'calls' as const,
-                },
-                {
-                  label: 'WhatsApp Clicks',
-                  ur: 'واٹس ایپ پیغامات',
-                  val: data.stats.totals.whatsapp,
-                  icon: MessageSquare,
-                  color: '#25D366',
-                  seriesKey: 'whatsapp' as const,
-                },
-                {
-                  label: 'Directions Taps',
-                  ur: 'راستے کی رہنمائی',
-                  val: data.stats.totals.directions,
-                  icon: Navigation,
-                  color: '#006b2e',
-                  seriesKey: 'directions' as const,
-                },
-              ].map((kpi) => {
-                const Icon = kpi.icon;
-                const sparkPoints = data.stats!.series.map((pt) => pt[kpi.seriesKey]);
-                return (
-                  <Card key={kpi.label} className="p-4 flex flex-col justify-between gap-2">
-                    <div className="flex items-center justify-between text-xs text-on-surface-variant font-semibold">
-                      <span>{kpi.label}</span>
-                      <Icon className="w-4 h-4 text-primary" />
-                    </div>
-                    <div className="flex items-end justify-between gap-2">
-                      <div>
-                        <p className="text-2xl font-extrabold text-on-surface tabular-nums">
-                          {kpi.val}
-                        </p>
-                        <p className="font-urdu text-[10px] text-outline leading-tight">{kpi.ur}</p>
-                      </div>
-                      <SparklineSvg values={sparkPoints} color={kpi.color} height={28} />
-                    </div>
-                  </Card>
-                );
-              })}
-              </div>
-            </div>
-          )}
-
-          {/* Visual Spotlight Banner (Stitch 21) */}
-          <div className="relative rounded-2xl overflow-hidden shadow-sm h-32 flex items-end p-4 sm:p-5 bg-inverse-surface text-inverse-on-surface">
-            {(biz.cover_url || biz.logo_url) && (
-              <ImageWithFallback
-                src={biz.cover_url || biz.logo_url || ''}
-                alt={biz.name_en}
-                className="absolute inset-0 w-full h-full object-cover opacity-55"
-              />
-            )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
-            <div className="relative z-10 flex items-center justify-between gap-3 w-full">
-              <div>
-                <p className="font-urdu text-xs text-primary-fixed">
-                  صادق آباد میں اپنا کاروبار نمایاں کریں
-                </p>
-                <p className="text-sm sm:text-base font-extrabold text-white">
-                  {effCode === 'premium'
-                    ? 'Premium Spotlight Active on Search & Categories'
-                    : 'Boost Visibility in Sadiqabad Searches'}
-                </p>
-              </div>
-              <Link
-                to="/owner/plan"
-                className="px-3.5 py-2 rounded-full bg-primary text-on-primary text-xs font-bold inline-flex items-center gap-1.5 shrink-0 shadow-sm hover:brightness-110"
-              >
-                <Rocket className="w-3.5 h-3.5" />
-                <span>{effCode === 'premium' ? 'Manage Plan' : 'Boost'}</span>
-              </Link>
-            </div>
-          </div>
-
-          {/* Checklist & Action Counters */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <Card className="p-5 lg:col-span-2 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <h2 className="text-sm font-bold text-on-surface">
-                    What to Do Next — Profile Health
-                  </h2>
-                  <p className="font-urdu text-[11px] text-primary">اگلے ضروری کام مکمل کریں</p>
-                </div>
-                <span className="text-xs font-extrabold text-primary tabular-nums">
-                  {completenessPct}% Complete
-                </span>
-              </div>
-              <div className="h-2 rounded-full bg-surface-container overflow-hidden">
-                <div
-                  className="h-full bg-primary transition-all"
-                  style={{ width: `${completenessPct}%` }}
-                />
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                {checklist.map((item) => (
-                  <Link
-                    key={item.label}
-                    to={`/owner/listings/${biz.id}?step=${item.step}`}
-                    className={`flex items-center gap-2 text-xs px-3 py-2.5 rounded-xl transition-colors ${
-                      item.done
-                        ? 'bg-primary-fixed/30 text-on-surface'
-                        : 'bg-surface-container-low text-on-surface-variant hover:text-primary'
-                    }`}
-                  >
-                    {item.done ? (
-                      <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-                    ) : (
-                      <Circle className="w-4 h-4 text-outline shrink-0" />
-                    )}
-                    <div className="min-w-0">
-                      <span className={item.done ? 'line-through opacity-75 block' : 'font-semibold block'}>
-                        {item.label}
-                      </span>
-                      <span className="font-urdu text-[10px] opacity-75 block">{item.ur}</span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </Card>
-
-            <Card className="p-5 space-y-3">
-              <h2 className="text-sm font-bold text-on-surface">Action Counters</h2>
-              <Link
-                to="/owner/inquiries"
-                className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-xs transition-colors"
-              >
-                <span className="inline-flex items-center gap-2 font-semibold">
-                  <Inbox className="w-4 h-4 text-primary" /> New Inquiries
-                </span>
-                <Badge variant={newInquiriesCount > 0 ? 'warning' : 'neutral'}>
-                  {newInquiriesCount}
-                </Badge>
-              </Link>
-              <Link
-                to="/owner/reviews"
-                className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-xs transition-colors"
-              >
-                <span className="inline-flex items-center gap-2 font-semibold">
-                  <Star className="w-4 h-4 text-secondary" /> Unanswered Reviews
-                </span>
-                <Badge variant={unansweredReviewsCount > 0 ? 'warning' : 'neutral'}>
-                  {unansweredReviewsCount}
-                </Badge>
-              </Link>
-              <Link
-                to="/owner/offers"
-                className="flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-xs transition-colors"
-              >
-                <span className="inline-flex items-center gap-2 font-semibold">
-                  <Tag className="w-4 h-4 text-tertiary" /> Active Offers
-                </span>
-                <Badge variant={activeOffersCount > 0 ? 'success' : 'neutral'}>
-                  {activeOffersCount}
-                </Badge>
-              </Link>
-            </Card>
-          </div>
-
-          {/* 6-Tile Quick Actions Grid (Stitch 21) */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
-            {[
-              { to: `/owner/listings/${biz.id}`, icon: Edit3, label: 'Edit Listing', ur: 'ترمیم' },
-              { to: '/owner/gallery', icon: Store, label: 'Photo Gallery', ur: 'تصاویر' },
-              { to: '/owner/offers', icon: Tag, label: 'Manage Offers', ur: 'آفرز' },
-              { to: '/owner/reviews', icon: Star, label: 'View Reviews', ur: 'ریویوز' },
-              { to: '/owner/inquiries', icon: Inbox, label: 'Inquiries', ur: 'پیغامات' },
-              { to: '/owner/analytics', icon: BarChart3, label: 'Analytics', ur: 'شماریات' },
-              { to: '/owner/plan', icon: Crown, label: 'My Plan', ur: 'پلان' },
-            ].map((tile) => {
-              const Icon = tile.icon;
-              return (
-                <Link
-                  key={tile.to}
-                  to={tile.to}
-                  className="p-3.5 rounded-2xl bg-surface-container-lowest border border-outline-variant/35 hover:border-primary/50 hover:shadow-xs transition-all flex flex-col items-start gap-2"
-                >
-                  <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-                    <Icon className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-bold text-on-surface">{tile.label}</p>
-                    <p className="font-urdu text-[10px] text-outline">{tile.ur}</p>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-
-          {data.stats && (
-            <OwnerAnalytics stats={data.stats} isFullAnalytics={effCode !== 'free'} />
-          )}
-
-          {/* Civic Support Help Card */}
-          <Card className="p-4 bg-tertiary-container text-on-tertiary-container flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center shrink-0">
-                <Headphones className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-sm font-bold">Hello Sadiqabad Merchant Support</p>
-                <p className="font-urdu text-xs opacity-90">
-                  کوئی مسئلہ ہے؟ واٹس ایپ سپورٹ ڈیسک سے رابطہ کریں
-                </p>
-              </div>
-            </div>
-            <a
-              href={`https://wa.me/${waDigits}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-4 py-2 rounded-full bg-surface-container-lowest text-primary text-xs font-bold inline-flex items-center gap-1.5 shadow-xs"
-            >
-              <MessageCircle className="w-4 h-4" /> Chat on WhatsApp
-            </a>
-          </Card>
-        </div>
+        <OwnerDashboardWorkspace business={biz} ownerName={profile?.full_name} stats={data.stats}
+          planCode={effCode} days={days} onDaysChange={setDays} onRefresh={refreshDashboard}
+          newInquiriesCount={newInquiriesCount} unansweredReviewsCount={unansweredReviewsCount}
+          activeOffersCount={activeOffersCount} recentOrders={recentOrders}
+          recentOrdersLoading={recentOrdersLoading} recentOrdersError={recentOrdersError}
+          checklist={checklist} completenessPct={completenessPct} waDigits={waDigits} />
       )}
     </OwnerShell>
   );

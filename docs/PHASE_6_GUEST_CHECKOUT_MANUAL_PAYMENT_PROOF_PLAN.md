@@ -1,5 +1,15 @@
 # Phase 6 — Guest Checkout & Manual Payment Proof Implementation Plan
 
+## Latest checkpoint — Owner Orders UI manual acceptance and exact fixture cleanup — 6 December 2026
+
+- [x] Owner confirmed all new Owner Orders UI desktop/mobile tests passed: ten-column table, all four order searches, customer/phone search, payment and fulfilment filters, newest/oldest sorting, View Order detail, eight-event timeline, private proof screenshots, Verify, Reject with reason, complete fulfilment progression, responsive mobile sheet, internal scrolling, close/Escape, focus trap/restoration and no page-wide horizontal overflow.
+- [x] Owner confirmed Admin → Finance → Store Orders (Read-only) regression passed: updated statuses visible and Verify/Reject/fulfilment mutation controls absent.
+- [x] Removed exactly the four synthetic UI orders, four item rows, four evidence rows, one issued order-scoped capability, exact inactive/soft-deleted synthetic product and four exact private R2 WebP objects.
+- [x] Post-cleanup database counts verified zero for the four orders, four items, four evidence rows, scoped capabilities and exact product. R2 prefix listing returned no objects.
+- [x] Test Business Awais remained published on Basic with original Owner link and unchanged business updated_at. Audit log records were preserved.
+- [ ] Phase 6 final acceptance remains open for actual deployed cleanup-worker R2 deletion-failure/retry integration test and final launch-gate review. Guest checkout remains locked; no plans/subscriptions activated.
+
+
 ## Latest Owner acceptance and Orders UX requirements — 6 December 2026
 
 ### Owner-confirmed manual acceptance
@@ -18,7 +28,7 @@
 
 ### Temporary synthetic fixtures for Owner Orders UI acceptance — 6 December 2026
 
-The previous Phase 6 fixtures were cleaned. Four new synthetic-only fixtures have now been prepared on the explicitly approved Test Business Awais for the newly deployed table, popup, timeline and proof-preview manual checks. These are temporary and must be cleaned after Owner acceptance.
+Four synthetic-only fixtures were prepared on the explicitly approved Test Business Awais, manually accepted by Owner, and then cleaned. Exact cleanup counts and R2 absence are recorded in the latest checkpoint above.
 
 | Order | Payment | Fulfilment | Evidence | Timeline |
 |---|---|---|---|---:|
@@ -30,9 +40,9 @@ The previous Phase 6 fixtures were cleaned. Four new synthetic-only fixtures hav
 - Synthetic inactive/soft-deleted product ID: 9a600000-0000-4000-8000-000000000001. It is not publicly listed.
 - Four private R2 WebP objects are each 408 bytes (source PNG 769 bytes; 47% smaller), with image/webp metadata.
 - Exact object prefix: store-order-evidence/a483c7b6-0eae-4172-b724-56279216da51/
-- No preview capability has been issued yet (capability count 0 at fixture verification).
+- One preview capability was issued during Owner manual testing; it was removed during exact cleanup.
 - Test Business Awais remains published on Basic; Owner link and business updated_at are unchanged.
-- After manual acceptance, clean only these four orders, their four item/evidence rows, the exact synthetic product, any capabilities issued for these evidence IDs and the four exact R2 objects. Verify zero leftovers. Preserve the business, Owner, Basic plan and all unrelated data.
+- [x] After manual acceptance, removed only these four orders, their four item/evidence rows, the exact synthetic product, one issued capability and the four exact R2 objects. Verified zero leftovers. Preserved the business, Owner, Basic plan and all unrelated data.
 
 ### Owner manual acceptance for the deployed UI
 
@@ -44,9 +54,9 @@ The previous Phase 6 fixtures were cleaned. Four new synthetic-only fixtures hav
 6. On QA-PH6-UI-REJECT-ACTION-20261206, Reject the submitted proof with a clear synthetic reason; confirm that reason and timestamp appear in the new timeline.
 7. Test narrow mobile cards, near-full-height popup, internal scrolling, no page-wide horizontal overflow, close button, Escape, focus trap and focus restoration.
 8. Recheck Admin → Finance → Store Orders (Read-only): updated statuses must appear and mutation controls must remain absent.
-8. Confirm manual acceptance; then clean the exact temporary fixtures described above.
+8. Owner confirmed all manual acceptance tests passed; exact temporary fixtures were then cleaned and verified absent.
 
-### Owner Orders interface — implementation increment 1 deployed; manual acceptance pending
+### Owner Orders interface — implementation increment 1 deployed; manual acceptance passed
 
 The existing Owner Store Orders inbox/detail is being improved additively. Existing capabilities and order/payment business rules must remain intact.
 
@@ -60,7 +70,7 @@ The existing Owner Store Orders inbox/detail is being improved additively. Exist
 - [x] New payment rejection decisions persist the rejection reason in the append-only audit event; older events can fall back to the still-retained evidence reason. Unknown actor attribution remains unknown.
 - [x] Owner private proof preview now supports submitted, verified and rejected evidence while preserving the single-use private capability flow.
 - [x] Added automated history presentation tests and rollback-only database tests for event chronology, rejection reason, actor attribution, search, sort direction and cross-business denial.
-- [ ] Desktop/mobile authenticated Owner manual acceptance and Admin read-only regression remain pending.
+- [x] Owner desktop/mobile authenticated manual acceptance and Admin read-only regression passed; exact synthetic fixtures were cleaned afterward.
 
 #### 1. Orders list: clear headed table
 

@@ -1,0 +1,219 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Activity, ArrowUpRight, BarChart3, CalendarDays, CheckCircle2, Circle,
+  Clock3, Crown, Download, Eye, FileBarChart2, Headphones, Inbox,
+  MessageCircle, MessageSquare, Navigation, Package, Phone, RefreshCw,
+  ShoppingBag, Star, Tag, WalletCards, Users, Edit3,
+} from 'lucide-react';
+import type { BusinessPublicView, OwnerDashboardStats } from '../../types/directory';
+import type { StoreOrderSummary } from '../../lib/storeOrders';
+import { daysUntil } from '../../lib/format';
+import { buildOwnerEngagementCsv, buildOwnerRecentOrdersCsv } from '../../lib/ownerDashboardExport';
+import { OwnerEngagementChart } from './OwnerEngagementChart';
+import { Badge, Card } from '../ui/Surface';
+import { Button } from '../ui/Button';
+
+type RangeDays = 7 | 30 | 90;
+type ChecklistItem = { label: string; ur: string; done: boolean; step: string };
+function money(value: number): string { return 'Rs. ' + Number(value || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 }); }
+function dateTime(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
+  return new Intl.DateTimeFormat('en-PK', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Karachi' }).format(date);
+}
+function downloadCsv(fileName: string, content: string) {
+  const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url; anchor.download = fileName; anchor.click();
+  URL.revokeObjectURL(url);
+}
+function safeFileName(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'business';
+}
+function KpiCard({ label, value, hint, icon: Icon, tone }: { label: string; value: number; hint: string; icon: React.ElementType; tone: string }) {
+  return <Card className="relative overflow-hidden p-4 sm:p-5 flex flex-col justify-between min-h-32">
+    <div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="text-xs font-semibold text-on-surface-variant">{label}</p><p className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-on-surface tabular-nums">{value.toLocaleString('en-PK')}</p></div><span className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${tone}`}><Icon className="w-5 h-5" /></span></div>
+    <p className="mt-3 text-[11px] text-on-surface-variant">{hint}</p>
+  </Card>;
+}
+function statusLabel(value: string): string { return value.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()); }
+function paymentVariant(value: string): 'success' | 'warning' | 'danger' | 'neutral' {
+  if (value === 'verified' || value === 'cash_received') return 'success';
+  if (value === 'rejected') return 'danger';
+  if (value === 'pending_verification' || value === 'awaiting_proof' || value === 'cash_due') return 'warning';
+  return 'neutral';
+}
+function fulfilmentVariant(value: string): 'success' | 'warning' | 'danger' | 'neutral' {
+  if (value === 'completed') return 'success';
+  if (value === 'cancelled') return 'danger';
+  if (value === 'pending') return 'warning';
+  return 'neutral';
+}
+
+export function OwnerDashboardWorkspace({
+  business, ownerName, stats, planCode, days, onDaysChange, onRefresh,
+  newInquiriesCount, unansweredReviewsCount, activeOffersCount, recentOrders,
+  recentOrdersLoading, recentOrdersError, checklist, completenessPct, waDigits,
+}: {
+  business: BusinessPublicView; ownerName?: string | null; stats: OwnerDashboardStats | null;
+  planCode: 'free' | 'basic' | 'premium'; days: RangeDays; onDaysChange: (days: RangeDays) => void;
+  onRefresh: () => void; newInquiriesCount: number; unansweredReviewsCount: number; activeOffersCount: number;
+  recentOrders: StoreOrderSummary[]; recentOrdersLoading: boolean; recentOrdersError: string | null;
+  checklist: ChecklistItem[]; completenessPct: number; waDigits: string;
+}) {
+  const planDaysLeft = business.plan_expires_at ? daysUntil(business.plan_expires_at) : null;
+  const isPremium = planCode === 'premium';
+  const paymentCounts = recentOrders.reduce<Record<string, number>>((counts, order) => {
+    counts[order.payment_status] = (counts[order.payment_status] ?? 0) + 1; return counts;
+  }, {});
+  const customers = new Map<string, number>();
+  if (isPremium) recentOrders.forEach((order) => customers.set(order.phone, (customers.get(order.phone) ?? 0) + 1));
+  const uniqueCustomers = customers.size;
+  const repeatCustomers = [...customers.values()].filter((count) => count > 1).length;
+  const openOrders = recentOrders.filter((order) => !['completed', 'cancelled'].includes(order.fulfillment_status)).length;
+  const needsPaymentReview = recentOrders.filter((order) => ['pending_verification', 'awaiting_proof'].includes(order.payment_status)).length;
+  const confirmedPayments = recentOrders.filter((order) => ['verified', 'cash_received'].includes(order.payment_status)).length;
+  const cashDue = paymentCounts.cash_due ?? 0;
+  const engagementTotal = stats ? Object.values(stats.totals).reduce((sum, value) => sum + value, 0) : 0;
+  const exportEngagement = () => {
+    if (!stats) return;
+    downloadCsv(`${safeFileName(business.name_en)}-engagement-${days}d.csv`, buildOwnerEngagementCsv(stats, business.name_en, days));
+  };
+  const exportOrders = () => downloadCsv(`${safeFileName(business.name_en)}-recent-orders.csv`, buildOwnerRecentOrdersCsv(recentOrders, business.name_en));
+  const quickActions = [
+    { to: `/owner/listings/${business.id}`, icon: Edit3, label: 'Edit Listing', detail: 'Profile details' },
+    { to: '/owner/products', icon: Package, label: 'Products', detail: 'Catalogue' },
+    { to: '/owner/store-settings', icon: WalletCards, label: 'Payment Setup', detail: 'Store methods' },
+    { to: '/owner/orders', icon: ShoppingBag, label: 'Store Orders', detail: 'Payments & fulfilment' },
+    { to: '/owner/analytics', icon: BarChart3, label: 'Analytics', detail: 'Engagement reports' },
+    { to: '/owner/reviews', icon: Star, label: 'Reviews', detail: 'Customer feedback' },
+    { to: '/owner/plan', icon: Crown, label: 'Plan & Benefits', detail: 'Your entitlements' },
+  ];
+
+  return <div className="space-y-5 sm:space-y-6">
+    <section className="relative overflow-hidden rounded-3xl border border-outline-variant/35 bg-gradient-to-br from-primary/10 via-surface-container-lowest to-secondary/10 p-5 sm:p-7">
+      <div className="absolute -right-12 -top-16 w-48 h-48 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
+      <div className="relative flex flex-col xl:flex-row xl:items-center justify-between gap-5">
+        <div className="min-w-0 space-y-2">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary inline-flex items-center gap-2"><Activity className="w-4 h-4" /> Owner Business Overview</p>
+          <p className="text-sm text-on-surface-variant">{ownerName ? `Welcome back, ${ownerName}` : 'Welcome back'} · خوش آمدید</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-on-surface">{business.name_en}</h1>
+            <Badge variant={business.status === 'published' ? 'success' : 'warning'}>{statusLabel(business.status)}</Badge>
+            <Badge variant={isPremium ? 'gold' : 'neutral'}>{planCode.toUpperCase()} PLAN</Badge>
+            {planDaysLeft !== null && planCode !== 'free' && <Badge variant={planDaysLeft <= 14 ? 'danger' : 'primary'}><Clock3 className="w-3 h-3 me-1" />{planDaysLeft} days left</Badge>}
+          </div>
+          {business.name_ur && <p className="font-urdu text-sm text-primary" dir="rtl">{business.name_ur}</p>}
+          <p className="text-xs text-on-surface-variant">{business.category?.name_en ?? 'Business'} · {business.area?.name_en ?? 'Sadiqabad'}</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link to={`/business/${business.slug}`} className="min-h-11 px-4 rounded-xl border border-outline-variant bg-surface/80 text-xs font-bold inline-flex items-center gap-2 hover:border-primary/50">View Public Profile <ArrowUpRight className="w-4 h-4" /></Link>
+          <Link to="/owner/orders" className="min-h-11 px-4 rounded-xl bg-primary text-on-primary text-xs font-bold inline-flex items-center gap-2 shadow-sm hover:brightness-110"><ShoppingBag className="w-4 h-4" /> Open Orders</Link>
+          <Button size="sm" variant="outline" onClick={onRefresh} leftIcon={<RefreshCw className="w-4 h-4" />}>Refresh</Button>
+        </div>
+      </div>
+    </section>
+
+    <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div><h2 className="text-base font-bold text-on-surface">Business performance</h2><p className="text-xs text-on-surface-variant">Measured public-profile engagement for the selected reporting window</p></div>
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="inline-flex rounded-xl border border-outline-variant/50 bg-surface-container-low p-1" role="group" aria-label="Performance reporting period">
+          {([7, 30, 90] as const).map((range) => <button key={range} type="button" onClick={() => onDaysChange(range)} aria-pressed={days === range} className={`min-h-9 px-3 rounded-lg text-xs font-bold transition-colors ${days === range ? 'bg-primary text-on-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface'}`}>{range} days</button>)}
+        </div>
+        <Button size="sm" variant="outline" disabled={!stats} onClick={exportEngagement} leftIcon={<Download className="w-4 h-4" />}>Export report</Button>
+      </div>
+    </section>
+
+    {stats && <>
+      <section className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
+        <KpiCard label="Profile views" value={stats.totals.views} hint={`Last ${days} days`} icon={Eye} tone="bg-primary/10 text-primary" />
+        <KpiCard label="Phone calls" value={stats.totals.calls} hint="Call button taps" icon={Phone} tone="bg-amber-500/10 text-amber-700" />
+        <KpiCard label="WhatsApp clicks" value={stats.totals.whatsapp} hint="WhatsApp button taps" icon={MessageSquare} tone="bg-emerald-500/10 text-emerald-700" />
+        <KpiCard label="Directions" value={stats.totals.directions} hint="Map direction taps" icon={Navigation} tone="bg-sky-500/10 text-sky-700" />
+        <KpiCard label="Shares" value={stats.totals.shares} hint={`${engagementTotal.toLocaleString('en-PK')} total interactions`} icon={ArrowUpRight} tone="bg-violet-500/10 text-violet-700" />
+      </section>
+      <Card className="p-4 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-2"><div><div className="flex items-center gap-2"><FileBarChart2 className="w-5 h-5 text-primary" /><h3 className="text-base font-bold text-on-surface">Engagement trend report</h3></div><p className="text-xs text-on-surface-variant mt-1">Daily profile views, calls and WhatsApp activity. No estimated or sample figures are added.</p></div><span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-on-surface-variant"><CalendarDays className="w-4 h-4" /> {days}-day view</span></div>
+        <OwnerEngagementChart stats={stats} />
+      </Card>
+    </>}
+
+    <section className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+      <Card className="p-5 xl:col-span-2 space-y-4">
+        <div className="flex items-center justify-between gap-2"><div><h3 className="text-base font-bold text-on-surface">Store activity</h3><p className="text-xs text-on-surface-variant">A clearly labelled snapshot of the latest five orders</p></div><Link to="/owner/orders" className="text-xs font-bold text-primary inline-flex items-center gap-1">All orders <ArrowUpRight className="w-3.5 h-3.5" /></Link></div>
+        {recentOrdersError && <p className="rounded-xl bg-error-container/30 text-error p-3 text-xs">{recentOrdersError}</p>}
+        {recentOrdersLoading ? <div className="space-y-3"><div className="h-12 rounded-xl bg-surface-container-low animate-pulse" /><div className="h-12 rounded-xl bg-surface-container-low animate-pulse" /></div>
+          : recentOrders.length === 0 ? <div className="rounded-2xl bg-surface-container-low/70 p-5 text-center space-y-2"><ShoppingBag className="w-7 h-7 mx-auto text-primary" /><p className="text-sm font-semibold text-on-surface">No store orders yet</p><p className="text-xs text-on-surface-variant">When customers place orders, their latest activity will appear here. Payment and fulfilment records stay private to your Owner account.</p></div>
+          : <div className="space-y-2">
+            {recentOrders.map((order) => <Link key={order.order_id} to="/owner/orders" className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 rounded-xl border border-outline-variant/35 p-3 hover:border-primary/45 hover:bg-surface-container-low/60 transition-colors">
+              <div className="min-w-0 flex-1"><p className="text-xs font-bold text-on-surface truncate">{order.order_number}</p><p className="text-[11px] text-on-surface-variant truncate">{order.customer_name} · {dateTime(order.created_at)}</p></div>
+              <div className="flex items-center flex-wrap gap-2 sm:justify-end"><span className="text-xs font-bold tabular-nums text-on-surface">{money(order.total_pkr)}</span><Badge variant={paymentVariant(order.payment_status)}>{statusLabel(order.payment_status)}</Badge><Badge variant={fulfilmentVariant(order.fulfillment_status)}>{statusLabel(order.fulfillment_status)}</Badge></div>
+            </Link>)}
+            <div className="flex justify-end"><Button size="sm" variant="outline" onClick={exportOrders} leftIcon={<Download className="w-4 h-4" />}>Export latest 5 orders</Button></div>
+          </div>}
+      </Card>
+
+      <div className="space-y-4">
+        <Card className="p-5 space-y-3">
+          <div className="flex items-center gap-2"><WalletCards className="w-5 h-5 text-primary" /><h3 className="text-base font-bold text-on-surface">Payment snapshot</h3></div>
+          <p className="text-[11px] text-on-surface-variant">Payment statuses in the latest five orders only. Order value is not the same as cash received.</p>
+          {recentOrdersError ? <p className="text-xs text-error">Payment snapshot is unavailable until orders can be refreshed.</p>
+            : recentOrdersLoading ? <p className="text-xs text-on-surface-variant">Loading payment activity…</p>
+            : recentOrders.length === 0 ? <p className="text-xs text-on-surface-variant">No payment activity to report yet.</p>
+            : <div className="space-y-2">
+              <div className="flex items-center justify-between text-xs"><span className="text-on-surface-variant">Verified / cash received</span><strong className="tabular-nums text-on-surface">{confirmedPayments}</strong></div>
+              <div className="flex items-center justify-between text-xs"><span className="text-on-surface-variant">Awaiting verification</span><strong className="tabular-nums text-on-surface">{needsPaymentReview}</strong></div>
+              <div className="flex items-center justify-between text-xs"><span className="text-on-surface-variant">Cash on delivery due</span><strong className="tabular-nums text-on-surface">{cashDue}</strong></div>
+              <div className="flex items-center justify-between text-xs"><span className="text-on-surface-variant">Rejected</span><strong className="tabular-nums text-on-surface">{paymentCounts.rejected ?? 0}</strong></div>
+              <div className="flex items-center justify-between text-xs"><span className="text-on-surface-variant">Open fulfilment</span><strong className="tabular-nums text-on-surface">{openOrders}</strong></div>
+            </div>}
+          <Link to="/owner/orders" className="text-xs font-bold text-primary inline-flex items-center gap-1">Review store payments <ArrowUpRight className="w-3.5 h-3.5" /></Link>
+          <Link to="/owner/payments" className="text-xs font-semibold text-on-surface-variant inline-flex items-center gap-1">Plan payment history <ArrowUpRight className="w-3.5 h-3.5" /></Link>
+        </Card>
+
+        <Card className="p-5 space-y-3">
+          <div className="flex items-center gap-2"><Users className="w-5 h-5 text-primary" /><h3 className="text-base font-bold text-on-surface">Customer insights</h3></div>
+          {recentOrdersError ? <p className="text-xs text-error">Customer insights are unavailable until orders can be refreshed.</p>
+            : recentOrdersLoading ? <p className="text-xs text-on-surface-variant">Loading customer activity…</p>
+            : isPremium ? <>
+              <p className="text-[11px] text-on-surface-variant">Unique buyers in the latest five orders; repeat means the same phone placed more than one of those orders.</p>
+              <div className="grid grid-cols-2 gap-2"><div className="rounded-xl bg-surface-container-low p-3"><p className="text-[10px] text-on-surface-variant">Unique buyers</p><p className="text-2xl font-extrabold tabular-nums">{uniqueCustomers}</p></div><div className="rounded-xl bg-surface-container-low p-3"><p className="text-[10px] text-on-surface-variant">Repeat buyers</p><p className="text-2xl font-extrabold tabular-nums">{repeatCustomers}</p></div></div>
+            </> : <>
+              <Badge variant="warning"><Crown className="w-3 h-3 me-1" /> Premium feature</Badge>
+              <p className="text-xs text-on-surface-variant">Customer insights are part of Premium full analytics. Your Basic plan can still manage customer details inside each order.</p>
+              <Link to="/owner/plan" className="text-xs font-bold text-primary inline-flex items-center gap-1">View Premium benefits <ArrowUpRight className="w-3.5 h-3.5" /></Link>
+            </>}
+        </Card>
+      </div>
+    </section>
+
+    <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <Card className="p-5 lg:col-span-2 space-y-3">
+        <div className="flex items-center justify-between gap-2"><div><h3 className="text-sm font-bold text-on-surface">Profile health</h3><p className="text-xs text-on-surface-variant">Complete these items to improve your public listing</p></div><span className="text-lg font-extrabold text-primary tabular-nums">{completenessPct}%</span></div>
+        <div className="h-2 rounded-full bg-surface-container overflow-hidden"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${completenessPct}%` }} /></div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{checklist.map((item) => <Link key={item.label} to={`/owner/listings/${business.id}?step=${item.step}`} className="flex items-center gap-2 rounded-xl bg-surface-container-low/70 p-3 text-xs hover:bg-surface-container transition-colors">{item.done ? <CheckCircle2 className="w-4 h-4 text-primary shrink-0" /> : <Circle className="w-4 h-4 text-outline shrink-0" />}<span className={item.done ? 'line-through opacity-70' : 'font-semibold'}>{item.label}</span></Link>)}</div>
+      </Card>
+      <Card className="p-5 space-y-3">
+        <h3 className="text-sm font-bold text-on-surface">Action centre</h3>
+        {[
+          { to: '/owner/inquiries', label: 'New inquiries', value: newInquiriesCount, icon: Inbox },
+          { to: '/owner/reviews', label: 'Unanswered reviews', value: unansweredReviewsCount, icon: Star },
+          { to: '/owner/offers', label: 'Active offers', value: activeOffersCount, icon: Tag },
+        ].map((item) => { const Icon = item.icon; return <Link key={item.to} to={item.to} className="flex items-center justify-between gap-2 rounded-xl bg-surface-container-low p-3 text-xs hover:bg-surface-container"><span className="inline-flex items-center gap-2 font-semibold"><Icon className="w-4 h-4 text-primary" />{item.label}</span><Badge variant={item.value > 0 ? 'warning' : 'neutral'}>{item.value}</Badge></Link>; })}
+        <div className="pt-1 flex items-center gap-2 text-[11px] text-on-surface-variant"><Activity className="w-4 h-4" /> {recentOrders.length} of latest 5 orders loaded</div>
+      </Card>
+    </section>
+
+    <section className="space-y-3">
+      <div><h2 className="text-base font-bold text-on-surface">Quick access</h2><p className="text-xs text-on-surface-variant">Your most-used Owner tools in one place</p></div>
+      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">{quickActions.map((action) => { const Icon = action.icon; return <Link key={action.to} to={action.to} className="group rounded-2xl border border-outline-variant/40 bg-surface-container-lowest p-4 hover:border-primary/50 hover:shadow-sm transition-all"><span className="w-10 h-10 rounded-xl bg-primary/10 text-primary inline-flex items-center justify-center"><Icon className="w-5 h-5" /></span><p className="mt-3 text-xs font-bold text-on-surface">{action.label}</p><p className="mt-1 text-[11px] text-on-surface-variant">{action.detail}</p></Link>; })}</div>
+    </section>
+
+    <Card className="p-4 sm:p-5 bg-tertiary-container text-on-tertiary-container flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex items-center gap-3"><span className="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center"><Headphones className="w-5 h-5" /></span><div><p className="text-sm font-bold">Hello Sadiqabad Merchant Support</p><p className="font-urdu text-xs opacity-90" dir="rtl">کسی مدد کے لیے سپورٹ ٹیم سے رابطہ کریں</p></div></div>
+      <a href={`https://wa.me/${waDigits}`} target="_blank" rel="noopener noreferrer" className="min-h-10 px-4 rounded-full bg-surface-container-lowest text-primary text-xs font-bold inline-flex items-center justify-center gap-2"><MessageCircle className="w-4 h-4" /> Chat on WhatsApp</a>
+    </Card>
+  </div>;
+}

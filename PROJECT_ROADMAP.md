@@ -1,55 +1,24 @@
-## Phase 6 — Owner workflow accepted; Orders table/modal/history increment 1 deployed — 6 December 2026
+## Owner Dashboard Analytics & Reports — increment 1 prepared for CI — 6 December 2026
 
-- [x] Owner confirmed Test Business Awais Owner-side manual acceptance: both proof screenshots opened; designated order Verified; second order Rejected with a reason; verified order advanced through Accepted → Processing → Ready → Out for Delivery → Completed.
-- [x] This confirms the Owner preview/payment decision/fulfilment workflow only. Admin read-only status refresh after those Owner actions and exact synthetic fixture cleanup remain pending.
-- [x] Owner reconfirmed Admin → Finance → Store Orders (Read-only) after Owner actions; updated payment/fulfilment statuses were visible and all mutation controls remained absent.
-- [x] Cleaned only the two exact synthetic QA orders, two evidence rows, two item rows, exact inactive synthetic product, five order-scoped preview capability rows and two private R2 objects. Verified zero DB fixture leftovers and empty R2 prefixes.
-- [x] Test Business Awais remains published on Basic with the original Owner link and unchanged business updated_at; business, Owner and plan were preserved.
-### Temporary Owner Orders UI acceptance fixtures
+- [x] Owner authorized a refreshed desktop/mobile Owner dashboard with analytics, reports, payment/order snapshots, customer insights and operational shortcuts.
+- [x] Added docs/OWNER_DASHBOARD_ANALYTICS_REPORTS_PLAN.md and updated Owner Portal audit and Business Growth master plans.
+- [x] Increment 1 adds responsive overview, 7/30/90-day profile KPIs, professional SVG engagement trend, profile health, action centre, quick access, latest-five Owner-scoped orders and payment snapshot.
+- [x] Premium customer insight is limited to the latest-five sample and existing analytics_full entitlement. Basic users see the Premium boundary.
+- [x] CSV reports cover engagement totals/daily series and latest-five order summaries; customer phone/address are excluded and formula-leading text is neutralized.
+- [x] No new database migration/table/counter, plan setting, checkout unlock, subscription activation or Admin write permission was introduced.
+- [ ] Exact-main CI, Cloudflare Pages deployment and Owner manual desktop/mobile acceptance are pending.
+- [ ] Full-range sales/payment aggregates and a complete customer records module remain planned for a separate secured increment.
 
-- [x] Four synthetic-only Test Business Awais orders created for manual table/modal/history/proof-preview testing:
-  - QA-PH6-UI-HISTORY-20261206 — Verified / Completed / 8 events.
-  - QA-PH6-UI-REJECT-20261206 — Rejected / Cancelled / 4 events with synthetic rejection reason.
-  - QA-PH6-UI-PENDING-20261206 — Pending verification / Pending / 2 events (Verify action test).
-  - QA-PH6-UI-REJECT-ACTION-20261206 — Pending verification / Pending / 2 events (Reject action test).
-- [x] One inactive, soft-deleted synthetic product; three private WebP proof objects (408 bytes each, image/webp metadata).
-- [x] Test Business Awais business/Owner/Basic plan preserved; no public product listing exposure.
-- [ ] Owner must complete manual desktop/mobile table, search/filter/sort, View Order popup, proof preview, timeline and pending-order actions.
-- [ ] After acceptance, delete only the three exact QA orders/items/evidence, exact product, any capabilities issued for their evidence IDs and the four R2 objects; verify zero leftovers.
+## Phase 6 — Owner Orders UI accepted; temporary fixtures cleaned — 6 December 2026
 
-### Owner Orders UI and permanent activity history — increment 1 deployed
-
-- [x] Desktop/tablet headed table with ten agreed columns and View Order action.
-- [x] Responsive mobile cards; accessible detail popup/mobile sheet with focus management, Escape handling and safe-area-aware scrolling.
-- [x] Detail shows customer/address, immutable item price snapshots, totals, payment reference/private proof, eligible actions and chronological audit timeline.
-- [x] Server-side search (order number/customer/phone), separate payment/fulfilment filters, newest/oldest sorting and bounded pagination.
-- [x] Reused append-only public.audit_logs workflow events; new payment rejection audit events retain the reason. Older reasons fall back to retained evidence where available.
-- [x] Owner private proof preview supports pending, verified and rejected evidence via the existing one-time private capability.
-- [x] Rollback-only DB tests passed for event order/actor/rejection reason, search, sort and cross-business denial; automated history presentation tests added.
-- [x] App commit 32a969356ba96f7743a33b20a2cdd2391cec43b9; CI run 47565480168 passed TypeScript, automated tests, production build and Edge Functions.
-- [x] Exact Cloudflare Pages deployment 129cda20-6ef8-4dfe-b1e4-f2aa94287320 succeeded with https://hellosadiqabad.com.
-- [x] Applied DB migrations: 20261205201749, 20261205201843, 20261205202118, 20261205202814.
-- [ ] Owner desktop/mobile manual UI acceptance and Admin read-only regression remain pending.
-- [ ] Actual deployed cleanup-worker R2 deletion-failure/retry integration remains untested; DB retry schedule logic was previously rollback-tested.
-
-- Guest checkout remains locked; no subscriptions/plans were activated. Four-business paid-plan tests remain on hold until all remaining gates pass and launch is explicitly approved.
-
-Historical checkpoints below describe the state at their own recorded time; the latest status is summarized above.
-
-### Planned Owner Orders UX and permanent activity history (not implemented)
-
-- [ ] Desktop/tablet Orders inbox uses a headed, aligned table with columns: Order #, Customer, Order Date/Time, Items, Total, Payment Method, Payment Status, Fulfilment Status, Last Updated and Actions.
-- [ ] Each row has a clear View Order action opening an accessible responsive popup/modal (desktop) or full-height/bottom-sheet detail (mobile).
-- [ ] Order detail groups customer/delivery data, item/price snapshots, totals, payment details/private proof, eligible actions and complete activity timeline.
-- [ ] Append-only activity history records order creation, proof/reference submission, payment Verified/Rejected (including reason), every fulfilment transition, cancellation and supported terminal outcomes. Server supplies timestamps and actor identity; unknown historical actors remain unknown.
-- [ ] Inspect and reuse the existing audit/event source first; add only missing event coverage through a narrow additive, RLS-protected server-side change. No duplicate history system or historic record rewrite.
-- [ ] Mobile layout converts table rows to labelled responsive cards, with touch-friendly actions, readable timeline, safe-area-aware popup, no page-wide horizontal overflow.
-- [ ] Add search, separate payment/fulfilment filters, sort, bounded pagination, accessible loading/empty/error states, keyboard/focus behavior and automated authorization/event tests.
-- [ ] Preserve Owner scope, Admin read-only mode, private evidence, payment/fulfilment separation and all existing state-machine gates.
-- [ ] Complete desktop/mobile Owner and Admin read-only manual acceptance only after implementation, CI, exact deployment and Owner confirmation.
-
-- [x] Latest docs checkpoint before this update: commit `af62c31010f4e40192a66a7cd7b90f895161b955`; GitHub CI run `47560982599` completed successfully; exact Cloudflare Pages production deployment `230d592d-a315-4d0d-8059-ceab876fda56` succeeded for that commit with canonical alias `https://hellosadiqabad.com`.
-- Guest checkout remains locked; no subscriptions/plans were activated.
+- [x] Owner confirmed all Owner Orders desktop/mobile tests passed: headed table, all four order lookups, customer/phone search, payment/fulfilment filters, newest/oldest sorting, View Order, eight-event timeline, private proof screenshots, Verify, Reject with reason, full fulfilment progression, responsive mobile sheet, internal scrolling, close/Escape, focus trap/restoration and no page-wide horizontal overflow.
+- [x] Owner confirmed Admin → Finance → Store Orders (Read-only) regression passed; updated statuses appeared and mutation controls remained absent.
+- [x] Removed exactly four synthetic orders, four order items, four evidence rows, one issued order-scoped capability, exact inactive/soft-deleted synthetic product and four exact private R2 WebP objects.
+- [x] Verified zero DB orders/items/evidence/capabilities/product leftovers and empty R2 prefix. Audit log history was preserved.
+- [x] Test Business Awais remains published on Basic with original Owner link and unchanged business updated_at.
+- [x] Owner Orders UI increment 1 remains deployed from app commit 32a969356ba96f7743a33b20a2cdd2391cec43b9; CI and exact Pages deployment passed as documented below.
+- [ ] Actual deployed cleanup-worker R2 deletion-failure/retry integration remains untested; retry schedule/reclaim logic passed rollback-only DB tests.
+- [ ] Final Phase 6 acceptance review remains open. Guest checkout remains locked and no plans/subscriptions were activated.
 
 ## Phase 6 Admin read-only browser acceptance — 6 December 2026
 

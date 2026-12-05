@@ -131,6 +131,17 @@ All product limits apply to active/published products. Owners may create custom 
 - Admin Owners page links to Owner profile and linked businesses. Selecting a business provides **Show Business Dashboard**.
 - Admin dashboard view is read-only across all Owner dashboard sections, including order/payment records, and clearly displays the Owner/business being inspected.
 - Owner dashboard includes inventory, orders, customers, sales, income, expenses and reports according to plan entitlements.
+
+#### Owner Dashboard reporting experience — approved scope
+
+- The Owner landing dashboard should act as a practical business workspace for listing performance, store activity, payments, orders, customer insights, reviews, inquiries and reports.
+- Reuse existing analytics sources and scoped order/payment records; do not create duplicate counters or infer full-range totals from a limited recent-order sample.
+- Basic and Premium capabilities must follow the approved plan features. Existing Premium analytics_full is the gate for advanced customer insight until a more specific entitlement is approved.
+- Show verified electronic payments and COD cash received separately from pending verification, COD cash due, rejected payments and gross order value. Never label order value as collected income or profit.
+- Owner reports must use explicit date windows, bounded/server-aggregated data, Pakistan-time presentation where applicable and safe CSV exports. Private customer phone/address are excluded from analytics and default exports.
+- Admin business inspection remains read-only, with no payment or fulfilment mutation controls.
+- Active implementation plan: docs/OWNER_DASHBOARD_ANALYTICS_REPORTS_PLAN.md.
+
 - Business audit metadata: creation date/time in PKT, creating Admin name, last update date/time, last editor name, plus append-only history for material changes. Do not trust client-supplied actor identities; derive them server-side.
 
 ### 2.11 Customer engagement and measurement
