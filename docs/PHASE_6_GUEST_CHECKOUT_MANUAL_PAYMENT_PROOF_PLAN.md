@@ -313,3 +313,13 @@ The Owner approved the recommended **180-day retention period after an order is 
 - [x] This verifies the server-side launch lock is enforced before order validation/creation. No order or customer data was submitted.
 - [x] Confirmed deployed Edge Function version 5 matches the GitHub `main` source and contains `STORE_CHECKOUT_LAUNCH_ENABLED = false`. The StoreCart frontend also contains `STORE_CHECKOUT_LAUNCH_ENABLED = false`.
 - [x] Post-test counts remain zero for synthetic Auth users, businesses, orders, order items, payment evidence and guest proof capabilities.
+
+
+## Live Cloudflare R2 bucket CRUD smoke test — 5 December 2026
+
+- [x] Confirmed the existing private bucket `sadiqabad-media-private` exists in the configured Cloudflare account (APAC location, Standard storage class). Its managed `r2.dev` endpoint is disabled and it has no custom domains; no public bucket exposure was enabled.
+- [x] Confirmed the `store-payment-proof/` prefix contained no existing objects before this isolated smoke test.
+- [x] Uploaded a uniquely named synthetic 64-byte WebP test object under `__hello-sadiqabad-phase6-verification/` directly through the Cloudflare R2 API; listed metadata reported exact key, 64-byte size and `image/webp` content type.
+- [x] Read the object back and verified its 64-byte body begins with the RIFF/WEBP signature; deleted the same test object and verified a subsequent GET returned 404. No existing object was overwritten or deleted.
+- [ ] **Application-level R2 integration remains unverified:** this direct bucket CRUD smoke test did not exercise the Pages media binding, single-use capability consumer, `/api/media/upload`, private preview endpoint, or the payment-proof Edge Function against a real synthetic order.
+- [ ] Browser WebP compression/re-encode, authenticated Owner/Admin private preview, payment-proof upload/confirmation and application cleanup retry/backoff remain pending. Keep checkout locked.
