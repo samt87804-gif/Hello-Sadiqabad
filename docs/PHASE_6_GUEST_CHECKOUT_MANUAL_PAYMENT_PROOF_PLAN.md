@@ -8,6 +8,8 @@
 - Source review confirms the cleanup worker claims due evidence, attempts a capability-scoped private R2 delete, schedules retry on failure, and reclaims rows stuck in deleting for over 15 minutes. This remains source-level review, not a live failure-path integration test.
 - Owner/Admin browser workflows and manual acceptance remain pending. Checkout stays locked.
 
+- Documentation commits: feature-plan `a37b9a9934aefe0d314d1d174d84b80c80432585`, handoff `34625867fb21b6c9eb11f52b2b5c237c6f154e90`, roadmap `1bd5655e4efe2b7df9af8f66753296137ef4a6ac`. Latest docs commit CI run `47513287780` passed both build and Edge Functions jobs; exact-commit Pages deployment `6a1976fa-0412-4c4d-afdc-4945977ecb33` succeeded with canonical alias.
+
 
 **Project:** Hello Sadiqabad  
 **Repository:** `samt87804-gif/Hello-Sadiqabad`  
