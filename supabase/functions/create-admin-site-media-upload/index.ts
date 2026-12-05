@@ -1,6 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { issueR2MediaCapability } from "../_shared/r2MediaCapability.ts";
-import { createPhase6UploadTestObjectKey, isPhase6UploadTestObjectKey } from "../_shared/phase6UploadTest.ts";
 
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -120,7 +119,7 @@ Deno.serve(async (req: Request) => {
 
   try {
     const body = await readJsonObject(req);
-    if (!body || !["upload", "phase6_test_prepare", "phase6_test_cleanup"].includes(String(body.action))) {
+    if (!body || body.action !== "upload") {
       return response(req, { ok: false, error: "Invalid image upload request" }, 400);
     }
 
@@ -150,68 +149,6 @@ Deno.serve(async (req: Request) => {
 
     if (!UUID_PATTERN.test(auth.user.id)) {
       return response(req, { ok: false, error: "Admin account identity is invalid" }, 403);
-    }
-
-    if (body.action === "phase6_test_prepare" || body.action === "phase6_test_cleanup") {
-      if (permissionData?.role !== "super_admin" || permissionData?.is_active !== true) {
-        return response(req, { ok: false, error: "Only an active Super Admin can run the temporary Phase 6 upload test" }, 403);
-      }
-
-      if (body.action === "phase6_test_cleanup") {
-        const objectKey = body.object_key;
-        if (!isPhase6UploadTestObjectKey(objectKey, auth.user.id)) {
-          return response(req, { ok: false, error: "The test object is outside your temporary test area" }, 400);
-        }
-        const cleanup = await issueR2MediaCapability(db, {
-          operation: "delete_private",
-          bucketScope: "private",
-          objectKey,
-          createdBy: auth.user.id,
-          metadata: { workflow: "phase6_upload_test_cleanup" },
-        });
-        return response(req, { ok: true, data: { cleanup_capability: cleanup.token } }, 200);
-      }
-
-      const mime = body.mime_type;
-      const size = Number(body.file_size_bytes);
-      if (mime !== "image/webp" || !Number.isInteger(size) || size <= 0 || size > MAX_UPLOAD_BYTES) {
-        return response(req, { ok: false, error: "Only compressed WebP test images up to 8 MB are accepted" }, 400);
-      }
-      const objectKey = createPhase6UploadTestObjectKey(auth.user.id, crypto.randomUUID());
-      const upload = await issueR2MediaCapability(db, {
-        operation: "upload",
-        bucketScope: "private",
-        objectKey,
-        contentType: "image/webp",
-        expectedSizeBytes: size,
-        createdBy: auth.user.id,
-        metadata: { workflow: "phase6_upload_test" },
-      });
-      const inspect = await issueR2MediaCapability(db, {
-        operation: "inspect_private",
-        bucketScope: "private",
-        objectKey,
-        createdBy: auth.user.id,
-        metadata: { workflow: "phase6_upload_test_inspect" },
-      });
-      const cleanup = await issueR2MediaCapability(db, {
-        operation: "delete_private",
-        bucketScope: "private",
-        objectKey,
-        createdBy: auth.user.id,
-        metadata: { workflow: "phase6_upload_test_cleanup" },
-      });
-      return response(req, {
-        ok: true,
-        data: {
-          object_key: objectKey,
-          upload_capability: upload.token,
-          inspect_capability: inspect.token,
-          cleanup_capability: cleanup.token,
-          upload_url: "/api/media/upload",
-          ops_url: "/api/media/ops",
-        },
-      }, 201);
     }
 
     const purpose = body.purpose;

@@ -2394,3 +2394,9 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Pages deployment `65f7582d-d6a3-49fd-ac5e-e9a38a434271` succeeded for the exact commit and canonical domain alias.
 - [x] Guest checkout frontend and server launch flags remain false.
 - [ ] Owner must manually run the temporary Super Admin upload/verify/delete test. Remove temporary UI/action after confirmed PASS; keep checkout locked until all other Phase 6 acceptance gates are complete.
+
+
+### Phase 6 — temporary upload browser acceptance and harness retirement — 5 December 2026
+- [x] Owner screenshot and explicit confirmation accepted: WebP re-encode/compression, valid production one-time capability binary upload, private R2 metadata verification and temporary object deletion passed in the Super Admin browser. Observed compression: 2,496.6 KB original → 71.0 KB WebP.
+- [x] Temporary upload test screen, navigation/route, test-only server actions, helper and isolated tests removed after acceptance. Original Admin site-media upload path retained.
+- [ ] Verify retirement CI, exact production deployment and deployed Edge Function source. Checkout remains locked until remaining Phase 6 order/proof/cleanup gates pass.

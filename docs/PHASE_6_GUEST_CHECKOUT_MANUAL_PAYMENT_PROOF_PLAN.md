@@ -420,3 +420,11 @@ The Owner approved the recommended **180-day retention period after an order is 
 - [x] Reconfirmed frontend and server guest-checkout launch flags remain false.
 - [ ] No production browser binary upload has yet been performed in this session. Owner's browser run is still required; do not mark live upload as passed until Owner confirms the PASS screen and successful cleanup.
 - Temporary test UI and server action must be removed after Owner confirms successful test. Checkout and the four-business paid-plan test remain on hold until all Phase 6 gates pass.
+
+
+## Owner-confirmed temporary upload test and harness removal — 5 December 2026
+
+- [x] Owner shared the production Super Admin browser screenshot showing the explicit PASS result: WebP compression, production capability upload, private R2 metadata verification and temporary object deletion all succeeded. Screenshot showed original 2,496.6 KB and compressed WebP 71.0 KB.
+- [x] Owner explicitly confirmed all manual tests passed. Record this as accepted for the isolated browser upload/verify/delete path only.
+- [x] Removed the temporary Admin navigation item, lazy route/component, test-only server actions, scoped test-key helper and its dedicated test file. The existing Admin site-media upload action remains restricted to its original purpose and authorization flow.
+- [ ] Verify removal CI, exact Pages deployment, and deployed Supabase function source. Checkout remains locked; the upload harness acceptance does not complete the guest checkout/payment proof workflow.
