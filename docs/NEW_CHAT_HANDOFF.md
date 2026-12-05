@@ -1789,3 +1789,11 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - [ ] Admin/Owner monthly schedule manual UI acceptance.
 - [ ] Final Phase 4 regression and acceptance.
 - Login attempts/lockout remain intentionally skipped by Owner instruction; Phase 1 remains last in the roadmap.
+
+
+## Phase 6 continuation — live R2 bucket smoke test (5 December 2026)
+- Current GitHub main before this documentation checkpoint: `8478979b998c3db4d7f056b711256d6eca968ed0`. Exact-commit CI run `47481674066` passed (Edge Function type-check, Pages Function syntax check, dependency gate, TypeScript, automated tests and production build); exact-commit Pages deployment `e34bd91a-db4e-47e5-ba1f-edb330acd44f` succeeded with canonical alias.
+- Read current Phase 6 code: `store-payment-proof` issues five-minute single-use upload/inspect/read capabilities after workflow authorization; Pages `/api/media/upload` validates MIME signature, exact byte count and capability scope; private reads set no-store; `/api/media/ops` handles private inspect/delete. Client re-encodes accepted images to WebP and blocks uploads that are not smaller than the original.
+- Cloudflare confirms private bucket `sadiqabad-media-private` exists (APAC, Standard), managed `r2.dev` endpoint disabled, and no custom domains. The `store-payment-proof/` prefix was empty before the isolated bucket test.
+- Direct Cloudflare R2 API smoke test uploaded a uniquely named 64-byte synthetic WebP under `__hello-sadiqabad-phase6-verification/`, verified listed metadata (exact key, size and MIME), read back the bytes and checked RIFF/WEBP signature, deleted the object, then confirmed GET returned 404. No existing object was overwritten/deleted.
+- This validates direct R2 bucket CRUD only. It does **not** prove Pages binding/capability consumption, the actual payment-proof upload/confirm endpoint, Owner/Admin browser preview, or cleanup retry/backoff. Browser compression and app-level lifecycle tests remain pending. Checkout frontend/server launch locks stay closed.
