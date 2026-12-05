@@ -527,3 +527,16 @@ A phase is not complete merely because code exists or build passes. Record separ
 - [ ] GitHub CI, Cloudflare Pages deployment and production read-only verification remain pending for the product detail implementation.
 - [ ] Owner/Admin/browser manual acceptance remains deferred until all planned Owner Portal and public-side features are implemented, per Owner instruction.
 - Active implementation plan: `docs/PHASE_5_PRODUCT_DETAIL_PAGES_PLAN.md`.
+
+
+## Owner Dashboard Business Management Center increment 2 — 6 December 2026
+
+- Owner dashboard periods: Today, 7D, 30D, 90D with Collected Sales, Orders, Expenses, Profile Views, Calls, WhatsApp, Directions, Shares and Total Interactions.
+- Collected sales are recognized only for verified/cash-received payments by PKT paid_at; pending/rejected proof and cash due are excluded. Orders use created_at; expenses use expense_date.
+- Financial report includes sales-vs-expenses chart and CSV export; customer contact details are excluded from financial export.
+- Owner quick actions and private Customer Book/Expense Register provide create, search, update and soft archive.
+- Owner manual cash orders use active catalog products with server-side price calculation. New manual orders start Cash Due; cash receipt is permitted only after completion.
+- Only Owner-created manual orders may be edited/archived. Guest orders, paid/proof-submitted orders and fulfilment-started orders remain protected. All archive actions preserve audit/history.
+- Admin Store Orders remains read-only. No guest checkout unlock, subscription/plan activation, payment gateway or stock/inventory changes.
+- Active implementation plan: docs/OWNER_DASHBOARD_ANALYTICS_REPORTS_PLAN.md.
+

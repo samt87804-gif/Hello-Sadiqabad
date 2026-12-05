@@ -82,6 +82,8 @@ const OwnerStoreSettings = lazy(() =>
   import('./pages/owner/OwnerPortalPages').then((m) => ({ default: m.OwnerStoreSettings }))
 );
 const OwnerOrders = lazy(() => import('./pages/owner/OwnerOrders').then((m) => ({ default: m.OwnerOrders })));
+const OwnerCustomers = lazy(() => import('./pages/owner/OwnerPortalPages').then((m) => ({ default: m.OwnerCustomers })));
+const OwnerExpenses = lazy(() => import('./pages/owner/OwnerPortalPages').then((m) => ({ default: m.OwnerExpenses })));
 const OwnerProducts = lazy(() =>
   import('./pages/owner/OwnerPortalPages').then((m) => ({ default: m.OwnerProducts }))
 );
@@ -559,6 +561,8 @@ export default function App() {
                       element={<RequireAuth><RequireRole roles={['owner']}><OwnerStoreSettings /></RequireRole></RequireAuth>}
                     />
                     <Route path="/owner/orders" element={<RequireAuth><RequireRole roles={['owner']}><OwnerOrders /></RequireRole></RequireAuth>} />
+                    <Route path="/owner/customers" element={<RequireAuth><RequireRole roles={['owner']}><OwnerCustomers /></RequireRole></RequireAuth>} />
+                    <Route path="/owner/expenses" element={<RequireAuth><RequireRole roles={['owner']}><OwnerExpenses /></RequireRole></RequireAuth>} />
                     <Route
                       path="/owner/offers"
                       element={

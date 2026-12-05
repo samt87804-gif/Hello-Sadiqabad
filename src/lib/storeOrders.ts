@@ -15,9 +15,11 @@ export interface StoreOrderSummary {
   payment_method: string; payment_status: StoreOrderPaymentStatus;
   fulfillment_status: StoreOrderFulfillmentStatus; item_count: number; created_at: string;
   updated_at?: string; completed_at?: string | null; cancelled_at?: string | null;
+  order_source?: 'guest' | 'owner_manual'; customer_id?: string | null; paid_at?: string | null;
+  can_edit?: boolean; can_archive?: boolean;
 }
 export interface StoreOrderItem {
-  id?: string; product_name_en: string; product_name_ur?: string | null;
+  id?: string; product_id?: string | null; variant_id?: string | null; product_name_en: string; product_name_ur?: string | null;
   variant_name_en?: string | null; variant_name_ur?: string | null;
   quantity: number; unit_price_pkr: number; line_total_pkr: number;
 }

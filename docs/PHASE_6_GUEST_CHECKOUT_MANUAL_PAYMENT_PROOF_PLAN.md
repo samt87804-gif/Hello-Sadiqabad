@@ -613,3 +613,14 @@ The Owner approved the recommended **180-day retention period after an order is 
 - [x] Added automated tests asserting POST + capability header + WebP blob URL and rejection of a non-success response.
 - [x] Exact-main CI passed for app fix commit `fc9658f4bcf6dbfdb7538f0c597d3debde6625a0`; matching Cloudflare Pages production deployment `cbee8bfc-aee7-44b7-af18-8d8c7ffb948f` succeeded with canonical alias.\n- [x] Owner confirmed Admin read-only preview retest passed for both synthetic proof screenshots.\n- [ ] Owner-side preview, Verify/Reject and fulfilment workflow remains pending. Synthetic fixtures remain isolated until that acceptance and subsequent cleanup.
 - Checkout frontend/server launch flags remain false.
+
+
+## Owner manual cash-order and business-management guardrails — 6 December 2026
+
+- [x] Owner manual cash orders are a separate Owner operation; they do not enable guest checkout.
+- [x] New Owner manual orders start Cash Due. Server rejects marking cash received during creation; the existing cash-receipt action requires completed fulfilment.
+- [x] Owner edit/archive RPCs are restricted to owner_manual orders. Guest-submitted orders cannot be edited/archived through these RPCs.
+- [x] Manual order edit/archive remains locked after evidence submission/review, cash receipt or fulfilment progress. Archive is soft and audit/evidence history is preserved.
+- [x] Owner Customer Book and Expense Register are private business-scoped modules; they do not alter guest checkout gates.
+- Active dashboard plan: docs/OWNER_DASHBOARD_ANALYTICS_REPORTS_PLAN.md.
+

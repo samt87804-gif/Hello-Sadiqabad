@@ -97,6 +97,8 @@ import { useToast } from '../../components/ui/Toast';
 import { OwnerDashboardWorkspace } from '../../components/owner/OwnerDashboardWorkspace';
 import { fetchOwnerStoreOrders, type StoreOrderSummary } from '../../lib/storeOrders';
 import { DemoModeNotice } from '../../components/ui/DemoModeNotice';
+import { buildOwnerFinancialCsv } from '../../lib/ownerDashboardExport';
+import { fetchOwnerBusinessSummary, type OwnerBusinessSummary, archiveOwnerBusinessCustomer, archiveOwnerBusinessExpense, fetchOwnerBusinessCustomers, fetchOwnerBusinessExpenses, saveOwnerBusinessCustomer, saveOwnerBusinessExpense, type OwnerBusinessCustomer, type OwnerBusinessExpense } from '../../lib/ownerBusinessManagement';
 
 interface OwnerPortalDataOptions {
   categories?: boolean; areas?: boolean; plans?: boolean; stats?: boolean;
@@ -563,7 +565,7 @@ export function OwnerBusinesses() {
 
 export function OwnerDashboard() {
   const { profile } = useAuth();
-  const [days, setDays] = useState<7 | 30 | 90>(30);
+  const [days, setDays] = useState<1 | 7 | 30 | 90>(30);
   const data = useOwnerPortalData(days, undefined, OWNER_DASHBOARD_DATA);
   const realtimeRefreshKey = useRealtimeRefreshKey(['businesses', 'offers', 'reviews', 'inquiries', 'daily_business_stats', 'notifications', 'site_settings']);
   const biz = data.activeBusiness;
@@ -586,6 +588,9 @@ export function OwnerDashboard() {
     }
   }, []);
   const [siteSettings, setSiteSettings] = useState<SiteSettingsMap>(DEFAULT_SITE_SETTINGS);
+  const [financialSummary, setFinancialSummary] = useState<OwnerBusinessSummary | null>(null);
+  const [financialSummaryLoading, setFinancialSummaryLoading] = useState(false);
+  const financialRequestSequence = useRef(0);
 
   useEffect(() => {
     fetchPublicSiteSettings().then(setSiteSettings).catch(() => {});
@@ -600,9 +605,42 @@ export function OwnerDashboard() {
     return () => { orderRequestSequence.current += 1; };
   }, [biz?.id, realtimeRefreshKey, loadRecentOrders]);
 
+  const loadFinancialSummary = useCallback(async (businessId: string | null, range: 1 | 7 | 30 | 90) => {
+    const requestId = ++financialRequestSequence.current;
+    setFinancialSummary(null);
+    if (!businessId) { setFinancialSummaryLoading(false); return; }
+    setFinancialSummaryLoading(true);
+    try {
+      const result = await fetchOwnerBusinessSummary(businessId, range);
+      if (requestId === financialRequestSequence.current) setFinancialSummary(result);
+    } catch {
+      if (requestId === financialRequestSequence.current) setFinancialSummary(null);
+    } finally {
+      if (requestId === financialRequestSequence.current) setFinancialSummaryLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadFinancialSummary(biz?.id ?? null, days);
+    return () => { financialRequestSequence.current += 1; };
+  }, [biz?.id, days, realtimeRefreshKey, loadFinancialSummary]);
+
+  const exportFinancial = () => {
+    if (!financialSummary || !biz) return;
+    const content = buildOwnerFinancialCsv(financialSummary, biz.name_en);
+    const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = biz.name_en.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) + '-financial-' + days + 'd.csv';
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
   const refreshDashboard = () => {
     void data.reload();
     void loadRecentOrders(biz?.id ?? null);
+    void loadFinancialSummary(biz?.id ?? null, days);
   };
 
   const newInquiriesCount = biz
@@ -735,6 +773,7 @@ export function OwnerDashboard() {
           newInquiriesCount={newInquiriesCount} unansweredReviewsCount={unansweredReviewsCount}
           activeOffersCount={activeOffersCount} recentOrders={recentOrders}
           recentOrdersLoading={recentOrdersLoading} recentOrdersError={recentOrdersError}
+          financialSummary={financialSummary} financialSummaryLoading={financialSummaryLoading} onExportFinancial={exportFinancial}
           checklist={checklist} completenessPct={completenessPct} waDigits={waDigits} />
       )}
     </OwnerShell>
@@ -1619,4 +1658,206 @@ export function OwnerStoreSettings() {
       )}
     </OwnerShell>
   );
+}
+
+
+
+const OWNER_EXPENSE_CATEGORIES: Array<{ value: OwnerBusinessExpense['category']; label: string }> = [
+  { value: 'inventory', label: 'Inventory / Stock' }, { value: 'rent', label: 'Rent' },
+  { value: 'utilities', label: 'Utilities' }, { value: 'salaries', label: 'Salaries' },
+  { value: 'transport', label: 'Transport' }, { value: 'marketing', label: 'Marketing' },
+  { value: 'maintenance', label: 'Maintenance' }, { value: 'packaging', label: 'Packaging' },
+  { value: 'other', label: 'Other' },
+];
+function ownerTodayDate() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
+function ownerDateDaysAgo(days: number) {
+  const date = new Date(ownerTodayDate() + 'T00:00:00Z');
+  date.setUTCDate(date.getUTCDate() - days);
+  return date.toISOString().slice(0, 10);
+}
+const ownerFieldClass = 'w-full min-h-11 rounded-xl border border-outline-variant bg-surface px-3 py-2 text-sm text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/15';
+
+export function OwnerCustomers() {
+  const data = useOwnerPortalData(30, undefined, { areas: true });
+  const business = data.activeBusiness;
+  const { showToast } = useToast();
+  const [customers, setCustomers] = useState<OwnerBusinessCustomer[]>([]);
+  const [search, setSearch] = useState('');
+  const [loadingCustomers, setLoadingCustomers] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [editing, setEditing] = useState<OwnerBusinessCustomer | null>(null);
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [address, setAddress] = useState('');
+  const [areaId, setAreaId] = useState('');
+  const [notes, setNotes] = useState('');
+  const requestSequence = useRef(0);
+  const areas = data.areas.filter((area) => area.is_active && (!business || area.city_id === business.city_id));
+
+  const resetForm = () => {
+    setEditing(null); setName(''); setPhone(''); setEmail(''); setAddress(''); setAreaId(''); setNotes('');
+  };
+  const reloadCustomers = useCallback(async () => {
+    const requestId = ++requestSequence.current;
+    if (!business?.id) { setCustomers([]); setLoadingCustomers(false); return; }
+    setCustomers([]);
+    setLoadingCustomers(true);
+    try {
+      const rows = await fetchOwnerBusinessCustomers(business.id, search, 100, 0);
+      if (requestId === requestSequence.current) setCustomers(rows);
+    } catch (error) {
+      if (requestId === requestSequence.current) {
+        setCustomers([]);
+        showToast(error instanceof Error ? error.message : 'Customers could not be loaded.', 'error');
+      }
+    } finally {
+      if (requestId === requestSequence.current) setLoadingCustomers(false);
+    }
+  }, [business?.id, search, showToast]);
+  useEffect(() => { void reloadCustomers(); return () => { requestSequence.current += 1; }; }, [reloadCustomers]);
+
+  const beginEdit = (customer: OwnerBusinessCustomer) => {
+    setEditing(customer); setName(customer.full_name); setPhone(customer.phone_e164);
+    setEmail(customer.email || ''); setAddress(customer.delivery_address || '');
+    setAreaId(customer.area_id || ''); setNotes(customer.notes || '');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!business || saving) return;
+    setSaving(true);
+    try {
+      await saveOwnerBusinessCustomer({ businessId: business.id, customerId: editing?.id, fullName: name, phone, email, deliveryAddress: address, areaId: areaId || null, notes });
+      showToast(editing ? 'Customer updated.' : 'Customer added.', 'success');
+      resetForm(); await reloadCustomers();
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Customer could not be saved.', 'error');
+    } finally { setSaving(false); }
+  };
+  const archive = async (customer: OwnerBusinessCustomer) => {
+    if (!business || !window.confirm('Archive this customer? Existing order history will be preserved.')) return;
+    try {
+      await archiveOwnerBusinessCustomer(business.id, customer.id);
+      showToast('Customer archived. Historical orders are preserved.', 'success');
+      if (editing?.id === customer.id) resetForm();
+      await reloadCustomers();
+    } catch (error) { showToast(error instanceof Error ? error.message : 'Customer could not be archived.', 'error'); }
+  };
+
+  return <OwnerShell unreadCount={data.unreadCount} listings={data.listings} selectedId={data.selectedId} onSelect={data.setSelectedId} loading={data.loading}>
+    {business ? <div className="space-y-5">
+      <section className="rounded-3xl border border-outline-variant/40 bg-gradient-to-br from-primary/10 via-surface-container-lowest to-secondary/10 p-5 sm:p-7">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div><p className="text-xs font-bold uppercase tracking-widest text-primary">Owner workspace</p><h1 className="mt-1 text-2xl font-extrabold text-on-surface">Customer book</h1><p className="mt-1 text-sm text-on-surface-variant">Manage contacts privately for {business.name_en}. Archived customers stay linked to their old orders.</p></div>
+          <Badge variant="primary">{customers.length.toLocaleString('en-PK')} shown</Badge>
+        </div>
+      </section>
+      <Card className="p-4 sm:p-5 space-y-4">
+        <div className="flex items-center justify-between gap-2"><div><h2 className="text-base font-bold text-on-surface">{editing ? 'Edit customer' : 'Add customer'}</h2><p className="text-xs text-on-surface-variant">Pakistani mobile number is required and kept private</p></div>{editing && <Button size="sm" variant="outline" onClick={resetForm}>Cancel edit</Button>}</div>
+        <form onSubmit={submit} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label className="text-xs font-semibold text-on-surface-variant">Full name<input className={ownerFieldClass+' mt-1'} required minLength={2} maxLength={100} value={name} onChange={(e) => setName(e.target.value)} /></label>
+          <label className="text-xs font-semibold text-on-surface-variant">Mobile number<input className={ownerFieldClass+' mt-1'} required inputMode="tel" placeholder="03XXXXXXXXX" value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
+          <label className="text-xs font-semibold text-on-surface-variant">Email (optional)<input className={ownerFieldClass+' mt-1'} type="email" maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+          <label className="text-xs font-semibold text-on-surface-variant">Area<select className={ownerFieldClass+' mt-1'} value={areaId} onChange={(e) => setAreaId(e.target.value)}><option value="">Select area (optional)</option>{areas.map((area) => <option key={area.id} value={area.id}>{area.name_en}</option>)}</select></label>
+          <label className="text-xs font-semibold text-on-surface-variant sm:col-span-2">Delivery address<input className={ownerFieldClass+' mt-1'} maxLength={500} value={address} onChange={(e) => setAddress(e.target.value)} /></label>
+          <label className="text-xs font-semibold text-on-surface-variant sm:col-span-2">Private notes<textarea className={ownerFieldClass+' mt-1'} rows={2} maxLength={1000} value={notes} onChange={(e) => setNotes(e.target.value)} /></label>
+          <div className="sm:col-span-2"><Button type="submit" disabled={saving}>{saving ? 'Saving…' : editing ? 'Save customer changes' : 'Add customer'}</Button></div>
+        </form>
+      </Card>
+      <Card className="p-4 sm:p-5 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><h2 className="text-base font-bold text-on-surface">Saved customers</h2><p className="text-xs text-on-surface-variant">Search by customer name or mobile number</p></div><input className={ownerFieldClass+' sm:max-w-xs'} placeholder="Search name / 03... / +923..." value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+        {loadingCustomers ? <p className="py-8 text-center text-sm text-on-surface-variant">Loading customers…</p>
+          : customers.length === 0 ? <p className="rounded-xl bg-surface-container-low p-5 text-center text-sm text-on-surface-variant">No customer records found.</p>
+          : <div className="space-y-2">{customers.map((customer) => <div key={customer.id} className="rounded-2xl border border-outline-variant/40 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="min-w-0"><p className="font-bold text-sm text-on-surface break-words">{customer.full_name}</p><p className="text-xs text-on-surface-variant">{customer.phone_e164}{customer.email ? ' · '+customer.email : ''}</p><p className="text-xs text-on-surface-variant mt-1">{customer.order_count} linked orders{customer.last_order_at ? ' · Last order '+new Intl.DateTimeFormat('en-PK',{dateStyle:'medium',timeZone:'Asia/Karachi'}).format(new Date(customer.last_order_at)) : ''}</p></div>
+            <div className="flex gap-2 shrink-0"><Button size="sm" variant="outline" onClick={() => beginEdit(customer)}>Edit</Button><Button size="sm" variant="outline" onClick={() => void archive(customer)}>Archive</Button></div>
+          </div>)}</div>}
+      </Card>
+    </div> : <Card className="p-6 text-center text-sm text-on-surface-variant">Add or claim a business before managing customers.</Card>}
+  </OwnerShell>;
+}
+
+export function OwnerExpenses() {
+  const data = useOwnerPortalData(30);
+  const business = data.activeBusiness;
+  const { showToast } = useToast();
+  const [expenses, setExpenses] = useState<OwnerBusinessExpense[]>([]);
+  const [search, setSearch] = useState('');
+  const [startDate, setStartDate] = useState(() => {
+    return ownerDateDaysAgo(29);
+  });
+  const [endDate, setEndDate] = useState(ownerTodayDate);
+  const [total, setTotal] = useState(0);
+  const [amountTotal, setAmountTotal] = useState(0);
+  const [loadingExpenses, setLoadingExpenses] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [editing, setEditing] = useState<OwnerBusinessExpense | null>(null);
+  const [expenseDate, setExpenseDate] = useState(ownerTodayDate);
+  const [category, setCategory] = useState<OwnerBusinessExpense['category']>('other');
+  const [description, setDescription] = useState('');
+  const [amount, setAmount] = useState('');
+  const [notes, setNotes] = useState('');
+  const requestSequence = useRef(0);
+  const resetForm = () => { setEditing(null); setExpenseDate(ownerTodayDate()); setCategory('other'); setDescription(''); setAmount(''); setNotes(''); };
+  const reloadExpenses = useCallback(async () => {
+    const requestId = ++requestSequence.current;
+    if (!business?.id) { setExpenses([]); setTotal(0); setAmountTotal(0); setLoadingExpenses(false); return; }
+    setExpenses([]); setTotal(0); setAmountTotal(0);
+    setLoadingExpenses(true);
+    try {
+      const page = await fetchOwnerBusinessExpenses({ businessId: business.id, startDate, endDate, search, limit: 100, offset: 0 });
+      if (requestId === requestSequence.current) { setExpenses(page.items); setTotal(page.total); setAmountTotal(page.amount_total); }
+    } catch (error) {
+      if (requestId === requestSequence.current) { setExpenses([]); setTotal(0); setAmountTotal(0); showToast(error instanceof Error ? error.message : 'Expenses could not be loaded.', 'error'); }
+    } finally { if (requestId === requestSequence.current) setLoadingExpenses(false); }
+  }, [business?.id, startDate, endDate, search, showToast]);
+  useEffect(() => { void reloadExpenses(); return () => { requestSequence.current += 1; }; }, [reloadExpenses]);
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!business || saving) return;
+    const amountValue = Number(amount);
+    if (!Number.isFinite(amountValue) || amountValue <= 0 || amountValue > 999999999.99) { showToast('Enter a valid expense amount.', 'error'); return; }
+    setSaving(true);
+    try {
+      await saveOwnerBusinessExpense({ businessId: business.id, expenseId: editing?.id, expenseDate, category, description, amountPkr: amountValue, notes });
+      showToast(editing ? 'Expense updated.' : 'Expense recorded.', 'success');
+      resetForm(); await reloadExpenses();
+    } catch (error) { showToast(error instanceof Error ? error.message : 'Expense could not be saved.', 'error'); }
+    finally { setSaving(false); }
+  };
+  const beginEdit = (expense: OwnerBusinessExpense) => {
+    setEditing(expense); setExpenseDate(expense.expense_date); setCategory(expense.category);
+    setDescription(expense.description); setAmount(String(expense.amount_pkr)); setNotes(expense.notes || '');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const archive = async (expense: OwnerBusinessExpense) => {
+    if (!business || !window.confirm('Archive this expense? It will be excluded from future totals.')) return;
+    try { await archiveOwnerBusinessExpense(business.id, expense.id); showToast('Expense archived.', 'success'); if (editing?.id === expense.id) resetForm(); await reloadExpenses(); }
+    catch (error) { showToast(error instanceof Error ? error.message : 'Expense could not be archived.', 'error'); }
+  };
+  return <OwnerShell unreadCount={data.unreadCount} listings={data.listings} selectedId={data.selectedId} onSelect={data.setSelectedId} loading={data.loading}>
+    {business ? <div className="space-y-5">
+      <section className="rounded-3xl border border-outline-variant/40 bg-gradient-to-br from-primary/10 via-surface-container-lowest to-secondary/10 p-5 sm:p-7">
+        <p className="text-xs font-bold uppercase tracking-widest text-primary">Owner workspace</p><h1 className="mt-1 text-2xl font-extrabold text-on-surface">Business expenses</h1><p className="mt-1 text-sm text-on-surface-variant">Record day-to-day business costs for {business.name_en}. This is a simple expense register, not a tax or profit-accounting system.</p>
+      </section>
+      <div className="grid grid-cols-2 gap-3"><Card className="p-4"><p className="text-xs text-on-surface-variant">Expenses in selected dates</p><p className="mt-1 text-2xl font-extrabold tabular-nums">{total.toLocaleString('en-PK')}</p></Card><Card className="p-4"><p className="text-xs text-on-surface-variant">Total amount</p><p className="mt-1 text-2xl font-extrabold tabular-nums">Rs. {Number(amountTotal).toLocaleString('en-PK',{maximumFractionDigits:0})}</p></Card></div>
+      <Card className="p-4 sm:p-5 space-y-4"><div className="flex items-center justify-between gap-2"><div><h2 className="text-base font-bold text-on-surface">{editing ? 'Edit expense' : 'Add expense'}</h2><p className="text-xs text-on-surface-variant">Use the date the expense occurred</p></div>{editing && <Button size="sm" variant="outline" onClick={resetForm}>Cancel edit</Button>}</div>
+        <form onSubmit={submit} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label className="text-xs font-semibold text-on-surface-variant">Expense date<input className={ownerFieldClass+' mt-1'} type="date" required max={ownerTodayDate()} value={expenseDate} onChange={(e) => setExpenseDate(e.target.value)} /></label>
+          <label className="text-xs font-semibold text-on-surface-variant">Category<select className={ownerFieldClass+' mt-1'} value={category} onChange={(e) => setCategory(e.target.value as OwnerBusinessExpense['category'])}>{OWNER_EXPENSE_CATEGORIES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
+          <label className="text-xs font-semibold text-on-surface-variant sm:col-span-2">Description<input className={ownerFieldClass+' mt-1'} required minLength={2} maxLength={160} value={description} onChange={(e) => setDescription(e.target.value)} /></label>
+          <label className="text-xs font-semibold text-on-surface-variant">Amount (PKR)<input className={ownerFieldClass+' mt-1'} type="number" min="0.01" max="999999999.99" step="0.01" required value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
+          <label className="text-xs font-semibold text-on-surface-variant">Notes (optional)<input className={ownerFieldClass+' mt-1'} maxLength={1000} value={notes} onChange={(e) => setNotes(e.target.value)} /></label>
+          <div className="sm:col-span-2"><Button type="submit" disabled={saving}>{saving ? 'Saving…' : editing ? 'Save expense changes' : 'Record expense'}</Button></div>
+        </form>
+      </Card>
+      <Card className="p-4 sm:p-5 space-y-3"><div className="flex flex-col gap-3"><div><h2 className="text-base font-bold text-on-surface">Expense history</h2><p className="text-xs text-on-surface-variant">Filter by date range or description/category</p></div><div className="grid grid-cols-1 sm:grid-cols-3 gap-2"><label className="text-xs font-semibold text-on-surface-variant">From<input className={ownerFieldClass+' mt-1'} type="date" value={startDate} max={endDate} onChange={(e) => setStartDate(e.target.value)} /></label><label className="text-xs font-semibold text-on-surface-variant">To<input className={ownerFieldClass+' mt-1'} type="date" value={endDate} min={startDate} max={ownerTodayDate()} onChange={(e) => setEndDate(e.target.value)} /></label><label className="text-xs font-semibold text-on-surface-variant">Search<input className={ownerFieldClass+' mt-1'} placeholder="Description / category" value={search} onChange={(e) => setSearch(e.target.value)} /></label></div></div>
+        {loadingExpenses ? <p className="py-8 text-center text-sm text-on-surface-variant">Loading expenses…</p> : expenses.length === 0 ? <p className="rounded-xl bg-surface-container-low p-5 text-center text-sm text-on-surface-variant">No expenses found in this date range.</p> :
+          <div className="space-y-2">{expenses.map((expense) => <div key={expense.id} className="rounded-2xl border border-outline-variant/40 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div className="min-w-0"><p className="font-bold text-sm text-on-surface">{expense.description}</p><p className="text-xs text-on-surface-variant">{expense.expense_date} · {OWNER_EXPENSE_CATEGORIES.find((item) => item.value === expense.category)?.label ?? expense.category}</p><p className="mt-1 text-sm font-extrabold tabular-nums">Rs. {Number(expense.amount_pkr).toLocaleString('en-PK',{maximumFractionDigits:2})}</p></div><div className="flex gap-2 shrink-0"><Button size="sm" variant="outline" onClick={() => beginEdit(expense)}>Edit</Button><Button size="sm" variant="outline" onClick={() => void archive(expense)}>Archive</Button></div></div>)}</div>}
+      </Card>
+    </div> : <Card className="p-6 text-center text-sm text-on-surface-variant">Add or claim a business before recording expenses.</Card>}
+  </OwnerShell>;
 }

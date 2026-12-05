@@ -1,26 +1,63 @@
-# Latest checkpoint — Owner Orders accepted/cleaned; Owner Dashboard increment 1 in CI — 6 December 2026
+# Latest checkpoint — Owner Dashboard Business Management Center increment 2 — 6 December 2026
 
-## Phase 6 Owner Orders manual acceptance and cleanup — passed
+## User authorization and requested scope
+- Owner directly authorized a more useful responsive Owner Dashboard with Today, 7D, 30D and 90D KPI cards; sales, orders, expenses, profile views, calls, WhatsApp, directions, shares and total interactions; quick actions; reports; and Owner CRUD for orders, customers and expenses.
+- Owner also asked for a standing documentation rule so new chats can continue safely. Rule 13 was added to docs/PROJECT_WORKING_RULES.md.
 
-- Owner confirmed all desktop/mobile Owner Orders tests passed: table headings, all four order lookups, name/phone search, filters, sort directions, View Order, timeline, private WebP proofs, Verify, Reject with reason, fulfilment lifecycle, mobile cards/sheet, internal scrolling, close/Escape, focus trap/restoration and no page-wide horizontal overflow.
-- Owner confirmed Admin → Finance → Store Orders (Read-only) reflected updated statuses and exposed no mutation controls.
-- Removed exactly the four synthetic orders, four items, four evidence rows, one issued order-scoped capability, exact inactive/soft-deleted test product and four exact R2 objects.
-- Verified zero DB orders/items/evidence/capabilities/product leftovers and empty R2 prefix.
-- Test Business Awais remains published on Basic with original Owner link and unchanged updated_at; audit history preserved.
-- Phase 6 is not complete yet: actual deployed cleanup-worker R2 deletion-failure/retry integration and final launch-gate review remain pending. Guest checkout remains locked; no plans/subscriptions activated.
+## Current code implementation prepared for main commit
+- New src/lib/ownerBusinessManagement.ts: authenticated RPC helpers and types for business summary, Customer Book, Expenses and manual cash orders.
+- New src/components/owner/OwnerFinancialChart.tsx: responsive daily collected-sales vs expenses SVG chart.
+- New src/components/owner/OwnerManualOrderDialog.tsx: manual cash-order create/edit form with saved customer, active product/variant, delivery area and server-priced total preview.
+- Updated src/components/owner/OwnerDashboardWorkspace.tsx: Today/7D/30D/90D selector; engagement KPI cards; Total Interactions excludes Profile Views; financial cards and chart; financial CSV; direct Add Order, Customers and Expenses actions.
+- Updated src/pages/owner/OwnerPortalPages.tsx: selected-period financial summary and export; Owner Customers and Owner Expenses pages with create/search/edit/soft-archive.
+- Updated src/pages/owner/OwnerOrders.tsx: Add Order, eligible manual order edit/archive and business-switch cleanup.
+- Updated src/lib/storeOrders.ts: manual order/customer identity and editability fields in typed order results.
+- Updated src/lib/ownerDashboardExport.ts and tests for financial CSV.
+- Updated src/App.tsx and src/components/owner/OwnerNav.tsx with Customer/Expenses routes and links.
+- Frontend code blobs are prepared but exact-main commit, CI and Pages deployment are not yet verified. Do not claim production UI complete.
 
-## Owner Dashboard Analytics & Reports — increment 1 implementation checkpoint
+## KPI/accounting definitions
+- Collected Sales = only payment_status verified/cash_received with non-null paid_at, by Pakistan local calendar date. Pending/rejected proofs and Cash Due are excluded.
+- Orders = non-archived orders by created_at in the selected PKT date window.
+- Expenses = non-archived records by Owner-entered PKT expense_date.
+- Total Interactions = Calls + WhatsApp + Directions + Shares; Profile Views are separate.
+- Open Cash Due is shown separately; it is not collected sales.
+- Financial CSV contains daily sales, order count, expenses, selected-period totals, Today values, open cash due and PKT generation time; it excludes customer phone/address.
 
-- New plan: docs/OWNER_DASHBOARD_ANALYTICS_REPORTS_PLAN.md.
-- Owner Portal audit plan, Business Growth master plan, roadmap and Phase 6 documentation updated.
-- Increment 1 replaces the old Owner landing dashboard with a responsive overview, 7/30/90-day profile KPIs, a custom SVG engagement chart, engagement CSV report, latest-five Owner-scoped orders, latest-five payment status snapshot, Premium customer insight sample, profile health, action centre and quick links.
-- Payment snapshot is explicitly limited to the latest five orders; verified/cash-received counts are not money totals. Order value is not labelled as income.
-- Customer insight sample is shown only under existing Premium analytics_full; Basic sees a clear entitlement boundary.
-- CSV exports omit phone/address and neutralize formula-leading text. No new schema, RLS, plan flags, checkout or subscription changes.
-- App source and report tests are committed to main at e91a949343a9066de43ab4e1dc639ace0f3bc3ba. Initial commit cfc6ac2 failed due a duplicate import and the new test file using a non-matching runner API; both were corrected in e91a9493. GitHub CI run 47572692597 passed TypeScript, tests, production build and Edge Function checks. Cloudflare Pages deployment 901acb82-74dc-46a7-98a7-c2b402d4592a succeeded and assigned the canonical alias https://hellosadiqabad.com. Owner manual desktop/mobile acceptance is pending.
-- Full-range store sales/payment reporting and complete customer records are separate planned increments requiring a fresh live schema/RLS/plan-entitlement audit.
+## Owner CRUD and security rules
+- Customer Book: private, business-scoped create/search/edit/archive; Pakistani phone normalized; archive preserves historical order links.
+- Expenses: private, business-scoped create/search/edit/archive; date/category/description/amount/notes; archive excludes future totals but preserves audit history.
+- Manual Orders: use saved customers and active catalog products/variants; server recalculates prices. New orders start cash_due; p_mark_paid=true is rejected. Cash receipt can only be recorded after fulfilment completion.
+- Only order_source owner_manual orders may be edited/archived. Guest orders cannot be edited/archived. Any manual order with payment evidence, received payment or fulfilment progress is locked. Archive is soft only.
+- Private Customer/Expense tables have RLS enabled and no direct authenticated table grants; Owner operations are guarded RPCs. Admin Store Orders remains read-only.
+- Checkout launch flags, subscriptions, plans, payment gateways and inventory/stock were not changed.
 
-## Phase 6 remaining gates
+## Live Supabase migration history
+1. 20261205215929_owner_business_management_center
+2. 20261205220018_owner_manual_order_identity_fix
+3. 20261205220042_owner_order_edit_audit_snapshot
+4. 20261205220659_owner_financial_series_order_count_fix
+5. 20261205221646_owner_manual_order_cash_due_guard
+6. 20261205222011_owner_manual_order_crud_source_guard
+- Rollback-only authenticated Owner tests passed for Customer/Expense CRUD, manual Order create/edit/archive, server-priced items, fulfilment progression, cash receipt after completion, cash-at-creation denial, guest-order edit/archive denial, financial aggregation and cross-business denial.
+- Post-test synthetic fixture counts are zero. Direct authenticated table reads of private customer records remain denied.
+- Security Advisor has existing project-wide warnings and informational RLS-no-policy findings for private tables whose direct table grants are withheld; no new public SECURITY DEFINER warning was reported for these RPC wrappers.
 
-- [ ] Trigger and verify the actual deployed cleanup-worker R2 deletion-failure/retry path; preserve retry/reclaim protections.
-- [ ] Final Phase 6 acceptance review. Do not unlock checkout or activate the four-business Basic/Premium monthly/yearly test plans until all gates pass and the Owner explicitly approves launch.
+## Documentation and continuity
+- Active plan: docs/OWNER_DASHBOARD_ANALYTICS_REPORTS_PLAN.md.
+- Owner Portal audit, roadmap, Business Growth master plan and Phase 6 integration note updated.
+- Rule 13 in docs/PROJECT_WORKING_RULES.md requires these documents to be updated after every meaningful Owner Dashboard/business-management change and requires a fresh source-of-truth review at the start of every new chat.
+
+## Next verification gates
+- [ ] Commit source, six migration files and docs directly to main.
+- [ ] Run exact-commit GitHub CI: TypeScript, automated tests, production build and Edge Function checks; fix any failure.
+- [ ] Deploy exact verified commit to Cloudflare Pages and confirm canonical alias.
+- [ ] Owner manual acceptance: Today/7D/30D/90D values, KPI arithmetic, financial chart/CSV, Customer CRUD, Expenses CRUD, manual Order CRUD, server pricing, cash-due/receipt lifecycle, guest-order protection, business switching and desktop/tablet/mobile responsiveness.
+- [ ] Admin read-only Store Orders regression.
+- Owner manual acceptance remains pending until explicit confirmation.
+
+## Phase 6 / launch gates
+- Previous Owner Orders UI and Admin read-only manual acceptance passed; exact synthetic fixtures were cleaned with zero leftovers.
+- Actual deployed cleanup-worker R2 deletion-failure/retry integration and final Phase 6 acceptance review remain pending.
+- Guest checkout remains locked; no Basic/Premium monthly/yearly subscriptions activated. Do not unlock checkout or activate plans without explicit launch approval.
+

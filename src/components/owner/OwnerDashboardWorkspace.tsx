@@ -8,6 +8,8 @@ import {
 } from 'lucide-react';
 import type { BusinessPublicView, OwnerDashboardStats } from '../../types/directory';
 import type { StoreOrderSummary } from '../../lib/storeOrders';
+import type { OwnerBusinessSummary } from '../../lib/ownerBusinessManagement';
+import { OwnerFinancialChart } from './OwnerFinancialChart';
 import { daysUntil } from '../../lib/format';
 import { normalizePkPhone } from '../../lib/phone';
 import { buildOwnerEngagementCsv, buildOwnerRecentOrdersCsv } from '../../lib/ownerDashboardExport';
@@ -15,7 +17,7 @@ import { OwnerEngagementChart } from './OwnerEngagementChart';
 import { Badge, Card } from '../ui/Surface';
 import { Button } from '../ui/Button';
 
-type RangeDays = 7 | 30 | 90;
+type RangeDays = 1 | 7 | 30 | 90;
 type ChecklistItem = { label: string; ur: string; done: boolean; step: string };
 function money(value: number): string { return 'Rs. ' + Number(value || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 }); }
 function dateTime(value: string): string {
@@ -57,12 +59,14 @@ export function OwnerDashboardWorkspace({
   business, ownerName, stats, planCode, days, onDaysChange, onRefresh,
   newInquiriesCount, unansweredReviewsCount, activeOffersCount, recentOrders,
   recentOrdersLoading, recentOrdersError, checklist, completenessPct, waDigits,
+  financialSummary, financialSummaryLoading, onExportFinancial,
 }: {
   business: BusinessPublicView; ownerName?: string | null; stats: OwnerDashboardStats | null;
   planCode: 'free' | 'basic' | 'premium'; days: RangeDays; onDaysChange: (days: RangeDays) => void;
   onRefresh: () => void; newInquiriesCount: number; unansweredReviewsCount: number; activeOffersCount: number;
   recentOrders: StoreOrderSummary[]; recentOrdersLoading: boolean; recentOrdersError: string | null;
   checklist: ChecklistItem[]; completenessPct: number; waDigits: string;
+  financialSummary: OwnerBusinessSummary | null; financialSummaryLoading: boolean; onExportFinancial: () => void;
 }) {
   const planDaysLeft = business.plan_expires_at ? daysUntil(business.plan_expires_at) : null;
   const isPremium = planCode === 'premium';
@@ -80,7 +84,9 @@ export function OwnerDashboardWorkspace({
   const needsPaymentReview = recentOrders.filter((order) => ['pending_verification', 'awaiting_proof'].includes(order.payment_status)).length;
   const confirmedPayments = recentOrders.filter((order) => ['verified', 'cash_received'].includes(order.payment_status)).length;
   const cashDue = paymentCounts.cash_due ?? 0;
-  const engagementTotal = stats ? Object.values(stats.totals).reduce((sum, value) => sum + value, 0) : 0;
+  const engagementTotal = stats ? stats.totals.calls + stats.totals.whatsapp + stats.totals.directions + stats.totals.shares : 0;
+  const todayKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const todayEngagement = stats?.series.find((row) => row.stat_date === todayKey) ?? { views: 0, calls: 0, whatsapp: 0, directions: 0, shares: 0 };
   const exportEngagement = () => {
     if (!stats) return;
     downloadCsv(`${safeFileName(business.name_en)}-engagement-${days}d.csv`, buildOwnerEngagementCsv(stats, business.name_en, days));
@@ -90,7 +96,10 @@ export function OwnerDashboardWorkspace({
     { to: `/owner/listings/${business.id}`, icon: Edit3, label: 'Edit Listing', detail: 'Profile details' },
     { to: '/owner/products', icon: Package, label: 'Products', detail: 'Catalogue' },
     { to: '/owner/store-settings', icon: WalletCards, label: 'Payment Setup', detail: 'Store methods' },
+    { to: '/owner/orders?new=1', icon: ShoppingBag, label: 'Add Order', detail: 'Create manual cash order' },
     { to: '/owner/orders', icon: ShoppingBag, label: 'Store Orders', detail: 'Payments & fulfilment' },
+    { to: '/owner/customers', icon: Users, label: 'Customers', detail: 'Customer book' },
+    { to: '/owner/expenses', icon: WalletCards, label: 'Expenses', detail: 'Record business costs' },
     { to: '/owner/analytics', icon: BarChart3, label: 'Analytics', detail: 'Engagement reports' },
     { to: '/owner/reviews', icon: Star, label: 'Reviews', detail: 'Customer feedback' },
     { to: '/owner/plan', icon: Crown, label: 'Plan & Benefits', detail: 'Your entitlements' },
@@ -114,7 +123,10 @@ export function OwnerDashboardWorkspace({
         </div>
         <div className="flex flex-wrap gap-2">
           <Link to={`/business/${business.slug}`} className="min-h-11 px-4 rounded-xl border border-outline-variant bg-surface/80 text-xs font-bold inline-flex items-center gap-2 hover:border-primary/50">View Public Profile <ArrowUpRight className="w-4 h-4" /></Link>
-          <Link to="/owner/orders" className="min-h-11 px-4 rounded-xl bg-primary text-on-primary text-xs font-bold inline-flex items-center gap-2 shadow-sm hover:brightness-110"><ShoppingBag className="w-4 h-4" /> Open Orders</Link>
+          <Link to="/owner/orders?new=1" className="min-h-11 px-4 rounded-xl bg-primary text-on-primary text-xs font-bold inline-flex items-center gap-2 shadow-sm hover:brightness-110"><ShoppingBag className="w-4 h-4" /> Add Order</Link>
+          <Link to="/owner/customers" className="min-h-11 px-4 rounded-xl border border-outline-variant bg-surface/80 text-xs font-bold inline-flex items-center gap-2 hover:border-primary/50"><Users className="w-4 h-4" /> Customers</Link>
+          <Link to="/owner/expenses" className="min-h-11 px-4 rounded-xl border border-outline-variant bg-surface/80 text-xs font-bold inline-flex items-center gap-2 hover:border-primary/50"><WalletCards className="w-4 h-4" /> Expenses</Link>
+          <Link to="/owner/orders" className="min-h-11 px-4 rounded-xl border border-outline-variant bg-surface/80 text-xs font-bold inline-flex items-center gap-2 hover:border-primary/50"><ShoppingBag className="w-4 h-4" /> Open Orders</Link>
           <Button size="sm" variant="outline" onClick={onRefresh} leftIcon={<RefreshCw className="w-4 h-4" />}>Refresh</Button>
         </div>
       </div>
@@ -124,25 +136,43 @@ export function OwnerDashboardWorkspace({
       <div><h2 className="text-base font-bold text-on-surface">Business performance</h2><p className="text-xs text-on-surface-variant">Measured public-profile engagement for the selected reporting window</p></div>
       <div className="flex flex-wrap items-center gap-2">
         <div className="inline-flex rounded-xl border border-outline-variant/50 bg-surface-container-low p-1" role="group" aria-label="Performance reporting period">
-          {([7, 30, 90] as const).map((range) => <button key={range} type="button" onClick={() => onDaysChange(range)} aria-pressed={days === range} className={`min-h-9 px-3 rounded-lg text-xs font-bold transition-colors ${days === range ? 'bg-primary text-on-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface'}`}>{range} days</button>)}
+          {([1, 7, 30, 90] as const).map((range) => <button key={range} type="button" onClick={() => onDaysChange(range)} aria-pressed={days === range} className={`min-h-9 px-3 rounded-lg text-xs font-bold transition-colors ${days === range ? 'bg-primary text-on-primary shadow-sm' : 'text-on-surface-variant hover:text-on-surface'}`}>{range === 1 ? 'Today' : range + 'D'}</button>)}
         </div>
         <Button size="sm" variant="outline" disabled={!stats} onClick={exportEngagement} leftIcon={<Download className="w-4 h-4" />}>Export report</Button>
       </div>
     </section>
 
-    {stats && <>
-      <section className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
-        <KpiCard label="Profile views" value={stats.totals.views} hint={`Last ${days} days`} icon={Eye} tone="bg-primary/10 text-primary" />
-        <KpiCard label="Phone calls" value={stats.totals.calls} hint="Call button taps" icon={Phone} tone="bg-amber-500/10 text-amber-700" />
-        <KpiCard label="WhatsApp clicks" value={stats.totals.whatsapp} hint="WhatsApp button taps" icon={MessageSquare} tone="bg-emerald-500/10 text-emerald-700" />
-        <KpiCard label="Directions" value={stats.totals.directions} hint="Map direction taps" icon={Navigation} tone="bg-sky-500/10 text-sky-700" />
-        <KpiCard label="Shares" value={stats.totals.shares} hint={`${engagementTotal.toLocaleString('en-PK')} total interactions`} icon={ArrowUpRight} tone="bg-violet-500/10 text-violet-700" />
+    {stats && <section className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+        <KpiCard label="Profile views" value={stats.totals.views} hint={`Today: ${todayEngagement.views.toLocaleString('en-PK')}`} icon={Eye} tone="bg-primary/10 text-primary" />
+        <KpiCard label="Phone calls" value={stats.totals.calls} hint={`Today: ${todayEngagement.calls.toLocaleString('en-PK')} · Call button taps`} icon={Phone} tone="bg-amber-500/10 text-amber-700" />
+        <KpiCard label="WhatsApp clicks" value={stats.totals.whatsapp} hint={`Today: ${todayEngagement.whatsapp.toLocaleString('en-PK')} · Button taps`} icon={MessageSquare} tone="bg-emerald-500/10 text-emerald-700" />
+        <KpiCard label="Directions" value={stats.totals.directions} hint={`Today: ${todayEngagement.directions.toLocaleString('en-PK')} · Map direction taps`} icon={Navigation} tone="bg-sky-500/10 text-sky-700" />
+        <KpiCard label="Shares" value={stats.totals.shares} hint={`Today: ${todayEngagement.shares.toLocaleString('en-PK')} · Share button taps`} icon={ArrowUpRight} tone="bg-violet-500/10 text-violet-700" />
+        <KpiCard label="Total interactions" value={engagementTotal} hint={`Today: ${(todayEngagement.calls + todayEngagement.whatsapp + todayEngagement.directions + todayEngagement.shares).toLocaleString('en-PK')} · Calls + WhatsApp + Directions + Shares`} icon={Activity} tone="bg-indigo-500/10 text-indigo-700" />
+      </section>}
+      <section className="space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div><h3 className="text-base font-bold text-on-surface">Business finances</h3><p className="text-xs text-on-surface-variant">Collected sales, orders and recorded expenses · Pakistan time</p></div>
+          <Button size="sm" variant="outline" disabled={!financialSummary} onClick={onExportFinancial} leftIcon={<Download className="w-4 h-4" />}>Export financial report</Button>
+        </div>
+        {financialSummaryLoading ? <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">{[1,2,3,4].map((item) => <div key={item} className="h-28 rounded-2xl bg-surface-container-low animate-pulse" />)}</div>
+          : financialSummary ? <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+              <Card className="p-4"><p className="text-xs font-semibold text-on-surface-variant">Collected sales</p><p className="mt-2 text-2xl font-extrabold tabular-nums text-on-surface">Rs. {Number(financialSummary.sales_amount || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 })}</p><p className="mt-2 text-[11px] text-on-surface-variant">Today: Rs. {Number(financialSummary.today_sales_amount || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 })}</p></Card>
+              <Card className="p-4"><p className="text-xs font-semibold text-on-surface-variant">Total orders</p><p className="mt-2 text-2xl font-extrabold tabular-nums text-on-surface">{Number(financialSummary.orders_count || 0).toLocaleString('en-PK')}</p><p className="mt-2 text-[11px] text-on-surface-variant">Today: {Number(financialSummary.today_orders_count || 0).toLocaleString('en-PK')}</p></Card>
+              <Card className="p-4"><p className="text-xs font-semibold text-on-surface-variant">Total expenses</p><p className="mt-2 text-2xl font-extrabold tabular-nums text-on-surface">Rs. {Number(financialSummary.expenses_amount || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 })}</p><p className="mt-2 text-[11px] text-on-surface-variant">Today: Rs. {Number(financialSummary.today_expenses_amount || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 })}</p></Card>
+              <Card className="p-4"><p className="text-xs font-semibold text-on-surface-variant">Active customers</p><p className="mt-2 text-2xl font-extrabold tabular-nums text-on-surface">{Number(financialSummary.active_customers_count || 0).toLocaleString('en-PK')}</p><p className="mt-2 text-[11px] text-on-surface-variant">Current customer book</p></Card>
+            </div>
+            <Card className="p-4 sm:p-6 space-y-3">
+              <div><h4 className="text-sm font-bold text-on-surface">Sales vs expenses</h4><p className="text-xs text-on-surface-variant">Sales count only verified payments and cash received. Cash due is shown separately.</p></div>
+              <OwnerFinancialChart summary={financialSummary} />
+            </Card>
+          </> : <Card className="p-4 text-sm text-on-surface-variant">Financial report is unavailable. Refresh to retry.</Card>}
       </section>
-      <Card className="p-4 sm:p-6 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-2"><div><div className="flex items-center gap-2"><FileBarChart2 className="w-5 h-5 text-primary" /><h3 className="text-base font-bold text-on-surface">Engagement trend report</h3></div><p className="text-xs text-on-surface-variant mt-1">Daily profile views, calls and WhatsApp activity. No estimated or sample figures are added.</p></div><span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-on-surface-variant"><CalendarDays className="w-4 h-4" /> {days}-day view</span></div>
+{stats ? <Card className="p-4 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-2"><div><div className="flex items-center gap-2"><FileBarChart2 className="w-5 h-5 text-primary" /><h3 className="text-base font-bold text-on-surface">Engagement trend report</h3></div><p className="text-xs text-on-surface-variant mt-1">Daily profile views, calls and WhatsApp activity. No estimated or sample figures are added.</p></div><span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-on-surface-variant"><CalendarDays className="w-4 h-4" /> {days === 1 ? 'Today' : days + '-day view'}</span></div>
         <OwnerEngagementChart stats={stats} />
-      </Card>
-    </>}
+      </Card> : <Card className="p-4 text-sm text-on-surface-variant">Engagement analytics are unavailable right now. Financial reporting is loaded separately.</Card>}
 
     <section className="grid grid-cols-1 xl:grid-cols-3 gap-4">
       <Card className="p-5 xl:col-span-2 space-y-4">

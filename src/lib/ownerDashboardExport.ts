@@ -8,10 +8,10 @@ function csvCell(value: string | number): string {
 function csvDocument(rows: Array<Array<string | number>>): string {
   return '\uFEFF' + rows.map((row) => row.map(csvCell).join(',')).join('\r\n');
 }
-export function buildOwnerEngagementCsv(stats: OwnerDashboardStats, businessName: string, days: 7 | 30 | 90, generatedAt = new Date()): string {
+export function buildOwnerEngagementCsv(stats: OwnerDashboardStats, businessName: string, days: 1 | 7 | 30 | 90, generatedAt = new Date()): string {
   const generated = new Intl.DateTimeFormat('en-PK', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Karachi' }).format(generatedAt);
   return csvDocument([
-    ['Report', 'Business Engagement'], ['Business', businessName], ['Period (days)', days], ['Generated (PKT)', generated], [],
+    ['Report', 'Business Engagement'], ['Business', businessName], ['Period', days === 1 ? 'Today' : days + ' days'], ['Generated (PKT)', generated], [],
     ['Date', 'Profile Views', 'Phone Calls', 'WhatsApp Clicks', 'Directions', 'Shares'],
     ...stats.series.map((row) => [row.stat_date, row.views, row.calls, row.whatsapp, row.directions, row.shares]),
     [], ['Metric', 'Total'], ['Profile Views', stats.totals.views], ['Phone Calls', stats.totals.calls],

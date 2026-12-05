@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Eye, RefreshCw, Search, ShoppingBag } from 'lucide-react';
+import { Eye, RefreshCw, Search, ShoppingBag, Pencil, Archive } from 'lucide-react';
 import { useAuth } from '../../lib/auth';
 import { fetchOwnerListings } from '../../lib/api';
 import type { BusinessPublicView } from '../../types/directory';
@@ -19,6 +19,8 @@ import {
   type StoreOrderDetail, type StoreOrderFulfillmentStatus, type StoreOrderPaymentStatus, type StoreOrderSummary,
 } from '../../lib/storeOrders';
 import { getStoreOrderHistoryActor, getStoreOrderHistoryPresentation } from '../../lib/storeOrderHistory';
+import { OwnerManualOrderDialog } from '../../components/owner/OwnerManualOrderDialog';
+import { archiveOwnerManualStoreOrder } from '../../lib/ownerBusinessManagement';
 
 const paymentLabels: Record<StoreOrderPaymentStatus, string> = {
   awaiting_proof: 'Awaiting proof', pending_verification: 'Pending verification', verified: 'Verified',
@@ -87,6 +89,15 @@ export function OwnerOrders() {
   const [busyAction, setBusyAction] = useState('');
   const [rejectionReason, setRejectionReason] = useState('');
   const [proofPreviewUrl, setProofPreviewUrl] = useState('');
+  const [manualOrderOpen, setManualOrderOpen] = useState(() => new URLSearchParams(window.location.search).get('new') === '1');
+  const [manualOrderDetail, setManualOrderDetail] = useState<StoreOrderDetail | null>(null);
+  const previousBusinessId = useRef('');
+  useEffect(() => {
+    if (previousBusinessId.current && previousBusinessId.current !== businessId) {
+      setManualOrderOpen(false); setManualOrderDetail(null);
+    }
+    previousBusinessId.current = businessId;
+  }, [businessId]);
 
   useEffect(() => {
     let active = true;
@@ -234,6 +245,25 @@ export function OwnerOrders() {
   };
 
   const openOrder = (orderId: string) => { void loadDetail(orderId); };
+  const selectedBusiness = businesses.find((business) => business.id === businessId) ?? null;
+  const openManualEdit = async () => {
+    if (!detail || detail.order.order_source !== 'owner_manual' || detail.order.paid_at
+      || !['awaiting_proof','cash_due','rejected'].includes(detail.order.payment_status)
+      || detail.order.fulfillment_status !== 'pending' || detail.evidence.length > 0) return;
+    setManualOrderDetail(detail);
+    closeDetail();
+    setManualOrderOpen(true);
+  };
+  const archiveManualOrder = async (order: StoreOrderSummary) => {
+    if (order.order_source !== 'owner_manual' || order.paid_at || !['awaiting_proof','cash_due','rejected'].includes(order.payment_status) || order.fulfillment_status !== 'pending' || !window.confirm('Archive this unpaid manual order? Its audit history will be preserved.')) return;
+    try {
+      await archiveOwnerManualStoreOrder(order.order_id);
+      showToast('Manual order archived. Audit history is preserved.', 'success');
+      closeDetail();
+      await loadOrders(true);
+    } catch (error) { showToast(error instanceof Error ? error.message : 'Order could not be archived.', 'error'); }
+  };
+  const onManualOrderSaved = () => { setManualOrderDetail(null); void loadOrders(true); };
 
   return (
     <div className="min-h-screen flex flex-col bg-surface text-on-surface">
@@ -244,7 +274,7 @@ export function OwnerOrders() {
         <main className="flex-1 p-3 sm:p-6 pb-10 max-w-[1600px] w-full mx-auto space-y-5 min-w-0">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div><h1 className="text-xl sm:text-2xl font-extrabold">Store Orders</h1><p className="text-sm text-on-surface-variant mt-1">Apne business ke orders, payment proof aur delivery progress manage karein.</p></div>
-            <Button size="sm" variant="outline" disabled={loading || !businessId} onClick={() => void loadOrders(true)}><RefreshCw className="w-4 h-4 me-1.5" /> Refresh</Button>
+            <div className="flex flex-wrap gap-2"><Button size="sm" disabled={!businessId || !selectedBusiness} onClick={() => { setManualOrderDetail(null); setManualOrderOpen(true); }}><ShoppingBag className="w-4 h-4 me-1.5" /> Add Order</Button><Button size="sm" variant="outline" disabled={loading || !businessId} onClick={() => void loadOrders(true)}><RefreshCw className="w-4 h-4 me-1.5" /> Refresh</Button></div>
           </div>
 
           <Card className="p-3 sm:p-4 space-y-3">
@@ -330,6 +360,8 @@ export function OwnerOrders() {
         </main>
       </div>
 
+      {selectedBusiness && <OwnerManualOrderDialog open={manualOrderOpen} business={selectedBusiness} order={manualOrderDetail} onClose={() => { setManualOrderOpen(false); setManualOrderDetail(null); if (new URLSearchParams(window.location.search).has('new')) window.history.replaceState({}, '', window.location.pathname); }} onSaved={onManualOrderSaved} />}
+
       <Modal open={Boolean(selectedOrderId)} onClose={closeDetail}
         title={detail?.order.order_number || 'Order details'}
         description="Order details and complete activity history · Times shown in Pakistan Standard Time"
@@ -338,6 +370,7 @@ export function OwnerOrders() {
         : detailError ? <Card className="p-5 space-y-3" role="alert"><p className="font-bold">Order details load nahi ho sakin</p><p className="text-sm text-on-surface-variant break-words">{detailError}</p><Button size="sm" variant="outline" disabled={!selectedOrderId} onClick={() => void loadDetail(selectedOrderId)}>Retry</Button></Card>
         : detail ? <div className="space-y-4 sm:space-y-5">
           <div className="flex flex-wrap items-center gap-2"><StatusPill label={paymentLabels[detail.order.payment_status]} tone={paymentTone(detail.order.payment_status)} /><StatusPill label={fulfillmentLabels[detail.order.fulfillment_status]} tone={fulfillmentTone(detail.order.fulfillment_status)} /><span className="text-xs text-on-surface-variant">Placed {dateTime(detail.order.created_at)}</span></div>
+          {detail.order.order_source === 'owner_manual' && !detail.order.paid_at && ['awaiting_proof','cash_due','rejected'].includes(detail.order.payment_status) && detail.order.fulfillment_status === 'pending' && detail.evidence.length === 0 && <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={() => void openManualEdit()}><Pencil className="w-4 h-4 me-1" /> Edit manual order</Button><Button size="sm" variant="outline" onClick={() => void archiveManualOrder(detail.order as StoreOrderSummary)}><Archive className="w-4 h-4 me-1" /> Archive order</Button></div>}
           <div className="grid gap-4 lg:grid-cols-2">
             <Card className="p-4 space-y-3"><h3 className="font-extrabold">Customer & delivery</h3><div className="space-y-2 text-sm">
               <p><span className="text-on-surface-variant">Name:</span> {detail.order.customer_name}</p>

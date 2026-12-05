@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { buildOwnerEngagementCsv, buildOwnerRecentOrdersCsv } from './ownerDashboardExport';
+import { buildOwnerEngagementCsv, buildOwnerFinancialCsv, buildOwnerRecentOrdersCsv } from './ownerDashboardExport';
+import type { OwnerBusinessSummary } from './ownerBusinessManagement';
 import type { OwnerDashboardStats } from '../types/directory';
 import type { StoreOrderSummary } from './storeOrders';
 const stats: OwnerDashboardStats = {
@@ -31,5 +32,22 @@ describe('Owner dashboard report exports', () => {
     assert.match(csv, /QA-1/);
     assert.match(csv, /verified/);
     assert.doesNotMatch(csv, /\+923001234567|Private street/);
+  });
+
+  it('exports selected-period financial totals and daily series without customer contact data', () => {
+    const summary: OwnerBusinessSummary = {
+      period_days: 7, start_date: '2026-11-30', end_date: '2026-12-06',
+      sales_amount: 15000, orders_count: 12, expenses_amount: 3200,
+      today_sales_amount: 5000, today_orders_count: 3, today_expenses_amount: 700,
+      cash_due_amount: 1800, active_customers_count: 8,
+      series: [{ date: '2026-12-06', sales_amount: 5000, orders_count: 3, expenses_amount: 700 }],
+    };
+    const csv = buildOwnerFinancialCsv(summary, 'Test Business', new Date('2026-12-06T00:00:00Z'));
+    assert.ok(csv.startsWith('\uFEFF'));
+    assert.match(csv, /Collected Sales \(PKR\),15000,5000/);
+    assert.match(csv, /Orders Created,12,3/);
+    assert.match(csv, /Expenses \(PKR\),3200,700/);
+    assert.match(csv, /Open Cash Due \(PKR\),1800/);
+    assert.doesNotMatch(csv, /\+923|delivery address/i);
   });
 });

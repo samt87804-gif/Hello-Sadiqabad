@@ -90,6 +90,73 @@ The dashboard must use verified existing records and server-authorized data. It 
 ## 7. Out of scope
 
 - Guest checkout launch, payment gateway automation, refunds, chargebacks, subscriptions, plan pricing or plan activation.
-- Inventory/stock deduction, overselling controls, profit accounting, expense ledgers, tax accounting or bookkeeping.
+- Inventory/stock deduction, overselling controls, full profit/loss accounting, tax accounting or double-entry bookkeeping. A simple Owner expense register is included.
 - Full CRM, marketing automation, customer messaging campaigns or customer account creation.
 - Admin mutation controls or changes to existing RLS/authentication.
+
+
+## Increment 2 — Period KPI cards, financial reporting and Owner CRUD — 6 December 2026
+
+**Implementation state:** Source implementation and live database migrations are prepared for the exact-main CI gate. Database rollback tests passed. Production UI deployment and Owner manual acceptance are not yet claimed.
+
+### Dashboard periods, KPI cards and reporting definitions
+
+- [x] Add Today, 7D, 30D and 90D reporting controls. All ranges use inclusive Pakistan local calendar dates.
+- [x] Add selected-period totals and separate Today values for Collected Sales, Orders Created and Expenses.
+- [x] Add engagement cards for Profile Views, Phone Calls, WhatsApp Clicks, Directions, Shares and Total Interactions.
+- [x] Total Interactions is exactly Calls + WhatsApp + Directions + Shares; Profile Views are intentionally excluded.
+- [x] Add current Active Customers count and direct quick actions for Add Order, Customers and Expenses.
+- [x] Collected Sales includes only orders whose payment is Verified or Cash Received and whose paid_at date falls in the selected PKT window. Pending proof, rejected proof and Cash Due are excluded.
+- [x] Orders Created are counted by created_at in the selected PKT window, regardless of payment status.
+- [x] Expenses are counted by Owner-entered expense_date in the selected PKT window.
+- [x] Open Cash Due is displayed separately and is not treated as collected sales.
+- [x] Add a responsive daily collected-sales vs expenses chart and a financial CSV export. CSV includes period and Today totals, daily Sales/Orders/Expenses, cash due and generation time in PKT; it contains no customer contact/address fields.
+- [x] Existing engagement CSV remains available for the selected period; no synthetic/sample analytics are added.
+
+### Owner Customer Book, Expenses and manual Order CRUD
+
+- [x] Add a private business-scoped Customer Book with create, search, edit and soft-archive. Search accepts customer name and Pakistani mobile in local or normalized format.
+- [x] Customer fields: name, normalized Pakistani mobile, optional email, address, area and private notes. Active mobile uniqueness is per business.
+- [x] Existing/guest order contacts sync into the private customer book. Archiving a customer preserves all historical order links and audit records.
+- [x] Add a private business-scoped Expense Register with create, search, edit and soft-archive. Fields include PKT date, category, description, amount and notes.
+- [x] Expense categories: Inventory/Stock, Rent, Utilities, Salaries, Transport, Marketing, Maintenance, Packaging and Other.
+- [x] Add Owner manual cash-order creation using saved customers, active catalogue products, required active product options and valid delivery areas. Server recalculates all product/variant prices and totals.
+- [x] New manual orders always begin as Cash Due. The server rejects any attempt to mark cash received at order creation; cash receipt is recorded only through the existing completed-order cash-receipt action.
+- [x] Only Owner-created owner_manual orders can be edited or archived. Guest/customer-submitted orders are not editable/archivable through these Owner CRUD RPCs.
+- [x] Manual order edit/archive is server-locked after payment proof exists, payment has been received, or fulfilment has started. Delete means soft archive; immutable audit history and evidence are preserved.
+- [x] All customer/expense/order actions are business-scoped and authenticated. Private customer and expense tables have RLS enabled and no direct authenticated table grants; access is through guarded RPCs.
+- [x] Admin Store Orders remains read-only. No plan entitlements, subscriptions, guest checkout launch flags, payment gateways or inventory/stock rules were changed.
+
+### Live migrations and database verification
+
+- [x] Applied live migrations:
+  - 20261205215929_owner_business_management_center
+  - 20261205220018_owner_manual_order_identity_fix
+  - 20261205220042_owner_order_edit_audit_snapshot
+  - 20261205220659_owner_financial_series_order_count_fix
+  - 20261205221646_owner_manual_order_cash_due_guard
+  - 20261205222011_owner_manual_order_crud_source_guard
+- [x] Rollback-only authenticated Owner tests passed for Today summary, customer create/search/update/archive, expense create/list/search/update/archive, manual order create/edit, server-side item pricing, fulfilment progression, cash receipt after completion, financial aggregation and soft archive.
+- [x] Server rejected p_mark_paid=true during manual order creation.
+- [x] Server rejected edit/archive attempts against a synthetic guest order. Cross-business dashboard access was denied.
+- [x] Direct authenticated reads of private customer records remain denied. All synthetic product/customer/expense/order rows were rolled back; post-test fixture counts are zero.
+- [x] Supabase Security Advisor showed no new public SECURITY DEFINER warning for these RPC wrappers. Its existing informational RLS-enabled/no-policy findings include private tables with direct table privileges withheld; existing unrelated project warnings remain.
+- [ ] Exact-main GitHub CI and production deployment verification pending.
+- [ ] Owner desktop/tablet/mobile manual acceptance pending.
+
+### Manual acceptance — required after deployment
+
+1. Owner Dashboard par Today, 7D, 30D aur 90D select karein. Confirm karein ke tamam cards aur financial chart selected period ke mutabiq update hote hain.
+2. Collected Sales, Orders, Expenses aur Active Customers cards check karein. Today sub-values compare karein; cash due ko sales mein include nahi hona chahiye.
+3. Profile Views, Phone Calls, WhatsApp Clicks, Directions, Shares aur Total Interactions check karein. Total Interactions = Calls + WhatsApp + Directions + Shares; Profile Views is mein shamil na hon.
+4. Financial chart aur CSV export check karein. Daily Sales paid_at, Orders created_at aur Expenses expense_date ke mutabiq hon.
+5. Customers page par synthetic customer create, name/mobile search (03... aur +923...), edit aur archive karein. Purane orders ka customer history link rehna chahiye.
+6. Expenses page par synthetic expense create, edit, date/search filters aur archive karein. Selected-period totals update hon.
+7. Store Orders → Add Order se manual cash order banayein. Customer/product/variant select karein; total server-verified price se match ho aur initial payment status Cash Due ho.
+8. Eligible unpaid manual order edit aur archive karein. Guest order, proof-submitted/reviewed order, paid order ya fulfilment-started order ko edit/archive karne ki koshish par server denial verify karein.
+9. Manual order ko Accepted → Processing → Ready → Out for Delivery → Completed karein; phir Cash Received record karein. Dashboard Collected Sales sirf cash receipt ke baad update ho.
+10. Doosra business select karein aur confirm karein ke pehle business ka customer, expense, order ya dashboard data doosre business mein nazar na aaye.
+11. Desktop, tablet aur narrow mobile par cards, charts, forms, modals aur internal scrolling check karein; page-wide horizontal overflow nahi hona chahiye.
+12. Super Admin → Finance → Store Orders (Read-only) check karein. Owner CRUD ya payment/fulfilment mutation controls Admin ko nazar nahi aane chahiye.
+13. Manual acceptance sirf Owner ki explicit confirmation ke baad passed mark hogi.
+

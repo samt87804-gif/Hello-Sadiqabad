@@ -2481,3 +2481,18 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Diagnosed screenshot-preview failure from Owner's Admin screenshot: client helper sent GET, while Pages private media route intentionally serves capability-scoped reads only via POST (GET returns 401).
 - [x] Corrected shared Owner/Admin preview helper to POST with the same single-use capability header; added automated success-contract and non-success rejection tests.
 - [ ] Exact-commit CI/Pages deployment and Owner/Admin browser re-test pending. No security permissions or R2 visibility changed. Checkout remains locked.
+
+
+## Owner Dashboard Business Management Center increment 2 — 6 December 2026
+
+- [x] Add Today/7D/30D/90D periods with collected Sales, Orders, Expenses, Profile Views, Calls, WhatsApp, Directions, Shares and Total Interactions. Today values are displayed separately.
+- [x] Collected Sales counts only Verified/Cash Received orders by paid_at; Orders count by created_at; Expenses count by PKT expense_date. Cash Due and pending/rejected proofs are excluded from collected sales.
+- [x] Add responsive sales-vs-expenses chart, financial CSV report, Active Customers card and quick actions.
+- [x] Add private Customer CRUD and Expenses CRUD; all deletes are soft archives.
+- [x] Add Owner manual cash-order create/edit/archive using server-authoritative product prices. Only owner_manual orders can be edited/archived; guest orders remain customer-submitted and protected. Cash receipt is blocked until fulfilment completes.
+- [x] Six live migrations recorded in the Owner Dashboard plan; rollback-only Owner tests passed for CRUD, pricing, lifecycle, cash guard, guest-order protection and cross-business denial.
+- [ ] Exact-main CI and Cloudflare Pages deployment.
+- [ ] Owner manual acceptance on desktop/tablet/mobile.
+- Active plan: docs/OWNER_DASHBOARD_ANALYTICS_REPORTS_PLAN.md.
+- Guest checkout launch remains locked; no plans/subscriptions activated.
+

@@ -288,5 +288,19 @@
 - [x] Latest-five snapshots are labelled as such. Order value is not called income or cash received. Store payments remain separate from subscription Finance history. CSV exports omit customer phone/address and neutralize formula-leading cells.
 - [x] Exact-main CI passed (run 47572692597) and exact Cloudflare Pages production deployment succeeded (901acb82-74dc-46a7-98a7-c2b402d4592a; canonical alias assigned).
 - [ ] Owner desktop/mobile manual acceptance remains pending.
-- [ ] Full-range server-side sales/payment reporting and complete customer records are planned increments, not claimed as implemented. Inspect live schema/RLS/grants and approved entitlements before any aggregate RPC or customer directory.
+- [x] Full-range server-side financial reporting and the private Customer Book are delivered in increment 2 with live business-scoped RPCs, RLS and direct-table access withheld.
 - Guest checkout remains locked and no paid plan/subscription was activated by this dashboard task.
+
+
+## Phase 5 — Owner Dashboard Business Management Center increment 2 — 6 December 2026
+
+- [x] Owner requested Today/7D/30D/90D KPI cards, Today comparisons, financial reporting, quick actions and Owner CRUD for Orders, Customers and Expenses.
+- [x] Dashboard KPI definitions are explicit: collected Sales by PKT paid_at for Verified/Cash Received only; Orders by PKT created_at; Expenses by PKT expense_date; Total Interactions excludes Profile Views.
+- [x] Add financial chart/CSV, Active Customers count, Today comparisons, and quick actions for Add Order, Customers and Expenses.
+- [x] Add private Customer Book and Expense Register with create/search/edit/soft-archive.
+- [x] Add manual cash Order create/edit/soft-archive. Server recalculates product/variant prices. Manual orders start Cash Due; cash receipt is blocked until completion. Guest orders cannot be edited/archived by these Owner CRUD RPCs.
+- [x] Six live Supabase migrations are source-controlled for the Owner Business Management Center; rollback-only tests passed for CRUD, server pricing, order lifecycle, cash-receipt guard, guest-order protection and cross-business denial.
+- [ ] Exact-main CI, production deployment and Owner manual desktop/tablet/mobile acceptance pending.
+- Guest checkout remains locked. No subscription/plan activation, payment gateway or inventory/stock changes.
+- Active plan: docs/OWNER_DASHBOARD_ANALYTICS_REPORTS_PLAN.md.
+
