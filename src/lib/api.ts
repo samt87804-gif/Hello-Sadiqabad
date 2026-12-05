@@ -2217,7 +2217,7 @@ export async function fetchPublicOwnerProfileBusinesses(ownerId: string): Promis
   const { data: selections, error: selectionError } = await client.from('owner_public_profile_businesses').select('business_id').eq('owner_id', ownerId);
   if (selectionError) throw selectionError;
   const ids = (selections ?? []).map((row) => String(row.business_id)); if (!ids.length) return [];
-  const { data, error } = await client.from('businesses').select('*, categories(*), areas(*), plans(*)').in('id', ids).eq('status', 'published');
+  const { data, error } = await client.from('businesses').select(ADMIN_BUSINESS_DETAIL_SELECT).in('id', ids).eq('status', 'published');
   if (error) throw error;
   const db = loadDemoDb(); return ((data ?? []) as BusinessRow[]).map((business) => enrichBusiness(business, db));
 }
@@ -2926,7 +2926,7 @@ export async function fetchAdminBusinessById(id: string): Promise<BusinessPublic
   if (client) {
     const { data, error } = await client
       .from('businesses')
-      .select('*, categories(*), areas(*), plans(*)')
+      .select(ADMIN_BUSINESS_DETAIL_SELECT)
       .eq('id', id)
       .maybeSingle();
     if (error) throw error;
