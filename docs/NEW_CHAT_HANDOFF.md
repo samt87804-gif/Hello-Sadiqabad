@@ -1,3 +1,15 @@
+# Latest checkpoint — Temporary Super Admin Phase 6 upload harness prepared (5 December 2026)
+
+- Owner approved a temporary Super-Admin-only browser test screen for the deferred live binary WebP upload path.
+- Implementation adds a dedicated tab under Admin → Finance, visible only to an active Super Admin. Server capability issuance independently checks the canonical `my_permissions` result for `role=super_admin` and `is_active=true`; staff cannot use the test action.
+- Test uses the existing browser WebP compressor and production Pages endpoints. It issues independent single-use upload, inspect and delete capabilities scoped to the private R2 prefix `phase6-upload-test/{super_admin_user_id}/{uuid}.webp`; cleanup rejects any other user's prefix.
+- Browser flow uploads, checks exact object key/size/MIME and immediately deletes the private object. A page-hide best-effort delete and manual cleanup retry are included.
+- No real business/order/customer data is used. Checkout frontend/server flags remain false.
+- Pending: automated CI, deploy matching Edge Function source, exact Pages deployment, and Owner's manual browser run. Remove the temporary UI/action after the Owner confirms PASS. This test alone does not complete Phase 6.
+- Four-business plan test (B1 Basic Monthly, B2 Premium Monthly, B3 Basic Yearly, B4 Premium Yearly) must wait until Phase 6 is fully accepted and checkout launch is separately approved.
+
+---
+
 # Latest checkpoint — Phase 6 safe cleanup retry and access verification (5 December 2026)
 
 - Owner approved remaining safe Phase 6 verification while explicitly deferring live binary WebP upload and keeping checkout locked.

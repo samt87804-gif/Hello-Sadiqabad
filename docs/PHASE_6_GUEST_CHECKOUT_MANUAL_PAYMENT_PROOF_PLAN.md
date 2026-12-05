@@ -399,3 +399,14 @@ The Owner approved the recommended **180-day retention period after an order is 
 - [ ] **Live binary POST remains blocked in this session:** available connected tools can call the Cloudflare API and Supabase SQL/Edge Function management, but do not provide an arbitrary raw-binary HTTP client to the public Pages endpoint or an authenticated browser session. The binary POST to `/api/media/upload` was not attempted through a bypass, no temporary test endpoint was deployed, and no capability token or test record was created.
 - [ ] Physical-browser image compression and valid one-time-capability upload through the deployed Pages handler remain pending. This requires a controlled browser/raw-binary test path; do not expose a capability token in chat, bypass the upload handler, or weaken authorization.
 - [x] Both frontend and server guest-checkout launch locks remain false. Checkout stays closed until every Phase 6 gate passes.
+
+
+## Temporary Super Admin private WebP upload harness — 5 December 2026
+
+- [x] Owner approved a temporary, Super-Admin-only browser test screen so the production Pages binary upload handler can be exercised without opening guest checkout.
+- [x] Added a narrowly scoped action to the existing JWT-verified Admin site-media capability issuer. The test action requires an active `super_admin` result from the canonical `my_permissions` RPC; staff permissions are not sufficient.
+- [x] Test capabilities are private-bucket only and scoped to `phase6-upload-test/{super_admin_user_id}/{uuid}.webp`; server-side cleanup refuses keys outside the caller's own exact test prefix. Upload, inspect and delete each use independent five-minute single-use capabilities.
+- [x] Browser test re-encodes the selected image to WebP, blocks non-smaller output, uploads the binary through the production `/api/media/upload` handler, checks exact private object key/size/MIME through `/api/media/ops`, then deletes the object. A page-hide best-effort cleanup and an explicit cleanup retry are provided.
+- [ ] GitHub CI, deployed function source, Pages deployment and Owner's browser run remain pending until this commit is validated.
+- [ ] Owner must run the test once in a real Super Admin browser session and confirm the PASS message. This is upload-path acceptance only; guest order proof confirmation, Owner/Admin proof preview, cleanup worker failure/retry and remaining Phase 6 gates are still separate.
+- Checkout frontend/server launch flags remain false. Do not enable checkout or start the four-business paid-plan test until all Phase 6 gates are complete.

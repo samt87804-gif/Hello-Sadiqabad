@@ -2379,3 +2379,10 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [ ] **Live binary POST remains blocked in this session:** available connected tools can call the Cloudflare API and Supabase SQL/Edge Function management, but do not provide an arbitrary raw-binary HTTP client to the public Pages endpoint or an authenticated browser session. The binary POST to `/api/media/upload` was not attempted through a bypass, no temporary test endpoint was deployed, and no capability token or test record was created.
 - [ ] Physical-browser image compression and valid one-time-capability upload through the deployed Pages handler remain pending. This requires a controlled browser/raw-binary test path; do not expose a capability token in chat, bypass the upload handler, or weaken authorization.
 - [x] Both frontend and server guest-checkout launch locks remain false. Checkout stays closed until every Phase 6 gate passes.
+
+
+### Phase 6 — temporary Super Admin private upload harness — 5 December 2026
+- [x] Added temporary Super Admin-only browser test screen using the existing production WebP compressor and private R2 capability upload/inspect/delete endpoints.
+- [x] Server-side issuance and cleanup are restricted to an active Super Admin and the caller's own `phase6-upload-test/{user_id}/{uuid}.webp` key prefix. No business, order, customer or Owner records are used.
+- [ ] CI, deployment and exact production behavior verification pending.
+- [ ] Owner browser test pending. Remove the temporary screen/action after the Owner confirms a successful upload/verify/delete run. Checkout remains locked.
