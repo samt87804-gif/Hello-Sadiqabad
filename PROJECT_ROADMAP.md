@@ -7,14 +7,15 @@
 - [x] Test Business Awais remains published on Basic with the original Owner link and unchanged business updated_at; business, Owner and plan were preserved.
 ### Temporary Owner Orders UI acceptance fixtures
 
-- [x] Three synthetic-only Test Business Awais orders created for manual table/modal/history/proof-preview testing:
+- [x] Four synthetic-only Test Business Awais orders created for manual table/modal/history/proof-preview testing:
   - QA-PH6-UI-HISTORY-20261206 — Verified / Completed / 8 events.
   - QA-PH6-UI-REJECT-20261206 — Rejected / Cancelled / 4 events with synthetic rejection reason.
-  - QA-PH6-UI-PENDING-20261206 — Pending verification / Pending / 2 events.
+  - QA-PH6-UI-PENDING-20261206 — Pending verification / Pending / 2 events (Verify action test).
+  - QA-PH6-UI-REJECT-ACTION-20261206 — Pending verification / Pending / 2 events (Reject action test).
 - [x] One inactive, soft-deleted synthetic product; three private WebP proof objects (408 bytes each, image/webp metadata).
 - [x] Test Business Awais business/Owner/Basic plan preserved; no public product listing exposure.
 - [ ] Owner must complete manual desktop/mobile table, search/filter/sort, View Order popup, proof preview, timeline and pending-order actions.
-- [ ] After acceptance, delete only the three exact QA orders/items/evidence, exact product, any capabilities issued for their evidence IDs and the three R2 objects; verify zero leftovers.
+- [ ] After acceptance, delete only the three exact QA orders/items/evidence, exact product, any capabilities issued for their evidence IDs and the four R2 objects; verify zero leftovers.
 
 ### Owner Orders UI and permanent activity history — increment 1 deployed
 

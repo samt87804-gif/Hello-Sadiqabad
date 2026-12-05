@@ -26,20 +26,21 @@
 
 ## Fresh synthetic UI fixtures — ready for Owner manual acceptance
 
-Three temporary synthetic orders are present on Test Business Awais. Use only these fixture records; do not use real customer data.
+Four temporary synthetic orders are present on Test Business Awais. Use only these fixture records; do not use real customer data.
 
 | Order number | Current state | What to check |
 |---|---|---|
 | QA-PH6-UI-HISTORY-20261206 | Verified / Completed | 8-event timeline, private screenshot, complete fulfilment history |
 | QA-PH6-UI-REJECT-20261206 | Rejected / Cancelled | Rejection reason, private screenshot, cancellation history |
-| QA-PH6-UI-PENDING-20261206 | Pending verification / Pending | Submitted screenshot, Verify/Reject controls, permitted next steps |
+| QA-PH6-UI-PENDING-20261206 | Pending verification / Pending | Verify action, submitted screenshot, permitted next steps |
+| QA-PH6-UI-REJECT-ACTION-20261206 | Pending verification / Pending | Reject action and persisted reason in timeline |
 
 - Synthetic product: 9a600000-0000-4000-8000-000000000001 (inactive and soft-deleted; not public).
-- Three private R2 WebP objects are 408 bytes each, with image/webp metadata. Source PNG was 769 bytes; compressed WebP is about 47% smaller.
+- Four private R2 WebP objects are 408 bytes each, with image/webp metadata. Source PNG was 769 bytes; compressed WebP is about 47% smaller.
 - Exact private object prefix: store-order-evidence/a483c7b6-0eae-4172-b724-56279216da51/
 - No R2 preview capability rows had been issued at fixture verification.
 - Test Business Awais business row, Owner link and Basic plan are unchanged.
-- After manual acceptance, clean only these three orders, their three item/evidence rows, the exact synthetic product, capabilities issued for their evidence IDs and the three exact R2 objects. Verify zero leftovers.
+- After manual acceptance, clean only these four orders, their four item/evidence rows, the exact synthetic product, capabilities issued for their evidence IDs and the four exact R2 objects. Verify zero leftovers.
 
 ## Manual UI acceptance — Owner action required
 
