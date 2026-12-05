@@ -2,9 +2,10 @@
 
 - [x] Owner confirmed Test Business Awais Owner-side manual acceptance: both proof screenshots opened; designated order Verified; second order Rejected with a reason; verified order advanced through Accepted → Processing → Ready → Out for Delivery → Completed.
 - [x] This confirms the Owner preview/payment decision/fulfilment workflow only. Admin read-only status refresh after those Owner actions and exact synthetic fixture cleanup remain pending.
-- [ ] Recheck Admin → Finance → Store Orders (Read-only) for updated statuses and confirm mutation controls remain absent.
-- [ ] Remove only the two named synthetic QA orders, their evidence/item rows, exact inactive synthetic product and matching private R2 objects; verify zero leftovers. Preserve Test Business Awais, Owner, Basic plan and unrelated records.
-- [ ] Final Phase 6 acceptance review; keep guest checkout locked and paid-plan tests on hold until every remaining gate passes and launch is explicitly approved.
+- [x] Owner reconfirmed Admin → Finance → Store Orders (Read-only) after Owner actions; updated payment/fulfilment statuses were visible and all mutation controls remained absent.
+- [x] Cleaned only the two exact synthetic QA orders, two evidence rows, two item rows, exact inactive synthetic product, five order-scoped preview capability rows and two private R2 objects. Verified zero DB fixture leftovers and empty R2 prefixes.
+- [x] Test Business Awais remains published on Basic with the original Owner link and unchanged business updated_at; business, Owner and plan were preserved.
+- [ ] Final Phase 6 review remains open while the planned Owner Orders table/modal/activity-history enhancement is implemented and verified. Guest checkout stays locked; paid-plan tests remain on hold until all gates pass and launch is explicitly approved.
 
 ### Planned Owner Orders UX and permanent activity history (not implemented)
 
