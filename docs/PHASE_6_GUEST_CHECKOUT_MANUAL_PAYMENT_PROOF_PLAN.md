@@ -4,7 +4,7 @@
 **Repository:** `samt87804-gif/Hello-Sadiqabad`  
 **Branch:** `main` only  
 **Owner approval:** Explicitly approved 4 December 2026.  
-**Status:** Increment 1–4 Owner/Admin implementation is deployed. Phase 6 migration history is reconciled and the forward-only phone-validation fix is applied. The rollback-only guest-order test matrix now passes, including valid Pakistani E.164 numbers. Phase 6 final verification continues: private proof-flow integration, authenticated Owner/Admin browser verification and Owner manual acceptance remain pending. The latest CI and exact Pages deployments have passed. Checkout stays locked.
+**Status:** Increment 1–4 Owner/Admin implementation is deployed. Phase 6 migration history is reconciled and the forward-only phone-validation fix is applied. The rollback-only guest-order test matrix now passes, including valid Pakistani E.164 numbers. Phase 6 final verification continues: live R2 proof integration, authenticated Owner/Admin browser verification and Owner manual acceptance remain pending. The database proof state-machine rollback test and CI media API unit tests have passed. The latest CI and exact Pages deployments have passed. Checkout stays locked.
 
 ## Goal
 
@@ -86,7 +86,9 @@ Enable a customer to order an eligible published business's priced products with
 
 - [x] Rollback-only SQL tests for Owner list/detail, cross-Owner isolation, payment Verify/Reject, manual-payment fulfilment gates, COD cash receipt, 180-day retention and Super Admin read-only list/detail restrictions.
 - [x] Guest-order rollback-only tests passed after the forward fix: valid Pakistani E.164 phone, server-side price/variant snapshots, same-payload replay, changed-payload conflict, disabled method, invalid phone, unknown product, invalid/missing variant, duplicate cart lines, COD minimum, configured/unconfigured COD areas, COD fee and initial payment states. All fixtures rolled back.
-- [ ] Automated private-proof upload/confirmation, image signature/size/compression, duplicate/replayed proof, cleanup retry and private-evidence capability tests.
+- [x] GitHub CI media API unit tests passed for capability-scoped upload, MIME/signature spoofing rejection, private reads, no-store behavior and scoped object operations (run 47481208157).
+- [x] Rollback-only database proof lifecycle test passed: guest token binding, upload initiation, private object-key/content-type/size binding, simulated consumed upload capability, confirmation/replay, Owner verification, fulfilment, 180-day retention and cleanup metadata deletion. This is a database state-machine test only; no R2 image object was uploaded or deleted.
+- [ ] Live R2 upload/inspection, real object size/signature verification, Owner/Admin private preview, actual R2 deletion/retry, browser WebP compression/re-encode and end-to-end capability replay remain pending.
 - [x] TypeScript, unit tests, production build, Edge Function checks and exact-commit GitHub CI (run 47415132009; 272 + 69 automated tests passed).
 - [x] Live schema/RLS/privilege checks and Supabase issue/advisor review. All three private order/evidence tables have RLS and no anon/authenticated direct SELECT/INSERT/UPDATE. Owner RPCs are authenticated-only; Admin inspection RPCs are service_role-only.
 - [x] Exact-commit Cloudflare Pages deployment (deployment 65c93cf9-ac80-4c56-811b-718179271092) succeeded for commit 0c4f3a8a1fd590d2c340d21652297ccbd5662119 and canonical alias https://hellosadiqabad.com. Authenticated Owner/Admin browser behavior remains unverified.
@@ -291,3 +293,15 @@ The Owner approved the recommended **180-day retention period after an order is 
 - [x] Cloudflare Pages deployment ebc9f45d-eb12-40bf-b000-c9fbeefd4d8d succeeded for phone-fix source commit aa5991f7b0728fa6f0799d3986524d7534a6882d with canonical alias https://hellosadiqabad.com.
 - [x] Cloudflare Pages deployment a62d7d98-9a02-4ff2-ba2d-fb846a8ffb3f succeeded for exact main commit c26da4d25ce9f8da7e1f63efd36c7dc7d36e6c5d with canonical alias https://hellosadiqabad.com.
 - [ ] Private proof upload/confirmation, image-signature/compression, Owner Verify/Reject, cleanup retry, private capability, authenticated Owner/Admin browser and Owner manual acceptance remain pending.
+
+
+## Payment-proof database lifecycle verification — 5 December 2026
+
+- [x] Rollback-only SQL test created a synthetic guest manual-payment order, initiated proof metadata with a 64-character guest-token hash, and verified the object key remained bound to that order/evidence ID with `image/webp` content type and the exact expected size.
+- [x] Wrong guest token was rejected; test harness catches the function's not-found response without exposing order details.
+- [x] Simulated a consumed, private, single-use upload capability row with matching object key, MIME type, size and workflow metadata, then confirmed proof submission. The order moved to `pending_verification`; repeated confirmation returned the idempotent replay response.
+- [x] Authenticated Owner verified the submitted evidence, advanced fulfilment through valid states to completed, and the database assigned the approved 180-day evidence retention deadline.
+- [x] Rollback-only cleanup success path claimed expired evidence and removed only its metadata while preserving the verified order payment state.
+- [x] All synthetic Auth users, businesses, orders, items, evidence rows and proof capabilities rolled back; post-test counts are zero.
+- [ ] **Live R2 integration is still unverified:** the test inserted a synthetic consumed-capability record to exercise database transitions; it did not upload a binary WebP image, inspect a real R2 object, issue an Owner/Admin preview to a browser, or delete a real R2 object. Do not describe the proof workflow as end-to-end passed.
+- [ ] Cleanup failure/backoff retry against an actual R2 delete remains pending. A rollback-only test attempt was blocked by the tool safety gate before execution; no production change occurred.
