@@ -410,3 +410,13 @@ The Owner approved the recommended **180-day retention period after an order is 
 - [ ] GitHub CI, deployed function source, Pages deployment and Owner's browser run remain pending until this commit is validated.
 - [ ] Owner must run the test once in a real Super Admin browser session and confirm the PASS message. This is upload-path acceptance only; guest order proof confirmation, Owner/Admin proof preview, cleanup worker failure/retry and remaining Phase 6 gates are still separate.
 - Checkout frontend/server launch flags remain false. Do not enable checkout or start the four-business paid-plan test until all Phase 6 gates are complete.
+
+
+### Temporary Phase 6 upload harness — CI and deployment checkpoint — 5 December 2026
+
+- [x] GitHub CI run `47555595965` passed for main commit `4e4001a15a2e8de18c378148fa7b89624981b98d`: TypeScript, all automated tests, production build and Edge Function type-check succeeded.
+- [x] Supabase `create-admin-site-media-upload` deployed as ACTIVE version 3 with `verify_jwt=true`; deployed `index.ts` and the new scoped-key helper match current GitHub `main` byte-for-byte.
+- [x] Cloudflare Pages deployment `65f7582d-d6a3-49fd-ac5e-e9a38a434271` succeeded for exact main commit `4e4001a15a2e8de18c378148fa7b89624981b98d`, with canonical alias `https://hellosadiqabad.com`.
+- [x] Reconfirmed frontend and server guest-checkout launch flags remain false.
+- [ ] No production browser binary upload has yet been performed in this session. Owner's browser run is still required; do not mark live upload as passed until Owner confirms the PASS screen and successful cleanup.
+- Temporary test UI and server action must be removed after Owner confirms successful test. Checkout and the four-business paid-plan test remain on hold until all Phase 6 gates pass.

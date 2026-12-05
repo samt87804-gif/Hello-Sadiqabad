@@ -1,3 +1,18 @@
+# Latest checkpoint — Phase 6 temporary upload harness deployed, Owner test pending (5 December 2026)
+
+- Owner approved a temporary Super-Admin-only browser test screen for the deferred live binary WebP upload path.
+- Implementation adds Admin → Finance → Phase 6 Upload Test (Temporary), hidden from staff and guarded again by the server's active Super Admin permission check through the canonical `my_permissions` RPC.
+- Browser re-encodes an image to WebP and blocks if the result is not smaller. Server issues three independent five-minute single-use capabilities for private-bucket upload, inspection and deletion. Object keys are limited to `phase6-upload-test/{super_admin_user_id}/{uuid}.webp`; cleanup rejects other prefixes/users.
+- Production Supabase Edge Function `create-admin-site-media-upload` is ACTIVE v3 with JWT verification enabled; deployed source and helper match GitHub main.
+- GitHub CI run `47555595965` passed for commit `4e4001a15a2e8de18c378148fa7b89624981b98d`: TypeScript, automated tests, production build and Edge Function type-check passed.
+- Cloudflare Pages deployment `65f7582d-d6a3-49fd-ac5e-e9a38a434271` succeeded for the exact commit with canonical alias `https://hellosadiqabad.com`.
+- Frontend and server guest-checkout launch flags remain false. No business, customer, order, evidence or R2 object was created by implementation/deployment.
+- **Owner action pending:** run the temporary test from a signed-in Super Admin browser, wait for the PASS message (including successful deletion), and report the result. Do not close/refresh the page during the test. If cleanup retry is shown, complete it and report that separately.
+- After Owner confirms PASS, remove the temporary UI and server action and verify the removal deployment. This harness alone does not complete Phase 6; actual cleanup worker failure/retry and authenticated order/proof workflows remain open.
+- B1 Basic Monthly, B2 Premium Monthly, B3 Basic Yearly and B4 Premium Yearly store testing remains blocked until all Phase 6 gates pass and checkout is separately approved.
+
+---
+
 # Latest checkpoint — Temporary Super Admin Phase 6 upload harness prepared (5 December 2026)
 
 - Owner approved a temporary Super-Admin-only browser test screen for the deferred live binary WebP upload path.

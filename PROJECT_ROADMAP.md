@@ -2386,3 +2386,11 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Server-side issuance and cleanup are restricted to an active Super Admin and the caller's own `phase6-upload-test/{user_id}/{uuid}.webp` key prefix. No business, order, customer or Owner records are used.
 - [ ] CI, deployment and exact production behavior verification pending.
 - [ ] Owner browser test pending. Remove the temporary screen/action after the Owner confirms a successful upload/verify/delete run. Checkout remains locked.
+
+
+### Phase 6 — temporary private upload harness CI/deployment — 5 December 2026
+- [x] CI run `47555595965` passed on `4e4001a15a2e8de18c378148fa7b89624981b98d` (TypeScript, automated tests, production build, Edge Function type-check).
+- [x] Supabase Admin site-media function ACTIVE v3, JWT verification on; deployed entrypoint and test-key helper match main.
+- [x] Pages deployment `65f7582d-d6a3-49fd-ac5e-e9a38a434271` succeeded for the exact commit and canonical domain alias.
+- [x] Guest checkout frontend and server launch flags remain false.
+- [ ] Owner must manually run the temporary Super Admin upload/verify/delete test. Remove temporary UI/action after confirmed PASS; keep checkout locked until all other Phase 6 acceptance gates are complete.
