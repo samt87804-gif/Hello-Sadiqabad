@@ -1,32 +1,17 @@
-## Latest checkpoint — Phase 6 phone fix and database proof state verified (5 December 2026)
+## Latest checkpoint — Phase 6 phone fix, proof DB state and launch lock verified (5 December 2026)
 
 - Active plan: `docs/PHASE_6_GUEST_CHECKOUT_MANUAL_PAYMENT_PROOF_PLAN.md`. Phase 6 is NOT complete; checkout remains locked. Owner-approved private evidence retention is 180 days after completion/cancellation.
-- Latest fully verified source/docs checkpoint: `3a7eb59d1e8aa7d4fbc04ae8d73b427a46c3f809`; GitHub CI run `47481208157` passed dependency gate, TypeScript, 272 + 69 automated tests, production build and Edge Function type-check. Cloudflare Pages deployment `746f266f-523a-49fd-a9c8-8b4a6691d9c3` succeeded with canonical alias https://hellosadiqabad.com.
-- Phase 6 migration history: all ten original live Phase 6 entries now have exact versioned source files, matched byte-for-byte against live ledger statements. Reconciliation commit `eaf8f3e98a3840cfd72ccf4a51d834668660ea0b`; no old migration replayed.
+- Latest verified source/docs checkpoint: `7f4adf379eddd1e4ec4ab2694b5e45b27f5bcec5`; GitHub CI run `47481461228` passed dependency gate, TypeScript, 272 + 69 automated tests, production build and Edge Function type-check. Cloudflare Pages deployment `e17271de-3f09-4c45-823b-8c1edbfaf15a` succeeded with canonical alias https://hellosadiqabad.com.
+- Phase 6 migration history: all ten original live Phase 6 entries now have exact versioned source files, matched byte-for-byte against live ledger statements. Reconciliation commit `eaf8f3e98a3840cfd72ccf4a51d834668660ea0b`; no historical SQL was replayed.
 - Phone regex forward fix: live migration `20261205045226_phase6_fix_guest_order_phone_regex`; matching file `supabase/migrations/20261205045226_phase6_fix_guest_order_phone_regex.sql`. Only `private.create_guest_store_order` changed to `^[+]923[0-9]{9}$`. File content matches the exact applied ledger statement. Function security/search_path and grants unchanged.
 - Guest-order rollback-only matrix passed: valid/invalid Pakistani phone, server-authoritative product/variant pricing, immutable snapshots, idempotent replay, changed-payload conflict, disabled method, unknown product, invalid/missing variant, duplicate lines, COD minimum/fee/area and initial unpaid states.
-- Database-only proof lifecycle rollback test passed: guest token binding, proof initiation, exact private object-key/MIME/size binding, simulated consumed upload capability, confirmation/replay, Owner verification, fulfilment, 180-day retention and cleanup metadata deletion. All fixtures rolled back; post-test Auth/business/order/item/evidence/capability counts are zero.
-- **Important boundary:** The proof lifecycle test simulated a consumed capability row directly in SQL. It did not upload a binary image to live R2, inspect a real R2 object, preview it in Owner/Admin browsers or delete a real R2 object. Live R2 upload/inspect/preview/delete/retry and browser WebP compression remain pending. Do not call the payment-proof flow end-to-end passed.
+- Database-only proof lifecycle rollback test passed: guest token binding, proof initiation, exact private object-key/MIME/size binding, simulated consumed upload capability, confirmation/replay, Owner verification, fulfilment, 180-day retention and cleanup metadata deletion. All fixtures rolled back; post-test Auth/business/order/item/evidence/capability counts are zero. No binary image was uploaded to live R2.
 - CI media API unit tests passed for capability-scoped upload, MIME/signature spoofing checks, private read/no-store behavior and object scoping. These tests use mocked storage; they do not replace live R2 integration.
-- Function privileges remain anon=false, authenticated=false, service_role=true. `create-guest-store-order` Edge Function ACTIVE v5 still has `STORE_CHECKOUT_LAUNCH_ENABLED=false`; no public checkout was enabled.
-- Supabase advisors reviewed: existing warnings are leaked-password protection disabled, 19 authenticated SECURITY DEFINER findings, one duplicate Offers index and six multiple-permissive-policy findings. No unrelated fixes were made.
+- **Production lock verified:** live POST to `create-guest-store-order` with an empty JSON body returned HTTP 503 and `Guest checkout is not open yet.`. No order was created. Deployed Edge Function v5 matches GitHub source and its launch flag is false; StoreCart frontend launch flag is also false.
+- Function privileges remain anon=false, authenticated=false, service_role=true. Supabase advisors reviewed: leaked-password protection disabled, 19 authenticated SECURITY DEFINER findings, one duplicate Offers index and six multiple-permissive-policy findings. No unrelated fixes were made.
 - Remaining Phase 6 work: live R2 proof upload/inspection and actual delete/retry, browser WebP compression, Owner/Admin private preview, authenticated Owner/Admin production journeys and Owner/Public manual acceptance. Keep checkout locked until all pass.
 
----## Latest checkpoint — Phase 6 Increment 1 deployed; Owner manual acceptance deferred (4 December 2026)
-
-- Owner approved Phase 6 Guest Checkout & Manual Payment Proof. Active plan: `docs/PHASE_6_GUEST_CHECKOUT_MANUAL_PAYMENT_PROOF_PLAN.md`.
-- Increment 1 is implemented and deployed: Owner Portal → Store Settings supports Bank Transfer, JazzCash, Easypaisa and COD. COD has server-enforced configuration fields for delivery fee, minimum order and active delivery areas.
-- Application commit: `0ceb84d99af17bdd21aedc7fbd671fe7652afd4d`; Supabase migration ledger version `20261204185326` (`phase6_store_settings_and_cod_configuration)); matching migration file in main uses that exact version.
-- GitHub CI run `47402274153` passed. Exact application commit Cloudflare Pages deployment `6dc6adc5-6fca-4e22-a3a1-32beb06f25cd` succeeded with canonical alias `https://hellosadiqabad.com`.
-- Rollback-only synthetic SQL tests passed: Owner save/read, cross-Owner rejection, invalid area rejection, RLS visibility of enabled vs disabled payment methods and audit event. All test Auth/profile/business/settings/audit rows were rolled back; zero leftovers verified.
-- RLS and grants verified: all three new tables have RLS; anon has SELECT only; authenticated cannot directly write; Owner save RPC is authenticated-only. Existing 19 SECURITY DEFINER advisor warnings remain the pre-existing baseline.
-- No production business payment details, order records, customer data or subscription Finance records were changed.
-- Increment 1 manual UI acceptance is **deferred** until the complete Phase 6 feature set is ready, consistent with the combined Owner/Public testing window.
-- Next: Increment 2 guest cart and secure order creation, followed by private payment evidence/Owner verification and then Owner/Admin order views.
-- Payment screenshot retention policy remains pending Owner decision; recommended default is 180 days after completion/cancellation. Do not implement automatic deletion until confirmed.
-
 ---
-
 ## Latest checkpoint — Phase 6 Guest Checkout & Manual Payment Proof approved (4 December 2026)
 
 - Owner explicitly approved Phase 6 implementation on 4 December 2026.

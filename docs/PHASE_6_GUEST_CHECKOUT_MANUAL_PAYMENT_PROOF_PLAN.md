@@ -287,7 +287,7 @@ The Owner approved the recommended **180-day retention period after an order is 
 - [x] Full rollback-only guest-order test matrix passed after the live migration: valid Pakistani number, server-calculated variant price and immutable line snapshot, idempotent replay, changed-payload conflict, disabled method, malformed phone, unknown product, invalid/missing variant, duplicate lines, COD minimum, configured/unconfigured COD area, delivery fee and unpaid initial states.
 - [x] A second rollback-only invalid-input suite passed for malformed phone, unknown product and missing required variant.
 - [x] All synthetic records were rolled back. Verified zero synthetic Auth users, businesses, orders, items and payment evidence remain.
-- [x] Confirmed `create-guest-store-order` Edge Function remains ACTIVE at version 5 and its server launch lock remains `false`. No public checkout was enabled.
+- [x] Confirmed `create-guest-store-order` Edge Function remains ACTIVE at version 5 and its server launch lock remains `false`. A production POST smoke test with an empty body returned HTTP 503 and `Guest checkout is not open yet.` as expected; no order was created. The StoreCart frontend launch lock is also `false`.
 - [x] Supabase security/performance/health advisor checks completed. Existing warnings remain: leaked-password protection disabled, 19 authenticated SECURITY DEFINER findings, one duplicate Offers index and six multiple-permissive-policy findings. No unrelated warning was changed.
 - [x] GitHub Actions CI run 47481087675 passed for exact main commit c26da4d25ce9f8da7e1f63efd36c7dc7d36e6c5d: dependency audit gate, TypeScript, 272 + 69 automated tests, production build and Edge Function type-check. The earlier run 47481065330 was superseded/cancelled when the newer run started; the final exact-commit run passed.
 - [x] Cloudflare Pages deployment ebc9f45d-eb12-40bf-b000-c9fbeefd4d8d succeeded for phone-fix source commit aa5991f7b0728fa6f0799d3986524d7534a6882d with canonical alias https://hellosadiqabad.com.
@@ -305,3 +305,11 @@ The Owner approved the recommended **180-day retention period after an order is 
 - [x] All synthetic Auth users, businesses, orders, items, evidence rows and proof capabilities rolled back; post-test counts are zero.
 - [ ] **Live R2 integration is still unverified:** the test inserted a synthetic consumed-capability record to exercise database transitions; it did not upload a binary WebP image, inspect a real R2 object, issue an Owner/Admin preview to a browser, or delete a real R2 object. Do not describe the proof workflow as end-to-end passed.
 - [ ] Cleanup failure/backoff retry against an actual R2 delete remains pending. A rollback-only test attempt was blocked by the tool safety gate before execution; no production change occurred.
+
+
+## Production checkout launch-lock smoke test — 5 December 2026
+
+- [x] Called the live `create-guest-store-order` Edge Function with an empty JSON body and the project's public API key through the database HTTP queue. It returned HTTP 503 with `Guest checkout is not open yet.`.
+- [x] This verifies the server-side launch lock is enforced before order validation/creation. No order or customer data was submitted.
+- [x] Confirmed deployed Edge Function version 5 matches the GitHub `main` source and contains `STORE_CHECKOUT_LAUNCH_ENABLED = false`. The StoreCart frontend also contains `STORE_CHECKOUT_LAUNCH_ENABLED = false`.
+- [x] Post-test counts remain zero for synthetic Auth users, businesses, orders, order items, payment evidence and guest proof capabilities.
