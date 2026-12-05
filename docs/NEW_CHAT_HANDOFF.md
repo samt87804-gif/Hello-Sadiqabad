@@ -1,3 +1,14 @@
+## Latest checkpoint — Admin data request warning fix (5 December 2026)
+
+- Production logs identified an HTTP 300 response on the shared Admin `businesses` query, which embeds Categories and Areas. Dashboard-count request and other inspected requests returned HTTP 200. This explains the recurring one-request Admin warning on sections that load the shared business dataset.
+- Live schema confirms exact FK constraints: `businesses_category_id_fkey`, `businesses_area_id_fkey`, `businesses_plan_code_fkey`.
+- Updated `src/lib/api.ts` to use explicit FK hints for category/area/plan embeds in Admin business list/detail queries and the other shared business detail lookups. Added `src/lib/adminBusinessQuery.test.ts` regression coverage.
+- No database migration, RLS, permissions, Auth, production records or storage objects changed.
+- Main commit: `451843da365cd9827da3e0a0dab5ece90a6f0757`. CI run `47514781419` passed build and Edge Functions jobs. Exact-commit Pages deployment `a40388f1-6e44-4206-8a88-eff7c6dd16ca` succeeded with canonical alias `https://hellosadiqabad.com`.
+- Production authenticated browser behavior after deployment and Owner manual acceptance are still pending. Ask Owner to check Moderation Queue, Business Field Approval, Businesses, Data Quality and other Admin tabs; warning should no longer appear and data should load normally.
+
+---
+
 ## Latest checkpoint — Owner-directed live upload deferral and cleanup retry review (5 December 2026)
 
 - Owner directed: skip live binary WebP upload verification for now. It is deferred, not passed. Do not bypass or weaken one-time upload capability/security checks.
