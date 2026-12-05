@@ -1,3 +1,12 @@
+
+
+## Admin shared data request warning fix — 5 December 2026
+
+- [x] Production log diagnosis found HTTP 300 on the shared Admin Businesses query; the dashboard-count RPC and other inspected requests were successful.
+- [x] Shared business list/detail projections now use explicit live FK hints for Categories, Areas and Plans. Added regression coverage.
+- [x] CI run `47514781419` passed both jobs; exact-commit Pages deployment `a40388f1-6e44-4206-8a88-eff7c6dd16ca` succeeded for main commit `451843da365cd9827da3e0a0dab5ece90a6f0757` with canonical alias.
+- [ ] Authenticated Admin manual acceptance across Moderation Queue, Business Field Approval, Businesses, Data Quality and remaining tabs is pending Owner confirmation.
+- No DB/RLS/permission or production data changes.
 ## Business Growth, Owner Operations & Store — Owner-approved planning baseline (4 December 2026)
 
 ## Owner content self-deletion — approved 4 December 2026
