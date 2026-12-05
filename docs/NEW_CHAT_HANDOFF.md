@@ -1816,3 +1816,11 @@ Active plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. Do not remove bucket
 - Production `/api/media/ops` successfully deleted the object through a separate `delete_private` capability (HTTP 200); subsequent R2 GET returned 404.
 - Deleted all test capability rows and verified count zero; R2 verification prefix is empty. No synthetic order, business, Owner, guest or customer data was created.
 - Remaining: binary upload through `/api/media/upload`, guest payment-proof create/confirm, authenticated Owner/Admin preview, retention cleanup Edge Function retry/backoff, and browser image compression. Keep frontend and server checkout launch locks closed.
+
+
+## Phase 6 — image compression and upload regression coverage (5 December 2026)
+- Added `src/lib/imageCompression.test.ts` with five deterministic mocked-browser tests covering WebP re-encoding/downscaling, output-smaller-than-source enforcement, unsupported/oversized inputs, unavailable canvas context and missing `createImageBitmap`; bitmap cleanup is asserted.
+- Extended `functions/api/media/media-api.test.js` with five upload failure-path tests: declared content-length mismatch before consuming capability, existing-object no-overwrite, expected-size mismatch, missing R2 bucket fail-closed and oversized body before capability consumption.
+- Exact code commit `7c1309d0d80654e35a84e44ba38f00abf8e02b4e` CI run `47511331699` passed (dependency audit gate, TypeScript, all automated tests, production build and Supabase Edge Function type-check). Exact Pages deployment `e1c17466-b5d2-4376-b9fd-b7bb9b2ed9d2` succeeded for that commit with canonical alias.
+- Important limitation: the production raw-binary POST to `/api/media/upload` with a valid one-time capability is still not live-verified; the connected request tools available here can issue JSON requests but cannot send the required raw binary body to the public Pages endpoint. No test bypass was added and capability validation was not weakened.
+- Remaining: isolated synthetic guest order create/upload/confirm (without real customer/business records), authenticated Owner/Admin preview, actual cleanup Edge Function failure/retry/backoff, and physical-browser compression/upload. Keep both checkout launch locks closed.

@@ -2326,3 +2326,10 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Production `/api/media/ops` consumed a separate `delete_private` capability and deleted the R2 object. R2 GET returned 404 afterward.
 - [x] Removed all synthetic capability rows; count zero. The verification R2 prefix is empty. No customer/order/business/Owner data was created or changed.
 - [ ] Capability-scoped binary upload, guest payment-proof create/confirm, authenticated Owner/Admin preview, retention cleanup Edge Function failure/retry/backoff, and browser WebP compression remain pending. Keep checkout locked.
+
+
+### Phase 6 — image compression and media upload regression tests (5 December 2026)
+- [x] Added five deterministic mocked-browser tests for payment-proof compression: WebP re-encoding/downscale, strictly-smaller output enforcement, unsupported/oversized input rejection, unavailable canvas context and unavailable image bitmap API; bitmap is closed on success/failure.
+- [x] Added five media upload endpoint rejection tests: content-length mismatch before capability use, existing-object overwrite protection, expected-size mismatch, missing R2 binding fail-closed and oversized body before capability use.
+- [x] CI run `47511331699` passed for exact commit `7c1309d0d80654e35a84e44ba38f00abf8e02b4e`; exact Pages deployment `e1c17466-b5d2-4376-b9fd-b7bb9b2ed9d2` succeeded with canonical alias.
+- [ ] Production raw-binary upload via a valid one-time capability remains unverified because available request tools cannot send the required raw binary body to the public Pages endpoint. Do not add a production test bypass. Guest proof create/confirm, Owner/Admin preview, actual cleanup retry/backoff and real browser testing remain pending. Checkout stays locked.

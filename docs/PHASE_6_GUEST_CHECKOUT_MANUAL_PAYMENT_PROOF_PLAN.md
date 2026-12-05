@@ -345,3 +345,13 @@ The Owner approved the recommended **180-day retention period after an order is 
 - [x] Production `/api/media/ops` consumed a separate `delete_private` capability and returned HTTP 200; direct R2 GET then returned 404.
 - [x] Deleted every synthetic capability row and verified zero remain; listed the verification prefix and confirmed it is empty. No order, business, Owner, guest or customer records were created or changed.
 - [ ] Valid `/api/media/upload` binary WebP request through a single-use upload capability, guest proof create/confirm, authenticated Owner/Admin preview, retention cleanup Edge Function retry/backoff, and browser compression remain pending. This live test covers inspect/read/delete only; checkout remains locked.
+
+
+## Phase 6 — compression and upload guard regression coverage (5 December 2026)
+
+- [x] Added five Node tests for the existing payment-proof image compressor: WebP re-encoding/downscaling, strictly smaller output, unsupported/oversized input rejection, missing canvas context, unavailable `createImageBitmap`, and bitmap cleanup. These are deterministic mocked-browser unit tests; they do not count as a physical-browser/device test.
+- [x] Extended production media upload handler tests with five rejection cases: declared byte-count mismatch (before capability consumption), no overwrite of an existing object, capability expected-size mismatch, missing R2 binding (fail-closed), and oversized body (before capability consumption).
+- [x] Exact code commit `7c1309d0d80654e35a84e44ba38f00abf8e02b4e` passed GitHub Actions CI run `47511331699`: dependency audit gate, TypeScript, automated tests, production build and Supabase Edge Function type-check.
+- [x] Cloudflare Pages deployment `e1c17466-b5d2-4376-b9fd-b7bb9b2ed9d2` succeeded for that exact commit with canonical alias `https://hellosadiqabad.com`.
+- [ ] Live binary POST through production `/api/media/upload` with a valid one-time upload capability remains unverified: available connected request tools can send JSON but cannot issue the required raw binary request to the public Pages endpoint. Do not bypass the endpoint or weaken capability validation. The real production inspect/read/delete paths are verified separately.
+- [ ] Guest proof create/confirm on a synthetic isolated order, authenticated Owner/Admin preview, real cleanup Edge Function failure/retry/backoff, and physical browser compression/upload remain pending. Keep checkout locked.
