@@ -1,3 +1,16 @@
+## Private payment proof preview method fix — 6 December 2026
+
+- [x] Diagnosed the Admin screenshot preview failure: the private Pages endpoint accepts POST with a single-use `X-Media-Capability`; the shared Owner/Admin client helper had been issuing GET.
+- [x] Fixed `src/lib/storeOrders.ts` to POST the capability header, use `cache: no-store`, omit credentials/referrer, and validate the returned WebP blob.
+- [x] Added regression tests for POST + capability header + WebP blob handling and non-success response rejection.
+- [x] GitHub CI run `47558783005` passed both `build` and `edge-functions` jobs for exact latest main commit `fc9658f4bcf6dbfdb7538f0c597d3debde6625a0`.
+- [x] Exact-commit Cloudflare Pages production deployment `cbee8bfc-aee7-44b7-af18-8d8c7ffb948f` succeeded and includes canonical alias `https://hellosadiqabad.com`.
+- [x] Deployed Supabase `store-payment-proof` Edge Function remains ACTIVE v5; its source is unchanged by this frontend preview-method fix.
+- [x] Read-only live DB check confirms both labelled Test Business Awais fixtures remain pending verification, each with one submitted WebP evidence row. No order/payment/fulfilment state was changed by this checkpoint.
+- [ ] Admin authenticated browser screenshot preview retest is still pending Owner confirmation. Then Owner must test both previews, Verify/Reject, and permitted fulfilment transitions. Do not mark browser acceptance passed based on CI or deployment.
+- [x] Checkout remains locked in both frontend and server code (`STORE_CHECKOUT_LAUNCH_ENABLED = false`).
+- Next action: Owner re-tests the Super Admin preview first; after it passes, run the Owner workflow and then complete cleanup of only the exact synthetic fixtures and associated private R2 objects.
+
 # Phase 6 — Guest Checkout & Manual Payment Proof Implementation Plan
 
 ## Owner-directed verification deferral — 5 December 2026
