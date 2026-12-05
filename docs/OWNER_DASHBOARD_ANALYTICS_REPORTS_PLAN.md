@@ -1,6 +1,6 @@
 # Owner Dashboard, Analytics & Reports — Implementation Plan
 
-**Status:** Owner-authorized task (6 December 2026). Increment 1 application changes are prepared for the main-branch CI/deployment gate. Owner desktop/mobile acceptance is pending. This plan does not authorize checkout launch, subscription activation, payment gateway integration, or changes to plan pricing.
+**Status:** Increment 1 committed to main and deployed to the canonical production alias on 6 December 2026. GitHub CI passed (run 47572692597); Cloudflare Pages deployment 901acb82-74dc-46a7-98a7-c2b402d4592a succeeded. Owner desktop/mobile manual acceptance is pending. This plan does not authorize checkout launch, subscription activation, payment gateway integration, or changes to plan pricing.
 
 ## 1. Goal
 
@@ -48,8 +48,8 @@ The dashboard must use verified existing records and server-authorized data. It 
 - [x] Add automated tests for date-series/totals, UTF-8 BOM, CSV quoting, formula neutralization and private phone/address exclusion.
 
 ### Verification still required
-- [ ] GitHub CI must pass TypeScript, automated tests, production build and Edge Function checks for the exact app commit.
-- [ ] Exact-commit Cloudflare Pages deployment must succeed and the canonical production alias must resolve.
+- [x] GitHub CI passed TypeScript, automated tests, production build and Edge Function checks for app commit e91a949343a9066de43ab4e1dc639ace0f3bc3ba (run 47572692597).
+- [x] Exact-commit Cloudflare Pages deployment succeeded (901acb82-74dc-46a7-98a7-c2b402d4592a) and assigned the canonical alias https://hellosadiqabad.com. Authenticated browser behavior still requires Owner manual acceptance.
 - [ ] Owner must manually test Basic and Premium plan views, no-order/empty/error states, 7/30/90 ranges, chart readability, CSV downloads, recent orders/payment snapshot and multi-business switching.
 - [ ] Verify narrow mobile layout, tablet and desktop layout, no clipped content or page-wide horizontal scrolling.
 - [ ] Verify Admin remains read-only and no Owner data appears across businesses.

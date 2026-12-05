@@ -6,7 +6,9 @@
 - [x] Premium customer insight is limited to the latest-five sample and existing analytics_full entitlement. Basic users see the Premium boundary.
 - [x] CSV reports cover engagement totals/daily series and latest-five order summaries; customer phone/address are excluded and formula-leading text is neutralized.
 - [x] No new database migration/table/counter, plan setting, checkout unlock, subscription activation or Admin write permission was introduced.
-- [ ] Exact-main CI, Cloudflare Pages deployment and Owner manual desktop/mobile acceptance are pending.
+- [x] GitHub CI passed (run 47572692597): TypeScript, automated tests, production build and Edge Function checks.
+- [x] Cloudflare Pages production deployment 901acb82-74dc-46a7-98a7-c2b402d4592a succeeded for exact app commit e91a949343a9066de43ab4e1dc639ace0f3bc3ba and assigned https://hellosadiqabad.com.
+- [ ] Owner manual desktop/mobile acceptance is pending.
 - [ ] Full-range sales/payment aggregates and a complete customer records module remain planned for a separate secured increment.
 
 ## Phase 6 — Owner Orders UI accepted; temporary fixtures cleaned — 6 December 2026

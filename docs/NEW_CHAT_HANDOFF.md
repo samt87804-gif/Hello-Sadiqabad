@@ -17,7 +17,7 @@
 - Payment snapshot is explicitly limited to the latest five orders; verified/cash-received counts are not money totals. Order value is not labelled as income.
 - Customer insight sample is shown only under existing Premium analytics_full; Basic sees a clear entitlement boundary.
 - CSV exports omit phone/address and neutralize formula-leading text. No new schema, RLS, plan flags, checkout or subscription changes.
-- App source and report tests are being committed to main; exact CI, production deployment and Owner manual acceptance are pending.
+- App source and report tests are committed to main at e91a949343a9066de43ab4e1dc639ace0f3bc3ba. Initial commit cfc6ac2 failed due a duplicate import and the new test file using a non-matching runner API; both were corrected in e91a9493. GitHub CI run 47572692597 passed TypeScript, tests, production build and Edge Function checks. Cloudflare Pages deployment 901acb82-74dc-46a7-98a7-c2b402d4592a succeeded and assigned the canonical alias https://hellosadiqabad.com. Owner manual desktop/mobile acceptance is pending.
 - Full-range store sales/payment reporting and complete customer records are separate planned increments requiring a fresh live schema/RLS/plan-entitlement audit.
 
 ## Phase 6 remaining gates

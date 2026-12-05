@@ -286,6 +286,7 @@
 - [x] Added the dedicated plan docs/OWNER_DASHBOARD_ANALYTICS_REPORTS_PLAN.md; increment 1 reuses the existing dashboard stats source and business-scoped Owner Store Orders RPC without a new table or analytics counter.
 - [x] Dashboard increment 1 includes effective business/plan status, 7/30/90-day engagement KPIs, a professional responsive SVG chart, engagement CSV report, latest-five orders, latest-five payment-status snapshot, Premium analytics_full customer insight sample, profile health, action centre and quick links.
 - [x] Latest-five snapshots are labelled as such. Order value is not called income or cash received. Store payments remain separate from subscription Finance history. CSV exports omit customer phone/address and neutralize formula-leading cells.
-- [ ] Exact-main CI, production deployment and Owner desktop/mobile manual acceptance remain pending.
+- [x] Exact-main CI passed (run 47572692597) and exact Cloudflare Pages production deployment succeeded (901acb82-74dc-46a7-98a7-c2b402d4592a; canonical alias assigned).
+- [ ] Owner desktop/mobile manual acceptance remains pending.
 - [ ] Full-range server-side sales/payment reporting and complete customer records are planned increments, not claimed as implemented. Inspect live schema/RLS/grants and approved entitlements before any aggregate RPC or customer directory.
 - Guest checkout remains locked and no paid plan/subscription was activated by this dashboard task.
