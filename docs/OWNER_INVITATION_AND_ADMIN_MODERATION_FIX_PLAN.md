@@ -1,3 +1,12 @@
+
+
+## Follow-up — shared Admin business query warning (5 December 2026)
+
+- [x] Production request logs showed the shared Admin business-list REST request returning HTTP 300 while the inspected dashboard-count and adjacent requests returned HTTP 200. The affected query embedded Categories and Areas without explicit FK hints.
+- [x] Fixed shared Admin list/detail projections with exact live constraints `businesses_category_id_fkey`, `businesses_area_id_fkey`, and `businesses_plan_code_fkey`. This resolves the shared query issue without changing the protected submissions RPC, RLS, or permissions.
+- [x] Added a regression test for the explicit relationship hints. No database or production records were changed.
+- [x] CI run `47514781419` passed both jobs; exact-commit Pages deployment `a40388f1-6e44-4206-8a88-eff7c6dd16ca` succeeded for commit `451843da365cd9827da3e0a0dab5ece90a6f0757` with canonical alias.
+- [ ] Owner must still verify Moderation Queue and Business Field Approval in the authenticated production Admin session; the historical invitation acceptance checklist remains separate and pending.
 # Owner Invitation, Password Setup & Admin Moderation Reliability — Active Fix Plan
 
 **Owner approval:** 27 November 2026. Work directly on `main` and the existing Supabase project only.
