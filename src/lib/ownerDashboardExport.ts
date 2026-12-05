@@ -25,3 +25,23 @@ export function buildOwnerRecentOrdersCsv(orders: StoreOrderSummary[], businessN
     ...orders.map((order) => [order.order_number, order.created_at, order.customer_name, order.item_count, order.total_pkr, order.payment_method, order.payment_status, order.fulfillment_status]),
   ]);
 }
+
+
+import type { OwnerBusinessSummary } from './ownerBusinessManagement';
+export function buildOwnerFinancialCsv(summary: OwnerBusinessSummary, businessName: string, generatedAt = new Date()): string {
+  const generated = new Intl.DateTimeFormat('en-PK', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Karachi' }).format(generatedAt);
+  return csvDocument([
+    ['Report', 'Business Financial Summary'], ['Business', businessName],
+    ['Period', summary.period_days === 1 ? 'Today' : summary.period_days + ' days'],
+    ['Start Date (PKT)', summary.start_date], ['End Date (PKT)', summary.end_date], ['Generated (PKT)', generated], [],
+    ['Date (PKT)', 'Collected Sales (PKR)', 'Orders Created', 'Expenses (PKR)'],
+    ...summary.series.map((row) => [row.date, row.sales_amount, row.orders_count, row.expenses_amount]),
+    [], ['Metric', 'Selected Period', 'Today'],
+    ['Collected Sales (PKR)', summary.sales_amount, summary.today_sales_amount],
+    ['Orders Created', summary.orders_count, summary.today_orders_count],
+    ['Expenses (PKR)', summary.expenses_amount, summary.today_expenses_amount],
+    ['Open Cash Due (PKR)', summary.cash_due_amount],
+    ['Active Customers', summary.active_customers_count],
+    ['Accounting note', 'Sales count only verified digital payments and cash received; orders use creation date; expenses use expense date.'],
+  ]);
+}
