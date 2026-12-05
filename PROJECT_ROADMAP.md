@@ -1,3 +1,26 @@
+## Phase 6 — Owner order workflow accepted; Orders history/table/modal enhancement planned — 6 December 2026
+
+- [x] Owner confirmed Test Business Awais Owner-side manual acceptance: both proof screenshots opened; designated order Verified; second order Rejected with a reason; verified order advanced through Accepted → Processing → Ready → Out for Delivery → Completed.
+- [x] This confirms the Owner preview/payment decision/fulfilment workflow only. Admin read-only status refresh after those Owner actions and exact synthetic fixture cleanup remain pending.
+- [ ] Recheck Admin → Finance → Store Orders (Read-only) for updated statuses and confirm mutation controls remain absent.
+- [ ] Remove only the two named synthetic QA orders, their evidence/item rows, exact inactive synthetic product and matching private R2 objects; verify zero leftovers. Preserve Test Business Awais, Owner, Basic plan and unrelated records.
+- [ ] Final Phase 6 acceptance review; keep guest checkout locked and paid-plan tests on hold until every remaining gate passes and launch is explicitly approved.
+
+### Planned Owner Orders UX and permanent activity history (not implemented)
+
+- [ ] Desktop/tablet Orders inbox uses a headed, aligned table with columns: Order #, Customer, Order Date/Time, Items, Total, Payment Method, Payment Status, Fulfilment Status, Last Updated and Actions.
+- [ ] Each row has a clear View Order action opening an accessible responsive popup/modal (desktop) or full-height/bottom-sheet detail (mobile).
+- [ ] Order detail groups customer/delivery data, item/price snapshots, totals, payment details/private proof, eligible actions and complete activity timeline.
+- [ ] Append-only activity history records order creation, proof/reference submission, payment Verified/Rejected (including reason), every fulfilment transition, cancellation and supported terminal outcomes. Server supplies timestamps and actor identity; unknown historical actors remain unknown.
+- [ ] Inspect and reuse the existing audit/event source first; add only missing event coverage through a narrow additive, RLS-protected server-side change. No duplicate history system or historic record rewrite.
+- [ ] Mobile layout converts table rows to labelled responsive cards, with touch-friendly actions, readable timeline, safe-area-aware popup, no page-wide horizontal overflow.
+- [ ] Add search, separate payment/fulfilment filters, sort, bounded pagination, accessible loading/empty/error states, keyboard/focus behavior and automated authorization/event tests.
+- [ ] Preserve Owner scope, Admin read-only mode, private evidence, payment/fulfilment separation and all existing state-machine gates.
+- [ ] Complete desktop/mobile Owner and Admin read-only manual acceptance only after implementation, CI, exact deployment and Owner confirmation.
+
+- [x] Latest docs checkpoint before this update: commit `af62c31010f4e40192a66a7cd7b90f895161b955`; GitHub CI run `47560982599` completed successfully; exact Cloudflare Pages production deployment `230d592d-a315-4d0d-8059-ceab876fda56` succeeded for that commit with canonical alias `https://hellosadiqabad.com`.
+- Guest checkout remains locked; no subscriptions/plans were activated.
+
 ## Phase 6 Admin read-only browser acceptance — 6 December 2026
 
 - [x] Owner confirmed all Super Admin Store Orders read-only tests passed, including viewing both private WebP proof screenshots after the POST/capability-header fix.
