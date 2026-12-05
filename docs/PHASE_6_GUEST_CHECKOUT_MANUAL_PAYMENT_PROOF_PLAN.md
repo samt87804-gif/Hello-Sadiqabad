@@ -437,3 +437,14 @@ The Owner approved the recommended **180-day retention period after an order is 
 - [x] Supabase `create-admin-site-media-upload` is ACTIVE v4, `verify_jwt=true`; deployed entrypoint matches main byte-for-byte and contains no temporary Phase 6 test action/helper import.
 - [x] Temporary Admin tab, route/component, helper and dedicated tests are removed. Existing Admin site-media upload flow remains.
 - [x] Owner's manual browser upload/verify/delete acceptance recorded above. Checkout remains locked.
+
+
+## Deployed cleanup worker — synthetic real-R2 deletion test — 5 December 2026
+
+- [x] Created one clearly labelled synthetic draft business, synthetic order, synthetic submitted evidence row and a unique 64-byte WebP object in the existing private R2 bucket. No real Owner, business, customer or order data was used.
+- [x] Invoked the deployed `cleanup-expired-store-payment-evidence` Edge Function through the same private Vault-token-authenticated pg_net route used by the scheduled job. Function returned HTTP 200: `claimed=1, deleted=1, retry_scheduled=0`.
+- [x] Verified Cloudflare R2 GET for the exact synthetic object returned 404 after worker execution.
+- [x] Removed the exact synthetic evidence/order/draft business and its test capability row. Follow-up counts are zero for all four fixture types.
+- [x] Cleanup Edge Function is ACTIVE v1 and its deployed entrypoint matches current main byte-for-byte. Existing daily cron remains active at 02:00 UTC.
+- [ ] This verifies actual deployed worker → capability issuance → production Pages private-R2 delete → DB completion success path. It does **not** verify a forced R2 deletion failure through the worker; retry/backoff remains proven only at the database function level (2/4/8/16/24/24-hour schedule and stale-deleting recovery).
+- [ ] Authenticated Owner proof-preview/review and Admin read-only inspection browser journeys remain pending; no authenticated Owner browser session was available here. Checkout remains locked.

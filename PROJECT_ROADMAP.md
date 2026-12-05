@@ -2408,3 +2408,12 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Supabase Admin media function ACTIVE v4, JWT verification enabled, deployed source exactly matches main and has no Phase 6 test-only action.
 - [x] Temporary upload harness removed; regular Admin image upload remains.
 - [ ] Remaining Phase 6 gates: synthetic guest order/proof integration rehearsal, authenticated Owner/Admin order/proof browser journey, and actual R2 cleanup worker failure/retry verification. Checkout stays locked.
+
+
+### Phase 6 — deployed cleanup worker real R2 success path — 5 December 2026
+- [x] Synthetic-only draft business/order/evidence fixture and 64-byte private R2 WebP object were created for the test. No real business/customer data was used.
+- [x] Invoked the deployed cleanup Edge Function using the same Vault-token-authenticated pg_net path as cron. HTTP 200 response: one claimed, one deleted, zero retries.
+- [x] Confirmed the exact R2 object now returns 404. Removed synthetic evidence/order/business and test capability; all fixture counts are zero.
+- [x] Cleanup function ACTIVE v1; deployed source matches main. Daily 02:00 UTC cron remains active.
+- [ ] Actual worker R2 failure/retry injection remains unverified. Database retry scheduling/reclaim was separately rollback-tested.
+- [ ] Authenticated Owner proof preview/review and Admin read-only browser journey remain pending. Checkout stays locked.

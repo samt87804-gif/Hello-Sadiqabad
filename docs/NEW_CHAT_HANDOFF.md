@@ -1,21 +1,13 @@
-# Latest checkpoint — temporary upload harness retired; next Phase 6 gates (5 December 2026)
+# Latest checkpoint — deployed cleanup worker real R2 success verified (5 December 2026)
 
-- Owner confirmed the Super Admin browser test passed. Screenshot showed PASS for WebP compression, production one-time-capability binary upload, private R2 metadata verification and deletion. Original 2,496.6 KB → WebP 71.0 KB.
-- Temporary test UI/navigation/route/component, server test actions, helper and dedicated test file have been removed.
-- Removal commit: `fb5ae727e53195109e1684c103412bba5fecc7bc`.
-- CI run `47556209536` passed TypeScript, automated tests, production build, Pages Function syntax and Edge Function type-check.
-- Exact Pages deployment `042489ad-709d-41e1-9f9e-01d86316c0b2` succeeded for that commit with canonical alias `https://hellosadiqabad.com`.
-- Supabase `create-admin-site-media-upload` ACTIVE v4, `verify_jwt=true`; deployed source matches main and contains no temporary test-only action.
-- Regular Admin site-media upload flow retained. Guest checkout frontend/server launch locks remain false.
-- Remaining Phase 6 technical gates: (1) synthetic rollback-only guest order + proof integration rehearsal, (2) authenticated Owner/Admin browser journey covering proof preview/review and fulfilment controls, and (3) actual deployed cleanup Edge Function/R2 failure-retry test with safe synthetic evidence. Do not use real customers/businesses or create persistent production orders.
-- After those gates, prepare the complete manual acceptance steps for Owner. Four-business paid-plan/store sequence remains on hold until Phase 6 is fully accepted and checkout launch is separately approved.
+- Owner confirmed temporary browser upload harness PASS; WebP compression, production capability upload, private R2 verification and temporary object deletion passed (2,496.6 KB → 71.0 KB). Temporary test UI/server action/helper/tests were retired.
+- New verification: created a clearly labelled synthetic draft business, synthetic order/evidence row and unique 64-byte private R2 WebP object. Invoked deployed `cleanup-expired-store-payment-evidence` through the same Vault-token-authenticated pg_net route as cron. HTTP 200 returned `claimed=1, deleted=1, retry_scheduled=0`.
+- Exact R2 object GET returned 404 after cleanup. Synthetic evidence/order/business and test capability were removed; follow-up counts are all zero.
+- Cleanup Edge Function ACTIVE v1; deployed entrypoint matches current main. Daily cleanup cron remains active at 02:00 UTC.
+- Retry/backoff schedule and stale-deleting recovery remain verified at the database function level only. **A forced R2 delete failure through the deployed worker is not yet verified.**
+- Remaining Phase 6 gates: authenticated Owner proof-preview/Verify/Reject and fulfilment browser journey; Super Admin read-only inspection browser journey; safe worker R2 failure/retry test if a non-destructive failure injection can be established.
+- Checkout frontend/server flags remain false. Do not enable checkout or begin B1 Basic Monthly, B2 Premium Monthly, B3 Basic Yearly and B4 Premium Yearly until Phase 6 gates are complete and checkout launch is separately approved.
+- Current pre-documentation main commit `b6996ac1e3c48e91b1bb430be2255633fad8eb3e` had successful CI run `47556307695` and exact-commit Pages deployment `703d36dc-256d-488a-900a-194ae8eab81d` on canonical alias `https://hellosadiqabad.com`.
 
 ---
 
-# Latest checkpoint — Phase 6 temporary upload accepted; harness retirement in progress (5 December 2026)
-
-- Owner shared a production Super Admin browser screenshot and confirmed all manual tests passed. The screenshot explicitly shows PASS for WebP compression, production capability upload, private R2 verification and object deletion. Observed original image 2,496.6 KB; compressed WebP 71.0 KB.
-- This confirms only the isolated upload/verify/delete path. It does not verify a guest order, payment-proof record/confirmation, authenticated Owner/Admin private proof preview, or cleanup worker failure/retry.
-- Temporary test UI, navigation/route, server test actions, scoped-key helper and dedicated tests are being removed after acceptance. Existing Admin site-media upload flow is preserved.
-- Pending: verify removal CI, exact Pages deployment and deployed Edge Function source.
-- Guest checkout frontend/server launch flags remain false. Do not activate checkout or begin B1 Basic Monthly, B2 Premium Monthly, B3 Basic Yearly, B4 Premium Yearly store test until all Phase 6 gates are complete and checkout launch is separately approved.
