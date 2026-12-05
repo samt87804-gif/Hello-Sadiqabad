@@ -1652,7 +1652,7 @@ export async function fetchOwnerListings(ownerId: string): Promise<BusinessPubli
   if (client) {
     const { data, error } = await client
       .from('businesses')
-      .select('*, categories(*), areas(*), plans(*)')
+      .select(ADMIN_BUSINESS_DETAIL_SELECT)
       .eq('owner_id', ownerId)
       .order('updated_at', { ascending: false });
     if (error) throw error;
@@ -2902,12 +2902,16 @@ export async function fetchAdminDashboardCounts(): Promise<AdminDashboardCounts>
   };
 }
 
+const ADMIN_BUSINESS_LIST_SELECT = 'id,owner_id,name_en,name_ur,category_id,area_id,address_en,address_ur,landmark_en,lat,lng,phone_primary,whatsapp,description_en,logo_url,cover_url,opening_hours,is_open_24h,home_delivery,status,rejection_reason,plan_code,plan_expires_at,is_verified,is_featured,gallery_urls,created_at,updated_at,categories:categories!businesses_category_id_fkey(id,name_en,name_ur,slug),areas:areas!businesses_area_id_fkey(id,name_en,name_ur,slug)';
+
+const ADMIN_BUSINESS_DETAIL_SELECT = '*,categories:categories!businesses_category_id_fkey(*),areas:areas!businesses_area_id_fkey(*),plans:plans!businesses_plan_code_fkey(*)';
+
 export async function fetchAdminBusinesses(): Promise<BusinessPublicView[]> {
   const client = getSupabaseClient();
   if (client) {
     const { data, error } = await client
       .from('businesses')
-      .select('id,owner_id,name_en,name_ur,category_id,area_id,address_en,address_ur,landmark_en,lat,lng,phone_primary,whatsapp,description_en,logo_url,cover_url,opening_hours,is_open_24h,home_delivery,status,rejection_reason,plan_code,plan_expires_at,is_verified,is_featured,gallery_urls,created_at,updated_at,categories(id,name_en,name_ur,slug),areas(id,name_en,name_ur,slug)')
+      .select(ADMIN_BUSINESS_LIST_SELECT)
       .order('updated_at', { ascending: false });
     if (error) throw error;
     const db = loadDemoDb();
