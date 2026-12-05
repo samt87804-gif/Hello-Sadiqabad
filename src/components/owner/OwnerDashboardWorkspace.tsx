@@ -9,6 +9,7 @@ import {
 import type { BusinessPublicView, OwnerDashboardStats } from '../../types/directory';
 import type { StoreOrderSummary } from '../../lib/storeOrders';
 import { daysUntil } from '../../lib/format';
+import { normalizePkPhone } from '../../lib/phone';
 import { buildOwnerEngagementCsv, buildOwnerRecentOrdersCsv } from '../../lib/ownerDashboardExport';
 import { OwnerEngagementChart } from './OwnerEngagementChart';
 import { Badge, Card } from '../ui/Surface';
@@ -69,7 +70,10 @@ export function OwnerDashboardWorkspace({
     counts[order.payment_status] = (counts[order.payment_status] ?? 0) + 1; return counts;
   }, {});
   const customers = new Map<string, number>();
-  if (isPremium) recentOrders.forEach((order) => customers.set(order.phone, (customers.get(order.phone) ?? 0) + 1));
+  if (isPremium) recentOrders.forEach((order) => {
+    const phoneKey = normalizePkPhone(order.phone) || order.phone;
+    customers.set(phoneKey, (customers.get(phoneKey) ?? 0) + 1);
+  });
   const uniqueCustomers = customers.size;
   const repeatCustomers = [...customers.values()].filter((count) => count > 1).length;
   const openOrders = recentOrders.filter((order) => !['completed', 'cancelled'].includes(order.fulfillment_status)).length;

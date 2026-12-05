@@ -94,7 +94,6 @@ import { Button } from '../../components/ui/Button';
 import { Input, Textarea } from '../../components/ui/FormFields';
 import { Skeleton } from '../../components/ui/Feedback';
 import { useToast } from '../../components/ui/Toast';
-import { DemoModeNotice } from '../../components/ui/DemoModeNotice';
 import { OwnerDashboardWorkspace } from '../../components/owner/OwnerDashboardWorkspace';
 import { fetchOwnerStoreOrders, type StoreOrderSummary } from '../../lib/storeOrders';
 import { DemoModeNotice } from '../../components/ui/DemoModeNotice';
