@@ -97,7 +97,7 @@ The dashboard must use verified existing records and server-authorized data. It 
 
 ## Increment 2 — Period KPI cards, financial reporting and Owner CRUD — 6 December 2026
 
-**Implementation state:** Source implementation and live database migrations are prepared for the exact-main CI gate. Database rollback tests passed. Production UI deployment and Owner manual acceptance are not yet claimed.
+**Implementation state:** Source implementation and six live database migrations are committed to GitHub main. Exact-commit CI passed and Cloudflare Pages deployment is verified. Owner manual acceptance remains pending.
 
 ### Dashboard periods, KPI cards and reporting definitions
 
@@ -141,7 +141,8 @@ The dashboard must use verified existing records and server-authorized data. It 
 - [x] Server rejected edit/archive attempts against a synthetic guest order. Cross-business dashboard access was denied.
 - [x] Direct authenticated reads of private customer records remain denied. All synthetic product/customer/expense/order rows were rolled back; post-test fixture counts are zero.
 - [x] Supabase Security Advisor showed no new public SECURITY DEFINER warning for these RPC wrappers. Its existing informational RLS-enabled/no-policy findings include private tables with direct table privileges withheld; existing unrelated project warnings remain.
-- [ ] Exact-main GitHub CI and production deployment verification pending.
+- [x] Exact-main GitHub CI passed on commit 1b214573ef1cf22b3cbf5030c5c3924a05e123d5 (run 47576794657): TypeScript, automated tests, production build, Edge Function checks and dependency advisory gate passed.
+- [x] Cloudflare Pages production deployment 5953a6c5-7a10-4294-8582-9f9ec585cd1e completed successfully for the exact commit; canonical alias https://hellosadiqabad.com is attached.
 - [ ] Owner desktop/tablet/mobile manual acceptance pending.
 
 ### Manual acceptance — required after deployment

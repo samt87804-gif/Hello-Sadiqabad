@@ -4,7 +4,7 @@
 - Owner directly authorized a more useful responsive Owner Dashboard with Today, 7D, 30D and 90D KPI cards; sales, orders, expenses, profile views, calls, WhatsApp, directions, shares and total interactions; quick actions; reports; and Owner CRUD for orders, customers and expenses.
 - Owner also asked for a standing documentation rule so new chats can continue safely. Rule 13 was added to docs/PROJECT_WORKING_RULES.md.
 
-## Current code implementation prepared for main commit
+## Current code implementation committed, CI-passed and deployed
 - New src/lib/ownerBusinessManagement.ts: authenticated RPC helpers and types for business summary, Customer Book, Expenses and manual cash orders.
 - New src/components/owner/OwnerFinancialChart.tsx: responsive daily collected-sales vs expenses SVG chart.
 - New src/components/owner/OwnerManualOrderDialog.tsx: manual cash-order create/edit form with saved customer, active product/variant, delivery area and server-priced total preview.
@@ -14,7 +14,10 @@
 - Updated src/lib/storeOrders.ts: manual order/customer identity and editability fields in typed order results.
 - Updated src/lib/ownerDashboardExport.ts and tests for financial CSV.
 - Updated src/App.tsx and src/components/owner/OwnerNav.tsx with Customer/Expenses routes and links.
-- Frontend code blobs are prepared but exact-main commit, CI and Pages deployment are not yet verified. Do not claim production UI complete.
+- Final source commit: 1b214573ef1cf22b3cbf5030c5c3924a05e123d5 (directly on main). The preceding implementation commit 6206ef9c897a506e905acbcc3bb1d2e5390a60a3 initially failed because the financial CSV export function was missing; the follow-up commit added it.
+- Exact-commit GitHub CI run 47576794657 passed: TypeScript, automated tests, production build, Edge Function type checks and dependency advisory gate.
+- Cloudflare Pages production deployment 5953a6c5-7a10-4294-8582-9f9ec585cd1e succeeded for exact commit 1b214573ef1cf22b3cbf5030c5c3924a05e123d5. Canonical alias https://hellosadiqabad.com is attached.
+- Deployment is verified; authenticated Owner UI behavior is not browser-tested by the assistant. Owner manual acceptance remains pending.
 
 ## KPI/accounting definitions
 - Collected Sales = only payment_status verified/cash_received with non-null paid_at, by Pakistan local calendar date. Pending/rejected proofs and Cash Due are excluded.
@@ -49,9 +52,9 @@
 - Rule 13 in docs/PROJECT_WORKING_RULES.md requires these documents to be updated after every meaningful Owner Dashboard/business-management change and requires a fresh source-of-truth review at the start of every new chat.
 
 ## Next verification gates
-- [ ] Commit source, six migration files and docs directly to main.
-- [ ] Run exact-commit GitHub CI: TypeScript, automated tests, production build and Edge Function checks; fix any failure.
-- [ ] Deploy exact verified commit to Cloudflare Pages and confirm canonical alias.
+- [x] Commit source, six migration files and docs directly to main (final source commit 1b214573ef1cf22b3cbf5030c5c3924a05e123d5).
+- [x] Exact-commit GitHub CI run 47576794657 passed all configured jobs.
+- [x] Cloudflare Pages deployment 5953a6c5-7a10-4294-8582-9f9ec585cd1e succeeded and canonical alias is attached.
 - [ ] Owner manual acceptance: Today/7D/30D/90D values, KPI arithmetic, financial chart/CSV, Customer CRUD, Expenses CRUD, manual Order CRUD, server pricing, cash-due/receipt lifecycle, guest-order protection, business switching and desktop/tablet/mobile responsiveness.
 - [ ] Admin read-only Store Orders regression.
 - Owner manual acceptance remains pending until explicit confirmation.

@@ -300,7 +300,8 @@
 - [x] Add private Customer Book and Expense Register with create/search/edit/soft-archive.
 - [x] Add manual cash Order create/edit/soft-archive. Server recalculates product/variant prices. Manual orders start Cash Due; cash receipt is blocked until completion. Guest orders cannot be edited/archived by these Owner CRUD RPCs.
 - [x] Six live Supabase migrations are source-controlled for the Owner Business Management Center; rollback-only tests passed for CRUD, server pricing, order lifecycle, cash-receipt guard, guest-order protection and cross-business denial.
-- [ ] Exact-main CI, production deployment and Owner manual desktop/tablet/mobile acceptance pending.
+- [x] Exact-main CI passed (run 47576794657) and Cloudflare Pages production deployment 5953a6c5-7a10-4294-8582-9f9ec585cd1e succeeded for commit 1b214573ef1cf22b3cbf5030c5c3924a05e123d5.
+- [ ] Owner manual desktop/tablet/mobile acceptance pending.
 - Guest checkout remains locked. No subscription/plan activation, payment gateway or inventory/stock changes.
 - Active plan: docs/OWNER_DASHBOARD_ANALYTICS_REPORTS_PLAN.md.
 

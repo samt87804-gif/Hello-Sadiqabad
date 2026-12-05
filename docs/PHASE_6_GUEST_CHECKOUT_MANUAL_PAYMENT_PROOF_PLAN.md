@@ -624,3 +624,5 @@ The Owner approved the recommended **180-day retention period after an order is 
 - [x] Owner Customer Book and Expense Register are private business-scoped modules; they do not alter guest checkout gates.
 - Active dashboard plan: docs/OWNER_DASHBOARD_ANALYTICS_REPORTS_PLAN.md.
 
+
+- Owner Dashboard/Customer/Expenses/manual-order code is deployed, but its new Owner manual acceptance is separate from Phase 6 guest checkout gates and remains pending.

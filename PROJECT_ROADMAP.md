@@ -2491,7 +2491,7 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Add private Customer CRUD and Expenses CRUD; all deletes are soft archives.
 - [x] Add Owner manual cash-order create/edit/archive using server-authoritative product prices. Only owner_manual orders can be edited/archived; guest orders remain customer-submitted and protected. Cash receipt is blocked until fulfilment completes.
 - [x] Six live migrations recorded in the Owner Dashboard plan; rollback-only Owner tests passed for CRUD, pricing, lifecycle, cash guard, guest-order protection and cross-business denial.
-- [ ] Exact-main CI and Cloudflare Pages deployment.
+- [x] Exact-main CI passed (run 47576794657) and Cloudflare Pages production deployment succeeded for commit 1b214573ef1cf22b3cbf5030c5c3924a05e123d5 (deployment 5953a6c5-7a10-4294-8582-9f9ec585cd1e; canonical alias attached).
 - [ ] Owner manual acceptance on desktop/tablet/mobile.
 - Active plan: docs/OWNER_DASHBOARD_ANALYTICS_REPORTS_PLAN.md.
 - Guest checkout launch remains locked; no plans/subscriptions activated.
