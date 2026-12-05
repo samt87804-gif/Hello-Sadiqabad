@@ -4,7 +4,7 @@
 **Repository:** `samt87804-gif/Hello-Sadiqabad`  
 **Branch:** `main` only  
 **Owner approval:** Explicitly approved 4 December 2026.  
-**Status:** Increment 1–4 Owner/Admin implementation is deployed. Phase 6 migration history is reconciled and the forward-only phone-validation fix is applied. The rollback-only guest-order test matrix now passes, including valid Pakistani E.164 numbers. Phase 6 final verification continues: private proof-flow integration, authenticated Owner/Admin browser verification, final CI/Pages checks and Owner manual acceptance remain pending. Checkout stays locked.
+**Status:** Increment 1–4 Owner/Admin implementation is deployed. Phase 6 migration history is reconciled and the forward-only phone-validation fix is applied. The rollback-only guest-order test matrix now passes, including valid Pakistani E.164 numbers. Phase 6 final verification continues: private proof-flow integration, authenticated Owner/Admin browser verification and Owner manual acceptance remain pending. The latest CI and exact Pages deployments have passed. Checkout stays locked.
 
 ## Goal
 
@@ -287,6 +287,7 @@ The Owner approved the recommended **180-day retention period after an order is 
 - [x] All synthetic records were rolled back. Verified zero synthetic Auth users, businesses, orders, items and payment evidence remain.
 - [x] Confirmed `create-guest-store-order` Edge Function remains ACTIVE at version 5 and its server launch lock remains `false`. No public checkout was enabled.
 - [x] Supabase security/performance/health advisor checks completed. Existing warnings remain: leaked-password protection disabled, 19 authenticated SECURITY DEFINER findings, one duplicate Offers index and six multiple-permissive-policy findings. No unrelated warning was changed.
-- [ ] GitHub CI result for the migration-source reconciliation commit is not available in the workflow lookup; do not claim CI passed for that commit. Exact Cloudflare Pages deployment for the reconciliation commit succeeded with the canonical alias.
-- [ ] Exact-commit Pages deployment and CI status for the phone-fix source commit remain pending until that GitHub commit is created and verified.
+- [x] GitHub Actions CI run 47481087675 passed for exact main commit c26da4d25ce9f8da7e1f63efd36c7dc7d36e6c5d: dependency audit gate, TypeScript, 272 + 69 automated tests, production build and Edge Function type-check. The earlier run 47481065330 was superseded/cancelled when the newer run started; the final exact-commit run passed.
+- [x] Cloudflare Pages deployment ebc9f45d-eb12-40bf-b000-c9fbeefd4d8d succeeded for phone-fix source commit aa5991f7b0728fa6f0799d3986524d7534a6882d with canonical alias https://hellosadiqabad.com.
+- [x] Cloudflare Pages deployment a62d7d98-9a02-4ff2-ba2d-fb846a8ffb3f succeeded for exact main commit c26da4d25ce9f8da7e1f63efd36c7dc7d36e6c5d with canonical alias https://hellosadiqabad.com.
 - [ ] Private proof upload/confirmation, image-signature/compression, Owner Verify/Reject, cleanup retry, private capability, authenticated Owner/Admin browser and Owner manual acceptance remain pending.
