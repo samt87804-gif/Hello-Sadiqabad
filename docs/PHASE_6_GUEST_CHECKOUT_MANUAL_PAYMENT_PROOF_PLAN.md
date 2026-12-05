@@ -1,5 +1,84 @@
 # Phase 6 — Guest Checkout & Manual Payment Proof Implementation Plan
 
+## Latest Owner acceptance and Orders UX requirements — 6 December 2026
+
+### Owner-confirmed manual acceptance
+
+- [x] Owner confirmed the Test Business Awais Owner workflow passed: opened Store Orders, viewed both synthetic QA proof screenshots, verified `QA-PH6-AWAIS-VERIFY-20261205`, rejected `QA-PH6-AWAIS-REJECT-20261205` with a reason, and advanced the verified order through Accepted → Processing → Ready → Out for Delivery → Completed.
+- [x] This acceptance covers Owner-side private proof preview, payment Verify/Reject and the tested fulfilment path.
+- [x] Super Admin read-only interface and both private proof previews were separately accepted earlier.
+- [ ] Re-open Admin → Finance → Store Orders (Read-only) after Owner actions and confirm changed payment/fulfilment statuses are reflected while mutation controls remain absent.
+- [ ] Clean only the two exact synthetic QA orders, evidence/item rows, exact inactive synthetic product and their two private R2 objects; verify zero leftovers. Preserve Test Business Awais, its Owner account, Basic plan and unrelated data.
+- [ ] Complete final Phase 6 acceptance review. Guest checkout remains locked; no paid plans/subscriptions may be activated without remaining gates and explicit launch approval.
+
+### Owner Orders interface — approved requirements (planned; not implemented)
+
+The existing Owner Store Orders inbox/detail will be improved additively. Existing capabilities and order/payment business rules must remain intact.
+
+#### 1. Orders list: clear headed table
+
+- Desktop/tablet wide layout uses a real table with a visible header row and aligned order rows.
+- Columns: **Order #, Customer, Order Date/Time, Items, Total, Payment Method, Payment Status, Fulfilment Status, Last Updated, Actions.**
+- Dates display consistently in Pakistan Standard Time while authoritative UTC timestamps remain stored.
+- Status labels are distinct and accessible; colour is never the only signal.
+- Every row has a clear **View Order** action that opens the detail popup without unexpected navigation.
+- Add search by order number/customer/phone; separate payment and fulfilment filters; newest/oldest sorting; bounded pagination/loading for large histories.
+- Include deliberate loading, empty, error and refresh states. A failed request must never appear as an empty order list.
+- Customer phone/address are visible only in authenticated business-scoped Owner view or authorized Admin read-only inspection. Never expose in public APIs, analytics, logs, offline cache or URL query strings.
+
+#### 2. View Order popup / responsive detail sheet
+
+- View Order opens an accessible modal on desktop and a comfortable full-height or near-full-height bottom sheet on mobile.
+- Include clear order heading/number, close control, keyboard Escape, sensible focus management, and focus restoration to the invoking row action.
+- Sections: customer and delivery details; item/variant/quantity and immutable price snapshots; subtotal/fees/total; payment method/status; private proof preview and transaction reference where applicable; fulfilment status and currently valid actions; complete activity history.
+- Verify/Reject controls appear only for eligible pending-verification payments. Rejection requires a reason. Payment review stays separate from fulfilment.
+- Fulfilment actions must be limited to transitions offered by the existing server state machine and its payment/COD gates. A screenshot/reference never means payment is verified.
+- On mobile, stack sections vertically, use touch-friendly controls, wrap long values and keep the timeline readable without page-wide horizontal scrolling.
+- Respect safe areas and viewport height; scroll content inside the popup and prevent background interaction while it is open.
+
+#### 3. Permanent order activity history / timeline
+
+- Every order detail displays a chronological timeline from placement to latest state.
+- Required events: order placed/created; payment proof/reference submitted; payment Verified or Rejected (with rejection reason); each valid fulfilment transition (Accepted, Processing, Ready, Out for Delivery, Completed); cancellation; and any other supported terminal outcome.
+- Each event displays event label, authoritative date/time and verified actor attribution. Show rejection reason where present. Unknown historic actors remain unknown; never guess.
+- Event timestamps and actor identity are server-derived/validated, never trusted from browser input. History is append-only and cannot be edited/deleted by Owner or Admin read-only users.
+- Reuse the existing order audit/event source if it captures the lifecycle. Before implementation inspect live schema, migrations, RPCs and every event writer. If an event is missing, propose a narrow additive, RLS-protected, server-written extension; do not create a duplicate event system or rewrite historic records.
+- Cover both payment and fulfilment state machines while preserving their separation. Order Date/Time and Last Updated derive from authoritative stored timestamps, not client clocks.
+- Timeline queries are business/order scoped and bounded/paginated where appropriate; no cross-business orders or private evidence leakage.
+
+#### 4. Mobile, accessibility and performance acceptance
+
+- Test common narrow mobile widths plus tablet/desktop breakpoints. No clipped buttons, overlapping status labels, unreadable headings or page-wide horizontal overflow.
+- At narrow widths, convert table rows to labelled responsive order cards (or equivalent compact layout) preserving all key information and View Order action; do not merely shrink desktop text.
+- Use semantic table markup on desktop, labelled fields on mobile, semantic dialog title/description, keyboard navigation, visible focus, adequate contrast and screen-reader-friendly statuses.
+- Keep list queries lean. Load item details, private proof and timeline only when a row is opened. Reuse scoped APIs/RPCs; avoid N+1 requests.
+- Add automated tests for event ordering, unknown actors, rejection reason, cross-business isolation, unauthorized access, pagination/filter behavior, modal open/close and responsive rendering where supported.
+- Manual acceptance includes desktop/mobile Owner views and Admin read-only regression. Device/browser acceptance remains pending until Owner confirms.
+
+#### 5. Security and compatibility guardrails
+
+- Preserve Owner business scope, active Owner checks, Supabase RLS, server-derived actors/timestamps, private R2 capability flow and Admin read-only enforcement.
+- Never expose payment screenshots publicly or cache order/customer/history data offline.
+- Preserve existing orders and state machines. This is an additive history/presentation enhancement, not a checkout rewrite.
+- Do not unlock guest checkout, activate subscriptions or begin the four-business paid-plan test as part of this UI work.
+- Before implementation inspect current Owner/Admin components, data projections, event schema/writers, RPC authorization, migrations, RLS and tests. Review live migration history before any additive migration.
+
+### Implementation sequence
+
+1. Inspect existing event/audit schema and order creation, proof submission, payment review, fulfilment and cancellation writers.
+2. Map stored events to the required timeline; identify missing event types without changing historic rows.
+3. Design Owner table, server-side search/filters/sorting/pagination and narrow-screen card layout.
+4. Implement accessible View Order modal/sheet with lazy-loaded detail and timeline.
+5. Add server-side event coverage only where lifecycle events are missing, with RLS and append-only protections.
+6. Add automated normal, invalid, cross-Owner and failure-path tests; run TypeScript, tests, production build and Edge Function checks.
+7. Verify Admin inspection remains strictly read-only and displays current statuses.
+8. Commit directly to main only after validation; verify exact-commit CI and Cloudflare deployment.
+9. Provide desktop/mobile manual test steps and wait for Owner confirmation before marking UI acceptance complete.
+
+**Status:** Requirements approved and documented. No Orders UI redesign or activity-history enhancement has been implemented by this documentation update.
+
+---
+
 ## Historical implementation and verification record
 
 ## Owner-directed verification deferral — 5 December 2026
