@@ -2333,3 +2333,12 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Added five media upload endpoint rejection tests: content-length mismatch before capability use, existing-object overwrite protection, expected-size mismatch, missing R2 binding fail-closed and oversized body before capability use.
 - [x] CI run `47511331699` passed for exact commit `7c1309d0d80654e35a84e44ba38f00abf8e02b4e`; exact Pages deployment `e1c17466-b5d2-4376-b9fd-b7bb9b2ed9d2` succeeded with canonical alias.
 - [ ] Production raw-binary upload via a valid one-time capability remains unverified because available request tools cannot send the required raw binary body to the public Pages endpoint. Do not add a production test bypass. Guest proof create/confirm, Owner/Admin preview, actual cleanup retry/backoff and real browser testing remain pending. Checkout stays locked.
+
+## Phase 6 — verification deferral and cleanup retry review — 5 December 2026
+
+- [x] Owner-directed decision recorded: defer live binary WebP upload verification for now; it is not marked passed and no security bypass is permitted.
+- [x] Read-only production inspection confirmed the evidence cleanup cron is active at 02:00 UTC; latest pg_cron run record is succeeded (request scheduling only, not proof of R2 deletion).
+- [x] Read-only SQL evaluated retry-backoff values: 2, 4, 8, 16, then 24-hour maximum.
+- [ ] Actual R2 deletion failure/retry integration, authenticated Owner/Admin browser journeys, and Owner manual acceptance remain pending. Checkout remains locked.
+- Active plan: `docs/PHASE_6_GUEST_CHECKOUT_MANUAL_PAYMENT_PROOF_PLAN.md`.
+
