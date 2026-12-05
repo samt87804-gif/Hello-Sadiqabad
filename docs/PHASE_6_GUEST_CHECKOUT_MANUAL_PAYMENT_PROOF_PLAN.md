@@ -7,9 +7,14 @@
 - [x] Owner confirmed the Test Business Awais Owner workflow passed: opened Store Orders, viewed both synthetic QA proof screenshots, verified `QA-PH6-AWAIS-VERIFY-20261205`, rejected `QA-PH6-AWAIS-REJECT-20261205` with a reason, and advanced the verified order through Accepted → Processing → Ready → Out for Delivery → Completed.
 - [x] This acceptance covers Owner-side private proof preview, payment Verify/Reject and the tested fulfilment path.
 - [x] Super Admin read-only interface and both private proof previews were separately accepted earlier.
-- [ ] Re-open Admin → Finance → Store Orders (Read-only) after Owner actions and confirm changed payment/fulfilment statuses are reflected while mutation controls remain absent.
-- [ ] Clean only the two exact synthetic QA orders, evidence/item rows, exact inactive synthetic product and their two private R2 objects; verify zero leftovers. Preserve Test Business Awais, its Owner account, Basic plan and unrelated data.
-- [ ] Complete final Phase 6 acceptance review. Guest checkout remains locked; no paid plans/subscriptions may be activated without remaining gates and explicit launch approval.
+- [x] Re-opened Admin → Finance → Store Orders (Read-only) after Owner actions. Owner confirmed both updated payment/fulfilment statuses were visible and Verify/Reject/fulfilment mutation controls remained absent.
+- [x] Removed only the two exact synthetic QA orders, their two evidence rows and two item snapshots, the exact inactive synthetic product, five order-scoped expired/consumed preview capabilities, and the two exact private R2 WebP objects. Database verification returned zero QA orders/items/evidence/product/capability rows; both exact R2 object prefixes returned empty.
+- [x] Confirmed Test Business Awais remains published on its existing Basic plan with the same Owner link and unchanged business updated_at. The business, Owner account, plan and unrelated data were preserved.
+- [ ] Final Phase 6 acceptance review remains open for the planned Owner Orders table/modal/activity-history enhancement and any remaining explicitly documented verification gaps. Guest checkout remains locked; no paid plans/subscriptions may be activated without remaining gates and explicit launch approval.
+
+
+
+**Synthetic fixture cleanup evidence — 6 December 2026:** QA orders `QA-PH6-AWAIS-VERIFY-20261205` (payment `verified`, fulfilment `completed`) and `QA-PH6-AWAIS-REJECT-20261205` (payment `rejected`, fulfilment `cancelled`) were removed only after Owner and Admin manual acceptance. Exact R2 keys were deleted and both per-order prefixes re-listed as empty. Post-cleanup DB counts: orders 0, items 0, evidence 0, synthetic product 0, order-scoped R2 capabilities 0. Test Business Awais remained published/Basic with its original Owner ID and unchanged `updated_at`.
 
 ### Owner Orders interface — approved requirements (planned; not implemented)
 
