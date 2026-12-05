@@ -366,3 +366,19 @@ The Owner approved the recommended **180-day retention period after an order is 
 - [x] Cloudflare Pages deployment `e1c17466-b5d2-4376-b9fd-b7bb9b2ed9d2` succeeded for that exact commit with canonical alias `https://hellosadiqabad.com`.
 - [ ] Live binary POST through production `/api/media/upload` with a valid one-time upload capability remains unverified: available connected request tools can send JSON but cannot issue the required raw binary request to the public Pages endpoint. Do not bypass the endpoint or weaken capability validation. The real production inspect/read/delete paths are verified separately.
 - [ ] Guest proof create/confirm on a synthetic isolated order, authenticated Owner/Admin preview, real cleanup Edge Function failure/retry/backoff, and physical browser compression/upload remain pending. Keep checkout locked.
+
+
+## Safe verification checkpoint — 5 December 2026
+
+- [x] Ran a rollback-only synthetic database test for the payment-evidence cleanup failure path. The fixture used a clearly labelled draft business, synthetic order and synthetic evidence row inside one transaction; no real customer/business record was used.
+- [x] Forced six cleanup failures through the live database claim/finish functions. Verified retry delays of 2, 4, 8, 16, 24 and 24 hours; a record is not immediately reclaimed before its retry time.
+- [x] Verified the 15-minute stale-deleting recovery path by aging the synthetic row 16 minutes and confirming it was reclaimed. This was a database-state test, not an induced failure against a real R2 object or the deployed cleanup Edge Function.
+- [x] Rolled back the complete fixture transaction. Follow-up read-only counts confirmed zero matching synthetic business, order and evidence rows remain.
+- [x] Live RLS is enabled on private.store_orders, private.store_order_items, private.store_order_payment_evidence and public.r2_media_capabilities. Anonymous direct execute is denied for Owner/Admin order RPCs. Owner list/detail/review/fulfilment RPCs require authenticated execution; Admin list/detail and Admin proof lookup RPCs are service-role-only.
+- [x] Reviewed deployed Owner/Admin interfaces and server code. Owner Orders is Owner-role protected; Admin Store Orders is Super-Admin-only, visibly read-only, and exposes no payment/fulfilment mutation controls. Owner/Admin proof preview functions independently verify active role and business/order scope.
+- [x] Live Edge Functions store-payment-proof v5, cleanup-expired-store-payment-evidence v1 and admin-store-order-inspection v1 are ACTIVE. Their deployed entrypoint source matches GitHub main byte-for-byte. Admin inspection has verify_jwt=true; cleanup uses its separate private 64-hex Vault token check.
+- [x] Reconfirmed frontend and server guest-checkout launch flags are both false; deployed create-guest-store-order v5 matches the current source. Checkout remains locked.
+- [ ] Actual R2 deletion failure/retry through the deployed cleanup Edge Function remains unverified. The rollback-only test verifies database retry scheduling/recovery only.
+- [ ] Authenticated Owner/Admin production browser workflows and Owner manual acceptance remain pending. No browser session or authenticated test account was used in this verification.
+- [ ] Live binary WebP upload remains deferred by Owner instruction; it was not attempted. Do not bypass upload capability checks or unlock checkout.
+- No application code, production business/customer/order data, RLS, permissions, Auth settings or storage objects were changed by this checkpoint.

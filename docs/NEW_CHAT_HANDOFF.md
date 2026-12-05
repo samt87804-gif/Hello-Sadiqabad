@@ -1,3 +1,16 @@
+# Latest checkpoint — Phase 6 safe cleanup retry and access verification (5 December 2026)
+
+- Owner approved remaining safe Phase 6 verification while explicitly deferring live binary WebP upload and keeping checkout locked.
+- Rollback-only synthetic DB fixture forced six cleanup failures. Observed retry delays: 2, 4, 8, 16, 24, 24 hours. Verified no immediate reclaim before retry time and recovered a synthetic deleting row after it had been stale for 16 minutes.
+- Entire test transaction rolled back. Follow-up counts: zero synthetic business, order and payment evidence rows.
+- RLS enabled on private order, item and evidence tables and public R2 capability table. Owner RPCs are authenticated-only; Admin list/detail and Admin proof lookup are service-role-only. Admin Edge Function checks active Super Admin and exposes only list/detail actions; Admin UI is read-only with no mutation controls.
+- Deployed Edge Functions store-payment-proof v5, cleanup-expired-store-payment-evidence v1 and admin-store-order-inspection v1 are ACTIVE; deployed entrypoint source matches main. Admin inspection has JWT verification enabled. Owner/Admin private preview paths enforce active role and scoped order access.
+- Frontend and server guest checkout launch flags are both false; deployed create-order Edge Function v5 source matches main. Checkout remains locked.
+- This does NOT verify an actual R2 deletion failure/retry through the Edge Function. Cron's latest succeeded record only confirms its scheduled SQL request ran; there were no evidence rows to delete.
+- Remaining: actual R2 cleanup worker failure/retry, authenticated Owner/Admin browser workflow, Owner manual acceptance. Live binary WebP upload remains deferred; no bypass or launch unlock.
+- No persistent test business/order/evidence data, application code, RLS, Auth or storage object was changed.
+
+---
 ## Latest checkpoint — Admin data request warning fix (5 December 2026)
 
 - Production logs identified an HTTP 300 response on the shared Admin `businesses` query, which embeds Categories and Areas. Dashboard-count request and other inspected requests returned HTTP 200. This explains the recurring one-request Admin warning on sections that load the shared business dataset.

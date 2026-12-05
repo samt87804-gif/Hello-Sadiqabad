@@ -1,3 +1,13 @@
+## Phase 6 safe verification checkpoint — 5 December 2026
+
+- [x] Rollback-only synthetic cleanup-failure test passed: retry delay 2/4/8/16/24/24 hours, no premature reclaim, and 15-minute stale-deletion recovery. Fixture transaction rolled back; zero synthetic business/order/evidence rows remain.
+- [x] Live RLS, Owner-vs-Admin RPC grants, Super Admin role checks, audited Admin read-only interface and active Owner proof preview authorization reviewed.
+- [x] Deployed payment-proof v5, cleanup v1 and Admin inspection v1 Edge Function entrypoints match GitHub main; Admin inspection requires JWT. Frontend/server checkout flags remain false.
+- [ ] Actual R2 deletion failure/retry through the deployed cleanup worker, authenticated Owner/Admin browser workflows and Owner manual acceptance remain pending.
+- [ ] Live binary WebP upload remains deferred by Owner instruction. Checkout stays locked.
+- No application code or persistent production data changed in this checkpoint.
+
+---
 
 
 ## Admin shared data request warning fix — 5 December 2026
