@@ -2310,3 +2310,10 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 
 - [x] Production Pages `/api/media/health` returned HTTP 200 (`storage=ready`, `authorization=ready`), confirming the live media Worker has both R2 bindings and the expected Supabase publishable-key configuration. This is a readiness check, not an upload/preview/delete workflow test.
 - [x] Latest documentation commit `2e6f56597f3296217f504c9d00dd231cff6f91c5` passed CI run `47509034200` and exact-commit Pages deployment `24414ee2-61f3-49b6-80ce-37f8c7b85755` succeeded with canonical alias.
+
+
+### Phase 6 — production media authorization checks (5 December 2026)
+- [x] Production media endpoints deny requests without capabilities: upload, private read and ops all returned HTTP 401; no token/object was created.
+- [x] Deployed Supabase Edge Function source for `store-payment-proof` v5, `cleanup-expired-store-payment-evidence` v1 and `consume-r2-media-capability` v1 exactly matches GitHub `main`.
+- [ ] Valid single-use capability upload/consume, payment-proof confirmation, Owner/Admin browser preview and actual cleanup retry/backoff remain unverified. Checkout remains locked.
+- [x] CI `47509134106` passed and Pages deployment `84f9eec2-91e8-48fd-83b9-8a944e549bd4` succeeded for exact main commit `d3ce444bee8f6cf8a7dbec1046eee6d040f8488b`.
