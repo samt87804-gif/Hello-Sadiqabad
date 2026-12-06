@@ -1,3 +1,42 @@
+# Latest checkpoint — Owner Business Management System full-scope plan approved — 6 December 2026
+
+## Owner direction
+- Owner requested implementation of every feature in the supplied connected Business Management System specification. The complete feature inventory and phase sequence are recorded in `docs/OWNER_BUSINESS_MANAGEMENT_SYSTEM_MASTER_PLAN.md`.
+- Delivery order: Phase 0 planning/source audit, then Phases 1–10 in the plan. Existing Owner Dashboard, Customer Book, Expenses, manual cash Orders and Store Orders are foundations to extend; no replacement or duplicate subsystem.
+- User-facing integrated manual acceptance is planned after the system build. Automated tests, permission checks, rollback-only database tests and CI remain mandatory during development; safety checks cannot be deferred until after release.
+
+## Verified existing foundations and boundaries
+- Owner Dashboard increment 2, Customer Book CRUD, Expense Register CRUD, manual cash Orders and 1/7/30/90-day business summary are already implemented and Owner-manually accepted.
+- Store Orders has separate payment/fulfilment states, Owner proof review, detail/history and Admin read-only inspection. Product variants already exist.
+- Inventory stock ledger/reservations, supplier purchasing, warehouses, full CRM/loyalty, central accounting/cashbooks, returns/refunds and advanced ERP are future work.
+- Current Basic/Premium entitlement matrix and historic Finance records must be preserved; no plan pricing/entitlement transition is authorized by this feature request.
+- Public guest checkout remains locked in frontend and server; no production launch or paid subscription activation is authorized here.
+
+## Approved phase sequence
+1. Phase 1 — Business Management Center foundation.
+2. Phase 2 — Advanced Orders.
+3. Phase 3 — Inventory core and order integration.
+4. Phase 4 — Suppliers, purchasing, warehouses and barcode.
+5. Phase 5 — Customer CRM and loyalty.
+6. Phase 6 — Central Hisab Kitab/accounting engine.
+7. Phase 7 — Returns, exchanges and refund operations.
+8. Phase 8 — Connected automation, alerts, global search and reports.
+9. Phase 9 — POS, quotations, purchase planning, staff roles, multi-branch and read-only AI insights.
+10. Phase 10 — integrated hardening, release and ongoing SEO.
+
+## Critical business-policy checkpoints
+- Confirm stock reservation at order acceptance and stock deduction at dispatch (partial dispatch per line) before Phase 3 schema/RPC work.
+- Confirm any change to Basic/Premium access before altering entitlements.
+- Confirm refund authorization/payout and loyalty reward/eligibility rules before financial mutations.
+- Confirm opening balances/history policy before enabling a complete P&L/Balance Sheet.
+- All records remain business-scoped; private Owner/customer/payment data is never cached offline; financial/stock changes are atomic, idempotent and auditable.
+- Only synthetic test fixtures may be used. No real customer/business records or fabricated payments/receipts.
+
+## Next task
+Begin Phase 1 only after a fresh focused read of the current main source, routes/navigation, plan entitlement source, notifications, search, RLS/RPCs and live Supabase migration ledger. Implement a narrow compatible foundation slice, then update the master plan, Owner Portal audit plan, roadmap and this handoff. Keep integrated manual acceptance pending until the system build is ready.
+
+---
+
 # Latest checkpoint — Four-business paid-plan scenario: synthetic rollback-only verification — 6 December 2026
 
 ## Owner approval and safe scope

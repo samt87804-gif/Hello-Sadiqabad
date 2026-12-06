@@ -2575,3 +2575,22 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Owner manual test: private proof preview, payment verification and fulfilment completion passed.
 - [x] Existing cleanup worker deleted the exact QA R2 object; exact QA DB rows/fixtures and temporary QA code/RPCs were removed.
 - [x] Zero QA DB/R2/capability/RPC leftovers verified; checkout launch locks remain closed.
+
+
+## Owner Business Management System — full approved scope
+
+Detailed feature-by-feature checklist and architecture: `docs/OWNER_BUSINESS_MANAGEMENT_SYSTEM_MASTER_PLAN.md`.
+
+- [x] Owner approved the complete connected Business Management System requirements: Overview, Orders, Inventory, Customers/CRM, Hisab Kitab, Reports, Alerts/Reminders, Settings, connected workflows, responsive desktop/mobile UI, security and future ERP capabilities. Existing Owner Dashboard/Customer Book/Expenses/manual Orders/Store Orders are foundations to extend.
+- [x] Phase sequence, dependencies, entitlement boundaries, accounting/stock invariants, acceptance gates and unresolved policy checkpoints documented in the master plan.
+- [ ] Phase 1 — unified Business Management Center foundation, navigation, selected-business context, common permissions/entitlements, activity/alerts/search contracts and responsive states.
+- [ ] Phase 2 — advanced Orders dashboard, filters, detail/timeline/actions, invoices, bulk controls and reminders.
+- [ ] Phase 3 — Premium inventory ledger, variant stock, reservation, dispatch deduction, stock alerts and overselling protection.
+- [ ] Phase 4 — suppliers, purchasing, receiving, payables, warehouses, transfers and barcode scanning.
+- [ ] Phase 5 — advanced CRM, customer history/segments, follow-ups, loyalty and consent controls.
+- [ ] Phase 6 — central accounting, cashbook/bankbook, receivables/payables, COGS, P&L, cash flow and double-entry reports.
+- [ ] Phase 7 — returns, exchanges, refund approval/payout and linked stock/accounting reversals.
+- [ ] Phase 8 — connected automation, global search, alerts and comprehensive reports/analytics.
+- [ ] Phase 9 — POS, quotations, purchase planning, staff roles, multi-branch and read-only AI insights.
+- [ ] Phase 10 — integrated security/regression, production rollout, Owner desktop/mobile acceptance and ongoing SEO.
+- [ ] No phase is marked implemented/accepted until evidence exists. Automated checks run with every implementation phase; integrated Owner manual acceptance follows system build. Guest checkout remains separately locked.

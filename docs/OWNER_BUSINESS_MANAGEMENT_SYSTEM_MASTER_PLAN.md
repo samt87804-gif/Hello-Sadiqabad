@@ -1,0 +1,349 @@
+# Hello Sadiqabad — Owner Business Management System Master Plan
+
+**Status:** Owner-approved complete product scope; planning baseline. Implementation is phased and begins only after this plan is committed. No application code, database schema/data, Auth, RLS, R2, checkout flag or production business records are changed by this planning commit.  
+**Owner direction:** Build every feature in the Owner's supplied Business Management System specification; do not silently omit a listed feature. Keep the modules connected through authoritative server-side transactions.  
+**Repository:** `samt87804-gif/Hello-Sadiqabad` — `main` only  
+**Production:** https://hellosadiqabad.com  
+**Timezone:** Asia/Karachi (PKT, UTC+05:00)
+
+## 1. Product goal and delivery agreement
+
+Build one connected Business Management System inside the existing Owner Portal. The system must provide Overview, Orders, Inventory, Customers, Hisab Kitab, Reports, Alerts & Reminders and Business Settings. Desktop uses a left sidebar and responsive workspace; mobile uses compact navigation, cards and touch-friendly full-screen forms. The existing Owner Portal routes and working listing, gallery, products, offers, reviews, inquiries, plans, payments, notifications and profile features must remain available.
+
+The four core domains are not independent CRUD pages. They share business-scoped records and authoritative transaction flows:
+
+- Order accepted → validate availability and reserve stock when inventory is enabled.
+- Order dispatched/fulfilled → post the matching stock movement exactly once.
+- Payment verified or COD cash actually received → post a receipt exactly once; order total alone is never cash received.
+- Order creation → link or safely match a business customer and update customer order history.
+- Purchase received → increase stock and create supplier payable / payment records without double-counting purchase expense.
+- Customer payment received → reduce that customer's receivable and increase the selected cash/bank/wallet account.
+- Return accepted → record returned quantities and condition; restock only sellable goods.
+- Refund paid → record actual payout separately from refund request/approval.
+- Every consequential change → append-only activity/audit record with server-derived actor and timestamp.
+
+The source of truth remains the existing Supabase project, current migrations and guarded RPC/Edge Function architecture. Reuse existing Store Orders, Customer Book, Expenses, plan entitlements, analytics, media and audit systems; do not create parallel systems.
+
+## 2. Verified starting point — existing foundations
+
+The current repository already contains:
+- Owner Portal shell and compact mobile navigation; existing route-based pages.
+- Owner Dashboard Business Management Center with 1/7/30/90-day PKT reporting, financial chart/CSV, Customer Book, Expenses and manual cash Orders.
+- Business-scoped private Customer and Expense tables, guarded Owner RPCs, RLS and audit logs.
+- Store Orders with guest and Owner-manual order sources, order items, payment proof, Owner verification/rejection, separate payment and fulfilment states, order detail/history and Admin read-only inspection.
+- Product catalogue, public product detail, product variants, product image moderation and compressed R2 media lifecycle.
+- Existing plan entitlements and effective-dated subscription/Finance history.
+- Existing notifications, analytics, QR/reviews and public SEO foundations.
+
+Known boundaries from the latest source:
+- Current Store Orders already use a server-side RPC for pricing and Owner-scoped access. Keep this path and extend it.
+- Customer records are private and business-scoped; new order creation currently syncs basic customer identity/history.
+- Expense Register is manual and is not a full accounting ledger.
+- Product variants exist, but stock quantity, reservation and stock movement ledger are not yet present.
+- Existing Finance subscription receipts are not store sales receipts. Never combine subscription billing with business trading accounts.
+- Public guest checkout is currently launch-locked in frontend and server. This project does not authorize unlocking it.
+- Current documented plan direction: Basic gets limited order handling/basic sales summary; Premium gets full inventory, customer records and expense/profit accounting. Plan changes must preserve historic assignments and data.
+
+## 3. Navigation and workspace specification
+
+### 3.1 Main navigation
+
+1. **Overview** — business health, KPI cards, trend charts, latest activity and quick actions.
+2. **Orders** — order dashboard, list, filters, order details, fulfilment, payment review, returns.
+3. **Inventory** — products/variants, stock levels, movements, reservations, low-stock alerts and valuation.
+4. **Customers** — customer directory, profile, history, segments, dues, follow-ups and loyalty.
+5. **Hisab Kitab** — financial overview, income, expenses, accounts, cashbook/bankbook, receivables, payables, P&L and cash flow.
+6. **Reports** — sales, payment, product, stock, customer, expense, returns and financial reports.
+7. **Alerts & Reminders** — actionable alerts and scheduled reminders.
+8. **Business Settings** — business-level preferences, accounts, stock rules, workflow, staff and branch settings where entitled.
+
+Keep existing Owner Portal destinations accessible. Do not force an unrelated redesign of existing listing/profile routes.
+
+### 3.2 Responsive UI requirements
+
+- Desktop: sticky left sidebar, business switcher, global search, notifications, wide tables, filters and detail side panels.
+- Mobile: compact header and menu/bottom-navigation pattern, cards instead of compressed tables, filter drawer, single-column forms, full-screen detail sheets and sticky primary actions where appropriate.
+- Both: loading skeletons, honest empty/error states, Retry, busy/disabled submit controls, duplicate-submit guards, confirmation for irreversible/financial actions, keyboard/screen-reader support, safe-area spacing and no page-level horizontal overflow.
+- Clear business context on every page. When switching business, clear previous private data immediately and discard stale requests.
+- Never cache Owner/Admin/customer/order/payment/financial data offline. Writes require connectivity and must not show success offline.
+
+## 4. Functional requirements — complete checklist
+
+### 4.1 Orders Management
+
+**Dashboard and filters**
+- KPIs: Total, New, Processing, Ready to Ship, Delivered, Cancelled, Payment Pending and Cash Due.
+- Date filters: Today, Yesterday, 7 days, 30 days and custom range.
+- Filters: order status, payment status, delivery method, customer name/mobile, product, Online/Manual source and min/max amount.
+- PKT calendar-day boundaries; pagination and server-side filtering; totals must not be inferred from a limited page.
+
+**Order detail**
+- Order number and date/time; customer contact/delivery data; products, variants and quantities; item subtotal, discount, delivery charge and grand total.
+- Payment method/status, reference and private evidence preview.
+- Separate fulfilment status, internal notes, customer instructions and complete activity timeline.
+- Timeline actor and timestamps must be server-derived; show only authorized private details.
+
+**Actions**
+- Accept/reject with reason; processing, ready, dispatched, delivered; failed delivery attempt/customer unavailable; cancellation with reason; partial fulfilment; duplicate order from an existing order; invoice print/PDF; internal notes; immutable history.
+- Keep payment and fulfilment separate. A submitted screenshot/reference never marks payment verified. Existing manual transfer requires both transaction reference and screenshot, then explicit Owner review.
+- Preserve current edit/archive restrictions after payment evidence, receipt or fulfilment begins. Financial/operational history is archived/reversed, not silently deleted.
+
+**Returns, exchanges and refunds**
+- Return request, reason, product condition, approve/reject, exchange/replacement, partial return, refund amount/status and full history.
+- Return acceptance, stock disposition, refund approval and actual payout are distinct states.
+- No automatic gateway payout is included. A refund is marked paid only after Owner records an actual payment action/reference. No fake receipt or payout.
+- Returned stock goes to sellable stock only after inspection; damaged/expired goods go to a non-sellable disposition.
+
+**Automation**
+- New-order notification, payment-pending reminder, delayed-fulfilment alert, low-stock warning, duplicate-order warning, repeat-customer indicator, previous-order shortcut, daily summary and CSV/PDF export.
+- Bulk status changes require explicit confirmation and per-order authorization/idempotency.
+
+### 4.2 Inventory and stock control
+
+**Product/variant inventory**
+- Product name, SKU, optional barcode, purchase cost, selling price, on-hand quantity, reserved quantity, available quantity, low-stock threshold and stock valuation.
+- Each sellable variant has its own stock identity and cost/price where applicable. Reuse existing product variant IDs and preserve historical order snapshots.
+
+**Stock movement ledger**
+- Stock In: supplier purchase/receiving, customer return, opening stock, approved correction.
+- Stock Out: dispatched order, damaged/expired/lost goods, internal use and approved correction.
+- Every movement records business, product/variant, quantity, reason/source, linked document, PKT display time, server actor and immutable audit identity.
+- No direct client-side quantity/balance writes. Negative stock is blocked server-side.
+
+**Reservation and order connection**
+- Track on-hand, reserved and available separately; available = on-hand minus active reservations.
+- Proposed default workflow for implementation: reserve when an order is accepted; release on cancellation/rejection; deduct the dispatched quantity at dispatch; partial dispatch posts only dispatched lines. Manual orders follow the same stock checks when inventory is enabled.
+- Reservation, deduction and status transition must be atomic/idempotent under concurrent orders. No overselling.
+- This proposed reservation/deduction point is a business-policy checkpoint to reconfirm against the actual order lifecycle before Phase 3 database changes.
+
+**Reports and tools**
+- Current stock, low/out of stock, valuation, product purchase cost, fast/slow moving, dead stock, damaged/expired, adjustments, movements and gross margin.
+- Barcode/QR generation, camera scanning, search and stock in/out by scan; manual SKU/product search fallback when camera permission or scanning fails.
+
+### 4.3 Purchasing, suppliers and locations
+
+- Supplier directory: name, mobile, address, company, supplied products, purchase history, outstanding balance and payment history.
+- Purchase Orders: draft/request, supplier submission, received quantities, partial receiving, stock update and supplier payment.
+- Purchase invoice, supplier return, partial payments and due schedule.
+- Receiving increases inventory only for verified received quantities. Purchase cost is tracked as inventory cost/COGS basis, not also duplicated as an operating expense.
+- Multiple warehouses/branches: separate location stock, transfer request, dispatch, receipt and transfer history. Transfer never changes total business stock except for documented loss/adjustment.
+- Warehouse and branch permissions are business-scoped.
+
+### 4.4 Customer Book / CRM
+
+**Profile and history**
+- Private profile: name, Pakistani mobile, optional email/address/area, customer since, total/delivered/cancelled orders, verified spending, outstanding due, last order, favourite products and internal notes.
+- Complete order, payment, return/refund and complaint history.
+- Customer contact/address is never public or included in unrestricted exports.
+
+**Segments and insights**
+- New, Regular, Repeat, VIP, Inactive, High Spending and Due Balance segments.
+- Thresholds are Owner-configurable; proposed defaults must be documented and must not be hard-coded as universal definitions.
+- New/returning counts, purchase frequency, average verified purchase value, retention and inactive count.
+- Customer lifetime value only when a documented calculation and sufficient verified history exist.
+
+**Loyalty and follow-up**
+- Loyalty points earned/redeemed, levels, reward and referral history.
+- Points only on configured eligible, verified-and-fulfilled transactions; cancel/refund reversals must be idempotent.
+- Optional birthday offers only where the customer voluntarily provided a date.
+- Follow-up date/notes for pending orders/payments, feedback, repeat purchase and complaints.
+- WhatsApp promotional automation is future opt-in only: capture consent, respect opt-out and use approved messaging controls. No unsolicited bulk messaging.
+
+### 4.5 Hisab Kitab / accounting
+
+**Financial dashboard**
+- Collected income, expenses, receivables, payables, cash/bank balances, gross profit and net profit only when the underlying accounting data supports those labels.
+- Clearly distinguish order value/gross sales, verified receipts, COD cash received, outstanding cash due, refunds and profit.
+- Existing Dashboard sales metrics are not automatically accounting income.
+
+**Income and expenses**
+- Income sources: online/manual order receipts, cash sales, bank transfer, JazzCash, Easypaisa, other income and customer due recovery.
+- Each receipt includes date, amount, method, reference, linked order/customer/account, receiver and notes.
+- Order-linked receipts must not be manually entered again.
+- Expenses: inventory purchase, rent, salaries, utilities, internet, transport, packaging, marketing, maintenance and other; recurring expenses, attachments, due dates, paid/unpaid, supplier, payment method and optional approval.
+- Expense archive/correction preserves audit trail. Inventory purchases are not duplicated as ordinary expenses.
+
+**Cashbook, bankbook and balances**
+- Multiple accounts: cash in hand, bank, JazzCash, Easypaisa and other wallets.
+- Opening balances, receipts, payments, transfers, closing balance and reconciliation.
+- Internal transfers move value between accounts; they do not create income/expense or inflate total cash.
+- Customer receivables and supplier payables support partial/multiple payments, due dates and full history.
+
+**P&L and cash flow**
+- Gross sales, discounts, returns, net sales, COGS, gross profit, operating expenses, other income/expenses and net profit.
+- Gross Profit = Net Sales − COGS.
+- Net Profit = Gross Profit − Operating Expenses + Other Income − Other Expenses.
+- Cash Flow reports actual cash movement, not accrual profit.
+- Until cost/receipt/return data is complete, show an explicitly limited report or “not enough data”; never invent a profit figure.
+
+**Advanced accounting**
+- Chart of Accounts, journal entries, double-entry ledger, General Ledger, Trial Balance, Balance Sheet, cash flow statement, AR/AP, financial-year reports, audit trail and period closing.
+- Introduce as a controlled accounting-engine phase with balanced journal constraints, reversal entries, reconciliation and independent arithmetic tests. Never retrofit by rewriting historic rows.
+
+### 4.6 Cross-module automation, search and alerts
+
+- One global search across order number, customer name/mobile, product/SKU/barcode, supplier and expense/transaction references; results must be scoped to the selected business and role.
+- Smart alerts: new order, payment pending, low/out of stock, supplier/customer dues, delayed order, high returns, unusual expense and negative-stock prevention.
+- Clickable alerts deep-link only to authorized records.
+- Business Activity Log records actor, time, action, old/new values and reason. Financial/stock entries are append-only; corrections use reversal/adjustment.
+- All multi-record business actions use server-side atomic transactions and idempotency keys/unique source references. Retries must not duplicate stock, payments, receipts, loyalty points or journal postings.
+
+### 4.7 Reports and analytics
+
+- Daily/monthly sales, payment verification, actual cash collection, P&L, cash flow, stock valuation, low stock, product performance, customer, receivables/payables, expense analysis, returns/refunds and inventory movement.
+- Each report states selected business, date range, PKT boundaries, metric definition and source; supports authorized CSV/PDF export.
+- Export privacy: no unnecessary customer contact/address, formula injection protection, bounded rows and authenticated access for private reports.
+- Reuse existing analytics; no duplicate event counters or fabricated backfill.
+
+### 4.8 Future advanced ERP capabilities
+
+- POS mode: fast counter billing, barcode scan and cash receipt.
+- Quotations/estimates before an order.
+- Purchase planning/reorder suggestions based on verified stock and sales.
+- Product margin calculator.
+- Staff roles (cashier, inventory manager, order manager) with least-privilege business-scoped permissions.
+- Multi-branch central management.
+- Invoices, purchase receipts, return notes and customer/supplier statements.
+- AI insights may summarize verified business data and suggest actions; AI must never write financial, stock, order or customer records.
+
+## 5. Data, security and accounting invariants
+
+1. Every row and RPC is scoped to the selected business; multi-business switching clears old state before new data appears.
+2. Owner authorization is derived server-side from the authenticated session and active Owner/business relationship.
+3. RLS remains enabled; private tables have no unnecessary direct client grants. Use guarded RPCs/Edge Functions with fixed search paths and explicit role checks.
+4. Admin inspection is clearly labelled, audited and strictly read-only; never impersonate Owner.
+5. Private customer/contact/address, payment proof and financial records never appear in public APIs, public cache, analytics logs or unauthenticated exports.
+6. No private Owner data is stored offline. All writes require online server confirmation.
+7. Financial, stock, order and activity history is append-only where practical; correction is a linked reversal/adjustment, not destructive overwrite.
+8. All balances and totals are calculated server-side using numeric-safe arithmetic. No client-supplied actor, balance, price, cost or verified payment state is trusted.
+9. Idempotency, concurrency locks/constraints and source-document uniqueness protect all automated postings.
+10. Every image upload path (product, customer attachment if approved, supplier invoice, return evidence, payment proof) must resize, re-encode and compress before upload; reject if output is not smaller than original. Private files stay in the private R2/capability path.
+11. Store timestamps as timezone-aware values; render business dates in Asia/Karachi. Define start/end-of-day boundaries server-side.
+12. Existing plans, receipts, assignments, business/customer/order/media data and historic price snapshots are preserved. Expiry/downgrade suspends entitlements but does not delete records.
+13. Guest checkout remains locked until a separate explicit production-launch approval. This business-management scope does not activate a payment gateway or paid subscriptions.
+14. No public SEO page may reveal private CRM/inventory/financial data. Public product/offer SEO remains limited to approved/published facts.
+
+## 6. Plan entitlement approach
+
+Use the existing plan table/effective plan flags as the entitlement source. Current documented direction remains:
+- Basic: basic order management and basic sales summary; inventory, full CRM and accounting are locked.
+- Premium: full inventory, stock alerts, customer records and expenses/profit accounting.
+- Free: no paid store modules unless a current entitlement explicitly says otherwise.
+
+The user has requested the complete system, not a silent change to plan pricing or access policy. Implement entitlement-aware UI and server checks while preserving the approved matrix and historic subscriptions. Any expansion of Basic/Free access, new paid tier, price/limit change or existing-owner migration is a separate documented policy decision before release.
+
+## 7. Phased implementation roadmap
+
+The roadmap below is the full delivery sequence. Existing deployed foundations are reused and are not rebuilt from scratch. Each phase includes implementation, automated tests and CI/deployment verification as appropriate; final Owner manual acceptance is performed after the integrated system is built, with any safety-critical workflow tested earlier on isolated synthetic fixtures.
+
+### Phase 0 — Requirements and source-of-truth baseline
+- [x] Consolidate the complete feature list, architecture boundaries, dependencies, phase sequence and acceptance definition in this plan.
+- [x] Inspect current Owner Portal, Store Orders, Customer Book, Expenses, product variants, existing analytics, plan entitlements and active umbrella plans.
+- [ ] Before each implementation phase, re-read current main source, live migration ledger/schema, RLS/grants, relevant plan rules and deployment configuration.
+
+### Phase 1 — Business Management Center foundation
+- [ ] Build the unified Overview/Business Management Center shell and navigation for Overview, Orders, Inventory, Customers, Hisab Kitab, Reports, Alerts and Settings, without removing existing routes.
+- [ ] Add business-context header/switcher and selected-business isolation/stale-response guards to new modules.
+- [ ] Establish shared server-authorized activity feed, notification/alert framework, global search contracts and common date/filter/export primitives.
+- [ ] Define server-side entitlement gates, permission matrix and idempotency/source-reference conventions.
+- [ ] Responsive desktop/mobile UI states, loading/empty/error/retry/busy/accessibility behavior.
+
+### Phase 2 — Advanced Orders
+- [ ] Orders KPI dashboard and complete date/status/payment/delivery/customer/product/source/amount filters with pagination.
+- [ ] Complete order detail, timeline, private proof, internal notes and customer instructions.
+- [ ] Accept/reject reasons, processing/ready/dispatched/delivered, failed attempt/customer unavailable, cancellation reason and partial fulfilment.
+- [ ] Duplicate order, invoice print/PDF, CSV/PDF export, bulk updates with confirmation and audit.
+- [ ] Notification/reminder and duplicate/repeat-customer indicators.
+- [ ] Keep payment verification separate from fulfilment; preserve current guest checkout launch lock.
+
+### Phase 3 — Inventory core and order integration
+- [ ] Product/variant stock identity, SKU/barcode, cost/selling price, on-hand/reserved/available and thresholds.
+- [ ] Append-only stock movement ledger and controlled opening stock/adjustment workflows.
+- [ ] Atomic order reservation, cancellation release, partial dispatch and exactly-once stock deduction.
+- [ ] Low-stock/out-of-stock alerts, stock valuation and movement history.
+- [ ] Server-side negative-stock and concurrency/overselling protection.
+
+### Phase 4 — Suppliers, purchasing and warehouse operations
+- [ ] Supplier profiles, products, purchase history, balances and payment history.
+- [ ] Purchase orders, partial receiving, invoice, supplier returns and partial supplier payments.
+- [ ] Warehouse/branch locations and stock transfer request/dispatch/receipt/history.
+- [ ] Barcode/QR label generation, camera scan, search and manual fallback.
+- [ ] Purchase and supplier workflows integrated with stock and accounting without double-entry.
+
+### Phase 5 — Advanced Customer CRM
+- [ ] Customer profiles, order/payment/return/complaint history and private insights.
+- [ ] Configurable customer segments and verified-spending/retention calculations.
+- [ ] Follow-up dates, reminders and complaint history.
+- [ ] Loyalty points, levels, referrals, redemption and reversal rules.
+- [ ] Consent/opt-out design before any WhatsApp promotional automation.
+
+### Phase 6 — Hisab Kitab accounting engine
+- [ ] Central transaction/ledger foundation and account chart; define cash/bank/wallet accounts.
+- [ ] Link verified order receipts, COD receipts, other income, expenses and customer/supplier payments exactly once.
+- [ ] Cashbook, bankbook, transfers, opening/closing balances and reconciliation.
+- [ ] Receivables/payables, due dates, partial payments and statements.
+- [ ] Inventory purchase capitalization, COGS, discounts, returns and gross/net profit definitions.
+- [ ] P&L and cash-flow reporting with explicit data completeness indicators.
+- [ ] Double-entry journal, General Ledger, Trial Balance and Balance Sheet with balanced-entry enforcement and period close.
+
+### Phase 7 — Returns, exchanges and refund operations
+- [ ] Return request/decision, product condition, partial return and exchange/replacement.
+- [ ] Return stock disposition (sellable/damaged/expired) and linked stock adjustments.
+- [ ] Refund request/approval/actual payout states, refund reference and linked cash/bank movement.
+- [ ] Reverse sales, tax/discount/COGS/loyalty effects through linked adjustments; never delete original transaction.
+- [ ] Complete customer/order/accounting audit history.
+
+### Phase 8 — Connected automation, alerts and reports
+- [ ] Atomic/idempotent integration for order, stock, customer, supplier and accounting events.
+- [ ] Smart Alerts & Reminders Center and daily summaries.
+- [ ] Global search across all authorized modules.
+- [ ] Complete operational and financial reports with definitions, PKT ranges and safe exports.
+- [ ] Product/customer/stock/return performance analytics using real data only.
+
+### Phase 9 — Advanced ERP capabilities
+- [ ] POS mode, quotation/estimate, reorder planning and margin calculator.
+- [ ] Staff roles and granular business-scoped permissions.
+- [ ] Multi-branch operational controls and statements.
+- [ ] Business documents and printable invoices/receipts/return notes.
+- [ ] Read-only AI insights over verified data; no AI write access.
+
+### Phase 10 — Integrated hardening, release and ongoing SEO
+- [ ] Full automated regression/security/concurrency/idempotency/financial arithmetic and upload-pipeline coverage.
+- [ ] Complete Owner desktop/mobile integrated acceptance and Admin read-only regression.
+- [ ] TypeScript, unit/integration tests, production build, CI, migration/RLS/grant verification and exact Pages deployment.
+- [ ] Production smoke tests for authorized flows while preserving checkout launch lock.
+- [ ] Update SEO workflow for any new public product/business pages; keep private operational data out of indexing.
+- [ ] Document rollout, recovery, monitoring, Owner instructions and remaining limitations.
+
+## 8. Phase acceptance and release gates
+
+A phase can be marked implemented only with code and matching documentation. Automated checks run throughout development; they are not postponed until the end. User-facing manual acceptance is scheduled after the integrated system is ready, but high-risk payment, inventory, permission and accounting workflows must have automated rollback-only tests and synthetic fixture checks before production release.
+
+For every phase record separately:
+- Implementation status and exact files/migrations/RPCs/Edge Functions.
+- Automated tests, including authorization denial, invalid input, retry/idempotency, concurrency and failure paths.
+- TypeScript, test suite and production build.
+- Live migration version, RLS, grants and security checks where applicable.
+- GitHub CI run and exact commit.
+- Cloudflare Pages deployment for the exact commit.
+- Production smoke/browser/device verification.
+- Owner manual acceptance (pending until the Owner confirms).
+
+Use only labelled synthetic fixtures, never real customer/business records. Define rollback/cleanup before fixture creation and verify zero leftovers. Never fabricate payment, receipt, sales, customer, stock or analytics records in production.
+
+## 9. Important policy checkpoints before relevant implementation
+
+The plan records recommended defaults, not permission to make consequential financial/business assumptions silently:
+1. Confirm the proposed stock reservation point (order accepted) and deduction point (dispatch; partial dispatch per line) before Phase 3 schema/RPC work.
+2. Confirm any exception to the current Basic/Premium entitlement matrix before changing plan access.
+3. Confirm refund policy details (who authorizes, payout evidence/reference and customer notification) before Phase 7 financial mutations.
+4. Confirm loyalty eligibility thresholds/reward value and opt-in/opt-out rules before enabling rewards or messaging.
+5. Confirm multi-branch/staff role authority and branch-level financial reporting before Phase 9 access-control changes.
+6. Confirm accounting opening balances and historical migration policy before enabling a real P&L/Balance Sheet. Do not backfill or infer historic stock/cost/cash balances.
+
+## 10. Current state and next action
+
+- Planning baseline only; no new Business Management System feature has been implemented by this document.
+- Existing Owner Dashboard/Customer Book/Expenses/manual Orders remain in place and must be extended, not replaced.
+- Existing guest checkout stays locked; paid subscription activation remains separately gated.
+- **Next implementation task:** Phase 1 — Business Management Center foundation. Before coding, perform a fresh focused audit of OwnerNav/routes, current plan flags, business switcher, notifications, global search/indexes, current RLS/RPCs and the live migration ledger. Then implement the smallest compatible foundation slice and update this plan, Owner Portal audit plan, roadmap and handoff.

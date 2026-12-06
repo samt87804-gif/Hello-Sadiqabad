@@ -311,3 +311,11 @@
 - Guest checkout remains locked. No subscription/plan activation, payment gateway or inventory/stock changes.
 - Active plan: docs/OWNER_DASHBOARD_ANALYTICS_REPORTS_PLAN.md.
 
+
+
+## Owner Business Management System — complete approved scope and next implementation sequence — 6 December 2026
+
+- [x] Owner requested the full connected Business Management System described in `docs/OWNER_BUSINESS_MANAGEMENT_SYSTEM_MASTER_PLAN.md`; all listed Orders, Inventory, Customers/CRM, Hisab Kitab, connected automation, reports, responsive UI, security and future ERP capabilities are retained in a dedicated checklist.
+- [x] Current Owner Dashboard increment 2, Customer Book, Expenses, manual cash Orders and Store Orders are existing foundations; extend them rather than replace them.
+- [x] Planning distinguishes existing implementation from future work and records dependencies, data/security invariants, plan entitlements, financial definitions and policy checkpoints.
+- [ ] Next: Phase 1 Business Management Center foundation. Manual integrated acceptance remains for after the system is built; automated tests and security checks remain mandatory during each phase.
