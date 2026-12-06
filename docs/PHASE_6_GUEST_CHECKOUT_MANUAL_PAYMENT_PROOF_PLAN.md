@@ -702,3 +702,36 @@ The Owner approved the recommended **180-day retention period after an order is 
 
 **Not yet verified:** actual browser invocation of the Super Admin QA path, real private R2 upload/read/delete, Owner preview/review, and user manual acceptance. No production checkout launch is authorized.
 
+
+## Phase 6 — live guest checkout/payment-proof acceptance and QA retirement — 6 December 2026
+
+### Owner-confirmed end-to-end acceptance
+- [x] Owner explicitly confirmed all manual tests passed: Super Admin synthetic guest order creation; guest-token-bound payment-proof upload; WebP compression; proof confirmation; duplicate-confirmation replay protection; Owner private preview; Owner payment verification; and fulfilment completion.
+- [x] Evidence ID `c6729be0-db6f-437a-b3b4-a9694c26ff86` was checked in the live database. Its status was `verified`; linked guest order `HS-261206-03311E00` was PKR 1, payment `verified`, fulfilment `completed`. Uploaded proof was `image/webp`, 44,278 bytes.
+- [x] Owner reported `Replay protection: PASS` and `PASS: WebP upload, proof confirmation aur duplicate-confirmation replay protection verify ho gayi.` This closes the previously outstanding full guest-facing end-to-end gate.
+
+### Exact QA cleanup — verified
+- [x] Marked only the exact synthetic evidence row eligible for immediate retention cleanup; the existing deployed cleanup worker was invoked through the same Vault-authenticated path used by the scheduled job.
+- [x] Worker response: HTTP 200, `claimed=1, deleted=1, retry_scheduled=0`. This used the existing single-use delete capability and production private media operations endpoint.
+- [x] A fresh one-time private inspect capability against the exact former object key returned HTTP 404, `Private image was not found`; the synthetic R2 WebP object is absent.
+- [x] Removed the exact synthetic evidence row, order item, guest order, synthetic customer, inactive QA product, disabled fake bank-transfer method and all capabilities for the exact QA object. Verification returned zero for every corresponding row/capability.
+- [x] Retained system audit logs. The existing Test Business Awais record, Owner account, plan, listing and unrelated business data were not changed.
+
+### Temporary QA harness retirement
+- [x] Removed the temporary Super Admin QA component, navigation item, Admin route, API helper and dedicated harness test.
+- [x] Removed the QA-only branch from `create-guest-store-order`; its normal server launch guard still returns HTTP 503 while `STORE_CHECKOUT_LAUNCH_ENABLED=false`.
+- [x] Dropped the service-role-only QA RPC wrappers using forward migration `20261206180222_phase6_remove_guest_checkout_qa_harness`; matching migration source is committed under `supabase/migrations/`.
+- [x] Replaced the harness test with `scripts/phase6-qa-retirement.test.mjs`, which protects the closed checkout guard and ensures temporary QA entry points remain absent.
+- [x] CI run `47682764071` passed Edge Function type-check, TypeScript, automated tests and production build for main commit `65660c9207dc2013de5c40bba59c155ba2ce2479`.
+- [x] `create-guest-store-order` is ACTIVE v7; deployed entrypoint matches GitHub main. Its existing `verify_jwt=false` invocation configuration is unchanged.
+- [x] Exact-commit Cloudflare Pages deployment `c982adf4-40ef-4ab1-a966-c4cd8a0116a6` succeeded for commit `65660c9207dc2013de5c40bba59c155ba2ce2479`, with canonical alias `https://hellosadiqabad.com`.
+- [x] Live guest-order smoke request after Edge Function v7 returned HTTP 503 `Guest checkout is not open yet.`; no new order was created.
+
+### Final launch gate
+- [x] Full synthetic guest order → guest-token proof initiation → compressed WebP upload → confirmation/replay protection → Owner preview/review → payment verification → fulfilment completion is accepted.
+- [x] Temporary QA data, configuration, private R2 object, capabilities, RPCs and UI/code paths are cleaned.
+- [x] Public guest checkout remains locked; no paid-plan/subscription activation or production launch was performed.
+- [ ] Final production launch decision and explicit owner approval remain separate. Do not change frontend/server checkout locks or activate paid plans until that separate approval is received.
+
+**This section supersedes the earlier “manual acceptance pending” and “cleanup required” checklist for the 6 December controlled QA harness.**
+
