@@ -650,3 +650,10 @@ The Owner approved the recommended **180-day retention period after an order is 
 - [x] Normal authenticated cleanup-worker smoke after removing the QA path returned HTTP 200 with `claimed=0, deleted=0, retry_scheduled=0`. The daily 02:00 UTC cron remains active.
 - [x] Final cleanup code commit `4990994d0ba750ef7ff8805cab356069543884f9` passed GitHub CI run `47641764233` (TypeScript, automated tests, production build, Pages Function syntax and Edge Function checks). Exact-commit Pages deployment `6e264ab6-72c5-487a-9aba-75215c15c414` succeeded with canonical alias `https://hellosadiqabad.com`.
 - [ ] Guest checkout remains locked. This test closes the deployed cleanup worker failure/retry integration gate only; final Phase 6 launch-gate review and explicit launch approval are still required.
+
+## Public cache/session reliability — Owner browser acceptance — 6 December 2026
+
+- [x] Owner explicitly confirmed all manual tests passed for the previously affected public routes: Homepage, Search and SDK Jobs. This closes the requested browser acceptance for the public expired-session/cache reliability fix.
+- [x] The earlier test instructions specifically required testing without clearing browser cache first; Owner's "All test pass" confirmation is recorded against that public-route acceptance.
+- [ ] Separate authenticated Owner/Admin portal regression and installed PWA/mobile update acceptance are not implied by this confirmation and remain separate only if required by the relevant release checklist.
+- [x] Public cache/session code commit `c1e43e668279962d77edc04356a86ecebea9f073`, CI run `47640016600`, and exact Pages deployment `42cef916-468d-4e04-9141-5ad6bce25a5f` remain the implementation evidence.
