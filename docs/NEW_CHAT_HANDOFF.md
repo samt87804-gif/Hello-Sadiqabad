@@ -108,3 +108,13 @@ Next actions: (1) Obtain Owner browser acceptance for public cache/session relia
 - [x] Owner confirmed all manual tests passed for Homepage, Search and SDK Jobs on the previously affected browser; record only these public-route tests as accepted.
 - [x] Release source commit `c1e43e668279962d77edc04356a86ecebea9f073`; CI run `47640016600` passed; exact Pages deployment `42cef916-468d-4e04-9141-5ad6bce25a5f` succeeded.
 - [ ] Authenticated Owner/Admin portal regression and installed PWA/mobile update tests are separate acceptance scopes and must not be assumed passed.
+
+## Phase 6 final gate audit — 6 December 2026
+
+- [x] Owner confirmed Homepage, Search and SDK Jobs public-route cache/session browser tests passed without clearing cache first.
+- [x] Owner Orders desktop/mobile acceptance, private proof previews, Verify/Reject, fulfilment progression and Admin read-only regression are accepted in the Phase 6 plan. Synthetic QA order/item/evidence/product/capability records and private R2 objects were cleaned; current read-only checks show zero QA orders/evidence/items and zero active R2 media capabilities.
+- [x] Deployed cleanup worker controlled failure → retry schedule → successful private R2 deletion integration passed. Temporary QA helper/failure injection removed; cleanup Edge Function ACTIVE v4 source matches main; daily 02:00 UTC cron active; queue empty.
+- [x] Deployed guest-order v5, payment-proof v5 and cleanup v4 source match GitHub main. Frontend and server launch locks both remain false; live guest-order endpoint smoke returned expected HTTP 503 closed response and created no order.
+- [x] Latest documentation commit `bd800a24ce28e408c5ca6aa9b185f672b12c296c` CI run `47657511655` passed all jobs; exact Pages deployment `15a24b53-dcd2-4e35-b051-f5d2e5a096e3` succeeded.
+- [ ] Remaining Phase 6 gate: live synthetic guest-facing end-to-end order creation → proof initiation → compressed WebP upload via production capability endpoint → proof confirmation/replay protection → Owner review. Do not substitute DB-only tests or the isolated Super Admin upload harness for this complete flow.
+- [ ] Guest checkout remains locked; paid plans/subscriptions remain inactive until this gate passes and the Owner separately approves production launch.
