@@ -100,7 +100,7 @@ async function createPhase6QaOrder(req: Request, body: Record<string, unknown>) 
   const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
   let binary = "";
   for (const byte of tokenBytes) binary += String.fromCharCode(byte);
-  const guestToken = btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+  const guestToken = btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
   const tokenHash = await sha256(guestToken);
   const requestData = {
     business_id: "a483c7b6-0eae-4172-b724-56279216da51",
