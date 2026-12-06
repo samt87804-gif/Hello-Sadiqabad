@@ -4,7 +4,10 @@
 
 - [x] Extracted the claimed-item cleanup loop into a dependency-injected helper used by the production Edge Function; authorization, Vault token validation, single-use R2 capabilities, bucket scope, media endpoint and database RPC contracts remain unchanged.
 - [x] Added five automated tests covering successful deletion, non-success media response, thrown network failure, capability-issuance failure and failed database completion. These tests use synthetic in-memory dependencies only; no production R2 object, evidence row, order, cron setting or secret is changed.
-- [x] Local isolated Node test run passed all 5 cases. GitHub CI, production Edge Function deployment and exact deployed-source comparison remain pending.
+- [x] Local isolated Node test run passed all 5 cases; exact-main GitHub CI run `47622743387` passed TypeScript, all automated tests, production build, dependency advisory gate and all Edge Function type checks for commit `5b436c7ad8ea3f1d0df751505d7f94fb5d713b73`.
+- [x] Cloudflare Pages deployment `8548b262-6d6b-4c91-bf92-80277be8d832` succeeded for that exact commit with canonical alias `https://hellosadiqabad.com`.
+- [x] Supabase cleanup Edge Function is ACTIVE v2 with `verify_jwt=false` (unchanged custom Vault-token authentication); deployed `index.ts`, `cleanupBatch.ts` and shared R2 capability helper match GitHub `main` byte-for-byte.
+- [x] Production smoke invocation through the existing Vault-authenticated pg_net route returned HTTP 200: `claimed=0, deleted=0, retry_scheduled=0`. Live cleanup queue had zero rows and cron remained active at 02:00 UTC; no production evidence or R2 objects were changed.
 - [ ] This does not yet prove a forced failure through the deployed Edge Function and production R2 endpoint. Do not claim that integration gate passed unless a production-safe failure can be induced without changing bindings, secrets, cron or real evidence. Keep checkout locked.
 
 
