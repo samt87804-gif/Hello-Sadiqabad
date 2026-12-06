@@ -1,4 +1,4 @@
-import { getSupabaseClient, supabaseConfig } from './supabase';
+import { getPublicSupabaseClient, getSupabaseClient, supabaseConfig } from './supabase';
 import { createEmptyOwnerStoreSettings, validateOwnerStoreSettings, type OwnerStoreSettingsConfig, type StorePaymentMethodKey } from './storeSettings';
 import { compressImageFile } from './imageCompression';
 import { isSafeGovernmentJobUrl } from './governmentJobs';
