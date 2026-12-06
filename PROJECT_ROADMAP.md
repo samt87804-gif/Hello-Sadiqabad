@@ -2605,3 +2605,5 @@ Detailed feature-by-feature checklist and architecture: `docs/OWNER_BUSINESS_MAN
 - [x] Automated selection resolver tests cover route/current/persisted priority, invalid IDs, empty lists and Owner-scoped storage keys.
 - [ ] New Inventory, Hisab Kitab, Reports, Alerts and Settings screens, shared server-authorized search/alert contracts and integrated Owner desktop/mobile acceptance remain pending.
 - No schema/RLS/Auth, business data, subscription, financial records or checkout state changed.
+
+- Verification evidence: exact-main commit `b2b7482d0f8f238e2c5e00c550f4e516ff1873e9`; GitHub CI run `47687301666` passed TypeScript, automated tests, production build, dependency advisory gate and Edge Function typecheck. Cloudflare Pages production deployment `7c286524-fa78-47ed-8d13-04be6ac026ac` succeeded for the same commit and canonical alias `https://hellosadiqabad.com` is assigned. Production Owner UI and device behavior remain unverified pending the integrated manual acceptance run.

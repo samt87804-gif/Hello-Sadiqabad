@@ -335,3 +335,5 @@
 - Store Orders now restores and saves the same per-Owner active-business preference used by the other Owner workspace pages. Existing request sequence guards continue to discard stale order/detail responses after switching.
 - Automated unit coverage added for the selection resolver. No database, RLS, Auth, subscription, financial or customer data changed.
 - Owner desktop/mobile visual acceptance is pending with the integrated Business Management System acceptance run.
+
+- Verification evidence: exact-main commit `b2b7482d0f8f238e2c5e00c550f4e516ff1873e9`; GitHub CI run `47687301666` passed TypeScript, automated tests, production build, dependency advisory gate and Edge Function typecheck. Cloudflare Pages production deployment `7c286524-fa78-47ed-8d13-04be6ac026ac` succeeded for the same commit and canonical alias `https://hellosadiqabad.com` is assigned. Production Owner UI and device behavior remain unverified pending the integrated manual acceptance run.
