@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canOwnerRecordCodCashReceived, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions, validateStoreOrderDateRange, getStoreOrderDateRangePreset, normalizeStoreOrderKpis, type StoreOrderSummary, type StorePaymentProofPreview } from './storeOrders';
+import { canOwnerRecordCodCashReceived, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions, validateStoreOrderDateRange, validateStoreOrderAmountRange, getStoreOrderDateRangePreset, normalizeStoreOrderKpis, type StoreOrderSummary, type StorePaymentProofPreview } from './storeOrders';
 
 const base: StoreOrderSummary = {
   order_id: '123e4567-e89b-42d3-a456-426614174000', order_number: 'HS-TEST',
@@ -124,4 +124,13 @@ test('Store Orders KPI response accepts only complete non-negative integer aggre
   assert.throws(() => normalizeStoreOrderKpis({ total_orders: -1 }), /response was invalid/);
   assert.throws(() => normalizeStoreOrderKpis({ total_orders: 1.5 }), /response was invalid/);
   assert.throws(() => normalizeStoreOrderKpis(null), /response was invalid/);
+});
+
+
+test('Owner Store Orders amount filters validate decimal bounds and ordering', () => {
+  assert.doesNotThrow(() => validateStoreOrderAmountRange('0', '12500.50'));
+  assert.doesNotThrow(() => validateStoreOrderAmountRange(undefined, '500'));
+  assert.throws(() => validateStoreOrderAmountRange('-1', undefined), /valid order amount/);
+  assert.throws(() => validateStoreOrderAmountRange('1.999', undefined), /valid order amount/);
+  assert.throws(() => validateStoreOrderAmountRange('1000', '999'), /Minimum amount cannot exceed maximum amount/);
 });

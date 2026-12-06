@@ -97,6 +97,12 @@ export function OwnerOrders() {
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
+  const [customerSearch, setCustomerSearch] = useState('');
+  const [productSearch, setProductSearch] = useState('');
+  const [areaSearch, setAreaSearch] = useState('');
+  const [orderSource, setOrderSource] = useState<'' | 'guest' | 'owner_manual'>('');
+  const [minTotal, setMinTotal] = useState('');
+  const [maxTotal, setMaxTotal] = useState('');
   useEffect(() => {
     const query = new URLSearchParams(location.search).get('search') ?? '';
     setSearchInput(query);
@@ -105,6 +111,12 @@ export function OwnerOrders() {
     setSortOrder('newest');
     setFromDate('');
     setToDate('');
+    setCustomerSearch('');
+    setProductSearch('');
+    setAreaSearch('');
+    setOrderSource('');
+    setMinTotal('');
+    setMaxTotal('');
   }, [location.search]);
   const [busyAction, setBusyAction] = useState('');
   const [rejectionReason, setRejectionReason] = useState('');
@@ -170,6 +182,7 @@ export function OwnerOrders() {
       const rows = await fetchOwnerStoreOrders(businessId, {
         paymentStatus: paymentFilter, fulfillmentStatus: fulfillmentFilter,
         search: searchQuery, sortOrder, fromDate, toDate,
+        customerSearch, productSearch, areaSearch, orderSource, minTotal, maxTotal,
       }, 50, nextOffset);
       if (requestId !== ordersRequestRef.current) return;
       setOrders((current) => reset ? rows : [...current, ...rows]);
@@ -180,7 +193,7 @@ export function OwnerOrders() {
     } finally {
       if (requestId === ordersRequestRef.current) { setLoading(false); setLoadingMore(false); }
     }
-  }, [businessId, paymentFilter, fulfillmentFilter, searchQuery, sortOrder, fromDate, toDate]);
+  }, [businessId, paymentFilter, fulfillmentFilter, searchQuery, sortOrder, fromDate, toDate, customerSearch, productSearch, areaSearch, orderSource, minTotal, maxTotal]);
 
   useEffect(() => { void loadOrders(true); }, [loadOrders]);
 
@@ -398,6 +411,28 @@ export function OwnerOrders() {
                 </select>
               </label>
             </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <label className="text-xs font-semibold text-on-surface-variant">Customer name / mobile
+                <input value={customerSearch} onChange={(event) => setCustomerSearch(event.target.value)} maxLength={100} placeholder="Customer name ya mobile" className="mt-1 w-full min-h-10 rounded-xl border border-outline-variant bg-surface px-3 text-sm text-on-surface" />
+              </label>
+              <label className="text-xs font-semibold text-on-surface-variant">Product / variant
+                <input value={productSearch} onChange={(event) => setProductSearch(event.target.value)} maxLength={100} placeholder="Product ya variant ka naam" className="mt-1 w-full min-h-10 rounded-xl border border-outline-variant bg-surface px-3 text-sm text-on-surface" />
+              </label>
+              <label className="text-xs font-semibold text-on-surface-variant">Delivery area / address
+                <input value={areaSearch} onChange={(event) => setAreaSearch(event.target.value)} maxLength={100} placeholder="Area ya address" className="mt-1 w-full min-h-10 rounded-xl border border-outline-variant bg-surface px-3 text-sm text-on-surface" />
+              </label>
+              <label className="text-xs font-semibold text-on-surface-variant">Order source
+                <select value={orderSource} onChange={(event) => setOrderSource(event.target.value as '' | 'guest' | 'owner_manual')} className="mt-1 w-full min-h-10 rounded-xl border border-outline-variant bg-surface px-3 text-sm text-on-surface">
+                  <option value="">All sources</option><option value="guest">Online customer</option><option value="owner_manual">Owner manual</option>
+                </select>
+              </label>
+              <label className="text-xs font-semibold text-on-surface-variant">Minimum amount (Rs.)
+                <input type="number" min="0" max="999999999.99" step="0.01" value={minTotal} onChange={(event) => setMinTotal(event.target.value)} placeholder="0" className="mt-1 w-full min-h-10 rounded-xl border border-outline-variant bg-surface px-3 text-sm text-on-surface" />
+              </label>
+              <label className="text-xs font-semibold text-on-surface-variant">Maximum amount (Rs.)
+                <input type="number" min="0" max="999999999.99" step="0.01" value={maxTotal} onChange={(event) => setMaxTotal(event.target.value)} placeholder="Any" className="mt-1 w-full min-h-10 rounded-xl border border-outline-variant bg-surface px-3 text-sm text-on-surface" />
+              </label>
+            </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-semibold text-on-surface-variant">Quick range (PKT)</span>
@@ -409,6 +444,7 @@ export function OwnerOrders() {
                 ))}
               </div>
               {(fromDate || toDate) && <Button size="sm" variant="ghost" onClick={() => { setFromDate(''); setToDate(''); }}>Clear date range</Button>}
+              {(customerSearch || productSearch || areaSearch || orderSource || minTotal || maxTotal) && <Button size="sm" variant="ghost" onClick={() => { setCustomerSearch(''); setProductSearch(''); setAreaSearch(''); setOrderSource(''); setMinTotal(''); setMaxTotal(''); }}>Clear advanced filters</Button>}
             </div>
           </Card>
 

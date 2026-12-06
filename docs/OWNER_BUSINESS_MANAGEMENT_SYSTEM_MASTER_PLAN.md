@@ -309,7 +309,7 @@ The roadmap below is the full delivery sequence. Existing deployed foundations a
 
 ### Phase 2 — Advanced Orders
 - [x] Server-side Orders KPI dashboard: total, new, processing, ready-to-ship, out-for-delivery, delivered, cancelled, payment-pending, payment-rejected and cash-due counts; scoped to selected business and inclusive PKT date range.
-- [ ] Complete date/status/payment/delivery/customer/product/source/amount filters with pagination.
+- [~] Date/status/payment/customer/product/area/source/amount filters with pagination implemented; a distinct delivery-method filter remains pending because the live order schema has no such field.
 - [ ] Complete order detail, timeline, private proof, internal notes and customer instructions.
 - [ ] Accept/reject reasons, processing/ready/dispatched/delivered, failed attempt/customer unavailable, cancellation reason and partial fulfilment.
 - [ ] Duplicate order, invoice print/PDF, CSV/PDF export, bulk updates with confirmation and audit.
@@ -451,3 +451,12 @@ The plan records recommended defaults, not permission to make consequential fina
 - [x] No existing business/customer/order/expense/Finance rows, subscriptions, RLS policies or checkout locks changed. No synthetic or real customer fixtures were created.
 - [x] Automated contract tests and effective-plan tests passed in CI. GitHub CI run `47697932505` passed both jobs: TypeScript, all automated tests (including the entitlement contract suite), production build, dependency advisory gate, SDK Jobs syntax check and Supabase Edge Function typecheck. Cloudflare Pages deployment `012e7d55-3c20-47f9-890d-afffb0445f38` succeeded for exact main commit `1fe8ffb1b7fabf274c99c3ed970e8cde23e1a2ab`; deploy stage is `success` and the canonical `https://hellosadiqabad.com` alias is assigned.
 - [ ] Owner manual acceptance remains deferred until the integrated Business Management System build is ready.
+
+
+### Phase 2 increment — Advanced Store Orders filters — 7 December 2026
+
+- [x] Extended the existing server-side Owner Store Orders query with customer name/mobile, product/variant name, delivery area/address, Online customer vs Owner manual source, and minimum/maximum order-total filters.
+- [x] All filters combine with existing business scope, payment/fulfilment status, general search, inclusive PKT date range and stable paginated results. Filtering is applied before pagination; KPI aggregates remain independent of list filters.
+- [x] Added client-side amount-range validation and database-side validation for source, amount bounds, search lengths and reversed ranges. Existing 9-argument and 7-argument RPC signatures remain intact; the new 15-argument overload is SECURITY INVOKER at the public boundary and delegates to the private Owner/business-authorized helper. Anonymous execution is denied.
+- [ ] Separate delivery-method filter remains pending: the verified live order schema has no delivery-method column. Area/address search is available and is not represented as a delivery-method filter.
+- [ ] GitHub CI, Cloudflare deployment and integrated Owner desktop/mobile acceptance pending. No order/customer/payment/financial records or checkout settings were changed.

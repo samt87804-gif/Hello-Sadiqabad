@@ -1,3 +1,10 @@
+# Latest checkpoint — Owner Store Orders advanced filters — 7 December 2026
+
+- Added customer name/mobile, product/variant, delivery area/address, order source (guest vs Owner manual) and min/max order-total filters to the existing Owner Store Orders list. Filters run server-side before pagination and combine with current payment/fulfilment/date/search/sort and selected-business scope.
+- Added an additive 15-argument RPC overload while retaining prior 7- and 9-argument signatures. Public wrapper is SECURITY INVOKER and enforces Basic/Premium entitlement; private helper revalidates active Owner/business. Anonymous execute denied. Live migration: `20261207100000_owner_store_order_advanced_filters`.
+- Separate delivery-method filter remains pending because the verified live schema has no delivery-method field; area/address search is not a substitute. No order/customer/payment/financial data or checkout settings changed.
+- CI, exact-commit Pages deployment and Owner manual acceptance are pending. Manual acceptance remains deferred until the integrated Business Management System is ready.
+
 # Latest checkpoint — Owner Store Orders server-side KPI dashboard — 7 December 2026
 
 - Baseline: `3a96e3215a71e4a3e098b00cbfa6e73c22d7f805`; prior quick date preset CI run `47705197195` passed and exact-commit Cloudflare Pages deployment `029a604e-aeeb-4b24-8495-17c385a3d615` succeeded.

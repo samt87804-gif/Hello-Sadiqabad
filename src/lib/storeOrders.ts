@@ -40,6 +40,8 @@ export interface StoreOrderFilters {
   paymentStatus?: StoreOrderPaymentStatus | ''; fulfillmentStatus?: StoreOrderFulfillmentStatus | '';
   search?: string; sortOrder?: 'newest' | 'oldest'; businessId?: string;
   fromDate?: string; toDate?: string;
+  customerSearch?: string; productSearch?: string; areaSearch?: string;
+  orderSource?: 'guest' | 'owner_manual' | ''; minTotal?: string; maxTotal?: string;
 }
 export interface StorePaymentProofPreview {
   preview_url: string; capability: string;
@@ -124,18 +126,29 @@ export function getStoreOrderDateRangePreset(
   return { fromDate: shiftDate(today, -(days - 1)), toDate: today };
 }
 
+export function validateStoreOrderAmountRange(minTotal?: string, maxTotal?: string): void {
+  const validAmount = (value: string) => /^\\d{1,9}(?:\\.\\d{1,2})?$/.test(value) && Number.isFinite(Number(value));
+  if ((minTotal && !validAmount(minTotal)) || (maxTotal && !validAmount(maxTotal))) throw new Error('Enter a valid order amount.');
+  if (minTotal && maxTotal && Number(minTotal) > Number(maxTotal)) throw new Error('Minimum amount cannot exceed maximum amount.');
+}
+
 export async function fetchOwnerStoreOrders(
   businessId: string, filters: StoreOrderFilters = {}, limit = 50, offset = 0,
 ): Promise<StoreOrderSummary[]> {
   assertUuid(businessId, 'business');
   validateStoreOrderDateRange(filters.fromDate, filters.toDate);
+  validateStoreOrderAmountRange(filters.minTotal, filters.maxTotal);
+  const cleanSearch = (value?: string) => value?.trim().slice(0, 100) || null;
   const client = requireOnlineClient();
   const { data, error } = await client.rpc('owner_query_store_orders', {
     p_business_id: businessId, p_payment_status: filters.paymentStatus || null,
-    p_fulfillment_status: filters.fulfillmentStatus || null, p_search: filters.search?.trim() || null,
+    p_fulfillment_status: filters.fulfillmentStatus || null, p_search: cleanSearch(filters.search),
     p_sort_order: filters.sortOrder || 'newest', p_limit: Math.max(1, Math.min(100, limit)),
     p_offset: Math.max(0, Math.min(10000, offset)),
     p_from_date: filters.fromDate || null, p_to_date: filters.toDate || null,
+    p_customer_search: cleanSearch(filters.customerSearch), p_product_search: cleanSearch(filters.productSearch),
+    p_area_search: cleanSearch(filters.areaSearch), p_order_source: filters.orderSource || null,
+    p_min_total: filters.minTotal || null, p_max_total: filters.maxTotal || null,
   });
   if (error) throwRpcError(error, 'Orders could not be loaded.');
   if (!Array.isArray(data)) throw new Error('The Owner orders response was invalid.');

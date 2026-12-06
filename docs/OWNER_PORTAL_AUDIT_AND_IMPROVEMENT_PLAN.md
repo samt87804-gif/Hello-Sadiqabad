@@ -393,3 +393,12 @@
 - Live additive migration `20261207010000_owner_store_order_kpis`; public wrapper is SECURITY INVOKER, private helper validates active Owner/business, Basic/Premium plan guard retained, anon execute denied. Automated response-contract tests added.
 - [x] GitHub CI run `47706543454` passed for application commit `d5224f9b8cbb367523bb4570872263fa02cc75e3`; Cloudflare Pages deployment `978fe5cf-5c26-42ca-a311-2da6db7cb814` succeeded for exact latest main/docs commit `cd56fbdf112b39e04f136dab50269a2f252ed7ff` with canonical alias assigned.
 - [ ] Integrated Owner manual acceptance remains deferred until the complete Business Management System is ready.
+
+
+### Phase 2 increment — Advanced Store Orders filters — 7 December 2026
+
+- [x] Extended the existing server-side Owner Store Orders query with customer name/mobile, product/variant name, delivery area/address, Online customer vs Owner manual source, and minimum/maximum order-total filters.
+- [x] All filters combine with existing business scope, payment/fulfilment status, general search, inclusive PKT date range and stable paginated results. Filtering is applied before pagination; KPI aggregates remain independent of list filters.
+- [x] Added client-side amount-range validation and database-side validation for source, amount bounds, search lengths and reversed ranges. Existing 9-argument and 7-argument RPC signatures remain intact; the new 15-argument overload is SECURITY INVOKER at the public boundary and delegates to the private Owner/business-authorized helper. Anonymous execution is denied.
+- [ ] Separate delivery-method filter remains pending: the verified live order schema has no delivery-method column. Area/address search is available and is not represented as a delivery-method filter.
+- [ ] GitHub CI, Cloudflare deployment and integrated Owner desktop/mobile acceptance pending. No order/customer/payment/financial records or checkout settings were changed.
