@@ -2511,3 +2511,12 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - Active plan: docs/OWNER_DASHBOARD_ANALYTICS_REPORTS_PLAN.md.
 - Guest checkout launch remains locked; no plans/subscriptions activated.
 
+### Public cache and expired-session resilience — 6 December 2026
+
+- [x] Public Supabase reads used by directory search, homepage, taxonomy, site settings, ads, offline public-data download and SDK Jobs now use a dedicated anonymous client with no persisted Auth session; authenticated Owner/Admin requests retain the existing session-bound client.
+- [x] Homepage now retains successful sections when one optional public data request fails instead of blanking all content.
+- [x] Cloudflare Pages no-store headers added for SPA entry, Service Worker and precache manifest; fingerprinted assets retain immutable caching.
+- [x] Service Worker update checks bypass HTTP cache and run on focus/visibility/reconnect; no automatic visitor reload or private-data caching was introduced.
+- [x] CI run 47640016600 passed and exact-commit Pages deployment 42cef916-468d-4e04-9141-5ad6bce25a5f succeeded for c1e43e668279962d77edc04356a86ecebea9f073.
+- [ ] Owner browser acceptance for homepage, Search, SDK Jobs and deployment cache refresh pending; do not mark this issue fully resolved until confirmed.
+- [ ] Authenticated Owner/Admin, mobile and installed-PWA regression acceptance pending.
