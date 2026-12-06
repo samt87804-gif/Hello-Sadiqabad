@@ -2,7 +2,9 @@
 
 - [x] Added a dependency-injected cleanup-batch helper used by the production payment-evidence cleanup Edge Function without changing authentication, R2 capability, private bucket or database RPC contracts.
 - [x] Added five isolated tests for successful deletion, media HTTP failure, network exception, capability issuance failure and database completion failure; local isolated run passed all five.
-- [ ] Exact-main CI and deployment/Edge Function source verification pending.
+- [x] Exact-main CI run `47622743387` passed TypeScript, automated tests, production build, dependency advisory gate and Edge Function checks for commit `5b436c7ad8ea3f1d0df751505d7f94fb5d713b73`.
+- [x] Cloudflare Pages deployment `8548b262-6d6b-4c91-bf92-80277be8d832` succeeded for the exact commit; canonical alias attached.
+- [x] Supabase cleanup Edge Function ACTIVE v2; deployed entrypoint, helper and shared capability helper match GitHub main byte-for-byte. Vault-authenticated production smoke call returned HTTP 200 with an empty batch (`claimed=0, deleted=0, retry_scheduled=0`).
 - [ ] Actual deployed-worker forced R2 failure/retry integration remains pending; no unsafe production fault injection performed. Checkout remains locked.
 
 ## Owner Dashboard Business Management Center increment 2 — Owner manual acceptance passed — 6 December 2026
