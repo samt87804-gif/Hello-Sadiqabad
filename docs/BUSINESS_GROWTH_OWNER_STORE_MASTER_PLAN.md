@@ -601,3 +601,10 @@ A phase is not complete merely because code exists or build passes. Record separ
 - Cloudflare Pages deployment `1d5fca61-a546-4253-8139-602518f89e04` succeeded for the exact commit; canonical production alias is assigned.
 - Live additive Supabase migration ledger version `20261206211855`; anonymous EXECUTE denied and authenticated EXECUTE granted for the Owner wrappers. Existing seven-argument RPC remains for backward compatibility.
 - Logged-in Owner production behavior remains unverified; integrated manual acceptance stays deferred until the full system build.
+
+
+## Owner Store Orders — PKT quick date presets — 7 December 2026
+
+- Store Orders custom From/To date filters now have Today, Yesterday, Last 7 days and Last 30 days shortcuts.
+- Presets use Asia/Karachi calendar dates and reuse the existing server-side date-range query; custom date selection remains available.
+- Automated date-preset coverage added. No live database schema/data, subscriptions, RLS, Auth or checkout flags changed. CI and exact deployment evidence pending; Owner manual acceptance remains deferred until the integrated system build is ready.

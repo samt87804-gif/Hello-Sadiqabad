@@ -2658,3 +2658,10 @@ Detailed feature-by-feature checklist and architecture: `docs/OWNER_BUSINESS_MAN
 - [x] Four live migrations: `20261206202248`, `20261206202342`, `20261206202428`, `20261206202713`. No existing business/customer/order/expense/Finance data, subscription history, RLS or checkout flags changed.
 - [x] Automated tests, TypeScript, production build, dependency advisory gate and Edge Function typecheck passed. GitHub CI run `47697932505` passed both jobs: TypeScript, all automated tests (including the entitlement contract suite), production build, dependency advisory gate, SDK Jobs syntax check and Supabase Edge Function typecheck. Cloudflare Pages deployment `012e7d55-3c20-47f9-890d-afffb0445f38` succeeded for exact main commit `1fe8ffb1b7fabf274c99c3ed970e8cde23e1a2ab`; deploy stage is `success` and the canonical `https://hellosadiqabad.com` alias is assigned.
 - [ ] Owner integrated desktop/mobile acceptance deferred until full system build.
+
+
+## Owner Store Orders — PKT quick date presets — 7 December 2026
+
+- Added Today, Yesterday, Last 7 days and Last 30 days shortcuts while retaining custom inclusive From/To dates.
+- Preset dates are calculated in Asia/Karachi, not the device timezone, and reuse the existing server-side date filter.
+- Automated deterministic date-boundary tests added; CI/deployment evidence and integrated Owner manual acceptance to be recorded after verification.

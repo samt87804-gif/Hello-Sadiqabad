@@ -288,6 +288,13 @@ The roadmap below is the full delivery sequence. Existing deployed foundations a
 - [x] Cloudflare Pages deployment `1d5fca61-a546-4253-8139-602518f89e04` succeeded for exact commit `615617190985fd7d1b8d839475aa0ce58e0b2068` and production alias.
 - [ ] Logged-in Owner behavior and integrated desktop/mobile manual acceptance remain deferred until the complete system is ready.
 
+### Phase 2 increment — Store Orders PKT quick date presets — 7 December 2026
+
+- [x] Added Today, Yesterday, Last 7 days and Last 30 days quick filters alongside the existing custom From/To date inputs.
+- [x] Presets calculate calendar dates in `Asia/Karachi`, including UTC-to-PKT date rollover; they reuse the existing server-side inclusive date-range RPC and do not change pagination or business/plan guards.
+- [x] Added deterministic automated coverage for all four presets and PKT day rollover.
+- [ ] CI, exact-commit Pages deployment and integrated Owner desktop/mobile manual acceptance pending verification.
+
 ### Phase 2 — Advanced Orders
 - [ ] Orders KPI dashboard and complete date/status/payment/delivery/customer/product/source/amount filters with pagination.
 - [ ] Complete order detail, timeline, private proof, internal notes and customer instructions.

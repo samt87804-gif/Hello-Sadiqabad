@@ -1,3 +1,12 @@
+# Latest checkpoint — Owner Store Orders PKT quick date presets — 7 December 2026
+
+- Current baseline before this increment: `6a0eacf42f94269a2c5f24bb5a7d797986fbf7ef`; latest CI run `47703593805` succeeded and exact-main Pages deployment `1e0e557d-6519-4819-ad6f-6f1086b78417` succeeded for that baseline.
+- Added Today, Yesterday, Last 7 days and Last 30 days shortcuts beside existing custom PKT date inputs. Date calculations use Asia/Karachi and preserve the existing server-side inclusive date filter.
+- Added deterministic unit tests for all presets and UTC-to-PKT rollover. No database migration, customer/order/financial data, subscription, RLS, Auth or checkout setting is changed.
+- CI, exact Pages deployment and integrated Owner manual acceptance for this increment remain pending. Owner manual acceptance remains deferred until the full Business Management System is ready.
+
+---
+
 # Latest checkpoint — Owner Store Orders Phase 2 date filters and Premium trial scope — 7 December 2026
 
 - Owner confirmed Premium free trial applies to exactly one selected business only, not all linked businesses. Admin approval mode and repeat-trial eligibility remain open decisions.

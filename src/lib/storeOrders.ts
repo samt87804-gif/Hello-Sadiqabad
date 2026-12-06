@@ -69,6 +69,29 @@ export function validateStoreOrderDateRange(fromDate?: string, toDate?: string):
   if (fromDate && toDate && fromDate > toDate) throw new Error('Start date cannot be after end date.');
 }
 
+export type StoreOrderDatePreset = 'today' | 'yesterday' | 'last7Days' | 'last30Days';
+
+export function getStoreOrderDateRangePreset(
+  preset: StoreOrderDatePreset, now = new Date(),
+): { fromDate: string; toDate: string } {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Karachi', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(now);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const today = `${values.year}-${values.month}-${values.day}`;
+  const shiftDate = (date: string, days: number) => {
+    const [year, month, day] = date.split('-').map(Number);
+    return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+  };
+  if (preset === 'today') return { fromDate: today, toDate: today };
+  if (preset === 'yesterday') {
+    const yesterday = shiftDate(today, -1);
+    return { fromDate: yesterday, toDate: yesterday };
+  }
+  const days = preset === 'last7Days' ? 7 : 30;
+  return { fromDate: shiftDate(today, -(days - 1)), toDate: today };
+}
+
 export async function fetchOwnerStoreOrders(
   businessId: string, filters: StoreOrderFilters = {}, limit = 50, offset = 0,
 ): Promise<StoreOrderSummary[]> {

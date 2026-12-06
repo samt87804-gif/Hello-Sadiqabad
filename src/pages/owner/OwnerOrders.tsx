@@ -17,7 +17,7 @@ import {
   canOwnerRecordCodCashReceived, fetchOwnerStoreOrderDetail, fetchOwnerStoreOrders,
   fetchOwnerStorePaymentProofPreview, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions,
   markOwnerStoreOrderCashReceived, reviewOwnerStorePaymentProof, updateOwnerStoreOrderFulfillment,
-  type StoreOrderDetail, type StoreOrderFulfillmentStatus, type StoreOrderPaymentStatus, type StoreOrderSummary,
+  getStoreOrderDateRangePreset, type StoreOrderDatePreset, type StoreOrderDetail, type StoreOrderFulfillmentStatus, type StoreOrderPaymentStatus, type StoreOrderSummary,
 } from '../../lib/storeOrders';
 import { getStoreOrderHistoryActor, getStoreOrderHistoryPresentation } from '../../lib/storeOrderHistory';
 import { OwnerManualOrderDialog } from '../../components/owner/OwnerManualOrderDialog';
@@ -287,6 +287,11 @@ export function OwnerOrders() {
     } catch (error) { showToast(error instanceof Error ? error.message : 'Order could not be archived.', 'error'); }
   };
   const onManualOrderSaved = () => { setManualOrderDetail(null); void loadOrders(true); };
+  const applyDatePreset = (preset: StoreOrderDatePreset) => {
+    const range = getStoreOrderDateRangePreset(preset);
+    setFromDate(range.fromDate);
+    setToDate(range.toDate);
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-surface text-on-surface">
@@ -335,7 +340,18 @@ export function OwnerOrders() {
                 </select>
               </label>
             </div>
-            {(fromDate || toDate) && <div className="flex justify-end"><Button size="sm" variant="ghost" onClick={() => { setFromDate(''); setToDate(''); }}>Clear date range</Button></div>}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-semibold text-on-surface-variant">Quick range (PKT)</span>
+                {([
+                  ['Today', 'today'], ['Yesterday', 'yesterday'],
+                  ['Last 7 days', 'last7Days'], ['Last 30 days', 'last30Days'],
+                ] as const).map(([label, preset]) => (
+                  <Button key={preset} size="sm" variant="outline" onClick={() => applyDatePreset(preset)}>{label}</Button>
+                ))}
+              </div>
+              {(fromDate || toDate) && <Button size="sm" variant="ghost" onClick={() => { setFromDate(''); setToDate(''); }}>Clear date range</Button>}
+            </div>
           </Card>
 
           {ordersError && <Card className="p-4 border border-red-300 space-y-2" role="alert">

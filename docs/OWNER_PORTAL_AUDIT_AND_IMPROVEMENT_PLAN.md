@@ -377,3 +377,10 @@
 - Filters run in the server-side Owner order query before pagination and combine with existing business scope, search, payment/fulfilment filters and sort order. Empty dates preserve existing all-date behavior.
 - Client rejects malformed dates and reversed ranges; SQL validates the range and rechecks active Owner/business ownership plus Basic/Premium entitlement through the public invoker wrapper.
 - Automated tests added for valid partial/full date ranges, invalid dates and reversed ranges. Owner manual acceptance remains deferred until integrated Business Management System completion.
+
+
+## Owner Store Orders — PKT quick date presets — 7 December 2026
+
+- Added Today, Yesterday, Last 7 days and Last 30 days shortcuts to the existing custom PKT date range filters.
+- Preset calculation uses Asia/Karachi calendar dates and the existing server-side inclusive date range. Deterministic unit tests cover date rollover.
+- No schema, RLS, Auth, customer/order/financial data or checkout settings changed. CI/deployment evidence pending; integrated Owner manual acceptance remains deferred until the complete Business Management System is ready.
