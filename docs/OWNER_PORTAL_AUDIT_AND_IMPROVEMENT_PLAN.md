@@ -1,3 +1,9 @@
+## Owner Dashboard Business Management Center — manual acceptance passed — 6 December 2026
+
+- [x] Owner confirmed all 12 manual tests passed for Dashboard increment 2: Today/7D/30D/90D KPIs, collected Sales/Orders/Expenses/Active Customers, interaction arithmetic excluding Profile Views, financial chart/CSV, Customer CRUD, Expense CRUD, server-priced manual cash Orders and Cash Due, edit/archive restrictions, cross-business isolation, desktop/tablet/mobile responsiveness, and Super Admin Store Orders read-only regression.
+- [x] Exact implementation and release evidence is tracked in `docs/OWNER_DASHBOARD_ANALYTICS_REPORTS_PLAN.md` and `docs/NEW_CHAT_HANDOFF.md`.
+- [x] Owner manual acceptance is complete for this increment. This does not unlock guest checkout, activate subscriptions, or accept unrelated Phase 6 gates.
+
 # Owner Portal — Audit & Improvement Implementation Plan
 
 **Status:** Owner approved the full roadmap on 27 November 2026. Phase 0 manual acceptance is now complete after Owner confirmed the Business Field Approval queue displays the four active requests. Phase 1 technical implementation is deployed and awaits its specific Owner manual acceptance. Phase 3E Reviews/Inquiries filters are implemented on `main` and Cloudflare Pages build/deployment is verified on the canonical production domain; GitHub Actions status is unverified and Owner acceptance is pending. Work is performed directly on `main` under `docs/PROJECT_WORKING_RULES.md`.
