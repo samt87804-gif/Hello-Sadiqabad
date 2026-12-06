@@ -728,6 +728,9 @@ The Owner approved the recommended **180-day retention period after an order is 
 - [x] Live guest-order smoke request after Edge Function v7 returned HTTP 503 `Guest checkout is not open yet.`; no new order was created.
 
 ### Final launch gate
+- [x] Final read-only launch-gate audit confirms StoreCart frontend and server launch flags remain false; live guest-order endpoint returns HTTP 503 while closed.
+- [x] Test Business Awais remains published on its Basic plan; no temporary store settings, delivery areas, payment methods, QA products/orders/evidence/capabilities or QA RPCs remain.
+- [x] Guest-order Edge Function v7, payment-proof v5 and cleanup worker v4 are ACTIVE and match GitHub main; daily cleanup cron remains active at 02:00 UTC. No RLS/auth policy or subscription/plan setting was changed during QA retirement.
 - [x] Full synthetic guest order → guest-token proof initiation → compressed WebP upload → confirmation/replay protection → Owner preview/review → payment verification → fulfilment completion is accepted.
 - [x] Temporary QA data, configuration, private R2 object, capabilities, RPCs and UI/code paths are cleaned.
 - [x] Public guest checkout remains locked; no paid-plan/subscription activation or production launch was performed.
