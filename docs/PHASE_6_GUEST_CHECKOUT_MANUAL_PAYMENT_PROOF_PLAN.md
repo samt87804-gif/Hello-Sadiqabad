@@ -670,6 +670,10 @@ The Owner approved the recommended **180-day retention period after an order is 
 - [ ] Do not unlock guest checkout, activate paid plans/subscriptions or announce launch until the remaining synthetic guest-facing journey is verified and the Owner gives separate explicit production-launch approval.
 
 ## 2026-12-06 — Controlled Super Admin QA harness (manual acceptance pending)
+- GitHub CI run `47681469111` passed for code commit `5f6ef5de97f9f78083a3b96c9a5cb8ee453c7e1b`; includes TypeScript, Edge Function type-check, automated tests (including four Phase 6 QA regression tests), and production build.
+- Anonymous RLS verification returned zero visible QA product/payment-method rows. Execute privileges verified: anon/authenticated cannot execute either QA wrapper; service_role can.
+- Live DB state: one inactive QA product, one disabled fake bank-transfer method, zero QA orders and zero payment-evidence rows.
+- Cloudflare Pages production deployment `b9533d6f-ba7e-4341-a5a7-6c29ec16def6` succeeded for the same code commit.
 
 ### Implemented and verified
 - Added temporary Super Admin-only screen at `/admin/phase6-qa`. It creates one synthetic PKR 1 bank-transfer guest order for the existing `Test Business Awais` fixture and keeps the guest access token in page memory only.
@@ -679,8 +683,8 @@ The Owner approved the recommended **180-day retention period after an order is 
 - Browser QA screen reuses the existing `compressImageFile` WebP re-encode/size guard, guest proof upload capability, media upload endpoint, and confirmation RPC. It confirms the proof twice and expects the second confirmation to be a replay.
 - Supabase migration history: `20261206174120_phase6_guest_checkout_qa_harness`, `20261206174300_phase6_fix_qa_product_visibility_guard`.
 - `create-guest-store-order` is ACTIVE v6; deployed source matches GitHub main. The Edge Function still has `verify_jwt=false` as before, but the QA mode independently validates the Bearer JWT and active Super Admin role. Public checkout remains locked.
-- GitHub CI run `47681003804` passed for code commit `b426fe16313754903bde8da9717694117408f572`.
-- Cloudflare Pages production deployment `6ad45b51-5246-4d61-96cd-a27646fb54d0` succeeded for the same commit.
+- GitHub CI run `47681469111` passed for code commit `5f6ef5de97f9f78083a3b96c9a5cb8ee453c7e1b`.
+- Cloudflare Pages production deployment `b9533d6f-ba7e-4341-a5a7-6c29ec16def6` succeeded for the same commit.
 
 ### Manual acceptance still pending
 1. Super Admin opens `/admin/phase6-qa`, creates the synthetic guest order, chooses a harmless test screenshot, and runs compression/upload/confirmation. Expected: proof status `pending_verification`, compressed WebP smaller than original, replay protection PASS.
