@@ -308,7 +308,8 @@ The roadmap below is the full delivery sequence. Existing deployed foundations a
 - [ ] Logged-in Owner behavior and integrated desktop/mobile manual acceptance remain deferred until the complete system is ready.
 
 ### Phase 2 — Advanced Orders
-- [ ] Orders KPI dashboard and complete date/status/payment/delivery/customer/product/source/amount filters with pagination.
+- [x] Server-side Orders KPI dashboard: total, new, processing, ready-to-ship, out-for-delivery, delivered, cancelled, payment-pending, payment-rejected and cash-due counts; scoped to selected business and inclusive PKT date range.
+- [ ] Complete date/status/payment/delivery/customer/product/source/amount filters with pagination.
 - [ ] Complete order detail, timeline, private proof, internal notes and customer instructions.
 - [ ] Accept/reject reasons, processing/ready/dispatched/delivered, failed attempt/customer unavailable, cancellation reason and partial fulfilment.
 - [ ] Duplicate order, invoice print/PDF, CSV/PDF export, bulk updates with confirmation and audit.
