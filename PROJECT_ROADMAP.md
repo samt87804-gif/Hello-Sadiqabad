@@ -2545,3 +2545,17 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Latest docs commit `bd800a24ce28e408c5ca6aa9b185f672b12c296c`: CI run `47657511655` passed all jobs; exact Pages deployment `15a24b53-dcd2-4e35-b051-f5d2e5a096e3` succeeded with canonical alias.
 - [ ] Remaining launch-critical gate: one live synthetic guest-facing journey covering guest order creation, guest-token-bound payment-proof initiation, compressed WebP upload through the production capability endpoint, proof confirmation/replay protection and Owner review. Database-only lifecycle tests and the isolated Super Admin upload test are not a substitute for this full journey.
 - [ ] Keep checkout closed and subscriptions inactive until that journey passes and the Owner separately gives explicit production-launch approval.
+
+## 2026-12-06 Phase 6 update — controlled QA harness
+
+- [x] Added a Super Admin-only Phase 6 QA screen at `/admin/phase6-qa`; public checkout frontend/server locks remain closed.
+- [x] Added an inactive synthetic product and disabled fake bank-transfer method for Test Business Awais. The server-side QA RPC enables these only within its transaction while calling the existing guest-order RPC; public RLS visibility is not widened.
+- [x] Rollback-only database exercise created a synthetic order result and proved product/payment settings were restored; rollback left zero QA orders/evidence.
+- [x] Added the Super Admin-authenticated QA branch to `create-guest-store-order`; deployed ACTIVE v6 and confirmed deployed source matches main.
+- [x] CI run `47681003804` passed for code commit `b426fe16313754903bde8da9717694117408f572`.
+- [x] Cloudflare Pages production deployment succeeded for that exact commit.
+- [ ] User-run browser test: create synthetic order, WebP compress/upload, confirm and replay protection.
+- [ ] Owner manual test: view proof, verify/reject as appropriate, and check fulfilment.
+- [ ] Delete QA R2 object through existing cleanup capability/worker; remove exact QA DB rows/fixtures and temporary QA code/RPCs.
+- [ ] Verify zero QA leftovers and retain checkout launch locks closed.
+
