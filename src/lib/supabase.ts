@@ -42,3 +42,17 @@ export function getSupabaseClient(): SupabaseClient | null {
   }
   return client;
 }
+
+let publicClient: SupabaseClient | null = null;
+
+/** Public, anonymous-only reads never inherit a visitor's persisted Auth JWT. */
+export function getPublicSupabaseClient(): SupabaseClient | null {
+  if (!supabaseConfig.isConfigured) return null;
+  if (!publicClient) {
+    publicClient = createClient(supabaseConfig.supabaseUrl, supabaseConfig.supabasePublishableKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      global: { fetch: supabaseFetch },
+    });
+  }
+  return publicClient;
+}
