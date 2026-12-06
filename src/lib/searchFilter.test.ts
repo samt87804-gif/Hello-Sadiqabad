@@ -194,9 +194,11 @@ test('plan feature helper respects the database entitlement for Free WhatsApp', 
   assert.equal(isPlanFeatureEnabled(undefined, 'whatsapp'), false);
 });
 
-test('effectivePlanCode downgrades expired plans to free', () => {
+test('effectivePlanCode downgrades expired plans to free and preserves active Basic access', () => {
   assert.equal(effectivePlanCode('premium', '2020-01-01T00:00:00Z', new Date('2026-11-13T00:00:00Z')), 'free');
   assert.equal(effectivePlanCode('premium', '2027-01-01T00:00:00Z', new Date('2026-11-13T00:00:00Z')), 'premium');
+  assert.equal(effectivePlanCode('basic', '2027-01-01T00:00:00Z', new Date('2026-11-13T00:00:00Z')), 'basic');
+  assert.equal(effectivePlanCode('basic', '2020-01-01T00:00:00Z', new Date('2026-11-13T00:00:00Z')), 'free');
 });
 
 test('matches Roman Urdu synonyms and ranks premium plan above free on relevance', () => {

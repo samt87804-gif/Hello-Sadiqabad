@@ -153,20 +153,20 @@ export function OwnerDashboardWorkspace({
       <section className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div><h3 className="text-base font-bold text-on-surface">Business finances</h3><p className="text-xs text-on-surface-variant">Collected sales, orders and recorded expenses · Pakistan time</p></div>
-          <Button size="sm" variant="outline" disabled={!financialSummary} onClick={onExportFinancial} leftIcon={<Download className="w-4 h-4" />}>Export financial report</Button>
+          {isPremium && <Button size="sm" variant="outline" disabled={!financialSummary} onClick={onExportFinancial} leftIcon={<Download className="w-4 h-4" />}>Export financial report</Button>}
         </div>
         {financialSummaryLoading ? <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">{[1,2,3,4].map((item) => <div key={item} className="h-28 rounded-2xl bg-surface-container-low animate-pulse" />)}</div>
           : financialSummary ? <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+            <div className={isPremium ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3" : "grid grid-cols-1 sm:grid-cols-2 gap-3"}>
               <Card className="p-4"><p className="text-xs font-semibold text-on-surface-variant">Collected sales</p><p className="mt-2 text-2xl font-extrabold tabular-nums text-on-surface">Rs. {Number(financialSummary.sales_amount || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 })}</p><p className="mt-2 text-[11px] text-on-surface-variant">Today: Rs. {Number(financialSummary.today_sales_amount || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 })}</p></Card>
               <Card className="p-4"><p className="text-xs font-semibold text-on-surface-variant">Total orders</p><p className="mt-2 text-2xl font-extrabold tabular-nums text-on-surface">{Number(financialSummary.orders_count || 0).toLocaleString('en-PK')}</p><p className="mt-2 text-[11px] text-on-surface-variant">Today: {Number(financialSummary.today_orders_count || 0).toLocaleString('en-PK')}</p></Card>
-              <Card className="p-4"><p className="text-xs font-semibold text-on-surface-variant">Total expenses</p><p className="mt-2 text-2xl font-extrabold tabular-nums text-on-surface">Rs. {Number(financialSummary.expenses_amount || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 })}</p><p className="mt-2 text-[11px] text-on-surface-variant">Today: Rs. {Number(financialSummary.today_expenses_amount || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 })}</p></Card>
-              <Card className="p-4"><p className="text-xs font-semibold text-on-surface-variant">Active customers</p><p className="mt-2 text-2xl font-extrabold tabular-nums text-on-surface">{Number(financialSummary.active_customers_count || 0).toLocaleString('en-PK')}</p><p className="mt-2 text-[11px] text-on-surface-variant">Current customer book</p></Card>
+              {isPremium && <Card className="p-4"><p className="text-xs font-semibold text-on-surface-variant">Total expenses</p><p className="mt-2 text-2xl font-extrabold tabular-nums text-on-surface">Rs. {Number(financialSummary.expenses_amount || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 })}</p><p className="mt-2 text-[11px] text-on-surface-variant">Today: Rs. {Number(financialSummary.today_expenses_amount || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 })}</p></Card>}
+              {isPremium && <Card className="p-4"><p className="text-xs font-semibold text-on-surface-variant">Active customers</p><p className="mt-2 text-2xl font-extrabold tabular-nums text-on-surface">{Number(financialSummary.active_customers_count || 0).toLocaleString('en-PK')}</p><p className="mt-2 text-[11px] text-on-surface-variant">Current customer book</p></Card>}
             </div>
-            <Card className="p-4 sm:p-6 space-y-3">
+            {isPremium ? <Card className="p-4 sm:p-6 space-y-3">
               <div><h4 className="text-sm font-bold text-on-surface">Sales vs expenses</h4><p className="text-xs text-on-surface-variant">Sales count only verified payments and cash received. Cash due is shown separately.</p></div>
               <OwnerFinancialChart summary={financialSummary} />
-            </Card>
+            </Card> : <p className="text-xs text-on-surface-variant">Basic plan includes a simple collected-sales and order-count summary. Expenses, customer-book totals and advanced financial reporting require Premium.</p>}
           </> : <Card className="p-4 text-sm text-on-surface-variant">Financial report is unavailable. Refresh to retry.</Card>}
       </section>
 {stats ? <Card className="p-4 sm:p-6 space-y-4">

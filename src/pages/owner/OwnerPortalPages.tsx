@@ -1695,7 +1695,7 @@ export function OwnerCustomers() {
   };
   const reloadCustomers = useCallback(async () => {
     const requestId = ++requestSequence.current;
-    if (!business?.id) { setCustomers([]); setLoadingCustomers(false); return; }
+    if (!business?.id || effectivePlanCode(business.plan_code, business.plan_expires_at) !== 'premium') { setCustomers([]); setLoadingCustomers(false); return; }
     setCustomers([]);
     setLoadingCustomers(true);
     try {
@@ -1709,7 +1709,7 @@ export function OwnerCustomers() {
     } finally {
       if (requestId === requestSequence.current) setLoadingCustomers(false);
     }
-  }, [business?.id, search, showToast]);
+  }, [business?.id, business?.plan_code, business?.plan_expires_at, search, showToast]);
   useEffect(() => { void reloadCustomers(); return () => { requestSequence.current += 1; }; }, [reloadCustomers]);
 
   const beginEdit = (customer: OwnerBusinessCustomer) => {
@@ -1739,6 +1739,8 @@ export function OwnerCustomers() {
       await reloadCustomers();
     } catch (error) { showToast(error instanceof Error ? error.message : 'Customer could not be archived.', 'error'); }
   };
+
+  if (business && effectivePlanCode(business.plan_code, business.plan_expires_at) !== 'premium') return <OwnerShell unreadCount={data.unreadCount} listings={data.listings} selectedId={data.selectedId} onSelect={data.setSelectedId} loading={data.loading}><Card className="p-6 space-y-2"><h1 className="text-xl font-extrabold">Customer Book — Premium</h1><p className="text-sm text-on-surface-variant">Full saved customer records, search and management are available on an active Premium plan. Basic owners can still enter a customer's name and mobile number directly when creating an order.</p></Card></OwnerShell>;
 
   return <OwnerShell unreadCount={data.unreadCount} listings={data.listings} selectedId={data.selectedId} onSelect={data.setSelectedId} loading={data.loading}>
     {business ? <div className="space-y-5">
@@ -1803,7 +1805,7 @@ export function OwnerExpenses() {
   const resetForm = () => { setEditing(null); setExpenseDate(ownerTodayDate()); setCategory('other'); setDescription(''); setAmount(''); setNotes(''); };
   const reloadExpenses = useCallback(async () => {
     const requestId = ++requestSequence.current;
-    if (!business?.id) { setExpenses([]); setTotal(0); setAmountTotal(0); setLoadingExpenses(false); return; }
+    if (!business?.id || effectivePlanCode(business.plan_code, business.plan_expires_at) !== 'premium') { setExpenses([]); setTotal(0); setAmountTotal(0); setLoadingExpenses(false); return; }
     setExpenses([]); setTotal(0); setAmountTotal(0);
     setLoadingExpenses(true);
     try {
@@ -1812,7 +1814,7 @@ export function OwnerExpenses() {
     } catch (error) {
       if (requestId === requestSequence.current) { setExpenses([]); setTotal(0); setAmountTotal(0); showToast(error instanceof Error ? error.message : 'Expenses could not be loaded.', 'error'); }
     } finally { if (requestId === requestSequence.current) setLoadingExpenses(false); }
-  }, [business?.id, startDate, endDate, search, showToast]);
+  }, [business?.id, business?.plan_code, business?.plan_expires_at, startDate, endDate, search, showToast]);
   useEffect(() => { void reloadExpenses(); return () => { requestSequence.current += 1; }; }, [reloadExpenses]);
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -1837,6 +1839,8 @@ export function OwnerExpenses() {
     try { await archiveOwnerBusinessExpense(business.id, expense.id); showToast('Expense archived.', 'success'); if (editing?.id === expense.id) resetForm(); await reloadExpenses(); }
     catch (error) { showToast(error instanceof Error ? error.message : 'Expense could not be archived.', 'error'); }
   };
+  if (business && effectivePlanCode(business.plan_code, business.plan_expires_at) !== 'premium') return <OwnerShell unreadCount={data.unreadCount} listings={data.listings} selectedId={data.selectedId} onSelect={data.setSelectedId} loading={data.loading}><Card className="p-6 space-y-2"><h1 className="text-xl font-extrabold">Business Expenses — Premium</h1><p className="text-sm text-on-surface-variant">Expense recording, expense history and financial totals are available on an active Premium plan. Existing records remain safely stored.</p></Card></OwnerShell>;
+
   return <OwnerShell unreadCount={data.unreadCount} listings={data.listings} selectedId={data.selectedId} onSelect={data.setSelectedId} loading={data.loading}>
     {business ? <div className="space-y-5">
       <section className="rounded-3xl border border-outline-variant/40 bg-gradient-to-br from-primary/10 via-surface-container-lowest to-secondary/10 p-5 sm:p-7">

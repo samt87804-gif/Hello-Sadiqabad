@@ -47,7 +47,9 @@ export interface OwnerExpensePage {
 }
 export interface OwnerManualOrderInput {
   businessId: string;
-  customerId: string;
+  customerId?: string | null;
+  customerName: string;
+  phone: string;
   items: Array<{ product_id: string; variant_id?: string | null; quantity: number }>;
   deliveryAddress: string;
   areaId: string;
@@ -160,11 +162,15 @@ export async function archiveOwnerBusinessExpense(businessId: string, expenseId:
   if (error) throwError(error, 'Expense could not be archived.');
 }
 export async function createOwnerManualStoreOrder(input: OwnerManualOrderInput): Promise<OwnerManualOrderResult> {
-  assertUuid(input.businessId, 'business'); assertUuid(input.customerId, 'customer'); assertUuid(input.areaId, 'area');
-  const { data, error } = await onlineClient().rpc('owner_create_store_order', {
-    p_business_id: input.businessId, p_customer_id: input.customerId, p_items: input.items,
+  assertUuid(input.businessId, 'business'); assertUuid(input.areaId, 'area');
+  if (input.customerId) assertUuid(input.customerId, 'customer');
+  const phone = normalizePkPhone(input.phone);
+  if (!phone) throw new Error('Enter a valid Pakistani mobile number.');
+  const { data, error } = await onlineClient().rpc('owner_create_manual_store_order', {
+    p_business_id: input.businessId, p_customer_id: input.customerId || null,
+    p_customer_name: input.customerName.trim(), p_phone_e164: phone, p_items: input.items,
     p_delivery_address: input.deliveryAddress.trim(), p_area_id: input.areaId,
-    p_delivery_fee_pkr: input.deliveryFeePkr, p_mark_paid: false,
+    p_delivery_fee_pkr: input.deliveryFeePkr,
   });
   if (error) throwError(error, 'Manual order could not be created.');
   if (!data || typeof data !== 'object' || typeof (data as OwnerManualOrderResult).order_id !== 'string') {
@@ -173,7 +179,7 @@ export async function createOwnerManualStoreOrder(input: OwnerManualOrderInput):
   return data as OwnerManualOrderResult;
 }
 export async function updateOwnerManualStoreOrder(orderId: string, input: OwnerManualOrderInput & {
-  customerName: string; phone: string;
+  customerId: string;
 }): Promise<void> {
   assertUuid(orderId, 'order'); assertUuid(input.businessId, 'business');
   assertUuid(input.customerId, 'customer'); assertUuid(input.areaId, 'area');

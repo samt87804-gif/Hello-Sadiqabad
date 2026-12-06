@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { fetchAllAreas, fetchBusinessProducts } from '../../lib/api';
+import { effectivePlanCode } from '../../lib/searchFilter';
 import { fetchOwnerBusinessCustomers, type OwnerBusinessCustomer } from '../../lib/ownerBusinessManagement';
 import { createOwnerManualStoreOrder, updateOwnerManualStoreOrder } from '../../lib/ownerBusinessManagement';
 import type { BusinessPublicView } from '../../types/directory';
@@ -18,6 +19,7 @@ export function OwnerManualOrderDialog({ open, business, order, onClose, onSaved
   open: boolean; business: BusinessPublicView; order?: StoreOrderDetail | null; onClose: () => void; onSaved: () => void;
 }) {
   const { showToast } = useToast();
+  const isPremium = effectivePlanCode(business.plan_code, business.plan_expires_at) === 'premium';
   const [customers, setCustomers] = useState<OwnerBusinessCustomer[]>([]);
   const [products, setProducts] = useState<ProductRow[]>([]);
   const [areas, setAreas] = useState<AreaRow[]>([]);
@@ -46,7 +48,7 @@ export function OwnerManualOrderDialog({ open, business, order, onClose, onSaved
     setCustomers([]); setProducts([]); setAreas([]);
     setLoading(true);
     Promise.all([
-      fetchOwnerBusinessCustomers(business.id, '', 100, 0),
+      isPremium ? fetchOwnerBusinessCustomers(business.id, '', 100, 0) : Promise.resolve([] as OwnerBusinessCustomer[]),
       fetchBusinessProducts(business.id, true, business.plan_code, business.plan_expires_at),
       fetchAllAreas(),
     ]).then(([customerRows, productRows, areaRows]) => {
@@ -58,7 +60,7 @@ export function OwnerManualOrderDialog({ open, business, order, onClose, onSaved
       if (requestId === requestSequence.current) showToast(error instanceof Error ? error.message : 'Order options could not be loaded.', 'error');
     }).finally(() => { if (requestId === requestSequence.current) setLoading(false); });
     return () => { requestSequence.current += 1; };
-  }, [open, business.id, business.city_id, business.plan_code, business.plan_expires_at, showToast]);
+  }, [open, business.id, business.city_id, business.plan_code, business.plan_expires_at, isPremium, showToast]);
 
   useEffect(() => {
     if (!open) return;
@@ -93,20 +95,22 @@ export function OwnerManualOrderDialog({ open, business, order, onClose, onSaved
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (saving) return;
-    if (!customerId || !areaId || !address.trim() || address.trim().length < 8 || !items.length || items.some((line) => !line.product_id || !line.quantity || line.quantity < 1)) {
+    if ((isPremium && !customerId && !order) || (order && !customerId) || !customerName.trim() || !phone.trim() || !areaId || !address.trim() || address.trim().length < 8 || !items.length || items.some((line) => !line.product_id || !line.quantity || line.quantity < 1)) {
       showToast('Customer, delivery address, area and at least one valid product are required.', 'error'); return;
     }
     const fee = Number(deliveryFee);
     if (!Number.isFinite(fee) || fee < 0 || fee > 9999999.99) { showToast('Enter a valid delivery fee.', 'error'); return; }
     const payload = {
-      businessId: business.id, customerId, items: items.map((line) => ({
+      businessId: business.id, customerId: customerId || null, customerName: customerName.trim(), phone,
+      items: items.map((line) => ({
         product_id: line.product_id, variant_id: line.variant_id || null, quantity: line.quantity,
       })), deliveryAddress: address.trim(), areaId, deliveryFeePkr: fee,
     };
     setSaving(true);
     try {
       if (order) {
-        await updateOwnerManualStoreOrder(order.order.order_id, { ...payload, customerName, phone });
+        if (!customerId) throw new Error('The linked customer record for this order is unavailable.');
+        await updateOwnerManualStoreOrder(order.order.order_id, { ...payload, customerId, customerName, phone });
         showToast('Manual order updated. Server recalculated the prices.', 'success');
       } else {
         const created = await createOwnerManualStoreOrder(payload);
@@ -124,8 +128,10 @@ export function OwnerManualOrderDialog({ open, business, order, onClose, onSaved
     <form onSubmit={submit} className="space-y-4">
       {loading ? <div className="py-8 text-center text-sm text-on-surface-variant">Loading customers, products and delivery areas…</div> : <>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label className="text-xs font-semibold text-on-surface-variant sm:col-span-2">Customer<select className={fieldClass+' mt-1'} required value={customerId} onChange={(e) => selectCustomer(e.target.value)}><option value="">Select saved customer</option>{customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.full_name} · {customer.phone_e164}</option>)}</select></label>
-          {selectedCustomer && <p className="sm:col-span-2 text-[11px] text-on-surface-variant">Selected customer: {selectedCustomer.full_name}. Customer details can be managed in Owner Portal → Customers.</p>}
+          {isPremium ? <>
+            <label className="text-xs font-semibold text-on-surface-variant sm:col-span-2">Saved customer<select className={fieldClass+' mt-1'} required={!order} value={customerId} onChange={(e) => selectCustomer(e.target.value)}><option value="">Select saved customer</option>{customers.map((customer) => <option key={customer.id} value={customer.id}>{customer.full_name} · {customer.phone_e164}</option>)}</select></label>
+            {selectedCustomer && <p className="sm:col-span-2 text-[11px] text-on-surface-variant">Selected customer: {selectedCustomer.full_name}. Customer details can be managed in Owner Portal → Customers.</p>}
+          </> : <p className="sm:col-span-2 rounded-xl bg-surface-container-low p-3 text-xs text-on-surface-variant">Basic plan: customer name aur mobile yahan manually enter karein. Order save hone par customer identity private record ke saath automatically link ho jayegi. Full Customer Book Premium plan mein available hai.</p>}
           <label className="text-xs font-semibold text-on-surface-variant">Customer name<input className={fieldClass+' mt-1'} required minLength={2} maxLength={100} value={customerName} onChange={(e) => setCustomerName(e.target.value)} /></label>
           <label className="text-xs font-semibold text-on-surface-variant">Mobile<input className={fieldClass+' mt-1'} required inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
           <label className="text-xs font-semibold text-on-surface-variant sm:col-span-2">Delivery address<input className={fieldClass+' mt-1'} required minLength={8} maxLength={500} value={address} onChange={(e) => setAddress(e.target.value)} /></label>
