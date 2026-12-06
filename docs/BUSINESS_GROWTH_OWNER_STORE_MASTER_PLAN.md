@@ -5,6 +5,12 @@
 **Production:** https://hellosadiqabad.com  
 **Timezone:** Pakistan Standard Time (UTC+05:00)
 
+## Owner Dashboard manual acceptance update — 6 December 2026
+
+- [x] Owner confirmed all 12 manual tests for Owner Dashboard Business Management Center increment 2 passed: KPI periods/arithmetic, financial chart/CSV, Customer Book, Expenses, server-priced manual cash Orders, cash-due and edit/archive restrictions, business isolation, desktop/tablet/mobile and Admin read-only regression.
+- [x] Dashboard increment 2 manual acceptance is complete. See `docs/OWNER_DASHBOARD_ANALYTICS_REPORTS_PLAN.md` for implementation and release evidence.
+- Guest checkout remains independently locked; this acceptance does not authorize checkout launch or subscription activation.
+
 ## 1. Purpose and authority
 
 This plan consolidates the Owner's requirements and confirmed decisions for performance, Owner account operations, business contact controls, subscription policy, paid business storefronts, order/payment handling, and customer engagement.
