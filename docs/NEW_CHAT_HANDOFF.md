@@ -1,3 +1,17 @@
+# Latest checkpoint — Business Management Center Phase 1 navigation increment — 6 December 2026
+
+- Grouped the 20 existing Owner Portal destinations into five labelled sections: Business Management, Business Profile, Store Setup, Engagement and Account. Desktop sidebar and mobile menu both use the groups.
+- All existing Owner routes, active-route behavior, unread notification badge, mobile menu close behavior and sign-out are preserved.
+- Added `scripts/owner-business-management-nav.test.mjs`; CI run `47686167077` passed TypeScript, automated tests, production build and Edge Function typecheck.
+- Exact main commit: `c24a0e325e28ad714081f34add99b3c8af8400ae`. Cloudflare Pages deployment `2dc6144d-57f4-4d34-a47f-c35dd302fd50` succeeded and canonical alias is assigned.
+- Owner desktop/mobile visual acceptance is pending. This is only Phase 1 increment 1; the new module screens, shared alerts/search and workspace foundation remain to be built.
+- No database, RLS, Auth, business/customer/financial records, plan entitlements or checkout locks were changed.
+
+## Next implementation step
+Continue Phase 1 Business Management Center foundation: inspect and implement the selected-business context, shared workspace shell and server-authorized search/alert contracts without introducing duplicate analytics, notification or customer/order systems. Re-read the latest master plan and current main source before changes.
+
+---
+
 # Latest checkpoint — Owner Business Management System full-scope plan approved — 6 December 2026
 
 ## Owner direction

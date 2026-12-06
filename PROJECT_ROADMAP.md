@@ -2594,3 +2594,5 @@ Detailed feature-by-feature checklist and architecture: `docs/OWNER_BUSINESS_MAN
 - [ ] Phase 9 — POS, quotations, purchase planning, staff roles, multi-branch and read-only AI insights.
 - [ ] Phase 10 — integrated security/regression, production rollout, Owner desktop/mobile acceptance and ongoing SEO.
 - [ ] No phase is marked implemented/accepted until evidence exists. Automated checks run with every implementation phase; integrated Owner manual acceptance follows system build. Guest checkout remains separately locked.
+
+- [x] Phase 1 increment 1: regrouped the existing 20 Owner navigation destinations into five labelled desktop/mobile sections; added regression coverage. CI `47686167077` passed and exact Pages deployment `2dc6144d-57f4-4d34-a47f-c35dd302fd50` succeeded for `c24a0e325e28ad714081f34add99b3c8af8400ae`. Owner visual acceptance pending; full Phase 1 remains in progress.

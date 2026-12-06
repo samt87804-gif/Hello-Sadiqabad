@@ -15,7 +15,7 @@
 
 - The Owner has now approved the complete connected Business Management System scope in `docs/OWNER_BUSINESS_MANAGEMENT_SYSTEM_MASTER_PLAN.md`. That document is the detailed functional checklist and phase execution plan for Orders, Inventory, CRM, accounting, returns/refunds, suppliers, automation, reports and future ERP.
 - Existing Phase 7 Premium operations/accounting bullets are expanded by the new master plan; do not build duplicate Store Orders, Customer Book, Expenses, analytics, Finance, media or notification systems.
-- Implement in its documented Phase 1–10 sequence. Automated/security checks run during development; integrated Owner manual acceptance follows the build. Current plan entitlements, historic Finance snapshots and checkout launch lock remain unchanged unless separately approved.
+- Phase 1 increment 1 navigation grouping is implemented, regression-tested, CI-passed and Pages-deployed on commit `c24a0e325e28ad714081f34add99b3c8af8400ae`; Owner visual acceptance remains pending. Continue the documented Phase 1–10 sequence. Automated/security checks run during development; integrated Owner manual acceptance follows the build. Current plan entitlements, historic Finance snapshots and checkout launch lock remain unchanged unless separately approved.
 
 ## 1. Purpose and authority
 

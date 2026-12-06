@@ -319,3 +319,10 @@
 - [x] Current Owner Dashboard increment 2, Customer Book, Expenses, manual cash Orders and Store Orders are existing foundations; extend them rather than replace them.
 - [x] Planning distinguishes existing implementation from future work and records dependencies, data/security invariants, plan entitlements, financial definitions and policy checkpoints.
 - [ ] Next: Phase 1 Business Management Center foundation. Manual integrated acceptance remains for after the system is built; automated tests and security checks remain mandatory during each phase.
+
+
+## Business Management Center — Phase 1 navigation increment — 6 December 2026
+
+- [x] Existing Owner navigation grouped into Business Management, Business Profile, Store Setup, Engagement and Account on desktop/mobile. All 20 existing destinations, active-route behavior, notification badge and sign-out are preserved.
+- [x] Added automated route-retention/responsive-landmark regression test. CI run `47686167077` passed; exact Pages deployment `2dc6144d-57f4-4d34-a47f-c35dd302fd50` succeeded for commit `c24a0e325e28ad714081f34add99b3c8af8400ae`.
+- [ ] Owner desktop/mobile visual acceptance pending. New module screens and the rest of Phase 1 remain unimplemented.

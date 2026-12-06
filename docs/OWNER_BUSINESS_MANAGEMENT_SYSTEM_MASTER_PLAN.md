@@ -242,7 +242,8 @@ The roadmap below is the full delivery sequence. Existing deployed foundations a
 - [ ] Before each implementation phase, re-read current main source, live migration ledger/schema, RLS/grants, relevant plan rules and deployment configuration.
 
 ### Phase 1 — Business Management Center foundation
-- [ ] Build the unified Overview/Business Management Center shell and navigation for Overview, Orders, Inventory, Customers, Hisab Kitab, Reports, Alerts and Settings, without removing existing routes.
+- [x] Increment 1: regrouped all 20 existing Owner destinations into Business Management, Business Profile, Store Setup, Engagement and Account sections on desktop/mobile; preserved every existing route, active state, unread badge and sign-out. Added a regression test for section labels, route retention and responsive navigation landmarks.
+- [ ] Build the unified Overview/Business Management Center shell and extend navigation as the new Orders, Inventory, Customers, Hisab Kitab, Reports, Alerts and Settings screens become available, without removing existing routes.
 - [ ] Add business-context header/switcher and selected-business isolation/stale-response guards to new modules.
 - [ ] Establish shared server-authorized activity feed, notification/alert framework, global search contracts and common date/filter/export primitives.
 - [ ] Define server-side entitlement gates, permission matrix and idempotency/source-reference conventions.
@@ -340,6 +341,15 @@ The plan records recommended defaults, not permission to make consequential fina
 4. Confirm loyalty eligibility thresholds/reward value and opt-in/opt-out rules before enabling rewards or messaging.
 5. Confirm multi-branch/staff role authority and branch-level financial reporting before Phase 9 access-control changes.
 6. Confirm accounting opening balances and historical migration policy before enabling a real P&L/Balance Sheet. Do not backfill or infer historic stock/cost/cash balances.
+
+## Phase 1 — Increment 1 implementation checkpoint — 6 December 2026
+
+- [x] Owner navigation grouped on desktop sidebar and mobile menu; all 20 prior destinations are retained.
+- [x] Added `scripts/owner-business-management-nav.test.mjs` to the automated suite; route retention and responsive landmarks are asserted.
+- [x] GitHub CI run `47686167077` passed TypeScript, automated tests, production build and Edge Function typecheck for exact commit `c24a0e325e28ad714081f34add99b3c8af8400ae`.
+- [x] Cloudflare Pages deployment `2dc6144d-57f4-4d34-a47f-c35dd302fd50` succeeded for the same commit and canonical alias `https://hellosadiqabad.com` is assigned.
+- [ ] Owner desktop/mobile visual acceptance remains pending. This increment does not implement the new module screens or complete Phase 1.
+- No database migration, RLS, Auth, business data, plan entitlement, checkout flag or private data handling changed.
 
 ## 10. Current state and next action
 
