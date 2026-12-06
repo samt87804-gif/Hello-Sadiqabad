@@ -4826,6 +4826,19 @@ export async function createGuestStoreOrder(payload: GuestStoreOrderPayload): Pr
   return data as GuestStoreOrderResult;
 }
 
+/** Temporary Super Admin-only QA path; public checkout remains locked. */
+export async function createPhase6QaGuestStoreOrder(): Promise<GuestStoreOrderResult> {
+  const client = getSupabaseClient();
+  if (!client || isBrowserOffline()) throw new Error('Internet connection is required to run the Phase 6 QA test.');
+  const { data, error } = await client.functions.invoke('create-guest-store-order', {
+    body: { qa_test_mode: true },
+  });
+  if (error || !data?.ok || !data?.order || typeof data.guest_access_token !== 'string') {
+    throw new Error(typeof data?.error === 'string' ? data.error : 'Synthetic QA order could not be created.');
+  }
+  return data as GuestStoreOrderResult;
+}
+
 
 export interface GuestStorePaymentProofUpload {
   evidence_id: string;
