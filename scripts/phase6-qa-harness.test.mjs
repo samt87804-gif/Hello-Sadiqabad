@@ -20,7 +20,7 @@ test('Phase 6 QA order creation never opens public guest checkout and requires a
 });
 
 test('Phase 6 database QA wrapper is service-role-only and restores inactive fixtures', () => {
-  assert.match(migration, /null,1\\.00,null,false,999/);
+  assert.match(migration, /null,1\.00,null,false,999/);
   assert.match(migration, /'bank_transfer',false,'QA TEST ONLY'/);
   assert.match(migration, /update public\.business_products\s+set is_active=true/);
   assert.match(migration, /set is_active=v_product\.is_active/);
