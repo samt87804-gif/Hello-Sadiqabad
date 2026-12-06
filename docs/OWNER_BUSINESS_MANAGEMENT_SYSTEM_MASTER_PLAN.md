@@ -232,6 +232,18 @@ Use the existing plan table/effective plan flags as the entitlement source. Curr
 
 The user has requested the complete system, not a silent change to plan pricing or access policy. Implement entitlement-aware UI and server checks while preserving the approved matrix and historic subscriptions. Any expansion of Basic/Free access, new paid tier, price/limit change or existing-owner migration is a separate documented policy decision before release.
 
+
+
+### Subscription extension — Owner-requested Premium free trial (7 December 2026)
+
+- [ ] Add an application-based one-month Premium trial for eligible Free-plan Owners; this requirement is approved for planning but not implemented or active.
+- [ ] Owner submits an application; no Premium access until the authorized activation workflow approves and records server-side start/end timestamps.
+- [ ] Countdown uses server time and Asia/Karachi display. At expiry, effective entitlements fall back to Free unless a paid assignment is effective.
+- [ ] Keep all business and operational records; expiry suspends Premium access only. A later paid upgrade restores the plan's eligible access to retained data.
+- [ ] Maintain immutable application/approval/activation/expiry/conversion audit history; enforce eligibility, replay protection, one-time use and plan precedence server-side.
+- [ ] Confirm multi-business scope, approval mode and repeat-trial policy before implementation. Recommended default: Admin-approved, one trial per Owner account, for one selected eligible business.
+- [ ] Preserve all existing paid assignments, receipts, effective-dated prices, subscription snapshots and checkout launch lock.
+
 ## 7. Phased implementation roadmap
 
 The roadmap below is the full delivery sequence. Existing deployed foundations are reused and are not rebuilt from scratch. Each phase includes implementation, automated tests and CI/deployment verification as appropriate; final Owner manual acceptance is performed after the integrated system is built, with any safety-critical workflow tested earlier on isolated synthetic fixtures.

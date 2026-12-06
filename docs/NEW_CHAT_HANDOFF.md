@@ -1,3 +1,13 @@
+# Latest checkpoint — Premium free-trial requirement recorded — 7 December 2026
+
+- Owner requested an application-based one-calendar-month Premium free trial for eligible Free-plan Owners.
+- Requirement recorded in the Business Growth master plan, Owner Business Management System plan and roadmap. It is planning-only; no trial has been enabled and no subscription, receipt, assignment, business or Owner data was changed.
+- Required lifecycle: authorized activation with server timestamps/countdown; automatic Free entitlement fallback at expiry unless paid upgrade is effective; retain all records and restore paid-plan access after later upgrade; immutable audit history and replay/eligibility protections.
+- Decisions to confirm before implementation: Admin approval vs automatic approval; one selected business vs all linked businesses for multi-business Owners; one-time-per-Owner and repeat eligibility. Recommended default is Admin-approved, one trial per Owner account, attached to one selected eligible business.
+- Current application source remains cfbe47485d0e7ca33137cff57a1049f79ac37722. Next execution order from the Business Growth master plan is Phase 2 → Phase 3 → Phase 4 → Phase 5 → Phase 6 → Phase 7 → Phase 8 → Phase 9 → Phase 1. Continue Phase 2 Advanced Orders after rereading current source, active plan, migrations, RLS and tests.
+
+---
+
 # Latest checkpoint — Owner Store plan entitlements and Basic manual orders — 7 December 2026
 
 - Basic manual orders now accept customer name/mobile directly. The server creates/matches a private business-customer identity and links the order. Premium saved-customer selection remains.

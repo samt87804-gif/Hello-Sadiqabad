@@ -98,6 +98,26 @@ The Owner's newly confirmed intended public prices are:
 
 **Paid expiry:** on unpaid/expired paid subscription, remove paid-only entitlements but retain business publication and all business/product/order/financial data under Free access where permitted. Never cascade-delete records.
 
+
+
+### 2.7A Owner-requested Premium free-trial policy — 7 December 2026
+
+The Owner has requested an application-based **one-month Premium free trial for eligible Free-plan Owners**. This is an approved product requirement to add to the subscription roadmap; it is **not implemented or active yet**.
+
+Required behavior:
+- A currently eligible Free-plan Owner can submit a trial application from the Owner Portal. The application itself must not grant Premium access.
+- The trial countdown starts only when the authorized approval/activation workflow records the server timestamp. Store an immutable start and end timestamp; calculate remaining time from the server, not the browser clock.
+- Duration is one calendar month in the Asia/Karachi business context, with a deterministic end timestamp and clear display of the exact expiry date/time.
+- At expiry, if no paid subscription has become effective, the effective plan automatically falls back to Free. Premium-only controls and RPCs must be denied server-side immediately after expiry, even if a scheduled reminder/worker is delayed.
+- Preserve all Owner, business, product, customer, order, inventory and financial records. Expiry changes entitlements only; it must never delete or overwrite records or historic subscription/Finance snapshots.
+- A later paid Basic/Premium assignment restores the entitlements included in that paid plan and makes existing retained data available subject to that plan's access rules.
+- Keep an auditable lifecycle record for application, decision, approver, activation, start/end, expiry, cancellation/revocation and any paid conversion. Prevent duplicate/replayed applications and concurrent trial activation.
+- Show application state, approval outcome, remaining countdown and expiry/upgrade guidance in Owner Portal; provide authorized Admin review and operational visibility.
+- Enforce eligibility, one-time use, Owner/business scope and trial-vs-paid precedence in database/RPC authorization. Never trust client timestamps or client-supplied plan codes.
+- Trial must not create a paid receipt, payment obligation, discount against historic receipts, or alter existing plan prices/assignments. Existing subscriptions and immutable Finance history remain unchanged.
+
+**Policy decisions to confirm before implementation:** recommended default is one trial per Owner account, attached to one selected eligible business, with Admin approval before activation. The Owner has not yet specified whether a multi-business Owner should trial one selected business or all linked businesses, whether applications should be auto-approved, or whether a previously trialled Owner can ever reapply. Do not silently implement these choices. The one-month duration and automatic Free fallback are Owner-requested requirements.
+
 ### 2.8 Product/store plan matrix
 All product limits apply to active/published products. Owners may create custom variants (e.g. size, colour, weight, pack, model) with their own option names and values.
 
