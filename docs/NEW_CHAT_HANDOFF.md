@@ -2,7 +2,7 @@
 
 - Application changes are prepared in the current `main` increment. Cancellation requires a reason; failed delivery attempts are immutable timeline events and leave fulfilment status unchanged.
 - Live additive migrations applied: `20261206233844_owner_store_order_cancellation_and_delivery_attempts` and `20261206233940_fix_store_delivery_attempt_event_id_type`.
-- App source adds client validation, Owner UI controls, server RPC calls and timeline presentation/tests. CI and exact-commit Pages deployment are pending; do not claim deployed until verified.
+- App source adds client validation, Owner UI controls, server RPC calls and timeline presentation/tests. GitHub CI `47717698938` passed all configured jobs; Cloudflare Pages deployment `ec6668e0-b015-47a6-8e07-c9d6ef565ce5` succeeded for exact commit `0f1462b17f5b674afcfb8000d19bb74b0b0963bb` with canonical alias. Owner-authenticated production behavior and manual acceptance remain pending.
 - Owner manual acceptance remains deferred until the integrated Business Management System is complete.
 - Next Phase 2 work after this increment: customer instructions workflow, then accept/reject lifecycle reasons and partial fulfilment planning with inventory reservation/dispatch rules. Do not merge these separate workflows prematurely.
 

@@ -74,7 +74,7 @@ as $function$
 declare
  v_owner_id uuid:=auth.uid(); v_order private.store_orders%rowtype;
  v_outcome text:=btrim(coalesce(p_outcome,'')); v_reason text:=btrim(coalesce(p_reason,''));
- v_attempt integer; v_event_id uuid; v_created_at timestamptz;
+ v_attempt integer; v_event_id bigint; v_created_at timestamptz;
 begin
  if v_owner_id is null or not exists(select 1 from public.profiles p where p.id=v_owner_id and p.role='owner' and p.is_active=true) then raise exception 'Active Owner account required' using errcode='42501'; end if;
  if p_order_id is null or v_outcome not in ('customer_unavailable','address_issue','customer_rescheduled','other') or char_length(v_reason) not between 3 and 500 then raise exception 'Select a valid failed-delivery outcome and enter a 3 to 500 character note' using errcode='22023'; end if;
