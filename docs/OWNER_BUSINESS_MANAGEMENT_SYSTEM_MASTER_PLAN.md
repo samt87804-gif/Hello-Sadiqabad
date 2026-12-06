@@ -310,7 +310,7 @@ The roadmap below is the full delivery sequence. Existing deployed foundations a
 ### Phase 2 — Advanced Orders
 - [x] Server-side Orders KPI dashboard: total, new, processing, ready-to-ship, out-for-delivery, delivered, cancelled, payment-pending, payment-rejected and cash-due counts; scoped to selected business and inclusive PKT date range.
 - [~] Date/status/payment/customer/product/area/source/amount filters with pagination implemented; a distinct delivery-method filter remains pending because the live order schema has no such field.
-- [ ] Complete order detail, timeline, private proof, internal notes and customer instructions.
+- [~] Existing order detail, timeline, private proof and Owner-only append-only internal notes implemented; customer instructions remain pending as a separately scoped customer-provided data/communication workflow.
 - [ ] Accept/reject reasons, processing/ready/dispatched/delivered, failed attempt/customer unavailable, cancellation reason and partial fulfilment.
 - [ ] Duplicate order, invoice print/PDF, CSV/PDF export, bulk updates with confirmation and audit.
 - [ ] Notification/reminder and duplicate/repeat-customer indicators.
@@ -464,3 +464,12 @@ The plan records recommended defaults, not permission to make consequential fina
 - [x] Cloudflare Pages deployment `fe3d8e04-0933-418c-88eb-4295a6ce7cf8` succeeded for that exact final commit; canonical alias `https://hellosadiqabad.com` assigned.
 - [ ] Owner integrated desktop/mobile manual acceptance remains deferred until the full Business Management System is ready.
 
+
+
+### Phase 2 increment — Owner-only internal order notes — 7 December 2026
+
+- [x] Added private append-only internal notes to Owner Store Orders. Only the authenticated, active business Owner with Basic/Premium Store Orders entitlement can add/read notes through guarded RPCs; customer/public and Admin read-only detail responses do not include them.
+- [x] Notes are stored in `private.store_order_internal_notes`, with RLS enabled, no direct table privileges for anon/authenticated/service_role, an immutable update/delete trigger, server-derived actor ID and audit-log event. Note body is not duplicated into the general audit log.
+- [x] Owner Order Details now displays the private notes, allows 3–1000 character notes and refreshes the detail after save. No customer notification or customer-visible message is sent.
+- [ ] Customer-provided delivery instructions and Owner-to-customer messaging remain separate pending work. No order/customer/payment records were created or changed.
+- [ ] GitHub CI, exact-commit Pages deployment and integrated Owner manual acceptance pending.

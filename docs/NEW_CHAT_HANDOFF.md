@@ -1,3 +1,10 @@
+# Latest checkpoint — Owner Store Orders private internal notes — 7 December 2026
+
+- Added an Owner-only private notes panel to existing Order Details. Notes are append-only, server-stamped, 3–1000 trimmed characters and reloaded after save.
+- Live migration `20261207130000_owner_store_order_internal_notes` applied. Private table RLS enabled, direct table privileges denied to anon/authenticated/service_role, immutable update/delete trigger installed. Private SECURITY DEFINER helpers validate active Owner/business ownership; public add-note wrapper is SECURITY INVOKER and enforces existing Basic/Premium entitlement. Anonymous execute denied.
+- Detail RPC returns notes only to the owning Owner. Admin read-only detail/customer/public flows do not include notes. Audit log stores note ID/length, not note body. No order/customer/payment records created or changed.
+- GitHub CI, exact-commit Cloudflare Pages deployment and Owner integrated manual acceptance pending. Customer delivery instructions/messaging remain separate pending work.
+
 # Latest checkpoint — Owner Store Orders advanced filters — 7 December 2026
 
 - Added customer name/mobile, product/variant, delivery area/address, order source (guest vs Owner manual) and min/max order-total filters to the existing Owner Store Orders list. Filters run server-side before pagination and combine with current payment/fulfilment/date/search/sort and selected-business scope.

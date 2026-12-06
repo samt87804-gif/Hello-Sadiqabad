@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canOwnerRecordCodCashReceived, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions, validateStoreOrderDateRange, validateStoreOrderAmountRange, getStoreOrderDateRangePreset, normalizeStoreOrderKpis, type StoreOrderSummary, type StorePaymentProofPreview } from './storeOrders';
+import { canOwnerRecordCodCashReceived, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions, validateStoreOrderDateRange, validateStoreOrderAmountRange, validateStoreOrderInternalNote, getStoreOrderDateRangePreset, normalizeStoreOrderKpis, type StoreOrderSummary, type StorePaymentProofPreview } from './storeOrders';
 
 const base: StoreOrderSummary = {
   order_id: '123e4567-e89b-42d3-a456-426614174000', order_number: 'HS-TEST',
@@ -133,4 +133,12 @@ test('Owner Store Orders amount filters validate decimal bounds and ordering', (
   assert.throws(() => validateStoreOrderAmountRange('-1', undefined), /valid order amount/);
   assert.throws(() => validateStoreOrderAmountRange('1.999', undefined), /valid order amount/);
   assert.throws(() => validateStoreOrderAmountRange('1000', '999'), /Minimum amount cannot exceed maximum amount/);
+});
+
+
+test('Owner internal order notes are trimmed and constrained to 3–1000 characters', () => {
+  assert.equal(validateStoreOrderInternalNote('  Call customer before dispatch  '), 'Call customer before dispatch');
+  assert.throws(() => validateStoreOrderInternalNote('  '), /3 se 1000 characters/);
+  assert.throws(() => validateStoreOrderInternalNote('ab'), /3 se 1000 characters/);
+  assert.throws(() => validateStoreOrderInternalNote('x'.repeat(1001)), /3 se 1000 characters/);
 });

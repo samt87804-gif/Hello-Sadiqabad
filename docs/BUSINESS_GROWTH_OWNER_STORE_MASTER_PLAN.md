@@ -629,3 +629,10 @@ A phase is not complete merely because code exists or build passes. Record separ
 - [x] Cloudflare Pages deployment `fe3d8e04-0933-418c-88eb-4295a6ce7cf8` succeeded for that exact final commit; canonical alias `https://hellosadiqabad.com` assigned.
 - [ ] Owner integrated desktop/mobile manual acceptance remains deferred until the full Business Management System is ready.
 
+
+
+## Owner Store Orders — private internal notes increment — 7 December 2026
+
+- Implemented private Owner-only append-only internal notes in Order Details. Note body remains outside general audit details and is excluded from Admin read-only and customer/public responses.
+- Live additive migration `20261207130000_owner_store_order_internal_notes` applied; private table RLS enabled and direct grants denied; immutable trigger installed. Public add-note RPC is SECURITY INVOKER with the existing Basic/Premium entitlement gate; private helper revalidates active Owner/business ownership.
+- UI validation and automated unit coverage added for trimmed 3–1000 character notes. CI/Pages deployment and Owner manual acceptance pending. Customer delivery instructions/customer messaging remain a distinct pending workflow.

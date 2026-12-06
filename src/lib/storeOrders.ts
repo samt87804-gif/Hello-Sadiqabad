@@ -27,6 +27,9 @@ export interface StoreOrderEvidence {
   evidence_id: string; transaction_reference: string; status: string; size_bytes: number;
   submitted_at?: string | null; reviewed_at?: string | null; rejection_reason?: string | null;
 }
+export interface StoreOrderInternalNote {
+  note_id: string; note: string; actor_label: string; created_at: string;
+}
 export interface StoreOrderHistoryEvent {
   event_id: string; action: string; actor_label?: string | null; created_at: string;
   from_status?: string | null; to_status?: string | null; payment_status?: string | null;
@@ -34,7 +37,7 @@ export interface StoreOrderHistoryEvent {
 }
 export interface StoreOrderDetail {
   order: StoreOrderSummary; items: StoreOrderItem[]; evidence: StoreOrderEvidence[];
-  history?: StoreOrderHistoryEvent[];
+  history?: StoreOrderHistoryEvent[]; internal_notes?: StoreOrderInternalNote[];
 }
 export interface StoreOrderFilters {
   paymentStatus?: StoreOrderPaymentStatus | ''; fulfillmentStatus?: StoreOrderFulfillmentStatus | '';
@@ -154,11 +157,24 @@ export async function fetchOwnerStoreOrders(
   if (!Array.isArray(data)) throw new Error('The Owner orders response was invalid.');
   return data as StoreOrderSummary[];
 }
+export function validateStoreOrderInternalNote(note: string): string {
+  const normalized = note.trim();
+  if (normalized.length < 3 || normalized.length > 1000) throw new Error('Internal note 3 se 1000 characters ka hona chahiye.');
+  return normalized;
+}
+export async function addOwnerStoreOrderInternalNote(orderId: string, note: string): Promise<void> {
+  assertUuid(orderId, 'order');
+  const normalized = validateStoreOrderInternalNote(note);
+  const { error } = await requireOnlineClient().rpc('owner_add_store_order_internal_note', {
+    p_order_id: orderId, p_note: normalized,
+  });
+  if (error) throwRpcError(error, 'Internal note could not be saved.');
+}
 export async function fetchOwnerStoreOrderDetail(orderId: string): Promise<StoreOrderDetail> {
   assertUuid(orderId, 'order');
   const { data, error } = await requireOnlineClient().rpc('owner_get_store_order_detail', { p_order_id: orderId });
   if (error) throwRpcError(error, 'Order details could not be loaded.');
-  if (!data || typeof data !== 'object' || !('order' in data)) throw new Error('The order detail response was invalid.');
+  if (!data || typeof data !== 'object' || !('order' in data) || !Array.isArray((data as Record<string, unknown>).internal_notes)) throw new Error('The order detail response was invalid.');
   return data as StoreOrderDetail;
 }
 export async function reviewOwnerStorePaymentProof(orderId: string, evidenceId: string, decision: 'verify' | 'reject', rejectionReason = ''): Promise<void> {

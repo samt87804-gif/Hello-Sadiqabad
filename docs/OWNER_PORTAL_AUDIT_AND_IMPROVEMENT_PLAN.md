@@ -406,3 +406,11 @@
 - [x] Cloudflare Pages deployment `fe3d8e04-0933-418c-88eb-4295a6ce7cf8` succeeded for that exact final commit; canonical alias `https://hellosadiqabad.com` assigned.
 - [ ] Owner integrated desktop/mobile manual acceptance remains deferred until the full Business Management System is ready.
 
+
+
+## Owner Store Orders — private internal notes increment — 7 December 2026
+
+- Added an Owner-only private notes panel to existing Order Details. Notes are append-only, server-stamped, limited to 3–1000 trimmed characters and reloaded after successful save.
+- Live migration `20261207130000_owner_store_order_internal_notes` creates a private-schema table with RLS enabled, no direct table access for anon/authenticated/service_role, immutable update/delete trigger and guarded SECURITY DEFINER private helpers. Public add-note RPC is SECURITY INVOKER and enforces the existing Basic/Premium order entitlement. Anonymous execute denied.
+- Private note body is not copied into the general audit log; only note ID/length and business/order context are logged. Admin read-only order inspection and public/customer responses do not include notes.
+- Customer delivery instructions and Owner-to-customer messaging are not implemented in this increment. No operational order/customer/payment data was created or changed. CI/deployment and Owner manual acceptance pending.

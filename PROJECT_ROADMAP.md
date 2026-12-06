@@ -1,3 +1,10 @@
+## Owner Store Orders — private internal notes increment — 7 December 2026
+
+- [x] Added private append-only Owner notes in Order Details. Notes are scoped through the selected order's owning business, server-stamped and 3–1000 trimmed characters.
+- [x] Migration `20261207130000_owner_store_order_internal_notes` applied to the existing Supabase project. Private table RLS enabled; anon/authenticated/service_role have no direct table privileges; immutable trigger prevents update/delete. Public add-note wrapper is SECURITY INVOKER, enforces Basic/Premium entitlement, and anon EXECUTE is denied.
+- [x] Detail RPC returns private notes only to the active owning Owner. Admin read-only detail and customer/public flows do not receive note content. Audit log records note ID/length, not the private note body.
+- [ ] CI, exact Pages deployment and Owner integrated manual acceptance pending. Customer-provided delivery instructions and customer messaging remain separate pending work.
+
 ## Owner Business Management System — Phase 2 date filter increment — 7 December 2026
 
 - [x] Add Owner Store Orders From/To date inputs with inclusive PKT calendar-day semantics and clear-date action.
@@ -2614,7 +2621,7 @@ Detailed feature-by-feature checklist and architecture: `docs/OWNER_BUSINESS_MAN
 - [x] Owner approved the complete connected Business Management System requirements: Overview, Orders, Inventory, Customers/CRM, Hisab Kitab, Reports, Alerts/Reminders, Settings, connected workflows, responsive desktop/mobile UI, security and future ERP capabilities. Existing Owner Dashboard/Customer Book/Expenses/manual Orders/Store Orders are foundations to extend.
 - [x] Phase sequence, dependencies, entitlement boundaries, accounting/stock invariants, acceptance gates and unresolved policy checkpoints documented in the master plan.
 - [ ] Phase 1 — unified Business Management Center foundation, navigation, selected-business context, common permissions/entitlements, activity/alerts/search contracts and responsive states.
-- [ ] Phase 2 — advanced Orders dashboard, filters, detail/timeline/actions, invoices, bulk controls and reminders.
+- [~] Phase 2 — Store Orders KPIs and advanced server-side filters implemented; existing detail/timeline/private proof extended with Owner-only append-only internal notes. Customer instructions, reasoned lifecycle actions, partial fulfilment, invoices, exports, bulk actions and reminders remain pending.
 - [ ] Phase 3 — Premium inventory ledger, variant stock, reservation, dispatch deduction, stock alerts and overselling protection.
 - [ ] Phase 4 — suppliers, purchasing, receiving, payables, warehouses, transfers and barcode scanning.
 - [ ] Phase 5 — advanced CRM, customer history/segments, follow-ups, loyalty and consent controls.

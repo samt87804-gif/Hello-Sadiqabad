@@ -14,7 +14,7 @@ import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { useToast } from '../../components/ui/Toast';
 import {
-  canOwnerRecordCodCashReceived, fetchOwnerStoreOrderDetail, fetchOwnerStoreOrders,
+  addOwnerStoreOrderInternalNote, canOwnerRecordCodCashReceived, fetchOwnerStoreOrderDetail, fetchOwnerStoreOrders,
   fetchOwnerStorePaymentProofPreview, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions,
   markOwnerStoreOrderCashReceived, reviewOwnerStorePaymentProof, updateOwnerStoreOrderFulfillment,
   fetchOwnerStoreOrderKpis, getStoreOrderDateRangePreset, type StoreOrderDatePreset, type StoreOrderKpis, type StoreOrderDetail, type StoreOrderFulfillmentStatus, type StoreOrderPaymentStatus, type StoreOrderSummary,
@@ -120,6 +120,7 @@ export function OwnerOrders() {
   }, [location.search]);
   const [busyAction, setBusyAction] = useState('');
   const [rejectionReason, setRejectionReason] = useState('');
+  const [internalNoteDraft, setInternalNoteDraft] = useState('');
   const [proofPreviewUrl, setProofPreviewUrl] = useState('');
   const [manualOrderOpen, setManualOrderOpen] = useState(() => new URLSearchParams(window.location.search).get('new') === '1');
   const [manualOrderDetail, setManualOrderDetail] = useState<StoreOrderDetail | null>(null);
@@ -226,7 +227,7 @@ export function OwnerOrders() {
     previewRequestRef.current += 1;
     selectedOrderRef.current = orderId;
     setSelectedOrderId(orderId); setDetail(null); setDetailError('');
-    setDetailLoading(true); setProofPreviewUrl(''); setRejectionReason(''); setBusyAction('');
+    setDetailLoading(true); setProofPreviewUrl(''); setRejectionReason(''); setInternalNoteDraft(''); setBusyAction('');
     try {
       const result = await fetchOwnerStoreOrderDetail(orderId);
       if (requestId === detailRequestRef.current) setDetail(result);
@@ -240,7 +241,7 @@ export function OwnerOrders() {
   const closeDetail = useCallback(() => {
     detailRequestRef.current += 1; previewRequestRef.current += 1; selectedOrderRef.current = '';
     setSelectedOrderId(''); setDetail(null); setDetailError(''); setDetailLoading(false);
-    setProofPreviewUrl(''); setRejectionReason(''); setBusyAction('');
+    setProofPreviewUrl(''); setRejectionReason(''); setInternalNoteDraft(''); setBusyAction('');
   }, []);
 
   useEffect(() => () => { if (proofPreviewUrl) URL.revokeObjectURL(proofPreviewUrl); }, [proofPreviewUrl]);
@@ -295,6 +296,19 @@ export function OwnerOrders() {
       await refreshSelected();
     } catch (error) { showToast(error instanceof Error ? error.message : 'Order status could not be updated.', 'error'); }
     finally { setBusyAction(''); }
+  };
+
+  const saveInternalNote = async () => {
+    if (!detail || busyAction || internalNoteDraft.trim().length < 3) return;
+    setBusyAction('note');
+    try {
+      await addOwnerStoreOrderInternalNote(detail.order.order_id, internalNoteDraft);
+      setInternalNoteDraft('');
+      showToast('Private internal note saved.', 'success');
+      await refreshSelected();
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Internal note could not be saved.', 'error');
+    } finally { setBusyAction(''); }
   };
 
   const recordCash = async () => {
@@ -554,6 +568,19 @@ export function OwnerOrders() {
             <div className="flex flex-wrap gap-2">{getOwnerAllowedFulfillmentTransitions(detail.order).map((status) =>
               <Button key={status} size="sm" variant={status === 'cancelled' ? 'outline' : 'primary'} disabled={busyAction !== ''} onClick={() => void updateFulfillment(status)}>{busyAction === status ? 'Saving…' : fulfillmentLabels[status]}</Button>)}</div>
             {canOwnerRecordCodCashReceived(detail.order) && <Button size="sm" disabled={busyAction !== ''} onClick={() => void recordCash()}>{busyAction === 'cash' ? 'Saving…' : 'Record COD Cash Received'}</Button>}
+          </Card>
+
+          <Card className="p-4 space-y-3">
+            <div><h3 className="font-extrabold">Internal notes · Private</h3><p className="text-xs text-on-surface-variant mt-1">Yeh notes sirf authorized business Owner ko nazar aate hain. Customer ko share ya notify nahi kiya jata.</p></div>
+            <label className="block text-xs font-semibold text-on-surface-variant">Add internal note
+              <textarea value={internalNoteDraft} onChange={(event) => setInternalNoteDraft(event.target.value)} maxLength={1000} rows={3} placeholder="Order ke hawalay se private operational note likhein…" className="mt-1 w-full min-h-24 rounded-xl border border-outline-variant bg-surface px-3 py-2 text-sm text-on-surface" />
+              <span className="mt-1 block text-right font-normal">{internalNoteDraft.length}/1000</span>
+            </label>
+            <div className="flex justify-end"><Button size="sm" disabled={busyAction !== '' || internalNoteDraft.trim().length < 3} onClick={() => void saveInternalNote()}>{busyAction === 'note' ? 'Saving…' : 'Save private note'}</Button></div>
+            {(detail.internal_notes ?? []).length === 0 ? <p className="text-sm text-on-surface-variant">Abhi koi internal note nahi.</p> : <div className="space-y-2">{detail.internal_notes!.map((note) => <div key={note.note_id} className="rounded-xl border border-outline-variant/50 bg-surface-container-low p-3">
+              <p className="text-sm whitespace-pre-wrap break-words">{note.note}</p>
+              <p className="mt-2 text-[11px] text-on-surface-variant">{dateTime(note.created_at)} · {note.actor_label}</p>
+            </div>)}</div>}
           </Card>
 
           <Card className="p-4 space-y-4">
