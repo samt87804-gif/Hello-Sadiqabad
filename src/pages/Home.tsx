@@ -131,7 +131,7 @@ export function Home() {
 
     setLoading(true);
     setLoadError(false);
-    Promise.all([
+    Promise.allSettled([
       fetchCategoriesWithCounts(),
       fetchAllAreas(),
       searchBusinesses({ sort: 'relevance' }, { limit: 6 }),
@@ -140,26 +140,22 @@ export function Home() {
       fetchActiveOffers(),
       fetchPublicSiteSettings(),
     ])
-      .then(([cats, ar, bizRes, newRes, topAds, activeOffers, settings]) => {
-        setCategories(cats);
-        setAreas(ar);
-        setFeaturedBusinesses(bizRes.items);
-        setNewestBusinesses(newRes.items);
-        setAds(topAds);
-        setOffers(activeOffers.slice(0, 4));
-        setAdsEnabled(settings.ads_enabled);
-        setHeroBannerUrl(settings.hero_banner_url || DEFAULT_HERO_BANNER_URL);
-        setHomepageFooterBannerUrl(settings.homepage_footer_banner_url || '');
-        setDirectoryImageUrls(settings.directory_image_urls || EMPTY_DIRECTORY_IMAGE_URLS);
-      })
-      .catch(() => {
-        setCategories([]);
-        setAreas([]);
-        setFeaturedBusinesses([]);
-        setNewestBusinesses([]);
-        setAds([]);
-        setOffers([]);
-        setLoadError(true);
+      .then((results) => {
+        const [cats, ar, bizRes, newRes, topAds, activeOffers, settings] = results;
+        if (cats.status === 'fulfilled') setCategories(cats.value);
+        if (ar.status === 'fulfilled') setAreas(ar.value);
+        if (bizRes.status === 'fulfilled') setFeaturedBusinesses(bizRes.value.items);
+        if (newRes.status === 'fulfilled') setNewestBusinesses(newRes.value.items);
+        if (topAds.status === 'fulfilled') setAds(topAds.value);
+        if (activeOffers.status === 'fulfilled') setOffers(activeOffers.value.slice(0, 4));
+        if (settings.status === 'fulfilled') {
+          setAdsEnabled(settings.value.ads_enabled);
+          setHeroBannerUrl(settings.value.hero_banner_url || DEFAULT_HERO_BANNER_URL);
+          setHomepageFooterBannerUrl(settings.value.homepage_footer_banner_url || '');
+          setDirectoryImageUrls(settings.value.directory_image_urls || EMPTY_DIRECTORY_IMAGE_URLS);
+        }
+        // Keep successful sections visible if one optional public endpoint is unavailable.
+        setLoadError(results.some((result) => result.status === 'rejected'));
       })
       .finally(() => setLoading(false));
   }, [retryKey, realtimeRefreshKey]);
