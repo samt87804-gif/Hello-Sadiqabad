@@ -67,7 +67,9 @@
 ## Phase 6 cleanup worker failure-path coverage — 6 December 2026
 - [x] Extracted the claimed-item cleanup loop into a dependency-injected helper; production auth, Vault token, one-time R2 capability, media endpoint and DB RPC contracts are unchanged.
 - [x] Added five isolated automated tests for success, media HTTP failure, network exception, capability issuance failure and DB completion failure. Local Node test run passed all five.
-- [ ] Exact-main CI and production Edge Function deployment/source verification pending.
+- [x] Exact-main CI run `47622743387` passed all configured jobs for commit `5b436c7ad8ea3f1d0df751505d7f94fb5d713b73`.
+- [x] Cloudflare Pages deployment `8548b262-6d6b-4c91-bf92-80277be8d832` succeeded for that exact commit.
+- [x] Supabase cleanup Edge Function ACTIVE v2; deployed entrypoint, helper and shared R2 capability helper match GitHub main byte-for-byte. Vault-authenticated production smoke invocation returned HTTP 200 with an empty batch.
 - [ ] Actual deployed-worker forced R2 deletion-failure/retry integration remains pending. No R2 binding, Vault secret, cron schedule or real evidence was altered. Checkout remains locked.
 
 ## Next safe action
