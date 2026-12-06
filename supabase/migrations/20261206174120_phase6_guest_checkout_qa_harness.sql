@@ -11,7 +11,7 @@ insert into public.business_products (
   'Temporary synthetic checkout test fixture. Not for sale.',
   null,1.00,null,false,999,'{}',
   'qa-ph6-synthetic-product-20261206',
-  null,null,now()
+  null,null,null
 );
 
 insert into public.business_store_payment_methods (
@@ -45,11 +45,10 @@ begin
   from public.business_products p
   where p.id='6f6a5d1b-7c31-4f25-9a3b-2c7e1d8a5f40'
     and p.business_id='a483c7b6-0eae-4172-b724-56279216da51'
-    and p.slug='qa-ph6-synthetic-product-20261206'
     and p.name_en='QA PH6 Synthetic Product'
     and p.price=1.00
     and p.is_active=false
-    and p.deleted_at is not null
+    and p.deleted_at is null
   for update;
   if not found then
     raise exception 'Phase 6 QA product fixture is unavailable' using errcode='P0002';
@@ -71,7 +70,7 @@ begin
   -- Temporarily enable only inside this transaction. Other sessions never see
   -- the active product or payment method because these changes are uncommitted.
   update public.business_products
-  set is_active=true,deleted_at=null
+  set is_active=true
   where id=v_product.id;
   update public.business_store_payment_methods
   set is_enabled=true
@@ -95,7 +94,7 @@ begin
   );
 
   update public.business_products
-  set is_active=v_product.is_active,deleted_at=v_product.deleted_at,updated_at=v_product.updated_at
+  set is_active=v_product.is_active,updated_at=v_product.updated_at
   where id=v_product.id;
   update public.business_store_payment_methods
   set is_enabled=v_method.is_enabled,updated_at=v_method.updated_at
