@@ -637,3 +637,16 @@ The Owner approved the recommended **180-day retention period after an order is 
 
 
 - Owner Dashboard/Customer/Expenses/manual-order code is deployed, but its new Owner manual acceptance is separate from Phase 6 guest checkout gates and remains pending.
+
+## Deployed cleanup worker failure/retry integration — 6 December 2026
+
+- [x] Added a temporary, service-role-only, exact-evidence-ID QA claim RPC. It required the linked order number and transaction reference to begin `QA-PH6-CLEANUP-`, required the exact order/business/evidence-derived private R2 object key, and only claimed due retention or due-retry states. No ordinary evidence could be selected by this helper.
+- [x] Added temporary failure injection in the existing private media operations endpoint. It was activated only by a short-lived capability issued by the authenticated cleanup worker with the explicit QA marker and exact matching business/order/evidence object key. Ordinary media requests and the normal cleanup queue were unchanged.
+- [x] Deployed cleanup Edge Function v3 and production Pages media endpoint. A synthetic QA order, customer and submitted evidence row were created only under Test Business Awais; a small synthetic private WebP object was placed under its exact evidence key.
+- [x] First deployed worker invocation returned HTTP 200 with `claimed=1, deleted=0, retry_scheduled=1`. The exact evidence row moved to `delete_retry` with one delete attempt and a scheduled backoff. This verifies the deployed worker handled the media endpoint's controlled 503 failure and persisted retry state.
+- [x] For immediate test completion only, the exact QA row's `next_delete_at` was moved to now. The second deployed worker invocation returned HTTP 200 with `claimed=1, deleted=1, retry_scheduled=0`; the actual private R2 object was deleted through the normal single-use capability and media operations path.
+- [x] Removed the exact synthetic QA order, customer and evidence. Verified zero QA orders, evidence rows, customer rows, temporary helper functions and exact R2 object prefix contents. The system audit event recording evidence deletion was preserved. Test Business Awais remained unchanged.
+- [x] Removed the temporary QA branch from the deployed cleanup Edge Function (now ACTIVE v4) and the temporary failure-injection branch from the media endpoint. Added forward-only migration `20261206110350_phase6_remove_qa_cleanup_claim`; its source filename matches the live migration ledger. The original temporary-helper migration remains in history, followed by its explicit removal migration.
+- [x] Normal authenticated cleanup-worker smoke after removing the QA path returned HTTP 200 with `claimed=0, deleted=0, retry_scheduled=0`. The daily 02:00 UTC cron remains active.
+- [x] Final cleanup code commit `4990994d0ba750ef7ff8805cab356069543884f9` passed GitHub CI run `47641764233` (TypeScript, automated tests, production build, Pages Function syntax and Edge Function checks). Exact-commit Pages deployment `6e264ab6-72c5-487a-9aba-75215c15c414` succeeded with canonical alias `https://hellosadiqabad.com`.
+- [ ] Guest checkout remains locked. This test closes the deployed cleanup worker failure/retry integration gate only; final Phase 6 launch-gate review and explicit launch approval are still required.
