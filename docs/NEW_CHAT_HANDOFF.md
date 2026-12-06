@@ -88,3 +88,17 @@
 - [ ] This change did not modify Supabase schema/RLS/Auth settings, private portal access, user/business/order data, R2 objects or checkout launch flags.
 
 Next actions: (1) Obtain Owner browser acceptance for public cache/session reliability. (2) Resume the controlled synthetic-only Phase 6 deployed cleanup failure/retry test; keep checkout locked and do not touch existing pending Owner acceptance fixtures.
+
+## Phase 6 deployed cleanup failure/retry gate — 6 December 2026
+
+- [x] Read current live schema and migration history before the QA helper; existing queue had no evidence rows and cron was active. No real customer/business evidence was used.
+- [x] Temporary service-role-only exact-ID claim helper was restricted to an order number and transaction reference beginning `QA-PH6-CLEANUP-`, exact linked order/evidence/business, exact derived private R2 key and due retention/retry state.
+- [x] Deployed worker test produced a controlled media endpoint 503: first invocation HTTP 200 `claimed=1, deleted=0, retry_scheduled=1`; row status `delete_retry`, attempt count 1 and next retry scheduled.
+- [x] Advanced only that exact synthetic row's retry time for test immediacy. Second invocation HTTP 200 `claimed=1, deleted=1, retry_scheduled=0`; the normal media capability path deleted the actual private R2 object.
+- [x] Removed exact synthetic order/customer/evidence and confirmed no QA rows or R2 objects remain. System deletion audit event retained. Test Business Awais unchanged.
+- [x] Removed all temporary QA code from media endpoint and cleanup worker; deployed cleanup Edge Function ACTIVE v4 uses the ordinary batch claim only. Applied and committed removal migration `20261206110350_phase6_remove_qa_cleanup_claim`; no temporary RPC remains.
+- [x] Post-removal normal worker smoke returned HTTP 200 with all counters zero; daily 02:00 UTC cron remains active.
+- [x] Cleanup code commit `4990994d0ba750ef7ff8805cab356069543884f9`, CI run `47641764233` passed, exact Pages deployment `6e264ab6-72c5-487a-9aba-75215c15c414` succeeded.
+- [ ] Phase 6 final launch-gate review and explicit owner launch approval remain pending; checkout stays locked.
+
+**Other open owner action:** The 6 December public cache/session reliability release is deployed, but the owner still needs to test homepage, Search and SDK Jobs on the previously affected browser without clearing cache, plus authenticated Owner/Admin and mobile/PWA regression. Do not mark those manual checks passed until confirmed.
