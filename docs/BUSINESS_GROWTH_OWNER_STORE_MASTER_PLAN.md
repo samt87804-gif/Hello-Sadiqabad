@@ -11,7 +11,13 @@
 - [x] Dashboard increment 2 manual acceptance is complete. See `docs/OWNER_DASHBOARD_ANALYTICS_REPORTS_PLAN.md` for implementation and release evidence.
 - Guest checkout remains independently locked; this acceptance does not authorize checkout launch or subscription activation.
 
-## Owner Business Management System extension — 6 December 2026\n\n- The Owner has now approved the complete connected Business Management System scope in `docs/OWNER_BUSINESS_MANAGEMENT_SYSTEM_MASTER_PLAN.md`. That document is the detailed functional checklist and phase execution plan for Orders, Inventory, CRM, accounting, returns/refunds, suppliers, automation, reports and future ERP.\n- Existing Phase 7 Premium operations/accounting bullets are expanded by the new master plan; do not build duplicate Store Orders, Customer Book, Expenses, analytics, Finance, media or notification systems.\n- Implement in its documented Phase 1–10 sequence. Automated/security checks run during development; integrated Owner manual acceptance follows the build. Current plan entitlements, historic Finance snapshots and checkout launch lock remain unchanged unless separately approved.\n\n## 1. Purpose and authority
+## Owner Business Management System extension — 6 December 2026
+
+- The Owner has now approved the complete connected Business Management System scope in `docs/OWNER_BUSINESS_MANAGEMENT_SYSTEM_MASTER_PLAN.md`. That document is the detailed functional checklist and phase execution plan for Orders, Inventory, CRM, accounting, returns/refunds, suppliers, automation, reports and future ERP.
+- Existing Phase 7 Premium operations/accounting bullets are expanded by the new master plan; do not build duplicate Store Orders, Customer Book, Expenses, analytics, Finance, media or notification systems.
+- Implement in its documented Phase 1–10 sequence. Automated/security checks run during development; integrated Owner manual acceptance follows the build. Current plan entitlements, historic Finance snapshots and checkout launch lock remain unchanged unless separately approved.
+
+## 1. Purpose and authority
 
 This plan consolidates the Owner's requirements and confirmed decisions for performance, Owner account operations, business contact controls, subscription policy, paid business storefronts, order/payment handling, and customer engagement.
 
