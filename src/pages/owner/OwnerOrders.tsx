@@ -7,6 +7,7 @@ import { AppHeader } from '../../components/layout/AppHeader';
 import { AppFooter } from '../../components/layout/AppFooter';
 import { GlobalWhatsAppButton } from '../../components/layout/GlobalWhatsAppButton';
 import { OwnerNav } from '../../components/owner/OwnerNav';
+import { OwnerGlobalSearch } from '../../components/owner/OwnerGlobalSearch';
 import { DemoModeNotice } from '../../components/ui/DemoModeNotice';
 import { Card } from '../../components/ui/Surface';
 import { Button } from '../../components/ui/Button';
@@ -22,6 +23,7 @@ import { getStoreOrderHistoryActor, getStoreOrderHistoryPresentation } from '../
 import { OwnerManualOrderDialog } from '../../components/owner/OwnerManualOrderDialog';
 import { archiveOwnerManualStoreOrder } from '../../lib/ownerBusinessManagement';
 import { OwnerBusinessContext } from '../../components/owner/OwnerBusinessContext';
+import { useLocation } from 'react-router-dom';
 import { ownerBusinessSelectionStorageKey, resolveOwnerBusinessSelection } from '../../lib/ownerBusinessSelection';
 
 const paymentLabels: Record<StoreOrderPaymentStatus, string> = {
@@ -64,6 +66,7 @@ function fulfillmentTone(status: StoreOrderFulfillmentStatus): 'neutral' | 'succ
 }
 
 export function OwnerOrders() {
+  const location = useLocation();
   const { user } = useAuth();
   const { showToast } = useToast();
   const [businesses, setBusinesses] = useState<BusinessPublicView[]>([]);
@@ -85,9 +88,16 @@ export function OwnerOrders() {
   const [detailError, setDetailError] = useState('');
   const [paymentFilter, setPaymentFilter] = useState<StoreOrderPaymentStatus | ''>('');
   const [fulfillmentFilter, setFulfillmentFilter] = useState<StoreOrderFulfillmentStatus | ''>('');
-  const [searchInput, setSearchInput] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchInput, setSearchInput] = useState(() => new URLSearchParams(location.search).get('search') ?? '');
+  const [searchQuery, setSearchQuery] = useState(() => new URLSearchParams(location.search).get('search') ?? '');
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
+  useEffect(() => {
+    const query = new URLSearchParams(location.search).get('search') ?? '';
+    setSearchInput(query);
+    setPaymentFilter('');
+    setFulfillmentFilter('');
+    setSortOrder('newest');
+  }, [location.search]);
   const [busyAction, setBusyAction] = useState('');
   const [rejectionReason, setRejectionReason] = useState('');
   const [proofPreviewUrl, setProofPreviewUrl] = useState('');
@@ -287,6 +297,7 @@ export function OwnerOrders() {
           </div>
 
           <OwnerBusinessContext businesses={businesses} selectedBusinessId={businessId} onSelect={setBusinessId} loading={loadingBusinesses} />
+          {!loadingBusinesses && businessId && <OwnerGlobalSearch businessId={businessId} />}
 
           <Card className="p-3 sm:p-4 space-y-3">
             <div className="grid gap-3 lg:grid-cols-[minmax(260px,1.4fr)_180px]">

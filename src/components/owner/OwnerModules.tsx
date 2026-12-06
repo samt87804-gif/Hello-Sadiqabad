@@ -66,6 +66,7 @@ export function ProductCatalogueManager({
   products,
   requests,
   plan,
+  initialSearch = '',
   onSave,
   onDelete,
 }: {
@@ -73,6 +74,7 @@ export function ProductCatalogueManager({
   products: ProductRow[];
   requests: SubmissionRow[];
   plan: PlanRow | null;
+  initialSearch?: string;
   onSave: (product: Partial<ProductRow> & { business_id: string; name_en: string }) => Promise<void>;
   onDelete: (id: string) => Promise<boolean | void>;
 }) {
@@ -102,6 +104,13 @@ export function ProductCatalogueManager({
   const [variants, setVariants] = useState<ProductVariantInput[]>([]);
   const [isActive, setIsActive] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [catalogueSearch, setCatalogueSearch] = useState(initialSearch);
+  useEffect(() => setCatalogueSearch(initialSearch), [initialSearch]);
+  const visibleProducts = products.filter((product) => {
+    const query = catalogueSearch.trim().toLocaleLowerCase();
+    return !query || product.name_en.toLocaleLowerCase().includes(query) ||
+      (product.name_ur ?? '').toLocaleLowerCase().includes(query);
+  });
 
   const openNew = () => {
     if (!canAddProduct) {
@@ -232,6 +241,7 @@ export function ProductCatalogueManager({
       </div>
 
       {productRequests.length > 0 && <Card className="p-4 space-y-2 border border-secondary/30"><h3 className="text-sm font-bold text-on-surface">Product approval requests</h3>{productRequests.map((request)=><div key={request.id} className="flex items-center justify-between gap-3 text-xs border-t border-outline-variant/20 pt-2"><span className="min-w-0 truncate text-on-surface">{String(request.payload.name_en??request.payload.action??'Product change')}</span><Badge variant={request.status==='done'?'success':request.status==='rejected'?'danger':'warning'}>{request.status==='done'?'Approved':request.status==='rejected'?'Rejected':'Awaiting Admin'}</Badge></div>)}</Card>}
+      {products.length > 0 && <label className="block text-xs font-semibold text-on-surface-variant">Search products<input value={catalogueSearch} onChange={(event) => setCatalogueSearch(event.target.value)} maxLength={80} placeholder="Product name / product name in Urdu" className="mt-1 w-full min-h-10 rounded-xl border border-outline-variant bg-surface px-3 text-sm font-normal text-on-surface" /></label>}
       {products.length === 0 ? (
         <Card className="p-8 text-center space-y-2">
           <Package className="w-9 h-9 mx-auto text-primary" />
@@ -244,8 +254,8 @@ export function ProductCatalogueManager({
           <div><Button size="sm" onClick={openNew} disabled={!canAddProduct}>Add your first product</Button></div>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {products.map((product) => (
+        visibleProducts.length === 0 ? <Card className="p-6 text-center text-sm text-on-surface-variant">No products match this search.</Card> : <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {visibleProducts.map((product) => (
             <Card key={product.id} className="p-4 flex flex-col gap-3">
               {product.image_url && (
                 <ImageWithFallback src={product.image_url} alt={product.name_en} className="w-full h-36 object-cover rounded-xl bg-surface-container-low" fallbackLabel="Image unavailable"/>

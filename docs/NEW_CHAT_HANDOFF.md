@@ -1,11 +1,15 @@
-# Latest checkpoint — Owner Global Search contract audit — 7 December 2026
+# Latest checkpoint — Owner Global Search implementation — 7 December 2026
 
-- Re-read latest master instructions, canonical working rules, active Owner Business Management plan, roadmap and handoff; verified GitHub main and live Supabase migration ledger.
-- Audited Owner routes and current Customers, Expenses, Products and Orders data paths. Existing customer/expense/order list RPCs enforce active Owner + business ownership but return full private records; do not reuse their payloads for a global-search dropdown.
-- No Owner Global Search component or dedicated minimal-result RPC exists in the inspected source. Existing global search plan is public-site focused.
-- Safe contract documented in the active plan: selected business only; server-side active Owner/business ownership check; dedicated bounded RPC; minimal type/id/title/subtitle/route only; exclude phone/address/notes/payment proof/amount; validate query length; bounded results; deterministic ordering; prevent stale results.
-- No application, database, RLS, grant, Auth, record, checkout or infrastructure change was made in this audit-only increment.
-- Next: verify exact product/customer/expense entitlement gates and destination behavior, then implement the dedicated search RPC and accessible Owner workspace search UI with cross-business/authorization tests. Manual acceptance remains deferred until integrated build.
+- Added the shared Owner Global Search UI to the common Owner workspace and Store Orders. It searches the selected business only, debounces input, clears stale results on business switches and does not cache private data offline.
+- Added a dedicated minimal-result RPC via live migration `20261206195430`. It revalidates active Owner + business ownership server-side, applies effective plan gates (Free: none; Basic: Orders/Products; Premium: all four), and returns only ID/type/title/subtitle with 5 results per module / 20 total.
+- Orders, Customers, Expenses and Products pages accept the query string. Expenses global search clears the default date range; product filtering does not affect plan-limit counts.
+- Automated tests added for result normalization, allowed types, safe destinations and result bounds. GitHub CI and Cloudflare deployment for the application commit are not yet verified.
+- No existing CRUD access, RLS policies, Auth, customer/business/financial records, subscription prices/history, checkout lock or infrastructure settings were changed.
+- Known follow-up: existing Customers/Expenses and Store Orders list/mutation RPCs do not all enforce the approved plan matrix. Global Search gates results correctly, but direct existing module access remains a separate entitlement-hardening task before final release.
+- Owner manual acceptance remains deferred until the integrated Business Management System build is ready.
+
+**Next:** verify CI and exact production deployment for this increment, then continue Phase 1 common filters/date ranges/export primitives and unified Overview foundation.
+
 
 ---
 

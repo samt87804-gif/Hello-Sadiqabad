@@ -1,11 +1,13 @@
-## Owner Business Management Center — Global Search contract audit — 7 December 2026
+## Owner Business Management Center — Global Search implementation — 7 December 2026
 
-- [x] Audited current Owner routes, Customers, Expenses, Products and Store Orders data paths plus live RPC authorization contracts.
-- [x] Confirmed existing Customer/Expense/Order list RPCs return full private record fields; they are not appropriate as Global Search result payloads.
-- [x] Defined selected-business-only, server-revalidated Owner authorization, minimal result projections, bounded results, query validation and stale-request protection as the required implementation contract.
-- [ ] Complete entitlement and destination behavior review, then implement a dedicated minimal-result search RPC and Owner workspace UI.
-- [ ] Add automated authorization, cross-business isolation, query validation and result-bound tests. Owner manual acceptance remains pending until integrated system completion.
-- No application/database changes in this audit-only increment.
+- [x] Audited Owner routes, module search contracts, live schema/migrations and plan limits.
+- [x] Applied additive `20261206195430_owner_global_search` migration: private, bounded, active-Owner/business-authorized search with effective-plan gating.
+- [x] Added shared Owner Global Search UI to common Owner pages and Store Orders; requests are debounced and stale results/business-switch data are cleared.
+- [x] Added navigation/search-term handoff to existing Orders, Customers, Expenses and Products pages, including all-date expense search and local product filtering.
+- [x] Added unit tests for allowed result types, minimal response projection, destination mapping and result bounds.
+- [ ] Exact GitHub CI and Cloudflare Pages deployment verification.
+- [ ] Owner manual acceptance remains pending until the integrated system build.
+- Known follow-up: existing module CRUD/list RPCs do not all enforce the approved plan matrix. This increment applies plan gating to Global Search only; existing CRUD access is unchanged pending a separate entitlement-hardening review.
 
 ## Phase 6 — end-to-end acceptance, QA retirement and final launch-gate audit — 6 December 2026
 

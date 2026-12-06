@@ -244,15 +244,19 @@ The roadmap below is the full delivery sequence. Existing deployed foundations a
 ### Phase 1 — Business Management Center foundation
 
 
-### Phase 1 — Increment 3 audit: Owner Global Search contract — 7 December 2026
+### Phase 1 — Increment 3: Owner Global Search — 7 December 2026
 
-- [x] Re-read current Owner routes, shared Owner data hook, Customers/Expenses collections, Products manager, Orders list and existing server-side list/search helpers.
-- [x] Rechecked the live Supabase migration ledger and Owner RPC definitions. Customer, Expense and Order list RPCs are authenticated Owner-only server functions with explicit active-Owner and business-ownership checks; their existing payloads include private fields and must not be reused as a Global Search response.
-- [x] Confirmed the existing global-search project plan is public-site focused and does not provide an Owner Global Search implementation. No Owner-wide search component or dedicated minimal-result RPC exists in the inspected Owner source.
-- [x] Defined the safe contract: selected-business only; active signed-in Owner and business ownership revalidated server-side; dedicated bounded RPC; minimal type/id/title/subtitle/route projection only; no phone, address, notes, payment proof, amount or unnecessary private fields; query length validation, bounded results, deterministic ordering and latest-request protection.
-- [ ] Before implementation, finish the live entitlement review for Products/Customers/Expenses and verify exact collection destination behavior. Do not use full-record list RPCs as a substitute for minimal search results.
-- [ ] Implement the dedicated RPC additively with authenticated-only execution and explicit Owner/business checks, then add automated positive/negative authorization, bounded-result, query-validation and cross-business tests. Keep manual acceptance pending until integrated system is ready.
-- No database schema, migration, RLS, grants, Auth, records, checkout setting or application code changed in this audit increment.
+- [x] Completed the plan-entitlement review against the live `public.plans` limits and the approved Business Growth matrix: Free receives no store search results; Basic receives Orders and Products; Premium receives Orders, Products, Customers and Expenses. Effective expiry is evaluated server-side.
+- [x] Added `private.owner_global_search(uuid,text)` and the `public.owner_global_search` SECURITY INVOKER wrapper. The private SECURITY DEFINER implementation uses an empty search path, requires an authenticated active Owner, revalidates business ownership, and checks the effective plan before searching.
+- [x] Search is bounded to 5 results per entity / 20 total and validates a 2–80 character query. Each result contains only entity ID, type, title and a generic subtitle/date/category; phone, email, address, private notes, expense amounts, order totals, payment state and payment proof are not returned.
+- [x] Added the Owner Global Search UI to the shared Owner workspace and the separate Store Orders shell. Requests are debounced, stale responses are discarded, previous results clear on business switch, and no Owner data is cached offline.
+- [x] Existing destination pages receive the search term: Orders, Customers, Expenses and Products. Expenses clear the default date window for a global search so older matching records can be found; product catalogue search filters only the visible list and does not alter plan-limit counts.
+- [x] Added automated tests for safe result normalization, 20-result cap, allowed entity types and existing module destinations.
+- [ ] GitHub CI, exact-commit Cloudflare deployment and production Owner behavior verification.
+- [ ] Owner integrated desktop/mobile manual acceptance remains deferred until the full Business Management System build is ready.
+- **Entitlement gap recorded for follow-up:** the existing Customers/Expenses list and mutation RPCs and the Store Orders list RPC currently enforce Owner/business ownership but do not all enforce the approved plan matrix themselves. This increment enforces plan visibility in Global Search only and deliberately does not change existing CRUD access or subscription behavior. A separate, reviewed entitlement-hardening task remains before final release.
+- Live migration applied: `20261206195430` (`owner_global_search`). It is additive; no tables, existing rows, RLS policies, Auth, subscription history, checkout setting or infrastructure were changed.
+
 - [x] Increment 1: regrouped all 20 existing Owner destinations into Business Management, Business Profile, Store Setup, Engagement and Account sections on desktop/mobile; preserved every existing route, active state, unread badge and sign-out. Added a regression test for section labels, route retention and responsive navigation landmarks.
 - [ ] Build the unified Overview/Business Management Center shell and extend navigation as the new Orders, Inventory, Customers, Hisab Kitab, Reports, Alerts and Settings screens become available, without removing existing routes.
 - [ ] Add business-context header/switcher and selected-business isolation/stale-response guards to new modules.

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRealtimeRefreshKey } from '../../hooks/useRealtimeRefreshKey';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   Circle,
   Edit3,
@@ -96,6 +96,7 @@ import { Skeleton } from '../../components/ui/Feedback';
 import { useToast } from '../../components/ui/Toast';
 import { OwnerDashboardWorkspace } from '../../components/owner/OwnerDashboardWorkspace';
 import { OwnerBusinessContext } from '../../components/owner/OwnerBusinessContext';
+import { OwnerGlobalSearch } from '../../components/owner/OwnerGlobalSearch';
 import { ownerBusinessSelectionStorageKey, resolveOwnerBusinessSelection } from '../../lib/ownerBusinessSelection';
 import { fetchOwnerStoreOrders, type StoreOrderSummary } from '../../lib/storeOrders';
 import { DemoModeNotice } from '../../components/ui/DemoModeNotice';
@@ -330,6 +331,7 @@ function OwnerShell({
           {showSwitcher && listings.length > 0 && (
             <OwnerBusinessContext businesses={listings} selectedBusinessId={selectedId} onSelect={onSelect} />
           )}
+          {!loading && selectedId && <OwnerGlobalSearch businessId={selectedId} />}
           {loading ? <Skeleton className="h-64 rounded-2xl" /> : children}
         </main>
       </div>
@@ -836,7 +838,9 @@ export function OwnerPhotoGallery() {
 }
 
 export function OwnerProducts() {
+  const location = useLocation();
   const data = useOwnerPortalData(30, undefined, OWNER_PRODUCTS_DATA);
+  const initialSearch = new URLSearchParams(location.search).get('search') ?? '';
   const business = data.activeBusiness;
   const productPlanCode = business ? effectivePlanCode(business.plan_code, business.plan_expires_at) : 'free';
   const productPlan = data.plans.find((plan) => plan.code === productPlanCode) ?? null;
@@ -853,6 +857,7 @@ export function OwnerProducts() {
         <ProductCatalogueManager
           business={business}
           products={data.products}
+          initialSearch={initialSearch}
           requests={data.submissions}
           plan={productPlan}
           onSave={async (product) => {
@@ -1664,12 +1669,16 @@ function ownerDateDaysAgo(days: number) {
 const ownerFieldClass = 'w-full min-h-11 rounded-xl border border-outline-variant bg-surface px-3 py-2 text-sm text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/15';
 
 export function OwnerCustomers() {
+  const location = useLocation();
   const data = useOwnerPortalData(30, undefined, { areas: true });
   const business = data.activeBusiness;
   const { showToast } = useToast();
   const [customers, setCustomers] = useState<OwnerBusinessCustomer[]>([]);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => new URLSearchParams(location.search).get('search') ?? '');
   const [loadingCustomers, setLoadingCustomers] = useState(false);
+  useEffect(() => {
+    setSearch(new URLSearchParams(location.search).get('search') ?? '');
+  }, [location.search]);
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<OwnerBusinessCustomer | null>(null);
   const [name, setName] = useState('');
@@ -1765,11 +1774,12 @@ export function OwnerCustomers() {
 }
 
 export function OwnerExpenses() {
+  const location = useLocation();
   const data = useOwnerPortalData(30);
   const business = data.activeBusiness;
   const { showToast } = useToast();
   const [expenses, setExpenses] = useState<OwnerBusinessExpense[]>([]);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => new URLSearchParams(location.search).get('search') ?? '');
   const [startDate, setStartDate] = useState(() => {
     return ownerDateDaysAgo(29);
   });
@@ -1785,6 +1795,11 @@ export function OwnerExpenses() {
   const [amount, setAmount] = useState('');
   const [notes, setNotes] = useState('');
   const requestSequence = useRef(0);
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    setSearch(params.get('search') ?? '');
+    if (params.has('search')) { setStartDate(''); setEndDate(''); }
+  }, [location.search]);
   const resetForm = () => { setEditing(null); setExpenseDate(ownerTodayDate()); setCategory('other'); setDescription(''); setAmount(''); setNotes(''); };
   const reloadExpenses = useCallback(async () => {
     const requestId = ++requestSequence.current;

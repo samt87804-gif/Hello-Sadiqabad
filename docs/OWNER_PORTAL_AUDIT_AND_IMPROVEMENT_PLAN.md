@@ -4,6 +4,18 @@
 - [x] Exact implementation and release evidence is tracked in `docs/OWNER_DASHBOARD_ANALYTICS_REPORTS_PLAN.md` and `docs/NEW_CHAT_HANDOFF.md`.
 - [x] Owner manual acceptance is complete for this increment. This does not unlock guest checkout, activate subscriptions, or accept unrelated Phase 6 gates.
 
+## Phase 1 — Owner Global Search implementation — 7 December 2026
+
+- Added a shared debounced Global Search UI for the selected Owner business, including Store Orders' separate shell.
+- Results navigate to the existing Orders, Customers, Products or Expenses module with the search term prefilled. Product search does not change plan-limit counts; expense global search clears the default 30-day date filter.
+- The server-side search RPC revalidates active Owner/business ownership and effective plan. Free returns no store results; Basic searches Orders/Products; Premium searches all four modules.
+- Result projection is limited to ID/type/title/subtitle. Contact details, addresses, private notes, order/payment amounts, payment state and proof are excluded. Results are bounded to 5 per module and 20 total; query length is 2–80 characters.
+- Automated tests cover destination mapping, minimal-field normalization, invalid rows and result bounds. Live migration `20261206195430` applied; exact GitHub CI/Pages deployment evidence is pending.
+- Known follow-up: existing Customers/Expenses and Store Orders RPCs do not all enforce the approved plan matrix themselves. This search increment does not change existing CRUD access; record and review entitlement hardening separately before final system release.
+- Owner manual acceptance remains deferred until the integrated Business Management System build is complete.
+
+---
+
 # Owner Portal — Audit & Improvement Implementation Plan
 
 **Status:** Owner approved the full roadmap on 27 November 2026. Phase 0 manual acceptance is now complete after Owner confirmed the Business Field Approval queue displays the four active requests. Phase 1 technical implementation is deployed and awaits its specific Owner manual acceptance. Phase 3E Reviews/Inquiries filters are implemented on `main` and Cloudflare Pages build/deployment is verified on the canonical production domain; GitHub Actions status is unverified and Owner acceptance is pending. Work is performed directly on `main` under `docs/PROJECT_WORKING_RULES.md`.
