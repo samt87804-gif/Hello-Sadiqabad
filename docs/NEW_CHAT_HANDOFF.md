@@ -93,7 +93,7 @@
 ## Phase 6 / launch gates
 - Previous Owner Orders UI and Admin read-only manual acceptance passed; exact synthetic fixtures were cleaned with zero leftovers.
 - Dashboard increment 2 manual acceptance is now passed separately; it does not alter Phase 6 launch conditions.
-- Actual deployed cleanup-worker R2 deletion-failure/retry integration and final Phase 6 acceptance review remain pending.
+- Actual deployed cleanup-worker R2 deletion-failure/retry integration and final Phase 6 acceptance review subsequently passed; see the current checkpoint at the top.
 - Guest checkout remains locked; no Basic/Premium monthly/yearly subscriptions activated. Do not unlock checkout or activate plans without explicit launch approval.
 
 ## Phase 6 cleanup worker failure-path coverage — 6 December 2026
@@ -102,7 +102,7 @@
 - [x] Exact-main CI run `47622743387` passed all configured jobs for commit `5b436c7ad8ea3f1d0df751505d7f94fb5d713b73`.
 - [x] Cloudflare Pages deployment `8548b262-6d6b-4c91-bf92-80277be8d832` succeeded for that exact commit.
 - [x] Supabase cleanup Edge Function ACTIVE v2; deployed entrypoint, helper and shared R2 capability helper match GitHub main byte-for-byte. Vault-authenticated production smoke invocation returned HTTP 200 with an empty batch.
-- [ ] Actual deployed-worker forced R2 deletion-failure/retry integration remains pending. No R2 binding, Vault secret, cron schedule or real evidence was altered. Checkout remains locked.
+- [x] Actual deployed-worker forced R2 deletion-failure/retry integration subsequently passed using synthetic-only evidence; no R2 binding, Vault secret or cron schedule was altered. Checkout remains locked.
 
 ## Next safe action
 - Complete exact-main CI; if green, deploy only the updated cleanup Edge Function and verify deployed source matches main. Then assess whether an actual worker failure can be induced without changing production infrastructure or real evidence. Do not unlock checkout.
@@ -119,7 +119,7 @@
 - [ ] Owner/Admin authenticated portal regression, mobile browser and installed PWA update acceptance remain pending.
 - [ ] This change did not modify Supabase schema/RLS/Auth settings, private portal access, user/business/order data, R2 objects or checkout launch flags.
 
-Next actions: (1) Obtain Owner browser acceptance for public cache/session reliability. (2) Resume the controlled synthetic-only Phase 6 deployed cleanup failure/retry test; keep checkout locked and do not touch existing pending Owner acceptance fixtures.
+Next actions: Public cache/session acceptance and Phase 6 cleanup-worker failure/retry testing have since passed. The full synthetic guest checkout/proof/Owner journey and exact QA cleanup are also complete; only separate production-launch approval remains.
 
 ## Phase 6 deployed cleanup failure/retry gate — 6 December 2026
 
@@ -131,7 +131,7 @@ Next actions: (1) Obtain Owner browser acceptance for public cache/session relia
 - [x] Removed all temporary QA code from media endpoint and cleanup worker; deployed cleanup Edge Function ACTIVE v4 uses the ordinary batch claim only. Applied and committed removal migration `20261206110350_phase6_remove_qa_cleanup_claim`; no temporary RPC remains.
 - [x] Post-removal normal worker smoke returned HTTP 200 with all counters zero; daily 02:00 UTC cron remains active.
 - [x] Cleanup code commit `4990994d0ba750ef7ff8805cab356069543884f9`, CI run `47641764233` passed, exact Pages deployment `6e264ab6-72c5-487a-9aba-75215c15c414` succeeded.
-- [ ] Phase 6 final launch-gate review and explicit owner launch approval remain pending; checkout stays locked.
+- [x] Phase 6 final read-only launch-gate review passed. Separate explicit production-launch approval remains pending; checkout stays locked.
 
 **Other open owner action:** The 6 December public cache/session reliability release is deployed, but the owner still needs to test homepage, Search and SDK Jobs on the previously affected browser without clearing cache, plus authenticated Owner/Admin and mobile/PWA regression. Do not mark those manual checks passed until confirmed.
 
@@ -148,5 +148,5 @@ Next actions: (1) Obtain Owner browser acceptance for public cache/session relia
 - [x] Deployed cleanup worker controlled failure → retry schedule → successful private R2 deletion integration passed. Temporary QA helper/failure injection removed; cleanup Edge Function ACTIVE v4 source matches main; daily 02:00 UTC cron active; queue empty.
 - [x] Deployed guest-order v5, payment-proof v5 and cleanup v4 source match GitHub main. Frontend and server launch locks both remain false; live guest-order endpoint smoke returned expected HTTP 503 closed response and created no order.
 - [x] Latest documentation commit `bd800a24ce28e408c5ca6aa9b185f672b12c296c` CI run `47657511655` passed all jobs; exact Pages deployment `15a24b53-dcd2-4e35-b051-f5d2e5a096e3` succeeded.
-- [ ] Remaining Phase 6 gate: live synthetic guest-facing end-to-end order creation → proof initiation → compressed WebP upload via production capability endpoint → proof confirmation/replay protection → Owner review. Do not substitute DB-only tests or the isolated Super Admin upload harness for this complete flow.
-- [ ] Guest checkout remains locked; paid plans/subscriptions remain inactive until this gate passes and the Owner separately approves production launch.
+- [x] The live synthetic guest-facing end-to-end order creation → proof initiation → compressed WebP upload → confirmation/replay protection → Owner review journey passed; exact cleanup is recorded in the current checkpoint at the top.
+- [x] Guest checkout remains locked and paid plans/subscriptions remain inactive; separate explicit Owner production-launch approval is still required.
