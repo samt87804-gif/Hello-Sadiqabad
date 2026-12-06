@@ -2547,12 +2547,15 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [ ] Keep checkout closed and subscriptions inactive until that journey passes and the Owner separately gives explicit production-launch approval.
 
 ## 2026-12-06 Phase 6 update — controlled QA harness
+- [x] Anonymous RLS test confirms the inactive product and disabled payment method are not publicly visible; QA RPC execute privileges are service_role-only.
+- [x] Added four Phase 6 QA source-level regression tests; CI run `47681469111` passed TypeScript, Edge Function type-check, automated tests and production build for commit `5f6ef5de97f9f78083a3b96c9a5cb8ee453c7e1b`.
+- [x] Cloudflare Pages production deployment `b9533d6f-ba7e-4341-a5a7-6c29ec16def6` succeeded for that exact commit.
 
 - [x] Added a Super Admin-only Phase 6 QA screen at `/admin/phase6-qa`; public checkout frontend/server locks remain closed.
 - [x] Added an inactive synthetic product and disabled fake bank-transfer method for Test Business Awais. The server-side QA RPC enables these only within its transaction while calling the existing guest-order RPC; public RLS visibility is not widened.
 - [x] Rollback-only database exercise created a synthetic order result and proved product/payment settings were restored; rollback left zero QA orders/evidence.
 - [x] Added the Super Admin-authenticated QA branch to `create-guest-store-order`; deployed ACTIVE v6 and confirmed deployed source matches main.
-- [x] CI run `47681003804` passed for code commit `b426fe16313754903bde8da9717694117408f572`.
+- [x] CI run `47681469111` passed for code commit `5f6ef5de97f9f78083a3b96c9a5cb8ee453c7e1b`.
 - [x] Cloudflare Pages production deployment succeeded for that exact commit.
 - [ ] User-run browser test: create synthetic order, WebP compress/upload, confirm and replay protection.
 - [ ] Owner manual test: view proof, verify/reject as appropriate, and check fulfilment.
