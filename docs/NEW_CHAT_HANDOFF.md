@@ -151,3 +151,29 @@ Next actions: (1) Obtain Owner browser acceptance for public cache/session relia
 
 **Still pending:** browser QA execution, actual R2 upload/read/delete, Owner preview/review/fulfilment manual acceptance, cleanup and final launch-gate review.
 
+
+## 2026-12-06 — Phase 6 end-to-end acceptance and cleanup completed
+
+**Owner confirmation:** All manual tests passed, including Super Admin synthetic guest order, guest-token-bound proof upload, WebP compression, confirmation/replay protection, Owner private preview, payment verification and fulfilment completion.
+
+### Verified live evidence
+- Evidence `c6729be0-db6f-437a-b3b4-a9694c26ff86` was `verified`; linked order `HS-261206-03311E00` was a PKR 1 guest order with payment `verified` and fulfilment `completed`.
+- Proof was WebP, 44,278 bytes. User reported replay protection PASS.
+- Existing cleanup worker response for exact synthetic evidence: HTTP 200, `claimed=1, deleted=1, retry_scheduled=0`.
+- Follow-up inspect capability returned HTTP 404 for the exact private R2 object key.
+- Exact evidence, order item, order, synthetic customer, inactive product, disabled fake payment method and all capabilities for the object were removed. Final live DB counts: zero for all QA rows/RPCs/capabilities. System audit logs retained.
+
+### QA harness retired
+- Temporary Super Admin component, nav entry, Admin route, API helper and old QA harness test removed.
+- Guest-order Edge Function QA branch removed; public lock remains enforced by the normal server-side 503 guard.
+- QA RPC wrappers dropped via migration `20261206180222_phase6_remove_guest_checkout_qa_harness`.
+- Retirement regression test added at `scripts/phase6-qa-retirement.test.mjs`.
+- CI run `47682764071` passed all jobs for commit `65660c9207dc2013de5c40bba59c155ba2ce2479`.
+- Edge Function `create-guest-store-order` ACTIVE v7 matches main.
+- Cloudflare Pages deployment `c982adf4-40ef-4ab1-a966-c4cd8a0116a6` succeeded for that exact commit and canonical domain.
+- Live checkout endpoint smoke returned HTTP 503 `Guest checkout is not open yet.`; launch locks remain closed.
+
+### Next safe action
+- Run the final read-only launch-gate audit against the current plan, live schema, RLS/auth, Edge Functions, checkout lock and paid-plan/subscription state.
+- Keep public guest checkout closed. The QA acceptance does not grant production-launch approval; obtain a separate explicit owner decision before changing either checkout lock or activating paid plans/subscriptions.
+
