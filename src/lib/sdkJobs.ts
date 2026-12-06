@@ -1,4 +1,4 @@
-import { getSupabaseClient } from './supabase';
+import { getPublicSupabaseClient } from './supabase';
 
 export interface SdkJobPublic {
   slug: string;
@@ -34,7 +34,7 @@ export interface SdkJobPublic {
 }
 
 export async function fetchPublishedSdkJobs(): Promise<SdkJobPublic[]> {
-  const client = getSupabaseClient();
+  const client = getPublicSupabaseClient();
   if (!client) throw new Error('SDK Jobs are temporarily unavailable.');
   const { data, error } = await client.from('sdk_jobs_public').select('*').order('published_at', { ascending: false }).limit(500);
   if (error) throw error;
@@ -42,7 +42,7 @@ export async function fetchPublishedSdkJobs(): Promise<SdkJobPublic[]> {
 }
 
 export async function fetchPublishedSdkJobBySlug(slug: string): Promise<SdkJobPublic | null> {
-  const client = getSupabaseClient();
+  const client = getPublicSupabaseClient();
   if (!client) throw new Error('SDK Jobs are temporarily unavailable.');
   const { data, error } = await client.from('sdk_jobs_public').select('*').eq('slug', slug).maybeSingle();
   if (error) throw error;
