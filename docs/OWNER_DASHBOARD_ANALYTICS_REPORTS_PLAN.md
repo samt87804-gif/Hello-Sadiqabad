@@ -162,3 +162,13 @@ The dashboard must use verified existing records and server-authorized data. It 
 12. Super Admin → Finance → Store Orders (Read-only) check karein. Owner CRUD ya payment/fulfilment mutation controls Admin ko nazar nahi aane chahiye.
 13. Manual acceptance sirf Owner ki explicit confirmation ke baad passed mark hogi.
 
+
+
+## Plan entitlement follow-up — 7 December 2026
+
+- Basic Dashboard now displays only collected sales and order-count summary. Premium retains customer/expense totals, Sales vs Expenses chart and financial CSV export.
+- Basic manual cash orders accept customer name/mobile directly; server links a private customer identity. Premium continues to select saved Customer Book entries.
+- Customer Book and Expenses are Premium-only in UI/server RPCs. Store Orders remain Basic/Premium. Expired plans resolve to Free. Existing records and subscription/Finance history are retained.
+- Four additive migrations applied: `20261206202248`, `20261206202342`, `20261206202428`, `20261206202713`.
+- [x] CI and exact Pages deployment verified. GitHub CI run `47697932505` passed both jobs: TypeScript, all automated tests (including the entitlement contract suite), production build, dependency advisory gate, SDK Jobs syntax check and Supabase Edge Function typecheck. Cloudflare Pages deployment `012e7d55-3c20-47f9-890d-afffb0445f38` succeeded for exact main commit `1fe8ffb1b7fabf274c99c3ed970e8cde23e1a2ab`; deploy stage is `success` and the canonical `https://hellosadiqabad.com` alias is assigned.
+- [ ] Owner manual acceptance remains deferred until integrated Business Management System completion.

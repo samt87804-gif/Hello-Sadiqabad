@@ -359,3 +359,13 @@
 - Automated pure-filter tests added. No database/RLS/Auth, business/customer/order/financial data, entitlement or checkout change. Integrated Owner manual acceptance remains pending.
 
 - Verification evidence: exact application commit `7a3b36d4a979abcaf147fe49c7e35cde25dfcbca`; GitHub CI run `47692191371` completed successfully (TypeScript, automated tests, production build, dependency advisory gate and Edge Function typecheck). Cloudflare Pages production deployment `abc2189e-94c1-4349-8f7f-f12f7de509d1` succeeded for the same commit and canonical alias `https://hellosadiqabad.com` is assigned. Authenticated Owner inbox behavior and responsive device acceptance remain unverified pending integrated manual testing.
+
+
+## Owner Store plan-entitlement hardening and Basic manual orders — 7 December 2026
+
+- Basic Owners enter customer name/mobile on the manual order form; the server creates/matches a private customer identity and links the order. Premium saved-customer selection remains available.
+- Customer Book and Expenses are Premium-only in UI and server RPCs. Store Orders remain available to active Basic/Premium. Expired plans fall back to Free. Basic dashboard shows simple collected-sales/order totals only.
+- Four additive migrations applied: `20261206202248`, `20261206202342`, `20261206202428`, `20261206202713`. Public wrappers are SECURITY INVOKER; private helpers enforce active Owner, business ownership and effective plan. Anonymous execute is denied.
+- No existing business/customer/order/expense/Finance rows, subscription history, RLS policies or checkout flags were modified. No test customer records were created.
+- [x] CI and exact Pages deployment verified. GitHub CI run `47697932505` passed both jobs: TypeScript, all automated tests (including the entitlement contract suite), production build, dependency advisory gate, SDK Jobs syntax check and Supabase Edge Function typecheck. Cloudflare Pages deployment `012e7d55-3c20-47f9-890d-afffb0445f38` succeeded for exact main commit `1fe8ffb1b7fabf274c99c3ed970e8cde23e1a2ab`; deploy stage is `success` and the canonical `https://hellosadiqabad.com` alias is assigned.
+- [ ] Integrated Owner manual acceptance remains deferred until the full Business Management System build.

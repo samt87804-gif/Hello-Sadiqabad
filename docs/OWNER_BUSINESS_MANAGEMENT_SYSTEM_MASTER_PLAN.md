@@ -398,3 +398,13 @@ The plan records recommended defaults, not permission to make consequential fina
 - No database migration, RLS/grant, Auth, plan entitlement, financial/customer/order data or checkout setting changed. Owner integrated manual acceptance remains pending.
 
 - Verification evidence: exact application commit `7a3b36d4a979abcaf147fe49c7e35cde25dfcbca`; GitHub CI run `47692191371` completed successfully (TypeScript, automated tests, production build, dependency advisory gate and Edge Function typecheck). Cloudflare Pages production deployment `abc2189e-94c1-4349-8f7f-f12f7de509d1` succeeded for the same commit and canonical alias `https://hellosadiqabad.com` is assigned. Authenticated Owner inbox behavior and responsive device acceptance remain unverified pending integrated manual testing.
+
+
+## Phase 1 — Increment 4 verification — 7 December 2026
+
+- [x] Basic manual order captures customer name/mobile and the server safely creates or matches a private customer identity linked to the order. Premium retains saved Customer Book selection.
+- [x] Customer Book and Expenses require active Premium in UI and server RPCs. Store Orders require active Basic or Premium; expired plans resolve to Free. Basic dashboard shows only collected sales and order totals.
+- [x] Four additive migrations applied: `20261206202248`, `20261206202342`, `20261206202428`, `20261206202713`. Public RPC wrappers are SECURITY INVOKER with empty search_path; private helper validates active Owner/business ownership and effective plan. Anonymous execute is denied.
+- [x] No existing business/customer/order/expense/Finance rows, subscriptions, RLS policies or checkout locks changed. No synthetic or real customer fixtures were created.
+- [x] Automated contract tests and effective-plan tests passed in CI. GitHub CI run `47697932505` passed both jobs: TypeScript, all automated tests (including the entitlement contract suite), production build, dependency advisory gate, SDK Jobs syntax check and Supabase Edge Function typecheck. Cloudflare Pages deployment `012e7d55-3c20-47f9-890d-afffb0445f38` succeeded for exact main commit `1fe8ffb1b7fabf274c99c3ed970e8cde23e1a2ab`; deploy stage is `success` and the canonical `https://hellosadiqabad.com` alias is assigned.
+- [ ] Owner manual acceptance remains deferred until the integrated Business Management System build is ready.

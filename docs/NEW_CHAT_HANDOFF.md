@@ -1,3 +1,16 @@
+# Latest checkpoint — Owner Store plan entitlements and Basic manual orders — 7 December 2026
+
+- Basic manual orders now accept customer name/mobile directly. The server creates/matches a private business-customer identity and links the order. Premium saved-customer selection remains.
+- Customer Book and Expenses are Premium-only in UI and server RPCs. Store Orders require active Basic/Premium. Expired plans resolve to Free. Basic dashboard shows only simple collected sales and order totals.
+- Live migrations: `20261206202248`, `20261206202342`, `20261206202428`, `20261206202713`. Public wrappers are SECURITY INVOKER; helper validates active Owner/business ownership/effective plan; anonymous execute denied.
+- No business/customer/order/expense/Finance rows, subscription history, RLS policies or checkout flags changed. No test customer records created.
+- Automated entitlement contract tests, TypeScript, production build, dependency advisory gate and Edge Function typecheck passed. GitHub CI run `47697932505` passed both jobs: TypeScript, all automated tests (including the entitlement contract suite), production build, dependency advisory gate, SDK Jobs syntax check and Supabase Edge Function typecheck. Cloudflare Pages deployment `012e7d55-3c20-47f9-890d-afffb0445f38` succeeded for exact main commit `1fe8ffb1b7fabf274c99c3ed970e8cde23e1a2ab`; deploy stage is `success` and the canonical `https://hellosadiqabad.com` alias is assigned.
+- Logged-in Owner UI behavior and responsive device behavior remain pending manual acceptance, deferred until integrated Business Management System completion.
+
+**Next:** continue Phase 1 common filters/date ranges/export primitives and unified Management Center overview, after fresh source inspection.
+
+---
+
 # Latest checkpoint — Owner Global Search implementation — 7 December 2026
 
 - Added the shared Owner Global Search UI to the common Owner workspace and Store Orders. It searches the selected business only, debounces input, clears stale results on business switches and does not cache private data offline.
