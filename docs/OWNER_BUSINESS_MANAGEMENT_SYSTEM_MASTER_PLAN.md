@@ -283,7 +283,7 @@ The roadmap below is the full delivery sequence. Existing deployed foundations a
 
 - [x] Add inclusive From/To calendar-date filters to Store Orders UI, with clear-date action and valid date input constraints.
 - [x] Apply date boundaries server-side in the Owner order-list RPC before pagination, using `Asia/Karachi` local-day boundaries; preserve existing business scope, plan entitlement, search, payment/fulfilment filters and sort.
-- [x] Add client validation and automated tests for valid, partial, invalid and reversed date ranges.
+- [ ] Add client validation and automated tests for valid, partial, invalid and reversed date ranges (CI verification pending).
 - [ ] Verify GitHub CI, exact production deployment and Owner logged-in behavior. Integrated manual acceptance remains deferred until the complete system is ready.
 
 ### Phase 2 — Advanced Orders
