@@ -3,7 +3,11 @@
 - [x] Added private append-only Owner notes in Order Details. Notes are scoped through the selected order's owning business, server-stamped and 3–1000 trimmed characters.
 - [x] Migration `20261207130000_owner_store_order_internal_notes` applied to the existing Supabase project. Private table RLS enabled; anon/authenticated/service_role have no direct table privileges; immutable trigger prevents update/delete. Public add-note wrapper is SECURITY INVOKER, enforces Basic/Premium entitlement, and anon EXECUTE is denied.
 - [x] Detail RPC returns private notes only to the active owning Owner. Admin read-only detail and customer/public flows do not receive note content. Audit log records note ID/length, not the private note body.
-- [ ] CI, exact Pages deployment and Owner integrated manual acceptance pending. Customer-provided delivery instructions and customer messaging remain separate pending work.
+- [x] GitHub CI run `47708239040` passed for application commit `fe92cfa699a484fe2e06da8ba7d97ca704a37e04`: TypeScript, automated tests, dependency advisory gate, SDK Jobs syntax, production build and Supabase Edge Function typecheck.
+- [x] Cloudflare Pages deployment `befc5708-a8da-4c6a-9f13-6b6b421e2742` succeeded for the exact application commit; canonical alias `https://hellosadiqabad.com` assigned.
+- [x] Rollback-only synthetic trigger test confirmed internal notes reject UPDATE and DELETE. Live note table currently contains zero rows; no real order/customer data was used for testing.
+- [ ] Owner manual desktop/mobile acceptance remains deferred until the integrated Business Management System is ready.
+- [ ] Customer-provided delivery instructions and customer messaging remain separate pending work.
 
 ## Owner Business Management System — Phase 2 date filter increment — 7 December 2026
 

@@ -472,4 +472,7 @@ The plan records recommended defaults, not permission to make consequential fina
 - [x] Notes are stored in `private.store_order_internal_notes`, with RLS enabled, no direct table privileges for anon/authenticated/service_role, an immutable update/delete trigger, server-derived actor ID and audit-log event. Note body is not duplicated into the general audit log.
 - [x] Owner Order Details now displays the private notes, allows 3–1000 character notes and refreshes the detail after save. No customer notification or customer-visible message is sent.
 - [ ] Customer-provided delivery instructions and Owner-to-customer messaging remain separate pending work. No order/customer/payment records were created or changed.
-- [ ] GitHub CI, exact-commit Pages deployment and integrated Owner manual acceptance pending.
+- [x] GitHub CI run `47708239040` passed for application commit `fe92cfa699a484fe2e06da8ba7d97ca704a37e04`: TypeScript, automated tests, dependency advisory gate, SDK Jobs syntax, production build and Supabase Edge Function typecheck.
+- [x] Cloudflare Pages deployment `befc5708-a8da-4c6a-9f13-6b6b421e2742` succeeded for the exact application commit; canonical alias `https://hellosadiqabad.com` assigned.
+- [x] Rollback-only synthetic trigger test confirmed internal notes reject UPDATE and DELETE. Live note table currently contains zero rows; no real order/customer data was used for testing.
+- [ ] Owner manual desktop/mobile acceptance remains deferred until the integrated Business Management System is ready.
