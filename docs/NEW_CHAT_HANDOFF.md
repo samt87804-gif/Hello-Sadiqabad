@@ -120,16 +120,20 @@ Next actions: (1) Obtain Owner browser acceptance for public cache/session relia
 - [ ] Guest checkout remains locked; paid plans/subscriptions remain inactive until this gate passes and the Owner separately approves production launch.
 
 ## 2026-12-06 — Current handoff: Phase 6 controlled guest checkout test
+- GitHub main code commit: `5f6ef5de97f9f78083a3b96c9a5cb8ee453c7e1b`.
+- CI run `47681469111`: passed Edge Function type-check, TypeScript, automated tests (including Phase 6 QA regression tests), and production build.
+- Cloudflare Pages production deployment `b9533d6f-ba7e-4341-a5a7-6c29ec16def6`: success for that exact commit.
+- Anonymous RLS test confirms zero public visibility for QA product/payment method; anon/authenticated cannot execute QA RPCs, service_role can.
 
 **Scope:** Continue only the approved Phase 6 final Guest Checkout + Manual Payment Proof integration test. Do not start advanced Orders/Inventory/Customers/Accounting modules.
 
 ### Current source/deployment state
-- GitHub main code commit: `b426fe16313754903bde8da9717694117408f572`.
+- GitHub main code commit: `5f6ef5de97f9f78083a3b96c9a5cb8ee453c7e1b`.
 - Supabase migrations applied: `20261206174120_phase6_guest_checkout_qa_harness`, `20261206174300_phase6_fix_qa_product_visibility_guard`.
 - Edge Function `create-guest-store-order`: ACTIVE v6, deployed source equals main. `verify_jwt=false` unchanged; QA mode itself validates authenticated active Super Admin.
 - Public StoreCart lock and server `STORE_CHECKOUT_LAUNCH_ENABLED=false` remain closed.
-- CI run `47681003804`: passed.
-- Cloudflare Pages production deployment `6ad45b51-5246-4d61-96cd-a27646fb54d0`: success for the same commit.
+- CI run `47681469111`: passed.
+- Cloudflare Pages production deployment `b9533d6f-ba7e-4341-a5a7-6c29ec16def6`: success for the same commit.
 - Test Business Awais currently has one inactive QA product fixture and one disabled fake bank-transfer method. The product remains inactive; the method remains disabled outside the transaction. Rollback-only helper test left zero orders/evidence.
 
 ### Next user action
