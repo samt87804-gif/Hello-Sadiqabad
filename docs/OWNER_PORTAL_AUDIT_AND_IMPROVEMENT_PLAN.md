@@ -10,7 +10,7 @@
 - Results navigate to the existing Orders, Customers, Products or Expenses module with the search term prefilled. Product search does not change plan-limit counts; expense global search clears the default 30-day date filter.
 - The server-side search RPC revalidates active Owner/business ownership and effective plan. Free returns no store results; Basic searches Orders/Products; Premium searches all four modules.
 - Result projection is limited to ID/type/title/subtitle. Contact details, addresses, private notes, order/payment amounts, payment state and proof are excluded. Results are bounded to 5 per module and 20 total; query length is 2–80 characters.
-- Automated tests cover destination mapping, minimal-field normalization, invalid rows and result bounds. Live migration `20261206195430` applied; exact GitHub CI/Pages deployment evidence is pending.
+- Automated tests cover destination mapping, minimal-field normalization, invalid rows and result bounds. Live migration `20261206195430` applied. GitHub CI `47694626607` passed all jobs and Cloudflare Pages deployment `ec1faed8-8cc1-449e-94e3-58f0c61eacd2` succeeded for the exact application commit and production alias. Logged-in Owner production behavior remains pending manual acceptance.
 - Known follow-up: existing Customers/Expenses and Store Orders RPCs do not all enforce the approved plan matrix themselves. This search increment does not change existing CRUD access; record and review entitlement hardening separately before final system release.
 - Owner manual acceptance remains deferred until the integrated Business Management System build is complete.
 

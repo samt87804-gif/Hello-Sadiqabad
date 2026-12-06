@@ -5,7 +5,9 @@
 - [x] Added shared Owner Global Search UI to common Owner pages and Store Orders; requests are debounced and stale results/business-switch data are cleared.
 - [x] Added navigation/search-term handoff to existing Orders, Customers, Expenses and Products pages, including all-date expense search and local product filtering.
 - [x] Added unit tests for allowed result types, minimal response projection, destination mapping and result bounds.
-- [ ] Exact GitHub CI and Cloudflare Pages deployment verification.
+- [x] GitHub CI `47694626607` passed TypeScript, automated tests, production build, dependency advisory gate and Edge Function typecheck.
+- [x] Cloudflare Pages deployment `ec1faed8-8cc1-449e-94e3-58f0c61eacd2` succeeded for exact commit `b06aaa287af877a7b3d1d2df8019aa11aa8f4cfd` on `main` and production alias `https://hellosadiqabad.com`.
+- [ ] Logged-in Owner production behavior and manual acceptance remain pending.
 - [ ] Owner manual acceptance remains pending until the integrated system build.
 - Known follow-up: existing module CRUD/list RPCs do not all enforce the approved plan matrix. This increment applies plan gating to Global Search only; existing CRUD access is unchanged pending a separate entitlement-hardening review.
 
