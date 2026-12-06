@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canOwnerRecordCodCashReceived, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions, validateStoreOrderDateRange, getStoreOrderDateRangePreset, type StoreOrderSummary, type StorePaymentProofPreview } from './storeOrders';
+import { canOwnerRecordCodCashReceived, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions, validateStoreOrderDateRange, getStoreOrderDateRangePreset, normalizeStoreOrderKpis, type StoreOrderSummary, type StorePaymentProofPreview } from './storeOrders';
 
 const base: StoreOrderSummary = {
   order_id: '123e4567-e89b-42d3-a456-426614174000', order_number: 'HS-TEST',
@@ -108,4 +108,20 @@ test('Owner quick date presets use Pakistan calendar dates, including UTC day ro
   assert.deepEqual(getStoreOrderDateRangePreset('last30Days', now), {
     fromDate: '2026-11-09', toDate: '2026-12-08',
   });
+});
+
+
+test('Store Orders KPI response accepts only complete non-negative integer aggregates', () => {
+  assert.deepEqual(normalizeStoreOrderKpis({
+    total_orders: 12, new_orders: 2, processing_orders: 3, ready_to_ship_orders: 1,
+    out_for_delivery_orders: 1, delivered_orders: 3, cancelled_orders: 2,
+    payment_pending_orders: 4, payment_rejected_orders: 1, cash_due_orders: 2,
+  }), {
+    totalOrders: 12, newOrders: 2, processingOrders: 3, readyToShipOrders: 1,
+    outForDeliveryOrders: 1, deliveredOrders: 3, cancelledOrders: 2,
+    paymentPendingOrders: 4, paymentRejectedOrders: 1, cashDueOrders: 2,
+  });
+  assert.throws(() => normalizeStoreOrderKpis({ total_orders: -1 }), /response was invalid/);
+  assert.throws(() => normalizeStoreOrderKpis({ total_orders: 1.5 }), /response was invalid/);
+  assert.throws(() => normalizeStoreOrderKpis(null), /response was invalid/);
 });

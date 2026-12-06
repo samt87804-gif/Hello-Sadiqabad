@@ -17,7 +17,7 @@ import {
   canOwnerRecordCodCashReceived, fetchOwnerStoreOrderDetail, fetchOwnerStoreOrders,
   fetchOwnerStorePaymentProofPreview, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions,
   markOwnerStoreOrderCashReceived, reviewOwnerStorePaymentProof, updateOwnerStoreOrderFulfillment,
-  getStoreOrderDateRangePreset, type StoreOrderDatePreset, type StoreOrderDetail, type StoreOrderFulfillmentStatus, type StoreOrderPaymentStatus, type StoreOrderSummary,
+  fetchOwnerStoreOrderKpis, getStoreOrderDateRangePreset, type StoreOrderDatePreset, type StoreOrderKpis, type StoreOrderDetail, type StoreOrderFulfillmentStatus, type StoreOrderPaymentStatus, type StoreOrderSummary,
 } from '../../lib/storeOrders';
 import { getStoreOrderHistoryActor, getStoreOrderHistoryPresentation } from '../../lib/storeOrderHistory';
 import { OwnerManualOrderDialog } from '../../components/owner/OwnerManualOrderDialog';
@@ -73,12 +73,16 @@ export function OwnerOrders() {
   const [businessId, setBusinessId] = useState('');
   const [loadingBusinesses, setLoadingBusinesses] = useState(true);
   const [orders, setOrders] = useState<StoreOrderSummary[]>([]);
+  const [orderKpis, setOrderKpis] = useState<StoreOrderKpis | null>(null);
+  const [orderKpisLoading, setOrderKpisLoading] = useState(false);
+  const [orderKpisError, setOrderKpisError] = useState('');
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
   const [ordersError, setOrdersError] = useState('');
   const offsetRef = useRef(0);
   const ordersRequestRef = useRef(0);
+  const kpisRequestRef = useRef(0);
   const detailRequestRef = useRef(0);
   const previewRequestRef = useRef(0);
   const selectedOrderRef = useRef('');
@@ -179,6 +183,30 @@ export function OwnerOrders() {
   }, [businessId, paymentFilter, fulfillmentFilter, searchQuery, sortOrder, fromDate, toDate]);
 
   useEffect(() => { void loadOrders(true); }, [loadOrders]);
+
+  const loadOrderKpis = useCallback(async () => {
+    const requestId = ++kpisRequestRef.current;
+    if (!businessId) {
+      setOrderKpis(null); setOrderKpisError(''); setOrderKpisLoading(false);
+      return;
+    }
+    setOrderKpis(null);
+    setOrderKpisLoading(true);
+    setOrderKpisError('');
+    try {
+      const result = await fetchOwnerStoreOrderKpis(businessId, fromDate, toDate);
+      if (requestId === kpisRequestRef.current) setOrderKpis(result);
+    } catch (error) {
+      if (requestId === kpisRequestRef.current) setOrderKpisError(error instanceof Error ? error.message : 'Order summary could not be loaded.');
+    } finally {
+      if (requestId === kpisRequestRef.current) setOrderKpisLoading(false);
+    }
+  }, [businessId, fromDate, toDate]);
+
+  useEffect(() => {
+    void loadOrderKpis();
+    return () => { kpisRequestRef.current += 1; };
+  }, [loadOrderKpis]);
 
   const loadDetail = useCallback(async (orderId: string) => {
     const requestId = ++detailRequestRef.current;
@@ -302,11 +330,41 @@ export function OwnerOrders() {
         <main className="flex-1 p-3 sm:p-6 pb-10 max-w-[1600px] w-full mx-auto space-y-5 min-w-0">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div><h1 className="text-xl sm:text-2xl font-extrabold">Store Orders</h1><p className="text-sm text-on-surface-variant mt-1">Apne business ke orders, payment proof aur delivery progress manage karein.</p></div>
-            <div className="flex flex-wrap gap-2"><Button size="sm" disabled={!businessId || !selectedBusiness} onClick={() => { setManualOrderDetail(null); setManualOrderOpen(true); }}><ShoppingBag className="w-4 h-4 me-1.5" /> Add Order</Button><Button size="sm" variant="outline" disabled={loading || !businessId} onClick={() => void loadOrders(true)}><RefreshCw className="w-4 h-4 me-1.5" /> Refresh</Button></div>
+            <div className="flex flex-wrap gap-2"><Button size="sm" disabled={!businessId || !selectedBusiness} onClick={() => { setManualOrderDetail(null); setManualOrderOpen(true); }}><ShoppingBag className="w-4 h-4 me-1.5" /> Add Order</Button><Button size="sm" variant="outline" disabled={loading || !businessId} onClick={() => { void loadOrders(true); void loadOrderKpis(); }}><RefreshCw className="w-4 h-4 me-1.5" /> Refresh</Button></div>
           </div>
 
           <OwnerBusinessContext businesses={businesses} selectedBusinessId={businessId} onSelect={setBusinessId} loading={loadingBusinesses} />
           {!loadingBusinesses && businessId && <OwnerGlobalSearch businessId={businessId} />}
+
+          {businessId && <Card className="p-3 sm:p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-extrabold">Orders Overview</h2>
+                <p className="text-xs text-on-surface-variant">
+                  {fromDate || toDate ? `Selected order dates: ${fromDate || 'Any'} to ${toDate || 'Any'} (PKT)` : 'All active orders · dates in Pakistan Standard Time'}
+                </p>
+              </div>
+              <span className="text-[11px] text-on-surface-variant">Operational counts · not revenue totals</span>
+            </div>
+            {orderKpisError ? <div className="flex flex-wrap items-center justify-between gap-2" role="alert">
+              <p className="text-sm text-red-700 dark:text-red-300">{orderKpisError}</p>
+              <Button size="sm" variant="outline" onClick={() => void loadOrderKpis()}>Retry summary</Button>
+            </div> : orderKpisLoading && !orderKpis
+              ? <p className="text-sm text-on-surface-variant">Order summary load ho raha hai…</p>
+              : orderKpis && <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2">
+                {([
+                  ['Total Orders', orderKpis.totalOrders], ['New Orders', orderKpis.newOrders],
+                  ['Processing', orderKpis.processingOrders], ['Ready to Ship', orderKpis.readyToShipOrders],
+                  ['Out for Delivery', orderKpis.outForDeliveryOrders], ['Delivered', orderKpis.deliveredOrders],
+                  ['Cancelled', orderKpis.cancelledOrders], ['Payment Pending', orderKpis.paymentPendingOrders],
+                  ['Payment Rejected', orderKpis.paymentRejectedOrders], ['Cash Due', orderKpis.cashDueOrders],
+                ] as const).map(([label, value]) => <div key={label} className="rounded-xl border border-outline-variant/50 bg-surface-container-low p-3 min-w-0">
+                  <p className="text-[11px] leading-4 font-semibold text-on-surface-variant">{label}</p>
+                  <p className="mt-1 text-xl sm:text-2xl font-extrabold tabular-nums">{new Intl.NumberFormat('en-PK').format(value)}</p>
+                </div>)}
+              </div>}
+            <p className="text-[11px] text-on-surface-variant">Fulfilment aur payment counts alag categories hain; payment counts fulfilment totals ke saath overlap kar sakte hain. Search/status filters list ko affect karte hain, KPI totals ko nahi.</p>
+          </Card>}
 
           <Card className="p-3 sm:p-4 space-y-3">
             <div className="grid gap-3 lg:grid-cols-[minmax(260px,1.4fr)_180px]">

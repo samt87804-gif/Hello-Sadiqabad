@@ -69,6 +69,38 @@ export function validateStoreOrderDateRange(fromDate?: string, toDate?: string):
   if (fromDate && toDate && fromDate > toDate) throw new Error('Start date cannot be after end date.');
 }
 
+export interface StoreOrderKpis {
+  totalOrders: number; newOrders: number; processingOrders: number; readyToShipOrders: number;
+  outForDeliveryOrders: number; deliveredOrders: number; cancelledOrders: number;
+  paymentPendingOrders: number; paymentRejectedOrders: number; cashDueOrders: number;
+}
+const storeOrderKpiFields = {
+  totalOrders: 'total_orders', newOrders: 'new_orders', processingOrders: 'processing_orders',
+  readyToShipOrders: 'ready_to_ship_orders', outForDeliveryOrders: 'out_for_delivery_orders',
+  deliveredOrders: 'delivered_orders', cancelledOrders: 'cancelled_orders',
+  paymentPendingOrders: 'payment_pending_orders', paymentRejectedOrders: 'payment_rejected_orders',
+  cashDueOrders: 'cash_due_orders',
+} as const;
+export function normalizeStoreOrderKpis(value: unknown): StoreOrderKpis {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('The order KPI response was invalid.');
+  const source = value as Record<string, unknown>;
+  const result = {} as StoreOrderKpis;
+  for (const [field, key] of Object.entries(storeOrderKpiFields) as Array<[keyof StoreOrderKpis, string]>) {
+    const count = source[key];
+    if (typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0) throw new Error('The order KPI response was invalid.');
+    result[field] = count;
+  }
+  return result;
+}
+export async function fetchOwnerStoreOrderKpis(businessId: string, fromDate?: string, toDate?: string): Promise<StoreOrderKpis> {
+  assertUuid(businessId, 'business');
+  validateStoreOrderDateRange(fromDate, toDate);
+  const { data, error } = await requireOnlineClient().rpc('owner_get_store_order_kpis', {
+    p_business_id: businessId, p_from_date: fromDate || null, p_to_date: toDate || null,
+  });
+  if (error) throwRpcError(error, 'Order summary could not be loaded.');
+  return normalizeStoreOrderKpis(data);
+}
 export type StoreOrderDatePreset = 'today' | 'yesterday' | 'last7Days' | 'last30Days';
 
 export function getStoreOrderDateRangePreset(
