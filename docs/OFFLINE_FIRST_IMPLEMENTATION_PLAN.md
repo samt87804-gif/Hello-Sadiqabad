@@ -380,3 +380,15 @@ Implementation is committed to main and deployed to the production alias. This e
 - [ ] Exact-commit Cloudflare Pages deployment and canonical alias verification remain pending.
 - [ ] Owner manual acceptance for Categories cache-first behavior remains pending.
 - **Safety:** reuses the existing IndexedDB public snapshot and anonymous public reads; no schema, migration, RLS, Auth, private data, business records, R2 objects, Service Worker policy or Cloudflare configuration changed.
+
+### 6 December 2026 — Production cache/session reliability hardening
+
+- [x] Isolated anonymous public reads from persisted Supabase Auth sessions by adding getPublicSupabaseClient() with session persistence, auto-refresh and URL session detection disabled. Authenticated Owner/Admin operations continue using the existing authenticated client.
+- [x] Migrated the public business directory, public taxonomy, public site settings, public ads, homepage category counts, offline-download public reads and public SDK Jobs reads to the anonymous client. This prevents an expired saved user JWT from being attached to those public read requests; existing database RLS remains the access boundary.
+- [x] Changed homepage data loading from all-or-nothing Promise.all to Promise.allSettled, preserving successful sections if one optional public request fails.
+- [x] Added explicit no-store/revalidation headers for the SPA entry, Service Worker and precache manifest; fingerprinted /assets/* remain immutable for one year.
+- [x] Service Worker registration now uses updateViaCache: none and checks for updates on initial registration, browser focus, visibility return and network reconnect. No forced reload, skipWaiting, clients.claim, private-data cache or portal cache was added.
+- [x] GitHub CI run 47640016600 passed for exact final code commit c1e43e668279962d77edc04356a86ecebea9f073: TypeScript, automated tests, production build, Pages Function syntax and Supabase Edge Function checks passed.
+- [x] Cloudflare Pages deployment 42cef916-468d-4e04-9141-5ad6bce25a5f succeeded for exact commit c1e43e668279962d77edc04356a86ecebea9f073 and has canonical alias https://hellosadiqabad.com.
+- [ ] Real-browser acceptance on the Owner's existing browser is pending. Verify homepage, Search, SDK Jobs, stale session behavior, and navigation after a new deployment without clearing browser cache. Do not mark the cache/session issue fully accepted until the Owner confirms.
+- [ ] Mobile/PWA and authenticated Owner/Admin regression checks remain pending. No Supabase schema, RLS, Auth settings, business/customer/order data, R2 objects or checkout flags were changed.
