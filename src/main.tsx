@@ -14,8 +14,14 @@ window.addEventListener('vite:preloadError', (event) => {
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
-      .register('/sw.js')
+      .register('/sw.js', { updateViaCache: 'none' })
       .then((reg) => {
+        // Check the worker script itself without consulting the browser HTTP cache.
+        void reg.update().catch(() => undefined);
+        const checkForUpdate = () => { if (document.visibilityState === 'visible' && navigator.onLine) void reg.update().catch(() => undefined); };
+        window.addEventListener('focus', checkForUpdate);
+        window.addEventListener('online', checkForUpdate);
+        document.addEventListener('visibilitychange', checkForUpdate);
         reg.addEventListener('updatefound', () => {
           const worker = reg.installing;
           if (!worker) return;
