@@ -55,12 +55,15 @@
 - [x] Commit source, six migration files and docs directly to main (final source commit 1b214573ef1cf22b3cbf5030c5c3924a05e123d5).
 - [x] Exact-commit GitHub CI run 47576794657 passed all configured jobs.
 - [x] Cloudflare Pages deployment 5953a6c5-7a10-4294-8582-9f9ec585cd1e succeeded and canonical alias is attached.
-- [ ] Owner manual acceptance: Today/7D/30D/90D values, KPI arithmetic, financial chart/CSV, Customer CRUD, Expenses CRUD, manual Order CRUD, server pricing, cash-due/receipt lifecycle, guest-order protection, business switching and desktop/tablet/mobile responsiveness.
-- [ ] Admin read-only Store Orders regression.
-- Owner manual acceptance remains pending until explicit confirmation.
+- [x] Owner confirmed all 12 manual tests passed on 6 December 2026: Today/7D/30D/90D KPIs, KPI arithmetic, financial chart/CSV, Customer CRUD, Expenses CRUD, manual Order creation/server pricing/Cash Due, edit/archive restrictions, cross-business isolation, desktop/tablet/mobile responsiveness, and Admin read-only Store Orders regression.
+- [x] Owner manual acceptance for Dashboard increment 2 is complete and recorded in the active plan, Owner Portal audit plan and roadmap.
 
 ## Phase 6 / launch gates
 - Previous Owner Orders UI and Admin read-only manual acceptance passed; exact synthetic fixtures were cleaned with zero leftovers.
+- Dashboard increment 2 manual acceptance is now passed separately; it does not alter Phase 6 launch conditions.
 - Actual deployed cleanup-worker R2 deletion-failure/retry integration and final Phase 6 acceptance review remain pending.
 - Guest checkout remains locked; no Basic/Premium monthly/yearly subscriptions activated. Do not unlock checkout or activate plans without explicit launch approval.
+
+## Next safe action
+- Resume Phase 6 final verification by designing a production-safe synthetic failure-path test for the deployed cleanup worker. Do not disrupt the R2 binding, alter real evidence, change cron/Vault secrets, or unlock checkout. If the worker cannot be forced to fail safely through the existing production contract, add isolated automated fault-injection coverage and keep the deployed-worker failure gate explicitly pending.
 
