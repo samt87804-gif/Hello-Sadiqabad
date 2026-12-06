@@ -24,23 +24,14 @@ Deno.serve(async(req:Request)=>{
     const {data:authorized,error:authError}=await db.rpc("verify_store_payment_evidence_cleanup_token",{p_token:cleanupToken});
     if(authError||authorized!==true)return Response.json({ok:false,error:"Cleanup authentication required"},{status:403});
     const body=await req.json().catch(()=>({}));
-    const qaEvidenceId=typeof body?.qa_evidence_id==="string"&&/^[0-9a-f-]{36}$/i.test(body.qa_evidence_id)?body.qa_evidence_id:null;
-    if(body?.qa_evidence_id!==undefined&&!qaEvidenceId){
-      return Response.json({ok:false,error:"Invalid QA evidence identifier"},{status:400});
-    }
     const limit=Number.isInteger(body?.batch_size)?Math.max(1,Math.min(50,body.batch_size)):25;
-    const {data:items,error:claimError}=qaEvidenceId
-      ? await db.rpc("claim_qa_store_payment_evidence_for_cleanup",{p_evidence_id:qaEvidenceId})
-      : await db.rpc("claim_expired_store_payment_evidence",{p_limit:limit});
+    const {data:items,error:claimError}=await db.rpc("claim_expired_store_payment_evidence",{p_limit:limit});
     if(claimError||!Array.isArray(items))return Response.json({ok:false,error:"Cleanup batch could not be claimed"},{status:503});
     const summary=await processCleanupBatch(items as CleanupEvidenceItem[],{
       issueDeleteCapability:async(item)=>{
         const capability=await issueR2MediaCapability(db,{
           operation:"delete_private",bucketScope:"private",objectKey:item.object_key,createdBy:null,
-          metadata:{
-            workflow:"store_payment_evidence_retention",order_id:item.order_id,business_id:item.business_id,evidence_id:item.evidence_id,
-            ...(qaEvidenceId===item.evidence_id?{qa_cleanup_test:true,qa_force_delete_failure:body?.qa_force_delete_failure===true}:{}),
-          },
+          metadata:{workflow:"store_payment_evidence_retention",order_id:item.order_id,evidence_id:item.evidence_id},
         });
         return capability.token;
       },
