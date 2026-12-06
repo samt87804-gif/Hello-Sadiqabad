@@ -2535,3 +2535,13 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Owner confirmed all manual tests passed for Homepage, Search and SDK Jobs on the previously affected browser. This closes public-route browser acceptance for the expired-session/cache fix.
 - [x] CI run `47640016600` passed for `c1e43e668279962d77edc04356a86ecebea9f073`; exact Pages deployment `42cef916-468d-4e04-9141-5ad6bce25a5f` succeeded.
 - [ ] Do not infer Owner/Admin authenticated portal or installed PWA/mobile acceptance from the public-route confirmation.
+
+## Phase 6 final gate audit — 6 December 2026
+
+- [x] Owner confirmed Homepage, Search and SDK Jobs browser tests passed on the previously affected browser without clearing cache first.
+- [x] Owner Orders desktop/mobile workflow and Admin read-only regression accepted; exact synthetic fixtures, product, capabilities and private R2 objects cleaned. Live follow-up checks found zero QA order/evidence/item rows and zero active media capabilities.
+- [x] Deployed cleanup worker failure/retry integration passed; temporary failure injection and QA RPC removed. Cleanup Edge Function ACTIVE v4 matches main; daily 02:00 UTC cron active; evidence queue empty.
+- [x] Current deployed Edge Functions match GitHub main: guest order v5, payment proof v5, cleanup v4. Both frontend and server checkout locks remain false. Live create-order smoke returned HTTP 503 `Guest checkout is not open yet.` and created no order.
+- [x] Latest docs commit `bd800a24ce28e408c5ca6aa9b185f672b12c296c`: CI run `47657511655` passed all jobs; exact Pages deployment `15a24b53-dcd2-4e35-b051-f5d2e5a096e3` succeeded with canonical alias.
+- [ ] Remaining launch-critical gate: one live synthetic guest-facing journey covering guest order creation, guest-token-bound payment-proof initiation, compressed WebP upload through the production capability endpoint, proof confirmation/replay protection and Owner review. Database-only lifecycle tests and the isolated Super Admin upload test are not a substitute for this full journey.
+- [ ] Keep checkout closed and subscriptions inactive until that journey passes and the Owner separately gives explicit production-launch approval.
