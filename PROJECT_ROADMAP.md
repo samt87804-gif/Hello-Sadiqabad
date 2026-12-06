@@ -2520,3 +2520,12 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] CI run 47640016600 passed and exact-commit Pages deployment 42cef916-468d-4e04-9141-5ad6bce25a5f succeeded for c1e43e668279962d77edc04356a86ecebea9f073.
 - [ ] Owner browser acceptance for homepage, Search, SDK Jobs and deployment cache refresh pending; do not mark this issue fully resolved until confirmed.
 - [ ] Authenticated Owner/Admin, mobile and installed-PWA regression acceptance pending.
+
+### Phase 6 cleanup worker deployed failure/retry integration — 6 December 2026
+
+- [x] Controlled synthetic-only production integration test passed: deployed worker's exact QA record received a controlled media endpoint 503, transitioned to `delete_retry`, then was reclaimed and successfully deleted from private R2 through the normal one-time capability path.
+- [x] First invocation: HTTP 200, claimed 1, deleted 0, retry scheduled 1. Second invocation after moving only the exact QA fixture's retry time forward: HTTP 200, claimed 1, deleted 1, retry scheduled 0.
+- [x] Removed exact synthetic order/customer/evidence and private R2 object. Verified all exact QA rows, temporary helper functions and R2 prefix are empty; retained the system audit event.
+- [x] Temporary QA worker/media failure injection removed. Cleanup Edge Function ACTIVE v4 restored to normal queue-only behavior. Temporary database RPC removed by forward-only migration `20261206110350`.
+- [x] Final cleanup code CI run `47641764233` passed and exact-commit Pages deployment `6e264ab6-72c5-487a-9aba-75215c15c414` succeeded for `4990994d0ba750ef7ff8805cab356069543884f9`.
+- [ ] Guest checkout stays locked pending final Phase 6 launch-gate review and explicit owner launch approval.
