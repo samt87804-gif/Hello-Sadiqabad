@@ -64,6 +64,12 @@
 - Actual deployed cleanup-worker R2 deletion-failure/retry integration and final Phase 6 acceptance review remain pending.
 - Guest checkout remains locked; no Basic/Premium monthly/yearly subscriptions activated. Do not unlock checkout or activate plans without explicit launch approval.
 
+## Phase 6 cleanup worker failure-path coverage — 6 December 2026
+- [x] Extracted the claimed-item cleanup loop into a dependency-injected helper; production auth, Vault token, one-time R2 capability, media endpoint and DB RPC contracts are unchanged.
+- [x] Added five isolated automated tests for success, media HTTP failure, network exception, capability issuance failure and DB completion failure. Local Node test run passed all five.
+- [ ] Exact-main CI and production Edge Function deployment/source verification pending.
+- [ ] Actual deployed-worker forced R2 deletion-failure/retry integration remains pending. No R2 binding, Vault secret, cron schedule or real evidence was altered. Checkout remains locked.
+
 ## Next safe action
-- Resume Phase 6 final verification by designing a production-safe synthetic failure-path test for the deployed cleanup worker. Do not disrupt the R2 binding, alter real evidence, change cron/Vault secrets, or unlock checkout. If the worker cannot be forced to fail safely through the existing production contract, add isolated automated fault-injection coverage and keep the deployed-worker failure gate explicitly pending.
+- Complete exact-main CI; if green, deploy only the updated cleanup Edge Function and verify deployed source matches main. Then assess whether an actual worker failure can be induced without changing production infrastructure or real evidence. Do not unlock checkout.
 

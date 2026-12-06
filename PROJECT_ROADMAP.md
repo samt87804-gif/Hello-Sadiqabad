@@ -1,3 +1,10 @@
+## Phase 6 — cleanup worker failure-path automated coverage — 6 December 2026
+
+- [x] Added a dependency-injected cleanup-batch helper used by the production payment-evidence cleanup Edge Function without changing authentication, R2 capability, private bucket or database RPC contracts.
+- [x] Added five isolated tests for successful deletion, media HTTP failure, network exception, capability issuance failure and database completion failure; local isolated run passed all five.
+- [ ] Exact-main CI and deployment/Edge Function source verification pending.
+- [ ] Actual deployed-worker forced R2 failure/retry integration remains pending; no unsafe production fault injection performed. Checkout remains locked.
+
 ## Owner Dashboard Business Management Center increment 2 — Owner manual acceptance passed — 6 December 2026
 
 - [x] Owner explicitly confirmed all 12 manual tests passed: Today/7D/30D/90D KPIs; Sales, Orders, Expenses and Active Customers; Total Interactions arithmetic (Calls + WhatsApp + Directions + Shares, excluding Profile Views); financial chart and CSV; Customer create/search/edit/archive; Expense create/edit/filter/archive; manual Order create with server-calculated price and Cash Due; edit/archive restrictions; cross-business isolation; desktop/tablet/mobile layout; and Admin Store Orders read-only controls.

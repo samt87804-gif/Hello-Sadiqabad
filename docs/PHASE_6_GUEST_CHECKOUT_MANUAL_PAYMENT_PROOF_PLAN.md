@@ -1,5 +1,13 @@
 # Phase 6 — Guest Checkout & Manual Payment Proof Implementation Plan
 
+## Cleanup worker failure-path orchestration tests — 6 December 2026
+
+- [x] Extracted the claimed-item cleanup loop into a dependency-injected helper used by the production Edge Function; authorization, Vault token validation, single-use R2 capabilities, bucket scope, media endpoint and database RPC contracts remain unchanged.
+- [x] Added five automated tests covering successful deletion, non-success media response, thrown network failure, capability-issuance failure and failed database completion. These tests use synthetic in-memory dependencies only; no production R2 object, evidence row, order, cron setting or secret is changed.
+- [x] Local isolated Node test run passed all 5 cases. GitHub CI, production Edge Function deployment and exact deployed-source comparison remain pending.
+- [ ] This does not yet prove a forced failure through the deployed Edge Function and production R2 endpoint. Do not claim that integration gate passed unless a production-safe failure can be induced without changing bindings, secrets, cron or real evidence. Keep checkout locked.
+
+
 ## Latest checkpoint — Owner Orders UI manual acceptance and exact fixture cleanup — 6 December 2026
 
 - [x] Owner confirmed all new Owner Orders UI desktop/mobile tests passed: ten-column table, all four order searches, customer/phone search, payment and fulfilment filters, newest/oldest sorting, View Order detail, eight-event timeline, private proof screenshots, Verify, Reject with reason, complete fulfilment progression, responsive mobile sheet, internal scrolling, close/Escape, focus trap/restoration and no page-wide horizontal overflow.

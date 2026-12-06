@@ -1,3 +1,4 @@
+import { processCleanupBatch, type CleanupEvidenceItem } from "./cleanupBatch.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { issueR2MediaCapability } from "../_shared/r2MediaCapability.ts";
 
@@ -26,27 +27,27 @@ Deno.serve(async(req:Request)=>{
     const limit=Number.isInteger(body?.batch_size)?Math.max(1,Math.min(50,body.batch_size)):25;
     const {data:items,error:claimError}=await db.rpc("claim_expired_store_payment_evidence",{p_limit:limit});
     if(claimError||!Array.isArray(items))return Response.json({ok:false,error:"Cleanup batch could not be claimed"},{status:503});
-    let deleted=0;
-    let retried=0;
-    for(const item of items){
-      let success=false;
-      try{
+    const summary=await processCleanupBatch(items as CleanupEvidenceItem[],{
+      issueDeleteCapability:async(item)=>{
         const capability=await issueR2MediaCapability(db,{
           operation:"delete_private",bucketScope:"private",objectKey:item.object_key,createdBy:null,
           metadata:{workflow:"store_payment_evidence_retention",order_id:item.order_id,evidence_id:item.evidence_id},
         });
-        const response=await fetch(MEDIA_API_BASE+"/ops",{method:"POST",headers:{"X-Media-Capability":capability.token}});
+        return capability.token;
+      },
+      deletePrivateObject:async(token)=>{
+        const response=await fetch(MEDIA_API_BASE+"/ops",{method:"POST",headers:{"X-Media-Capability":token}});
         const result=await response.json().catch(()=>null);
-        success=response.ok&&result?.ok===true;
-      }catch{success=false;}
-      const {data:finished,error:finishError}=await db.rpc("finish_store_payment_evidence_cleanup",{
-        p_evidence_id:item.evidence_id,p_success:success,
-        p_error:success?null:"Private R2 deletion did not complete",
-      });
-      if(!finishError&&finished===true&&success)deleted++;
-      else retried++;
-    }
-    return Response.json({ok:true,claimed:items.length,deleted,retry_scheduled:retried},{headers:{"Cache-Control":"no-store"}});
+        return {ok:response.ok&&result?.ok===true};
+      },
+      finishCleanup:async(evidenceId,success,error)=>{
+        const {data:finished,error:finishError}=await db.rpc("finish_store_payment_evidence_cleanup",{
+          p_evidence_id:evidenceId,p_success:success,p_error:error,
+        });
+        return {finished:finished===true,error:finishError};
+      },
+    });
+    return Response.json({ok:true,...summary},{headers:{"Cache-Control":"no-store"}});
   }catch{
     return Response.json({ok:false,error:"Evidence cleanup is temporarily unavailable"},{status:503,headers:{"Cache-Control":"no-store"}});
   }
