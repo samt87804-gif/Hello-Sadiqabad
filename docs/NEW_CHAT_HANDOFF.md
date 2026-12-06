@@ -1,3 +1,24 @@
+# Latest checkpoint — Four-business paid-plan scenario: synthetic rollback-only verification — 6 December 2026
+
+## Owner approval and safe scope
+- Owner approved only the safe alternative: represent the four selected business scenarios with synthetic fixtures and run rollback-only database tests. The four selected live businesses and their linked Owner accounts were not used or changed.
+- Existing production Supabase was inspected read-only first: Finance ledger was empty (0 assignments, 0 receipts, 0 installments, 0 adjustments); current catalog values were Basic Rs. 500/month and Premium Rs. 1,200/month.
+
+## Test results
+- Four ownerless, archived synthetic fixtures were exercised through `public.admin_assign_business_plan`:
+  1. Basic renewal — Rs. 500 fee, Rs. 0 received, Rs. 500 outstanding.
+  2. Premium renewal — Rs. 1,200 fee, Rs. 0 received, Rs. 1,200 outstanding.
+  3. Basic-to-Premium change — Rs. 1,200 standard, Rs. 1,000 agreed, Rs. 200 waived, Rs. 0 received, Rs. 1,000 outstanding.
+  4. New Free-to-Premium assignment — Rs. 1,200 fee, Rs. 0 received, Rs. 1,200 outstanding.
+- Assignment kind, plan pricing, period boundaries, waiver and outstanding assertions passed. Three negative guards rejected discount-without-reason, overpayment and bank transfer without a reference.
+- No receipt or payment evidence was created. The transaction ended with an intentional rollback after successful assertions.
+- Post-rollback read-only verification: 0 Finance assignments, 0 receipts, 0 installments, 0 receipt adjustments, 0 synthetic businesses and 0 synthetic audit rows.
+
+## Boundaries and remaining acceptance
+- This test is database-only. Fixtures were ownerless; Owner notification and Owner Portal UI behavior were not covered. It does not complete Admin/Owner manual acceptance or the Phase 4 monthly-schedule UI acceptance.
+- The four selected live businesses, their Owners, current plan assignments and financial history remain unchanged. No real paid plan was activated; no checkout flag, subscription, RLS/Auth setting or production business data was changed.
+- The real four-business paid-plan activation and production launch remain separate approval scopes. Guest checkout stays locked.
+
 # Latest checkpoint — Phase 6 end-to-end acceptance and final launch-gate audit — 6 December 2026
 
 ## Scope and Owner acceptance

@@ -15,6 +15,18 @@
 - Migrations `20261204111323_phase4_admin_configured_monthly_installment_schedules`, `20261204111856_phase4_consolidate_monthly_schedule_into_finance_rpc` and `20261204112358_phase4_require_future_monthly_installment_due_date` are applied. It re-established the yearly reminder cron at 02:05 PKT after live inspection found it absent, and scheduled the monthly reminder cron.
 - Monthly Admin installment implementation is deployed on main. The three live migrations are applied; rollback-only SQL tests passed for calculation/rounding, invalid inputs, duplicate protection, reminder deduplication, grace/default and later-receipt recovery. CI `47324920583` passed and Pages deployment `3a7f3bc3-3501-4ea5-ae0e-bc02c912766e` succeeded for exact commit `23832982ad92417d1d87df77e86645aa012da3e2` with canonical alias. Same-day and past first due dates are rejected server-side and the Admin date input starts tomorrow. Manual UI acceptance remains pending because live Finance has no eligible assignment/receipt.
 
+## Four-business paid-plan scenario — synthetic rollback-only verification — 6 December 2026
+
+- Owner approved a safe alternative to testing the four selected live businesses: four clearly labelled synthetic, ownerless archived business fixtures were used instead. No real business, customer, Owner account or Auth record was used.
+- All four fixtures were passed through the existing Super Admin-only `public.admin_assign_business_plan` RPC inside one rollback-only database transaction:
+  1. Basic renewal — Rs. 500 agreed fee, Rs. 0 received, Rs. 500 outstanding.
+  2. Premium renewal — Rs. 1,200 agreed fee, Rs. 0 received, Rs. 1,200 outstanding.
+  3. Basic-to-Premium change — Rs. 1,200 standard price, Rs. 1,000 agreed fee, Rs. 200 waived, Rs. 0 received, Rs. 1,000 outstanding; discount reason required.
+  4. New Free-to-Premium assignment — Rs. 1,200 agreed fee, Rs. 0 received, Rs. 1,200 outstanding.
+- All four assignment-kind, plan-price, period-boundary, waiver and outstanding-balance assertions passed. Three negative guards also passed: discounted fee without a reason, received amount above the agreed fee, and bank transfer without a transaction reference were rejected.
+- No payment was represented as received and no receipt/payment evidence was fabricated. The test transaction was deliberately aborted after all assertions. A separate read-only post-rollback audit confirmed 0 Finance assignments, 0 receipts, 0 installments, 0 receipt adjustments, 0 synthetic businesses and 0 synthetic audit rows.
+- This is database-only coverage. Fixtures had no linked Owner, so Owner notifications/Owner Portal UI were not tested. It does not complete Phase G manual acceptance, monthly/yearly installment UI acceptance, or a real four-business activation. The four selected live businesses and their Owners/plans remain untouched; production paid-plan activation and guest-checkout launch remain separately gated.
+
 ## 1. Owner-approved goals
 
 Build a secure Admin-only financial management area while preserving the existing Free, Basic and Premium plan rules and the Owner-initiated payment-request workflow.
