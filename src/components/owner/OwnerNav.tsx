@@ -6,6 +6,10 @@ import {
   Store, ShoppingBag, Users, WalletCards, Tag, UserCircle, UserCheck,
 } from 'lucide-react';
 import { useAuth } from '../../lib/auth';
+import type { LucideIcon } from 'lucide-react';
+
+type OwnerNavItem = { to: string; label: string; icon: LucideIcon; end?: boolean; badge?: number };
+type OwnerNavSection = { label: string; items: OwnerNavItem[] };
 
 export function OwnerNav({ unreadCount = 0 }: { unreadCount?: number }) {
   const { profile, signOut } = useAuth();
@@ -13,7 +17,7 @@ export function OwnerNav({ unreadCount = 0 }: { unreadCount?: number }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   useEffect(() => setMobileOpen(false), [location.pathname]);
 
-  const sections = [
+  const sections: OwnerNavSection[] = [
     {
       label: 'Business Management',
       items: [
