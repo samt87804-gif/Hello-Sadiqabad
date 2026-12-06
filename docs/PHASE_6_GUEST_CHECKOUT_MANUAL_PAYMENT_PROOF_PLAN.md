@@ -8,7 +8,7 @@
 - [x] Cloudflare Pages deployment `8548b262-6d6b-4c91-bf92-80277be8d832` succeeded for that exact commit with canonical alias `https://hellosadiqabad.com`.
 - [x] Supabase cleanup Edge Function is ACTIVE v2 with `verify_jwt=false` (unchanged custom Vault-token authentication); deployed `index.ts`, `cleanupBatch.ts` and shared R2 capability helper match GitHub `main` byte-for-byte.
 - [x] Production smoke invocation through the existing Vault-authenticated pg_net route returned HTTP 200: `claimed=0, deleted=0, retry_scheduled=0`. Live cleanup queue had zero rows and cron remained active at 02:00 UTC; no production evidence or R2 objects were changed.
-- [ ] This does not yet prove a forced failure through the deployed Edge Function and production R2 endpoint. Do not claim that integration gate passed unless a production-safe failure can be induced without changing bindings, secrets, cron or real evidence. Keep checkout locked.
+- [x] This cleanup-worker integration gate was subsequently closed: the deployed worker handled the controlled media 503, scheduled retry, then deleted the synthetic private R2 object. See the 6 December cleanup-worker failure/retry and final acceptance entries below.
 
 
 ## Latest checkpoint — Owner Orders UI manual acceptance and exact fixture cleanup — 6 December 2026
@@ -18,7 +18,7 @@
 - [x] Removed exactly the four synthetic UI orders, four item rows, four evidence rows, one issued order-scoped capability, exact inactive/soft-deleted synthetic product and four exact private R2 WebP objects.
 - [x] Post-cleanup database counts verified zero for the four orders, four items, four evidence rows, scoped capabilities and exact product. R2 prefix listing returned no objects.
 - [x] Test Business Awais remained published on Basic with original Owner link and unchanged business updated_at. Audit log records were preserved.
-- [ ] Phase 6 final acceptance remains open for actual deployed cleanup-worker R2 deletion-failure/retry integration test and final launch-gate review. Guest checkout remains locked; no plans/subscriptions activated.
+- [x] Owner Orders desktop/mobile, Admin read-only, and deployed cleanup-worker R2 deletion-failure/retry acceptance subsequently passed. The live guest checkout/proof/Owner journey and exact cleanup are also closed in the final 6 December entry. Only separate production-launch approval remains pending; checkout remains locked.
 
 
 ## Latest Owner acceptance and Orders UX requirements — 6 December 2026
@@ -31,7 +31,7 @@
 - [x] Re-opened Admin → Finance → Store Orders (Read-only) after Owner actions. Owner confirmed both updated payment/fulfilment statuses were visible and Verify/Reject/fulfilment mutation controls remained absent.
 - [x] Removed only the two exact synthetic QA orders, their two evidence rows and two item snapshots, the exact inactive synthetic product, five order-scoped expired/consumed preview capabilities, and the two exact private R2 WebP objects. Database verification returned zero QA orders/items/evidence/product/capability rows; both exact R2 object prefixes returned empty.
 - [x] Confirmed Test Business Awais remains published on its existing Basic plan with the same Owner link and unchanged business updated_at. The business, Owner account, plan and unrelated data were preserved.
-- [ ] Final Phase 6 acceptance review remains open for Owner Orders desktop/mobile manual acceptance, Admin read-only regression after the UI update, and the actual deployed R2 deletion-failure/retry integration test. Guest checkout remains locked; no paid plans/subscriptions may be activated without remaining gates and explicit launch approval.
+- [x] Owner Orders desktop/mobile acceptance, Admin read-only regression and deployed R2 deletion-failure/retry integration all passed. The later live guest checkout/proof/Owner journey also passed and its QA fixtures were cleaned. Production launch approval remains separate.
 
 
 
@@ -688,9 +688,9 @@ The Owner approved the recommended **180-day retention period after an order is 
 
 ### Manual acceptance still pending
 1. Super Admin opens `/admin/phase6-qa`, creates the synthetic guest order, chooses a harmless test screenshot, and runs compression/upload/confirmation. Expected: proof status `pending_verification`, compressed WebP smaller than original, replay protection PASS.
-2. Owner logs in and opens Owner Portal → My Businesses → Test Business Awais → Store Orders. Owner checks the payment-proof preview and verifies the proof; then checks the existing order review/fulfilment workflow.
-3. Admin read-only order inspection is checked if needed.
-4. User confirms manual results before acceptance is marked passed.
+2. [x] Owner opened the private proof preview, verified payment, and completed the fulfilment workflow.
+3. [x] Existing Admin read-only order inspection was previously accepted; no QA write controls were added.
+4. [x] Owner explicitly confirmed all manual tests passed.
 
 ### Cleanup plan — required after manual review
 1. Use the existing payment-evidence cleanup worker/capability path to delete the exact QA R2 object; verify the object is absent.
@@ -698,9 +698,9 @@ The Owner approved the recommended **180-day retention period after an order is 
 3. Delete the inactive QA product and disabled fake payment method.
 4. Remove the temporary QA RPCs with a forward-only migration.
 5. Remove the temporary Edge Function QA branch, API helper, Admin QA component, nav item and route.
-6. Keep both public checkout locks closed. Verify zero QA DB rows and zero QA R2 objects, then rerun CI and verify the final deployment.
+6. [x] Both public checkout locks remain closed; zero QA DB/R2 leftovers were verified; retirement CI and exact deployment passed.
 
-**Not yet verified:** actual browser invocation of the Super Admin QA path, real private R2 upload/read/delete, Owner preview/review, and user manual acceptance. No production checkout launch is authorized.
+**Resolved 6 December 2026:** Super Admin browser invocation, actual private R2 upload/read/delete, Owner preview/review/verification/fulfilment, and user manual acceptance all passed. No production checkout launch is authorized.
 
 
 ## Phase 6 — live guest checkout/payment-proof acceptance and QA retirement — 6 December 2026
