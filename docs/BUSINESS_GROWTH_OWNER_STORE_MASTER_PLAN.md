@@ -607,7 +607,7 @@ A phase is not complete merely because code exists or build passes. Record separ
 
 - Store Orders custom From/To date filters now have Today, Yesterday, Last 7 days and Last 30 days shortcuts.
 - Presets use Asia/Karachi calendar dates and reuse the existing server-side date-range query; custom date selection remains available.
-- Automated date-preset coverage added. No live database schema/data, subscriptions, RLS, Auth or checkout flags changed. CI and exact deployment evidence pending; Owner manual acceptance remains deferred until the integrated system build is ready.
+- Automated date-preset coverage added. No live database schema/data, subscriptions, RLS, Auth or checkout flags changed. GitHub CI `47705197195` passed and Pages deployment `029a604e-aeeb-4b24-8495-17c385a3d615` succeeded for exact commit `3a96e3215a71e4a3e098b00cbfa6e73c22d7f805`; Owner manual acceptance remains deferred until the integrated system build is ready.
 
 
 ## Owner Store Orders — operational KPI dashboard — 7 December 2026
@@ -615,4 +615,4 @@ A phase is not complete merely because code exists or build passes. Record separ
 - Added server-side counts for order fulfilment lifecycle and separate payment states in the dedicated Store Orders module.
 - These are operational counts only, not financial revenue reporting; the existing Owner Dashboard financial rules remain authoritative (verified electronic payments and COD cash received only count as collected sales).
 - KPI totals are full-range server aggregates, selected-business scoped, date-filtered by PKT calendar days and independent of list pagination/search/status filters.
-- Live additive migration `20261207010000_owner_store_order_kpis`; SECURITY INVOKER public wrapper and private Owner/business authorization helper; no subscription, Finance receipt/assignment, customer/order/payment data or checkout lock changed. CI/deployment pending.
+- Live additive migration `20261207010000_owner_store_order_kpis`; SECURITY INVOKER public wrapper and private Owner/business authorization helper; no subscription, Finance receipt/assignment, customer/order/payment data or checkout lock changed. GitHub CI `47706543454` passed for app commit `d5224f9b8cbb367523bb4570872263fa02cc75e3`; Pages deployment `978fe5cf-5c26-42ca-a311-2da6db7cb814` succeeded for exact docs commit `cd56fbdf112b39e04f136dab50269a2f252ed7ff`.

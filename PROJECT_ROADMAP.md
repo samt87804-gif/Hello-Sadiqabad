@@ -2664,7 +2664,7 @@ Detailed feature-by-feature checklist and architecture: `docs/OWNER_BUSINESS_MAN
 
 - Added Today, Yesterday, Last 7 days and Last 30 days shortcuts while retaining custom inclusive From/To dates.
 - Preset dates are calculated in Asia/Karachi, not the device timezone, and reuse the existing server-side date filter.
-- Automated deterministic date-boundary tests added; CI/deployment evidence and integrated Owner manual acceptance to be recorded after verification.
+- Automated deterministic date-boundary tests added. GitHub CI `47705197195` passed and Pages deployment `029a604e-aeeb-4b24-8495-17c385a3d615` succeeded for exact commit `3a96e3215a71e4a3e098b00cbfa6e73c22d7f805`; integrated Owner manual acceptance remains deferred.
 
 
 ## Owner Store Orders — server-side KPI dashboard — 7 December 2026
@@ -2673,4 +2673,5 @@ Detailed feature-by-feature checklist and architecture: `docs/OWNER_BUSINESS_MAN
 - [x] KPI scope is selected business + inclusive PKT date range; independent of list pagination, search and status filters; excludes soft-archived orders.
 - [x] Payment counts are explicitly separate from fulfilment and are not revenue metrics. No customer contact or payment-proof data is returned.
 - [x] Live additive migration `20261207010000_owner_store_order_kpis` applied; SECURITY INVOKER public wrapper, private Owner/business authorization helper, Basic/Premium entitlement check and anon-denied grants verified.
-- [ ] CI, exact-commit deployment and integrated Owner manual acceptance pending verification.
+- [x] CI run `47706543454` passed for application commit `d5224f9b8cbb367523bb4570872263fa02cc75e3`; Pages deployment `978fe5cf-5c26-42ca-a311-2da6db7cb814` succeeded for exact latest main/docs commit `cd56fbdf112b39e04f136dab50269a2f252ed7ff`.
+- [ ] Integrated Owner manual acceptance remains deferred until full system build.

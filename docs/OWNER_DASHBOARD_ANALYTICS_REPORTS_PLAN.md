@@ -178,4 +178,4 @@ The dashboard must use verified existing records and server-authorized data. It 
 
 - The dedicated Store Orders page now has a separate server-side operational KPI summary for fulfilment states and payment workflow counts.
 - These operational counts are deliberately separate from the Owner Dashboard financial report. They do not represent collected sales or revenue; existing accounting rules continue to count only verified electronic payments and COD cash actually received.
-- Full-range aggregation is scoped to the selected business and PKT date boundaries, not the latest-five dashboard snapshot. Implementation and release evidence are tracked in `docs/OWNER_BUSINESS_MANAGEMENT_SYSTEM_MASTER_PLAN.md`.
+- Full-range aggregation is scoped to the selected business and PKT date boundaries, not the latest-five dashboard snapshot. GitHub CI `47706543454` passed for application commit `d5224f9b8cbb367523bb4570872263fa02cc75e3`; Cloudflare Pages deployment `978fe5cf-5c26-42ca-a311-2da6db7cb814` succeeded for exact latest docs commit `cd56fbdf112b39e04f136dab50269a2f252ed7ff`.

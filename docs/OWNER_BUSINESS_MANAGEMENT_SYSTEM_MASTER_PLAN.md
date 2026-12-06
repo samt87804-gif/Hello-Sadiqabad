@@ -293,7 +293,8 @@ The roadmap below is the full delivery sequence. Existing deployed foundations a
 - [x] Added Today, Yesterday, Last 7 days and Last 30 days quick filters alongside the existing custom From/To date inputs.
 - [x] Presets calculate calendar dates in `Asia/Karachi`, including UTC-to-PKT date rollover; they reuse the existing server-side inclusive date-range RPC and do not change pagination or business/plan guards.
 - [x] Added deterministic automated coverage for all four presets and PKT day rollover.
-- [ ] CI, exact-commit Pages deployment and integrated Owner desktop/mobile manual acceptance pending verification.
+- [x] GitHub CI run `47705197195` passed and Pages deployment `029a604e-aeeb-4b24-8495-17c385a3d615` succeeded for exact quick-date commit `3a96e3215a71e4a3e098b00cbfa6e73c22d7f805`.
+- [ ] Integrated Owner manual acceptance remains deferred until the complete system is ready.
 
 ### Phase 2 increment — Server-side Store Orders KPI dashboard — 7 December 2026
 
@@ -302,7 +303,9 @@ The roadmap below is the full delivery sequence. Existing deployed foundations a
 - [x] Keep payment and fulfilment metrics separate and explicitly label them as operational counts, not revenue.
 - [x] Add a private SECURITY DEFINER aggregate helper with active Owner/business revalidation and a public SECURITY INVOKER wrapper enforcing the existing Basic/Premium Store Orders entitlement; anonymous execution denied.
 - [x] Add response-contract tests. Live migration `20261207010000_owner_store_order_kpis` applied; exact grants/security attributes verified; security advisor warning count unchanged at 19 existing findings.
-- [ ] GitHub CI, exact-commit Pages deployment and integrated Owner desktop/mobile manual acceptance pending verification.
+- [x] GitHub CI run `47706543454` passed TypeScript, automated tests, production build, dependency advisory gate, SDK Jobs syntax and Supabase Edge Function typecheck for application commit `d5224f9b8cbb367523bb4570872263fa02cc75e3`.
+- [x] Cloudflare Pages deployment `978fe5cf-5c26-42ca-a311-2da6db7cb814` succeeded for exact latest main/docs commit `cd56fbdf112b39e04f136dab50269a2f252ed7ff`; canonical alias `https://hellosadiqabad.com` assigned.
+- [ ] Logged-in Owner behavior and integrated desktop/mobile manual acceptance remain deferred until the complete system is ready.
 
 ### Phase 2 — Advanced Orders
 - [ ] Orders KPI dashboard and complete date/status/payment/delivery/customer/product/source/amount filters with pagination.

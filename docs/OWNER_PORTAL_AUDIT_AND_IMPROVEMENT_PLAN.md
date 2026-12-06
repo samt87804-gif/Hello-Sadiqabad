@@ -383,7 +383,7 @@
 
 - Added Today, Yesterday, Last 7 days and Last 30 days shortcuts to the existing custom PKT date range filters.
 - Preset calculation uses Asia/Karachi calendar dates and the existing server-side inclusive date range. Deterministic unit tests cover date rollover.
-- No schema, RLS, Auth, customer/order/financial data or checkout settings changed. CI/deployment evidence pending; integrated Owner manual acceptance remains deferred until the complete Business Management System is ready.
+- No schema, RLS, Auth, customer/order/financial data or checkout settings changed. GitHub CI `47705197195` passed and Pages deployment `029a604e-aeeb-4b24-8495-17c385a3d615` succeeded for exact commit `3a96e3215a71e4a3e098b00cbfa6e73c22d7f805`; integrated Owner manual acceptance remains deferred until the complete Business Management System is ready.
 
 
 ## Owner Store Orders — KPI dashboard — 7 December 2026
@@ -391,4 +391,5 @@
 - Added the Orders Overview to Store Orders with server-side full-range counts for total/new/processing/ready/out-for-delivery/delivered/cancelled and separate payment-pending/payment-rejected/cash-due counts.
 - Counts use the selected business and inclusive PKT date range, ignore list pagination/search/status filters, and exclude soft-archived orders. Payment and fulfilment counts intentionally overlap and are not revenue.
 - Live additive migration `20261207010000_owner_store_order_kpis`; public wrapper is SECURITY INVOKER, private helper validates active Owner/business, Basic/Premium plan guard retained, anon execute denied. Automated response-contract tests added.
-- CI and exact deployment pending. Integrated Owner manual acceptance remains deferred until the complete Business Management System is ready.
+- [x] GitHub CI run `47706543454` passed for application commit `d5224f9b8cbb367523bb4570872263fa02cc75e3`; Cloudflare Pages deployment `978fe5cf-5c26-42ca-a311-2da6db7cb814` succeeded for exact latest main/docs commit `cd56fbdf112b39e04f136dab50269a2f252ed7ff` with canonical alias assigned.
+- [ ] Integrated Owner manual acceptance remains deferred until the complete Business Management System is ready.
