@@ -1,3 +1,9 @@
+## Owner Dashboard Business Management Center increment 2 — Owner manual acceptance passed — 6 December 2026
+
+- [x] Owner explicitly confirmed all 12 manual tests passed: Today/7D/30D/90D KPIs; Sales, Orders, Expenses and Active Customers; Total Interactions arithmetic (Calls + WhatsApp + Directions + Shares, excluding Profile Views); financial chart and CSV; Customer create/search/edit/archive; Expense create/edit/filter/archive; manual Order create with server-calculated price and Cash Due; edit/archive restrictions; cross-business isolation; desktop/tablet/mobile layout; and Admin Store Orders read-only controls.
+- [x] Owner manual acceptance is complete for Dashboard increment 2. The implementation, CI, deployment and live migrations remain documented in `docs/OWNER_DASHBOARD_ANALYTICS_REPORTS_PLAN.md`.
+- [x] This acceptance does not unlock guest checkout or activate any subscription/paid plan. Phase 6 remains a separate gated workstream.
+
 ## Owner Dashboard Analytics & Reports — increment 1 prepared for CI — 6 December 2026
 
 - [x] Owner authorized a refreshed desktop/mobile Owner dashboard with analytics, reports, payment/order snapshots, customer insights and operational shortcuts.
