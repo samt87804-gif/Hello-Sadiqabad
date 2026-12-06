@@ -2607,3 +2607,13 @@ Detailed feature-by-feature checklist and architecture: `docs/OWNER_BUSINESS_MAN
 - No schema/RLS/Auth, business data, subscription, financial records or checkout state changed.
 
 - Verification evidence: exact-main commit `b2b7482d0f8f238e2c5e00c550f4e516ff1873e9`; GitHub CI run `47687301666` passed TypeScript, automated tests, production build, dependency advisory gate and Edge Function typecheck. Cloudflare Pages production deployment `7c286524-fa78-47ed-8d13-04be6ac026ac` succeeded for the same commit and canonical alias `https://hellosadiqabad.com` is assigned. Production Owner UI and device behavior remain unverified pending the integrated manual acceptance run.
+
+
+## Owner Business Management Center — Phase 1 increment 3 — 7 December 2026
+
+- [x] Existing Owner Notifications inbox enhanced with bilingual search, read/unread/all filter, notification type filter, result count, clear-filters action and separate no-match/empty states.
+- [x] Existing per-notification read/unread, mark-all-read, safe internal links, realtime refresh and account-level unread badge retained.
+- [x] Added automated tests for English/Urdu search, type/status combinations, case-insensitivity, source ordering and no-match behavior.
+- [ ] Business-aware alert contracts, scheduled reminders and server-authorized global search remain pending.
+- Live schema constraint: notifications currently have no `business_id`, schedule/due date or source-record ID; existing mark-read RPC is `auth.uid()` scoped. Inbox is intentionally account-wide until an additive business-scoped contract is designed and approved through the existing security workflow.
+- No schema/RLS/Auth, customer/business/order/financial records, plans or checkout settings changed.

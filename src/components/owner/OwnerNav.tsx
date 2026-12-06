@@ -58,7 +58,7 @@ export function OwnerNav({ unreadCount = 0 }: { unreadCount?: number }) {
       items: [
         { to: '/owner/plan', label: 'Plan & Benefits', icon: Crown },
         { to: '/owner/payments', label: 'My Payments', icon: Receipt },
-        { to: '/owner/notifications', label: 'Notifications', icon: Bell, badge: unreadCount },
+        { to: '/owner/notifications', label: 'Alerts & Notifications', icon: Bell, badge: unreadCount },
         { to: '/owner/profile', label: 'Profile', icon: UserCircle },
         { to: '/owner/public-profile', label: 'Public Profile', icon: UserCheck },
       ],

@@ -1,3 +1,14 @@
+# Latest checkpoint — Business Management Center Phase 1 Alerts & Notifications — 7 December 2026
+
+- Extended existing Owner Notifications inbox with English/Urdu search, read/unread/all filter, notification-type filter, result counts, clear-filters action and separate no-match/empty states.
+- Existing safe internal links, read/unread actions, mark-all-read, realtime refresh and Owner-account unread badge are preserved. Navigation label changed only; `/owner/notifications` route remains the same.
+- Live notification schema has no `business_id`, due date, schedule or source-record reference. Existing read RPC is scoped to `auth.uid()`. Inbox remains account-wide; business-specific alerts and scheduled reminders are deferred pending additive schema/RLS/RPC design.
+- Automated filter tests added. No database/RLS/Auth, customer/business/order/financial data, plan or checkout setting changed.
+- Owner integrated desktop/mobile manual acceptance remains pending until full system build.
+- Next: inspect and define safe global search across currently existing Owner modules; confirm module-specific authorization, privacy, entitlement and bounded result contracts before implementation.
+
+---
+
 # Latest checkpoint — Business Management Center Phase 1 selected-business context — 6 December 2026
 
 - Added reusable OwnerBusinessContext to the shared Owner shell and Store Orders. The active business, category/area, listing status and plan are visible even when an Owner has only one linked business; a switcher appears for multiple businesses.

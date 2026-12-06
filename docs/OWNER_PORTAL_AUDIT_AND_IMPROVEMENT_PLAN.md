@@ -337,3 +337,11 @@
 - Owner desktop/mobile visual acceptance is pending with the integrated Business Management System acceptance run.
 
 - Verification evidence: exact-main commit `b2b7482d0f8f238e2c5e00c550f4e516ff1873e9`; GitHub CI run `47687301666` passed TypeScript, automated tests, production build, dependency advisory gate and Edge Function typecheck. Cloudflare Pages production deployment `7c286524-fa78-47ed-8d13-04be6ac026ac` succeeded for the same commit and canonical alias `https://hellosadiqabad.com` is assigned. Production Owner UI and device behavior remain unverified pending the integrated manual acceptance run.
+
+
+## Business Management Center — Owner Alerts & Notifications increment — 7 December 2026
+
+- Enhanced the existing Owner Notifications page with bilingual search across title/message, read/unread/all filtering, notification-type filtering, result counts, clear filters and an honest no-match state. Existing safe-link handling, realtime refresh and server-backed read/unread operations are preserved.
+- Renamed only the navigation label to Alerts & Notifications; the existing `/owner/notifications` route is unchanged.
+- Live schema audit confirmed `public.notifications` is Owner-account scoped and has no `business_id`, due date, schedule or source-record reference. Current mark-read RPC updates only rows for `auth.uid()`. The inbox therefore remains account-wide; no client-side business filter or invented association was added.
+- Automated pure-filter tests added. No database/RLS/Auth, business/customer/order/financial data, entitlement or checkout change. Integrated Owner manual acceptance remains pending.

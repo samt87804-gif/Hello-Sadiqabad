@@ -38,6 +38,7 @@ import type { BusinessPublicView, OwnerDashboardStats } from '../../types/direct
 import { formatDateShort } from '../../lib/format';
 import { buildTelUrl, buildWhatsAppUrl, formatPkPhoneDisplay, isValidHttpsUrl } from '../../lib/phone';
 import { effectivePlanCode } from '../../lib/searchFilter';
+import { filterOwnerNotifications, type OwnerNotificationReadFilter, type OwnerNotificationTypeFilter } from '../../lib/ownerNotificationFilters';
 import { DemoModeNotice } from '../ui/DemoModeNotice';
 import {
   countEffectiveActiveOffers,
@@ -1682,9 +1683,7 @@ export function PlanCard({ business, plans, requests, onReload }: { business: Bu
 }
 
 export function NotificationsList({
-  items,
-  onMarkAllRead,
-  onSetRead,
+  items, onMarkAllRead, onSetRead,
 }: {
   items: NotificationRow[];
   onMarkAllRead: () => Promise<void>;
@@ -1694,89 +1693,115 @@ export function NotificationsList({
   const { showToast } = useToast();
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [markingAll, setMarkingAll] = useState(false);
+  const [query, setQuery] = useState('');
+  const [readFilter, setReadFilter] = useState<OwnerNotificationReadFilter>('all');
+  const [typeFilter, setTypeFilter] = useState<OwnerNotificationTypeFilter>('all');
+  const filteredItems = filterOwnerNotifications(items, query, readFilter, typeFilter);
+  const unreadCount = items.filter((item) => !item.is_read).length;
 
   const handleMarkAllRead = async () => {
-    if (markingAll) return;
+    if (markingAll || unreadCount === 0) return;
     setMarkingAll(true);
     try {
       await onMarkAllRead();
       showToast(isUrdu ? 'تمام اطلاعات پڑھ لی گئی ہیں۔' : 'All notifications marked as read.', 'success');
     } catch (error) {
       showToast(error instanceof Error ? error.message : (isUrdu ? 'اطلاعات اپ ڈیٹ نہیں ہو سکیں۔' : 'Notifications could not be updated.'), 'error');
-    } finally {
-      setMarkingAll(false);
-    }
+    } finally { setMarkingAll(false); }
   };
 
   const handleSetRead = async (notification: NotificationRow) => {
-    if (updatingId) return;
+    if (updatingId || markingAll) return;
     setUpdatingId(notification.id);
     try {
       await onSetRead(notification.id, !notification.is_read);
-      showToast(
-        notification.is_read
-          ? (isUrdu ? 'اطلاع دوبارہ نئی کر دی گئی۔' : 'Notification marked unread.')
-          : (isUrdu ? 'اطلاع پڑھ لی گئی۔' : 'Notification marked as read.'),
-        'success'
-      );
+      showToast(notification.is_read
+        ? (isUrdu ? 'اطلاع دوبارہ نئی کر دی گئی۔' : 'Notification marked unread.')
+        : (isUrdu ? 'اطلاع پڑھ لی گئی۔' : 'Notification marked as read.'), 'success');
     } catch (error) {
       showToast(error instanceof Error ? error.message : (isUrdu ? 'اطلاع اپ ڈیٹ نہیں ہو سکی۔' : 'Notification could not be updated.'), 'error');
-    } finally {
-      setUpdatingId(null);
-    }
+    } finally { setUpdatingId(null); }
+  };
+
+  const typeLabels: Record<OwnerNotificationTypeFilter, string> = {
+    all: isUrdu ? 'تمام اقسام' : 'All types',
+    inquiry: isUrdu ? 'انکوائری' : 'Inquiries',
+    review: isUrdu ? 'تبصرے' : 'Reviews',
+    listing_status: isUrdu ? 'لسٹنگ کی حالت' : 'Listing status',
+    plan_expiring: isUrdu ? 'پلان کی یاددہانی' : 'Plan reminders',
+    claim: isUrdu ? 'ملکیت کے دعوے' : 'Claims',
+    general: isUrdu ? 'عام' : 'General',
   };
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-lg font-bold text-on-surface">{isUrdu ? 'اطلاعات' : 'Notifications'} ({items.length})</h2>
-        {items.some((n) => !n.is_read) && (
-          <Button size="sm" variant="outline" disabled={markingAll} onClick={() => void handleMarkAllRead()}>
-            {isUrdu ? 'سب پڑھ لیں' : 'Mark All Read'}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="text-lg font-bold text-on-surface">{isUrdu ? 'الرٹس اور اطلاعات' : 'Alerts & Notifications'}</h2>
+          <p className="text-xs text-on-surface-variant mt-1">{isUrdu ? `${items.length} کل، ${unreadCount} نئی` : `${items.length} total · ${unreadCount} unread`}</p>
+        </div>
+        {unreadCount > 0 && (
+          <Button size="sm" variant="outline" disabled={markingAll || Boolean(updatingId)} onClick={() => void handleMarkAllRead()}>
+            {isUrdu ? 'تمام اطلاعات پڑھ لیں' : 'Mark All Read'}
           </Button>
         )}
       </div>
 
+      <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(130px,0.55fr)_minmax(150px,0.65fr)] gap-2">
+        <label className="block">
+          <span className="sr-only">{isUrdu ? 'اطلاعات تلاش کریں' : 'Search notifications'}</span>
+          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={isUrdu ? 'اطلاعات تلاش کریں…' : 'Search title or message…'} className="min-h-11 w-full rounded-xl border border-outline-variant bg-surface px-3 text-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary/40" />
+        </label>
+        <label className="block">
+          <span className="sr-only">{isUrdu ? 'پڑھنے کی حالت' : 'Read status'}</span>
+          <select value={readFilter} onChange={(event) => setReadFilter(event.target.value as OwnerNotificationReadFilter)} className="min-h-11 w-full rounded-xl border border-outline-variant bg-surface px-3 text-sm text-on-surface">
+            <option value="all">{isUrdu ? 'تمام حالتیں' : 'All status'}</option>
+            <option value="unread">{isUrdu ? 'صرف نئی' : 'Unread only'}</option>
+            <option value="read">{isUrdu ? 'پڑھی ہوئی' : 'Read only'}</option>
+          </select>
+        </label>
+        <label className="block">
+          <span className="sr-only">{isUrdu ? 'اطلاع کی قسم' : 'Notification type'}</span>
+          <select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value as OwnerNotificationTypeFilter)} className="min-h-11 w-full rounded-xl border border-outline-variant bg-surface px-3 text-sm text-on-surface">
+            {(Object.keys(typeLabels) as OwnerNotificationTypeFilter[]).map((type) => <option key={type} value={type}>{typeLabels[type]}</option>)}
+          </select>
+        </label>
+      </div>
+
+      <div className="flex items-center justify-between gap-2 text-xs text-on-surface-variant">
+        <span>{isUrdu ? `${filteredItems.length} اطلاعات دکھائی جا رہی ہیں` : `Showing ${filteredItems.length} of ${items.length}`}</span>
+        {(query || readFilter !== 'all' || typeFilter !== 'all') && (
+          <button type="button" onClick={() => { setQuery(''); setReadFilter('all'); setTypeFilter('all'); }} className="font-bold text-primary underline underline-offset-2">
+            {isUrdu ? 'فلٹر ختم کریں' : 'Clear filters'}
+          </button>
+        )}
+      </div>
+
       {items.length === 0 ? (
-        <Card className="p-6 text-center text-sm text-on-surface-variant">
-          {isUrdu ? 'ابھی کوئی اطلاع موجود نہیں۔' : 'No notifications yet.'}
-        </Card>
+        <Card className="p-6 text-center text-sm text-on-surface-variant">{isUrdu ? 'ابھی کوئی اطلاع موجود نہیں۔' : 'No notifications yet.'}</Card>
+      ) : filteredItems.length === 0 ? (
+        <Card className="p-6 text-center text-sm text-on-surface-variant">{isUrdu ? 'ان فلٹرز کے مطابق کوئی اطلاع نہیں ملی۔' : 'No notifications match these filters.'}</Card>
       ) : (
         <div className="space-y-2.5">
-          {items.map((n) => {
-            const title = isUrdu && n.title_ur.trim() ? n.title_ur : n.title_en;
-            const body = isUrdu && n.body_ur.trim() ? n.body_ur : n.body_en;
-            const safePath = getSafeOwnerNotificationPath(n.link_path);
+          {filteredItems.map((notification) => {
+            const title = isUrdu && notification.title_ur.trim() ? notification.title_ur : notification.title_en;
+            const body = isUrdu && notification.body_ur.trim() ? notification.body_ur : notification.body_en;
+            const safePath = getSafeOwnerNotificationPath(notification.link_path);
             return (
-              <Card
-                key={n.id}
-                className={`p-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 ${
-                  !n.is_read ? 'border-s-4 border-s-primary bg-surface-container-low/50' : ''
-                }`}
-              >
+              <Card key={notification.id} className={`p-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 ${!notification.is_read ? 'border-s-4 border-s-primary bg-surface-container-low/50' : ''}`}>
                 <div className="min-w-0 flex-1" dir={isUrdu ? 'rtl' : 'ltr'}>
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-bold text-sm text-on-surface">{title}</span>
-                    {!n.is_read && <Badge variant="primary">{isUrdu ? 'نئی' : 'New'}</Badge>}
+                    {!notification.is_read && <Badge variant="primary">{isUrdu ? 'نئی' : 'New'}</Badge>}
+                    <Badge variant="neutral">{typeLabels[notification.type]}</Badge>
                   </div>
                   <p className="text-xs text-on-surface-variant mt-1 whitespace-pre-wrap">{body}</p>
-                  <span className="text-[11px] text-outline mt-1 block">
-                    {formatDateShort(n.created_at)}
-                  </span>
+                  <span className="text-[11px] text-outline mt-1 block">{formatDateShort(notification.created_at)}</span>
                 </div>
                 <div className="flex items-center gap-2 shrink-0 flex-wrap">
-                  {safePath && (
-                    <Link to={safePath} className="min-h-[34px] px-3 rounded-xl bg-surface-container-low text-xs font-bold text-primary inline-flex items-center">
-                      {isUrdu ? 'کھولیں' : 'Open'}
-                    </Link>
-                  )}
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={Boolean(updatingId) || markingAll}
-                    onClick={() => void handleSetRead(n)}
-                  >
-                    {n.is_read ? (isUrdu ? 'نئی نشان زد کریں' : 'Mark Unread') : (isUrdu ? 'پڑھ لیا' : 'Mark Read')}
+                  {safePath && <Link to={safePath} className="min-h-[34px] px-3 rounded-xl bg-surface-container-low text-xs font-bold text-primary inline-flex items-center">{isUrdu ? 'کھولیں' : 'Open'}</Link>}
+                  <Button size="sm" variant="outline" disabled={Boolean(updatingId) || markingAll} onClick={() => void handleSetRead(notification)}>
+                    {notification.is_read ? (isUrdu ? 'نئی نشان زد کریں' : 'Mark Unread') : (isUrdu ? 'پڑھ لیا' : 'Mark Read')}
                   </Button>
                 </div>
               </Card>

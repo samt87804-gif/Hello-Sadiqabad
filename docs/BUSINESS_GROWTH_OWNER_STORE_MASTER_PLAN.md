@@ -563,3 +563,10 @@ A phase is not complete merely because code exists or build passes. Record separ
 - No plan entitlements, Finance assignments/receipts, business/customer/order records or checkout launch settings were changed. Manual visual acceptance remains pending.
 
 - Verification evidence: exact-main commit `b2b7482d0f8f238e2c5e00c550f4e516ff1873e9`; GitHub CI run `47687301666` passed TypeScript, automated tests, production build, dependency advisory gate and Edge Function typecheck. Cloudflare Pages production deployment `7c286524-fa78-47ed-8d13-04be6ac026ac` succeeded for the same commit and canonical alias `https://hellosadiqabad.com` is assigned. Production Owner UI and device behavior remain unverified pending the integrated manual acceptance run.
+
+
+## Owner Business Management Center — Alerts & Notifications checkpoint — 7 December 2026
+
+- Existing account-level Owner notifications are now searchable in English/Urdu and filterable by read state and notification type. Read/unread controls, mark-all-read, safe links and realtime refresh remain on the existing implementation.
+- Live `public.notifications` has no business foreign key or reminder scheduling/source fields; no selected-business relationship is inferred. Business-specific alerts and scheduled reminders remain a separate planned contract, requiring additive schema/RLS/RPC design before implementation.
+- No business/customer/order/financial data, subscriptions or checkout flags changed. Manual integrated acceptance pending.

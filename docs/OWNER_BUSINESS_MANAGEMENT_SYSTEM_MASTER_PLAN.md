@@ -370,3 +370,13 @@ The plan records recommended defaults, not permission to make consequential fina
 - No database migration, RLS/grant, Auth, plan entitlement, customer/order/financial record, payment workflow or checkout setting was changed.
 
 - Verification evidence: exact-main commit `b2b7482d0f8f238e2c5e00c550f4e516ff1873e9`; GitHub CI run `47687301666` passed TypeScript, automated tests, production build, dependency advisory gate and Edge Function typecheck. Cloudflare Pages production deployment `7c286524-fa78-47ed-8d13-04be6ac026ac` succeeded for the same commit and canonical alias `https://hellosadiqabad.com` is assigned. Production Owner UI and device behavior remain unverified pending the integrated manual acceptance run.
+
+
+## Phase 1 — Increment 3: Owner alerts and notification filtering — 7 December 2026
+
+- [x] Extended the existing Owner Notifications page into an Alerts & Notifications inbox without adding a second notification table, delivery worker or unread-count system.
+- [x] Added local title/message search (English and Urdu), read/unread/all status filter, notification-type filter, result counts, clear-filters action and explicit no-match state. Existing safe internal-link validation, per-item read/unread action, mark-all-read action and realtime refresh are preserved.
+- [x] Added automated filter tests for default ordering, unread/read states, combined type/status filters, English/Urdu matching, case-insensitive search and no-match behavior.
+- [ ] Server-authorized global search, business-scoped alert/reminder contracts, scheduled reminders and full module-level alert generation remain pending.
+- **Schema constraint discovered:** live `public.notifications` currently has only `id`, `user_id`, `type`, bilingual title/body, `link_path`, `is_read`, and `created_at`; there is no `business_id`, due date, reminder schedule or source-record reference. Existing rows and the mark-read RPC are Owner-account scoped, not selected-business scoped. Therefore this increment intentionally keeps the inbox account-wide and does not pretend that a notification belongs to the currently selected business. Any business-aware alert migration/RPC requires a separately designed additive contract and live RLS/grant review.
+- No database migration, RLS/grant, Auth, plan entitlement, financial/customer/order data or checkout setting changed. Owner integrated manual acceptance remains pending.
