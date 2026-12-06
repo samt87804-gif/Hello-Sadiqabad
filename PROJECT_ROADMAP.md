@@ -2665,3 +2665,12 @@ Detailed feature-by-feature checklist and architecture: `docs/OWNER_BUSINESS_MAN
 - Added Today, Yesterday, Last 7 days and Last 30 days shortcuts while retaining custom inclusive From/To dates.
 - Preset dates are calculated in Asia/Karachi, not the device timezone, and reuse the existing server-side date filter.
 - Automated deterministic date-boundary tests added; CI/deployment evidence and integrated Owner manual acceptance to be recorded after verification.
+
+
+## Owner Store Orders — server-side KPI dashboard — 7 December 2026
+
+- [x] Added full-range, server-side operational order counts for total, new, processing, ready-to-ship, out-for-delivery, delivered, cancelled, payment-pending, payment-rejected and cash-due states.
+- [x] KPI scope is selected business + inclusive PKT date range; independent of list pagination, search and status filters; excludes soft-archived orders.
+- [x] Payment counts are explicitly separate from fulfilment and are not revenue metrics. No customer contact or payment-proof data is returned.
+- [x] Live additive migration `20261207010000_owner_store_order_kpis` applied; SECURITY INVOKER public wrapper, private Owner/business authorization helper, Basic/Premium entitlement check and anon-denied grants verified.
+- [ ] CI, exact-commit deployment and integrated Owner manual acceptance pending verification.

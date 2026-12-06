@@ -1,3 +1,14 @@
+# Latest checkpoint — Owner Store Orders server-side KPI dashboard — 7 December 2026
+
+- Baseline: `3a96e3215a71e4a3e098b00cbfa6e73c22d7f805`; prior quick date preset CI run `47705197195` passed and exact-commit Cloudflare Pages deployment `029a604e-aeeb-4b24-8495-17c385a3d615` succeeded.
+- Added an Orders Overview with 10 full-range operational counts: total, new, processing, ready to ship, out for delivery, delivered, cancelled, payment pending, payment rejected and cash due.
+- KPI query uses selected business + inclusive PKT From/To dates, excludes soft-archived orders and is independent of list search/status filters/pagination. Payment counts are separate from fulfilment and are not revenue.
+- Live additive migration `20261207010000_owner_store_order_kpis` applied; private helper revalidates active Owner/business; public wrapper is SECURITY INVOKER and enforces Basic/Premium Store Orders access. Anonymous execute denied; existing security advisor warning count unchanged.
+- Response validation and unit tests added. GitHub CI and exact Pages deployment for this KPI commit pending. Owner integrated desktop/mobile manual acceptance remains deferred until all Business Management System phases are built.
+- No customer/order/payment records, subscription history, RLS policies, checkout settings, or existing data were changed.
+
+---
+
 # Latest checkpoint — Owner Store Orders PKT quick date presets — 7 December 2026
 
 - Current baseline before this increment: `6a0eacf42f94269a2c5f24bb5a7d797986fbf7ef`; latest CI run `47703593805` succeeded and exact-main Pages deployment `1e0e557d-6519-4819-ad6f-6f1086b78417` succeeded for that baseline.

@@ -295,6 +295,15 @@ The roadmap below is the full delivery sequence. Existing deployed foundations a
 - [x] Added deterministic automated coverage for all four presets and PKT day rollover.
 - [ ] CI, exact-commit Pages deployment and integrated Owner desktop/mobile manual acceptance pending verification.
 
+### Phase 2 increment — Server-side Store Orders KPI dashboard — 7 December 2026
+
+- [x] Add a business-scoped, server-aggregated Orders Overview for total, new, processing, ready-to-ship, out-for-delivery, delivered and cancelled fulfilment states, plus payment-pending, payment-rejected and cash-due counts.
+- [x] KPI counts use all non-archived orders for the selected business and selected inclusive PKT From/To range; they do not depend on list pagination, search, or status filters.
+- [x] Keep payment and fulfilment metrics separate and explicitly label them as operational counts, not revenue.
+- [x] Add a private SECURITY DEFINER aggregate helper with active Owner/business revalidation and a public SECURITY INVOKER wrapper enforcing the existing Basic/Premium Store Orders entitlement; anonymous execution denied.
+- [x] Add response-contract tests. Live migration `20261207010000_owner_store_order_kpis` applied; exact grants/security attributes verified; security advisor warning count unchanged at 19 existing findings.
+- [ ] GitHub CI, exact-commit Pages deployment and integrated Owner desktop/mobile manual acceptance pending verification.
+
 ### Phase 2 — Advanced Orders
 - [ ] Orders KPI dashboard and complete date/status/payment/delivery/customer/product/source/amount filters with pagination.
 - [ ] Complete order detail, timeline, private proof, internal notes and customer instructions.

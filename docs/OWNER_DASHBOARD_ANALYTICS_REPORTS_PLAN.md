@@ -172,3 +172,10 @@ The dashboard must use verified existing records and server-authorized data. It 
 - Four additive migrations applied: `20261206202248`, `20261206202342`, `20261206202428`, `20261206202713`.
 - [x] CI and exact Pages deployment verified. GitHub CI run `47697932505` passed both jobs: TypeScript, all automated tests (including the entitlement contract suite), production build, dependency advisory gate, SDK Jobs syntax check and Supabase Edge Function typecheck. Cloudflare Pages deployment `012e7d55-3c20-47f9-890d-afffb0445f38` succeeded for exact main commit `1fe8ffb1b7fabf274c99c3ed970e8cde23e1a2ab`; deploy stage is `success` and the canonical `https://hellosadiqabad.com` alias is assigned.
 - [ ] Owner manual acceptance remains deferred until integrated Business Management System completion.
+
+
+## Store Orders operational KPI separation — 7 December 2026
+
+- The dedicated Store Orders page now has a separate server-side operational KPI summary for fulfilment states and payment workflow counts.
+- These operational counts are deliberately separate from the Owner Dashboard financial report. They do not represent collected sales or revenue; existing accounting rules continue to count only verified electronic payments and COD cash actually received.
+- Full-range aggregation is scoped to the selected business and PKT date boundaries, not the latest-five dashboard snapshot. Implementation and release evidence are tracked in `docs/OWNER_BUSINESS_MANAGEMENT_SYSTEM_MASTER_PLAN.md`.
