@@ -8,7 +8,6 @@ const SupabaseMediaPurge = React.lazy(() => import('../../components/admin/Supab
 const BusinessFieldReviewQueue = React.lazy(() => import('../../components/admin/BusinessFieldReviewQueue').then((m) => ({ default: m.BusinessFieldReviewQueue })));
 const OwnerRegistrationRequests = React.lazy(() => import('../../components/admin/OwnerRegistrationRequests').then((m) => ({ default: m.OwnerRegistrationRequests })));
 const AdminStoreOrders = React.lazy(() => import('../../components/admin/AdminStoreOrders').then((m) => ({ default: m.AdminStoreOrders })));
-const Phase6GuestCheckoutQa = React.lazy(() => import('../../components/admin/Phase6GuestCheckoutQa').then((m) => ({ default: m.Phase6GuestCheckoutQa })));
 const NewsManager = React.lazy(() => import('../../components/admin/NewsManager').then((m) => ({ default: m.NewsManager })));
 const GovernmentJobsManager = React.lazy(() => import('../../components/admin/GovernmentJobsManager').then((m) => ({ default: m.GovernmentJobsManager })));
 const GovernmentSchemesManager = React.lazy(() => import('../../components/admin/GovernmentSchemesManager').then((m) => ({ default: m.GovernmentSchemesManager })));
@@ -544,8 +543,6 @@ export function AdminPortal() {
         return isSuperAdmin ? <AdminFinance /> : <PermissionDenied />;
       case 'store-orders':
         return isSuperAdmin ? <AdminStoreOrders /> : <PermissionDenied />;
-      case 'phase6-qa':
-        return isSuperAdmin ? <Phase6GuestCheckoutQa /> : <PermissionDenied />;
       case 'plans':
         return hasPermission('tiers.manage') ? (
           <PlansManager
