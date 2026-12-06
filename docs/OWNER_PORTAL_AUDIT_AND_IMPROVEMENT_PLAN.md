@@ -345,3 +345,5 @@
 - Renamed only the navigation label to Alerts & Notifications; the existing `/owner/notifications` route is unchanged.
 - Live schema audit confirmed `public.notifications` is Owner-account scoped and has no `business_id`, due date, schedule or source-record reference. Current mark-read RPC updates only rows for `auth.uid()`. The inbox therefore remains account-wide; no client-side business filter or invented association was added.
 - Automated pure-filter tests added. No database/RLS/Auth, business/customer/order/financial data, entitlement or checkout change. Integrated Owner manual acceptance remains pending.
+
+- Verification evidence: exact application commit `7a3b36d4a979abcaf147fe49c7e35cde25dfcbca`; GitHub CI run `47692191371` completed successfully (TypeScript, automated tests, production build, dependency advisory gate and Edge Function typecheck). Cloudflare Pages production deployment `abc2189e-94c1-4349-8f7f-f12f7de509d1` succeeded for the same commit and canonical alias `https://hellosadiqabad.com` is assigned. Authenticated Owner inbox behavior and responsive device acceptance remain unverified pending integrated manual testing.

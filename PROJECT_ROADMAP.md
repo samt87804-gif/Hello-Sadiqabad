@@ -2617,3 +2617,5 @@ Detailed feature-by-feature checklist and architecture: `docs/OWNER_BUSINESS_MAN
 - [ ] Business-aware alert contracts, scheduled reminders and server-authorized global search remain pending.
 - Live schema constraint: notifications currently have no `business_id`, schedule/due date or source-record ID; existing mark-read RPC is `auth.uid()` scoped. Inbox is intentionally account-wide until an additive business-scoped contract is designed and approved through the existing security workflow.
 - No schema/RLS/Auth, customer/business/order/financial records, plans or checkout settings changed.
+
+- Verification evidence: exact application commit `7a3b36d4a979abcaf147fe49c7e35cde25dfcbca`; GitHub CI run `47692191371` completed successfully (TypeScript, automated tests, production build, dependency advisory gate and Edge Function typecheck). Cloudflare Pages production deployment `abc2189e-94c1-4349-8f7f-f12f7de509d1` succeeded for the same commit and canonical alias `https://hellosadiqabad.com` is assigned. Authenticated Owner inbox behavior and responsive device acceptance remain unverified pending integrated manual testing.
