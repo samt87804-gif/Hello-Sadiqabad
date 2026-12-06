@@ -7,7 +7,7 @@ const edge = read('../supabase/functions/create-guest-store-order/index.ts');
 const api = read('../src/lib/api.ts');
 const portal = read('../src/pages/admin/AdminPortal.tsx');
 const nav = read('../src/components/admin/AdminNav.tsx');
-const migration = read('../supabase/migrations/20261206180500_phase6_remove_guest_checkout_qa_harness.sql');
+const migration = read('../supabase/migrations/20261206180222_phase6_remove_guest_checkout_qa_harness.sql');
 
 test('guest checkout stays locked and the temporary Super Admin QA bypass is retired', () => {
   assert.match(edge, /const STORE_CHECKOUT_LAUNCH_ENABLED = false/);
