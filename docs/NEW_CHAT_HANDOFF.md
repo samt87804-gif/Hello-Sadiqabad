@@ -1,3 +1,14 @@
+# Latest checkpoint — Owner Global Search contract audit — 7 December 2026
+
+- Re-read latest master instructions, canonical working rules, active Owner Business Management plan, roadmap and handoff; verified GitHub main and live Supabase migration ledger.
+- Audited Owner routes and current Customers, Expenses, Products and Orders data paths. Existing customer/expense/order list RPCs enforce active Owner + business ownership but return full private records; do not reuse their payloads for a global-search dropdown.
+- No Owner Global Search component or dedicated minimal-result RPC exists in the inspected source. Existing global search plan is public-site focused.
+- Safe contract documented in the active plan: selected business only; server-side active Owner/business ownership check; dedicated bounded RPC; minimal type/id/title/subtitle/route only; exclude phone/address/notes/payment proof/amount; validate query length; bounded results; deterministic ordering; prevent stale results.
+- No application, database, RLS, grant, Auth, record, checkout or infrastructure change was made in this audit-only increment.
+- Next: verify exact product/customer/expense entitlement gates and destination behavior, then implement the dedicated search RPC and accessible Owner workspace search UI with cross-business/authorization tests. Manual acceptance remains deferred until integrated build.
+
+---
+
 # Latest checkpoint — Business Management Center Phase 1 Alerts & Notifications — 7 December 2026
 
 - Extended existing Owner Notifications inbox with English/Urdu search, read/unread/all filter, notification-type filter, result counts, clear-filters action and separate no-match/empty states.
