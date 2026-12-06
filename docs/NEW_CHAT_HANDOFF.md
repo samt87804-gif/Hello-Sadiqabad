@@ -75,3 +75,16 @@
 ## Next safe action
 - Complete exact-main CI; if green, deploy only the updated cleanup Edge Function and verify deployed source matches main. Then assess whether an actual worker failure can be induced without changing production infrastructure or real evidence. Do not unlock checkout.
 
+## Public cache and expired-session reliability fix — 6 December 2026
+
+- [x] Added getPublicSupabaseClient() with persistSession=false, autoRefreshToken=false and detectSessionInUrl=false; public reads no longer inherit a visitor's expired Auth JWT. The existing authenticated client remains unchanged for private Owner/Admin actions.
+- [x] Migrated public business directory reads, categories, areas, public settings, ads, homepage category counts, public offline-download reads and SDK Jobs public reads to the anonymous client. Existing RLS remains authoritative.
+- [x] Homepage changed to Promise.allSettled; available sections remain visible if one optional source fails.
+- [x] Added Cache-Control: no-store, max-age=0, must-revalidate for /, /index.html, /sw.js and /offline-precache.json; fingerprinted /assets/* remain public, max-age=31536000, immutable.
+- [x] Service Worker registration uses updateViaCache=none; it checks for updates on registration, focus, visibility return and reconnect. It does not force reload or alter existing wait-for-old-tabs activation behavior.
+- [x] Exact code commit: c1e43e668279962d77edc04356a86ecebea9f073. GitHub CI run 47640016600 passed both build and Edge Function jobs. Cloudflare Pages deployment 42cef916-468d-4e04-9141-5ad6bce25a5f succeeded for the exact commit with canonical alias https://hellosadiqabad.com.
+- [ ] Owner must manually verify homepage, Search and SDK Jobs on the browser that previously showed the errors, without clearing cache first. Also test a fresh tab and navigation after deployment.
+- [ ] Owner/Admin authenticated portal regression, mobile browser and installed PWA update acceptance remain pending.
+- [ ] This change did not modify Supabase schema/RLS/Auth settings, private portal access, user/business/order data, R2 objects or checkout launch flags.
+
+Next actions: (1) Obtain Owner browser acceptance for public cache/session reliability. (2) Resume the controlled synthetic-only Phase 6 deployed cleanup failure/retry test; keep checkout locked and do not touch existing pending Owner acceptance fixtures.
