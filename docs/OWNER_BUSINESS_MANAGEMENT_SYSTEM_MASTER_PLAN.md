@@ -283,8 +283,10 @@ The roadmap below is the full delivery sequence. Existing deployed foundations a
 
 - [x] Add inclusive From/To calendar-date filters to Store Orders UI, with clear-date action and valid date input constraints.
 - [x] Apply date boundaries server-side in the Owner order-list RPC before pagination, using `Asia/Karachi` local-day boundaries; preserve existing business scope, plan entitlement, search, payment/fulfilment filters and sort.
-- [ ] Add client validation and automated tests for valid, partial, invalid and reversed date ranges (CI verification pending).
-- [ ] Verify GitHub CI, exact production deployment and Owner logged-in behavior. Integrated manual acceptance remains deferred until the complete system is ready.
+- [x] Add client validation and automated tests for valid, partial, invalid and reversed date ranges; CI run `47703441463` passed.
+- [x] GitHub CI run `47703441463` passed TypeScript, tests, production build, dependency advisory gate, SDK Jobs syntax and Edge Function typecheck.
+- [x] Cloudflare Pages deployment `1d5fca61-a546-4253-8139-602518f89e04` succeeded for exact commit `615617190985fd7d1b8d839475aa0ce58e0b2068` and production alias.
+- [ ] Logged-in Owner behavior and integrated desktop/mobile manual acceptance remain deferred until the complete system is ready.
 
 ### Phase 2 — Advanced Orders
 - [ ] Orders KPI dashboard and complete date/status/payment/delivery/customer/product/source/amount filters with pagination.

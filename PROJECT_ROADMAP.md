@@ -3,7 +3,9 @@
 - [x] Add Owner Store Orders From/To date inputs with inclusive PKT calendar-day semantics and clear-date action.
 - [x] Apply date filtering server-side before pagination while retaining current search/status/sort, selected-business isolation and Basic/Premium entitlement checks.
 - [x] Add unit coverage for valid, partial, malformed and reversed date ranges.
-- [ ] GitHub CI, exact production deployment and logged-in Owner production behavior verification remain pending.
+- [x] GitHub CI run `47703441463` passed TypeScript, tests, build, dependency advisory gate and Edge Function checks.
+- [x] Cloudflare deployment `1d5fca61-a546-4253-8139-602518f89e04` succeeded for exact commit `615617190985fd7d1b8d839475aa0ce58e0b2068`.
+- [ ] Logged-in Owner production behavior and integrated manual acceptance remain pending.
 - [ ] Integrated Owner desktop/mobile manual acceptance remains deferred until the complete system build.
 
 ## Owner-requested Premium free-trial policy — 7 December 2026

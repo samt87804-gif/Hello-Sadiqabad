@@ -592,3 +592,12 @@ A phase is not complete merely because code exists or build passes. Record separ
 - No business/customer/order/financial data, subscriptions or checkout flags changed. Manual integrated acceptance pending.
 
 - Verification evidence: exact application commit `7a3b36d4a979abcaf147fe49c7e35cde25dfcbca`; GitHub CI run `47692191371` completed successfully (TypeScript, automated tests, production build, dependency advisory gate and Edge Function typecheck). Cloudflare Pages production deployment `abc2189e-94c1-4349-8f7f-f12f7de509d1` succeeded for the same commit and canonical alias `https://hellosadiqabad.com` is assigned. Authenticated Owner inbox behavior and responsive device acceptance remain unverified pending integrated manual testing.
+
+
+### Phase 2 implementation checkpoint — Store Orders date filtering — 7 December 2026
+
+- Added inclusive Asia/Karachi date filters to the Owner Store Orders list, applied server-side before pagination.
+- GitHub `main` application commit `615617190985fd7d1b8d839475aa0ce58e0b2068`; CI run `47703441463` passed TypeScript, automated tests, production build, dependency advisory gate, SDK Jobs syntax and Edge Function typecheck.
+- Cloudflare Pages deployment `1d5fca61-a546-4253-8139-602518f89e04` succeeded for the exact commit; canonical production alias is assigned.
+- Live additive Supabase migration ledger version `20261206211855`; anonymous EXECUTE denied and authenticated EXECUTE granted for the Owner wrappers. Existing seven-argument RPC remains for backward compatibility.
+- Logged-in Owner production behavior remains unverified; integrated manual acceptance stays deferred until the full system build.

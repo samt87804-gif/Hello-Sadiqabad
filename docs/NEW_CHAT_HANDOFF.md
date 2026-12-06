@@ -2,7 +2,7 @@
 
 - Owner confirmed Premium free trial applies to exactly one selected business only, not all linked businesses. Admin approval mode and repeat-trial eligibility remain open decisions.
 - Phase 2 increment implemented in source: Store Orders supports inclusive From/To dates in Asia/Karachi, server-side filtering before pagination, clear-date action and client date validation. Existing search/status/sort, selected-business scope and Basic/Premium entitlement wrapper are preserved.
-- Added tests for valid/partial dates, invalid dates and reversed ranges. Live migration `20261207021600_owner_store_order_date_filters` was applied and privilege-checked; verify the repository commit/CI/Pages deployment before relying on production application availability.
+- Added tests for valid/partial dates, invalid dates and reversed ranges. Live migration `20261206211855_owner_store_order_date_filters` was applied and privilege-checked; verify the repository commit/CI/Pages deployment before relying on production application availability.
 - Integrated Owner manual acceptance remains deferred until the full Business Management System is ready.
 
 ---
@@ -297,3 +297,5 @@ Next actions: Public cache/session acceptance and Phase 6 cleanup-worker failure
 - [x] Guest checkout remains locked and paid plans/subscriptions remain inactive; separate explicit Owner production-launch approval is still required.
 
 - Verification evidence: exact application commit `7a3b36d4a979abcaf147fe49c7e35cde25dfcbca`; GitHub CI run `47692191371` completed successfully (TypeScript, automated tests, production build, dependency advisory gate and Edge Function typecheck). Cloudflare Pages production deployment `abc2189e-94c1-4349-8f7f-f12f7de509d1` succeeded for the same commit and canonical alias `https://hellosadiqabad.com` is assigned. Authenticated Owner inbox behavior and responsive device acceptance remain unverified pending integrated manual testing.
+
+- Logged-in Owner production behavior is not directly verified. Integrated desktop/mobile manual acceptance remains deferred until the full Business Management System is ready.
