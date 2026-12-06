@@ -27,3 +27,15 @@ test('unknown actor attribution stays explicitly unknown', () => {
   assert.equal(getStoreOrderHistoryActor(event({ actor_label: null })), 'Unknown actor');
   assert.equal(getStoreOrderHistoryActor(event({ actor_label: 'Owner' })), 'Owner');
 });
+
+test('cancellation timeline displays the recorded cancellation reason', () => {
+  assert.deepEqual(getStoreOrderHistoryPresentation(event({ action: 'owner.store_order_fulfillment_updated', from_status: 'pending', to_status: 'cancelled', cancellation_reason: 'Customer changed their mind' })), {
+    title: 'Order cancelled', detail: 'Pending → Cancelled · Customer changed their mind',
+  });
+});
+
+test('failed delivery attempt timeline identifies customer unavailable and attempt number', () => {
+  assert.deepEqual(getStoreOrderHistoryPresentation(event({ action: 'owner.store_order_delivery_attempt_failed', delivery_outcome: 'customer_unavailable', delivery_reason: 'No response at delivery address', attempt_number: 2 })), {
+    title: 'Attempt 2 · Customer unavailable', detail: 'No response at delivery address',
+  });
+});

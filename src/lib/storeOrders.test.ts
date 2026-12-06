@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canOwnerRecordCodCashReceived, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions, validateStoreOrderDateRange, validateStoreOrderAmountRange, validateStoreOrderInternalNote, getStoreOrderDateRangePreset, normalizeStoreOrderKpis, type StoreOrderSummary, type StorePaymentProofPreview } from './storeOrders';
+import { canOwnerRecordCodCashReceived, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions, validateStoreOrderDateRange, validateStoreOrderAmountRange, validateStoreOrderInternalNote, validateStoreOrderCancellationReason, validateStoreOrderDeliveryFailure, getStoreOrderDateRangePreset, normalizeStoreOrderKpis, type StoreOrderSummary, type StorePaymentProofPreview } from './storeOrders';
 
 const base: StoreOrderSummary = {
   order_id: '123e4567-e89b-42d3-a456-426614174000', order_number: 'HS-TEST',
@@ -141,4 +141,18 @@ test('Owner internal order notes are trimmed and constrained to 3–1000 charact
   assert.throws(() => validateStoreOrderInternalNote('  '), /3 se 1000 characters/);
   assert.throws(() => validateStoreOrderInternalNote('ab'), /3 se 1000 characters/);
   assert.throws(() => validateStoreOrderInternalNote('x'.repeat(1001)), /3 se 1000 characters/);
+});
+
+test('cancellation requires a trimmed 3–500 character reason', () => {
+  assert.equal(validateStoreOrderCancellationReason('  Customer requested cancellation  '), 'Customer requested cancellation');
+  assert.throws(() => validateStoreOrderCancellationReason('  '), /3 se 500 characters/);
+  assert.throws(() => validateStoreOrderCancellationReason('ab'), /3 se 500 characters/);
+  assert.throws(() => validateStoreOrderCancellationReason('x'.repeat(501)), /3 se 500 characters/);
+});
+
+test('failed delivery attempt validates the outcome and a 3–500 character note', () => {
+  assert.equal(validateStoreOrderDeliveryFailure('customer_unavailable', 'Customer did not answer the call'), 'Customer did not answer the call');
+  assert.throws(() => validateStoreOrderDeliveryFailure('unknown' as never, 'Some reason'), /valid delivery attempt outcome/);
+  assert.throws(() => validateStoreOrderDeliveryFailure('address_issue', '  '), /3 se 500 characters/);
+  assert.throws(() => validateStoreOrderDeliveryFailure('other', 'x'.repeat(501)), /3 se 500 characters/);
 });

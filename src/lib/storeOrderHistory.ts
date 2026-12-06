@@ -15,9 +15,16 @@ export function getStoreOrderHistoryPresentation(event: StoreOrderHistoryEvent):
     case 'owner.store_order_fulfillment_updated': {
       const from = event.from_status ? (fulfillmentLabels[event.from_status] ?? event.from_status) : '';
       const to = event.to_status ? (fulfillmentLabels[event.to_status] ?? event.to_status) : 'Updated';
-      return { title: 'Order status updated', detail: from ? `${from} → ${to}` : to };
+      const detail = from ? `${from} → ${to}` : to;
+      return { title: to === 'Cancelled' ? 'Order cancelled' : 'Order status updated', detail: to === 'Cancelled' && event.cancellation_reason ? `${detail} · ${event.cancellation_reason}` : detail };
     }
     case 'owner.store_order_cash_received': return { title: 'COD cash received' };
+    case 'owner.store_order_delivery_attempt_failed': {
+      const labels: Record<string, string> = { customer_unavailable: 'Customer unavailable', address_issue: 'Address issue', customer_rescheduled: 'Customer requested reschedule', other: 'Other delivery issue' };
+      const outcome = event.delivery_outcome ? (labels[event.delivery_outcome] ?? event.delivery_outcome) : 'Delivery failed';
+      const attempt = event.attempt_number ? `Attempt ${event.attempt_number} · ` : '';
+      return { title: `${attempt}${outcome}`, detail: event.delivery_reason?.trim() || 'No additional delivery note was recorded.' };
+    }
     default: return { title: 'Order activity' };
   }
 }

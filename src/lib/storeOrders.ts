@@ -16,7 +16,7 @@ export interface StoreOrderSummary {
   fulfillment_status: StoreOrderFulfillmentStatus; item_count: number; created_at: string;
   updated_at?: string; completed_at?: string | null; cancelled_at?: string | null;
   order_source?: 'guest' | 'owner_manual'; customer_id?: string | null; paid_at?: string | null;
-  can_edit?: boolean; can_archive?: boolean;
+  can_edit?: boolean; can_archive?: boolean; cancellation_reason?: string | null;
 }
 export interface StoreOrderItem {
   id?: string; product_id?: string | null; variant_id?: string | null; product_name_en: string; product_name_ur?: string | null;
@@ -33,7 +33,9 @@ export interface StoreOrderInternalNote {
 export interface StoreOrderHistoryEvent {
   event_id: string; action: string; actor_label?: string | null; created_at: string;
   from_status?: string | null; to_status?: string | null; payment_status?: string | null;
-  rejection_reason?: string | null;
+  rejection_reason?: string | null; cancellation_reason?: string | null;
+  delivery_outcome?: 'customer_unavailable' | 'address_issue' | 'customer_rescheduled' | 'other' | null;
+  delivery_reason?: string | null; attempt_number?: number | null;
 }
 export interface StoreOrderDetail {
   order: StoreOrderSummary; items: StoreOrderItem[]; evidence: StoreOrderEvidence[];
@@ -185,10 +187,33 @@ export async function reviewOwnerStorePaymentProof(orderId: string, evidenceId: 
   });
   if (error) throwRpcError(error, 'Payment decision could not be saved.');
 }
-export async function updateOwnerStoreOrderFulfillment(orderId: string, nextStatus: StoreOrderFulfillmentStatus): Promise<void> {
+export function validateStoreOrderCancellationReason(reason: string): string {
+  const normalized = reason.trim();
+  if (normalized.length < 3 || normalized.length > 500) throw new Error('Cancellation reason 3 se 500 characters ka hona chahiye.');
+  return normalized;
+}
+export async function updateOwnerStoreOrderFulfillment(orderId: string, nextStatus: StoreOrderFulfillmentStatus, cancellationReason = ''): Promise<void> {
   assertUuid(orderId, 'order');
-  const { error } = await requireOnlineClient().rpc('owner_update_store_order_fulfillment', { p_order_id: orderId, p_next_status: nextStatus });
+  const normalizedReason = nextStatus === 'cancelled' ? validateStoreOrderCancellationReason(cancellationReason) : null;
+  const { error } = await requireOnlineClient().rpc('owner_update_store_order_fulfillment', {
+    p_order_id: orderId, p_next_status: nextStatus, p_cancellation_reason: normalizedReason,
+  });
   if (error) throwRpcError(error, 'Order status could not be updated.');
+}
+export type StoreOrderDeliveryFailureOutcome = 'customer_unavailable' | 'address_issue' | 'customer_rescheduled' | 'other';
+export function validateStoreOrderDeliveryFailure(outcome: StoreOrderDeliveryFailureOutcome, reason: string): string {
+  if (!['customer_unavailable','address_issue','customer_rescheduled','other'].includes(outcome)) throw new Error('Select a valid delivery attempt outcome.');
+  const normalized = reason.trim();
+  if (normalized.length < 3 || normalized.length > 500) throw new Error('Delivery attempt note 3 se 500 characters ka hona chahiye.');
+  return normalized;
+}
+export async function recordOwnerStoreDeliveryAttemptFailure(orderId: string, outcome: StoreOrderDeliveryFailureOutcome, reason: string): Promise<void> {
+  assertUuid(orderId, 'order');
+  const normalizedReason = validateStoreOrderDeliveryFailure(outcome, reason);
+  const { error } = await requireOnlineClient().rpc('owner_record_store_delivery_attempt_failure', {
+    p_order_id: orderId, p_outcome: outcome, p_reason: normalizedReason,
+  });
+  if (error) throwRpcError(error, 'Failed delivery attempt could not be recorded.');
 }
 export async function markOwnerStoreOrderCashReceived(orderId: string): Promise<void> {
   assertUuid(orderId, 'order');

@@ -1,3 +1,11 @@
+# Latest checkpoint — Owner Store Orders cancellation reasons and failed delivery attempts — 7 December 2026
+
+- Application changes are prepared in the current `main` increment. Cancellation requires a reason; failed delivery attempts are immutable timeline events and leave fulfilment status unchanged.
+- Live additive migrations applied: `20261206233844_owner_store_order_cancellation_and_delivery_attempts` and `20261206233940_fix_store_delivery_attempt_event_id_type`.
+- App source adds client validation, Owner UI controls, server RPC calls and timeline presentation/tests. CI and exact-commit Pages deployment are pending; do not claim deployed until verified.
+- Owner manual acceptance remains deferred until the integrated Business Management System is complete.
+- Next Phase 2 work after this increment: customer instructions workflow, then accept/reject lifecycle reasons and partial fulfilment planning with inventory reservation/dispatch rules. Do not merge these separate workflows prematurely.
+
 # Latest checkpoint — Owner Store Orders private internal notes — 7 December 2026
 
 - Added an Owner-only private notes panel to existing Order Details. Notes are append-only, server-stamped, 3–1000 trimmed characters and reloaded after save.

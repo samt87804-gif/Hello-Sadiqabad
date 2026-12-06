@@ -15,6 +15,7 @@ import { Modal } from '../../components/ui/Modal';
 import { useToast } from '../../components/ui/Toast';
 import {
   addOwnerStoreOrderInternalNote, canOwnerRecordCodCashReceived, fetchOwnerStoreOrderDetail, fetchOwnerStoreOrders,
+  recordOwnerStoreDeliveryAttemptFailure, type StoreOrderDeliveryFailureOutcome,
   fetchOwnerStorePaymentProofPreview, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions,
   markOwnerStoreOrderCashReceived, reviewOwnerStorePaymentProof, updateOwnerStoreOrderFulfillment,
   fetchOwnerStoreOrderKpis, getStoreOrderDateRangePreset, type StoreOrderDatePreset, type StoreOrderKpis, type StoreOrderDetail, type StoreOrderFulfillmentStatus, type StoreOrderPaymentStatus, type StoreOrderSummary,
@@ -121,6 +122,9 @@ export function OwnerOrders() {
   const [busyAction, setBusyAction] = useState('');
   const [rejectionReason, setRejectionReason] = useState('');
   const [internalNoteDraft, setInternalNoteDraft] = useState('');
+  const [cancellationReasonDraft, setCancellationReasonDraft] = useState('');
+  const [deliveryOutcome, setDeliveryOutcome] = useState<StoreOrderDeliveryFailureOutcome>('customer_unavailable');
+  const [deliveryReasonDraft, setDeliveryReasonDraft] = useState('');
   const [proofPreviewUrl, setProofPreviewUrl] = useState('');
   const [manualOrderOpen, setManualOrderOpen] = useState(() => new URLSearchParams(window.location.search).get('new') === '1');
   const [manualOrderDetail, setManualOrderDetail] = useState<StoreOrderDetail | null>(null);
@@ -289,12 +293,26 @@ export function OwnerOrders() {
 
   const updateFulfillment = async (status: StoreOrderFulfillmentStatus) => {
     if (!detail || busyAction) return;
+    if (status === 'cancelled' && cancellationReasonDraft.trim().length < 3) { showToast('Cancellation reason kam az kam 3 characters ka hona chahiye.', 'error'); return; }
     setBusyAction(status);
     try {
-      await updateOwnerStoreOrderFulfillment(detail.order.order_id, status);
-      showToast('Order fulfilment status updated.', 'success');
+      await updateOwnerStoreOrderFulfillment(detail.order.order_id, status, status === 'cancelled' ? cancellationReasonDraft : '');
+      setCancellationReasonDraft('');
+      showToast(status === 'cancelled' ? 'Order cancelled with reason recorded.' : 'Order fulfilment status updated.', 'success');
       await refreshSelected();
     } catch (error) { showToast(error instanceof Error ? error.message : 'Order status could not be updated.', 'error'); }
+    finally { setBusyAction(''); }
+  };
+
+  const recordDeliveryFailure = async () => {
+    if (!detail || busyAction || detail.order.fulfillment_status !== 'out_for_delivery' || deliveryReasonDraft.trim().length < 3) return;
+    setBusyAction('delivery-failure');
+    try {
+      await recordOwnerStoreDeliveryAttemptFailure(detail.order.order_id, deliveryOutcome, deliveryReasonDraft);
+      setDeliveryReasonDraft('');
+      showToast('Failed delivery attempt timeline mein record ho gayi. Order abhi Out for delivery hai.', 'success');
+      await refreshSelected();
+    } catch (error) { showToast(error instanceof Error ? error.message : 'Delivery attempt could not be recorded.', 'error'); }
     finally { setBusyAction(''); }
   };
 
@@ -565,8 +583,26 @@ export function OwnerOrders() {
 
           <Card className="p-4 space-y-3"><h3 className="font-extrabold">Fulfilment progress</h3>
             <p className="text-xs text-on-surface-variant">Payment verification aur order fulfilment alag processes hain. Manual payment verify hone se pehle processing/delivery start nahi ho sakti.</p>
-            <div className="flex flex-wrap gap-2">{getOwnerAllowedFulfillmentTransitions(detail.order).map((status) =>
-              <Button key={status} size="sm" variant={status === 'cancelled' ? 'outline' : 'primary'} disabled={busyAction !== ''} onClick={() => void updateFulfillment(status)}>{busyAction === status ? 'Saving…' : fulfillmentLabels[status]}</Button>)}</div>
+            <div className="flex flex-wrap gap-2">{getOwnerAllowedFulfillmentTransitions(detail.order).filter((status) => status !== 'cancelled').map((status) =>
+              <Button key={status} size="sm" disabled={busyAction !== ''} onClick={() => void updateFulfillment(status)}>{busyAction === status ? 'Saving…' : fulfillmentLabels[status]}</Button>)}</div>
+            {getOwnerAllowedFulfillmentTransitions(detail.order).includes('cancelled') && <div className="space-y-2 rounded-xl border border-outline-variant/50 p-3">
+              <label className="block text-xs font-semibold">Cancellation reason (required)
+                <textarea value={cancellationReasonDraft} onChange={(event) => setCancellationReasonDraft(event.target.value)} maxLength={500} rows={2} placeholder="Order cancel karne ki wajah likhein…" className="mt-1 w-full min-h-20 rounded-xl border border-outline-variant bg-surface px-3 py-2 text-sm" />
+              </label>
+              <div className="flex justify-end"><Button size="sm" variant="outline" disabled={busyAction !== '' || cancellationReasonDraft.trim().length < 3} onClick={() => void updateFulfillment('cancelled')}>{busyAction === 'cancelled' ? 'Saving…' : 'Cancel Order'}</Button></div>
+            </div>}
+            {detail.order.fulfillment_status === 'out_for_delivery' && <div className="space-y-2 rounded-xl border border-outline-variant/50 p-3">
+              <div><h4 className="font-bold text-sm">Record failed delivery attempt</h4><p className="text-xs text-on-surface-variant">Is se order cancel ya complete nahi hoga; delivery status Out for delivery hi rahega.</p></div>
+              <label className="block text-xs font-semibold">Attempt outcome
+                <select value={deliveryOutcome} onChange={(event) => setDeliveryOutcome(event.target.value as StoreOrderDeliveryFailureOutcome)} className="mt-1 w-full rounded-xl border border-outline-variant bg-surface px-3 py-2 text-sm">
+                  <option value="customer_unavailable">Customer unavailable</option><option value="address_issue">Address issue</option><option value="customer_rescheduled">Customer requested reschedule</option><option value="other">Other</option>
+                </select>
+              </label>
+              <label className="block text-xs font-semibold">Attempt note (required)
+                <textarea value={deliveryReasonDraft} onChange={(event) => setDeliveryReasonDraft(event.target.value)} maxLength={500} rows={2} placeholder="Delivery attempt ka short detail likhein…" className="mt-1 w-full min-h-20 rounded-xl border border-outline-variant bg-surface px-3 py-2 text-sm" />
+              </label>
+              <div className="flex justify-end"><Button size="sm" variant="outline" disabled={busyAction !== '' || deliveryReasonDraft.trim().length < 3} onClick={() => void recordDeliveryFailure()}>{busyAction === 'delivery-failure' ? 'Saving…' : 'Record failed attempt'}</Button></div>
+            </div>}
             {canOwnerRecordCodCashReceived(detail.order) && <Button size="sm" disabled={busyAction !== ''} onClick={() => void recordCash()}>{busyAction === 'cash' ? 'Saving…' : 'Record COD Cash Received'}</Button>}
           </Card>
 
