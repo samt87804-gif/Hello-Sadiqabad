@@ -102,3 +102,9 @@ Next actions: (1) Obtain Owner browser acceptance for public cache/session relia
 - [ ] Phase 6 final launch-gate review and explicit owner launch approval remain pending; checkout stays locked.
 
 **Other open owner action:** The 6 December public cache/session reliability release is deployed, but the owner still needs to test homepage, Search and SDK Jobs on the previously affected browser without clearing cache, plus authenticated Owner/Admin and mobile/PWA regression. Do not mark those manual checks passed until confirmed.
+
+## Public cache/session reliability — Owner acceptance — 6 December 2026
+
+- [x] Owner confirmed all manual tests passed for Homepage, Search and SDK Jobs on the previously affected browser; record only these public-route tests as accepted.
+- [x] Release source commit `c1e43e668279962d77edc04356a86ecebea9f073`; CI run `47640016600` passed; exact Pages deployment `42cef916-468d-4e04-9141-5ad6bce25a5f` succeeded.
+- [ ] Authenticated Owner/Admin portal regression and installed PWA/mobile update tests are separate acceptance scopes and must not be assumed passed.
