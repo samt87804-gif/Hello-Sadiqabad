@@ -1,3 +1,12 @@
+## Owner Business Management Center — Global Search contract audit — 7 December 2026
+
+- [x] Audited current Owner routes, Customers, Expenses, Products and Store Orders data paths plus live RPC authorization contracts.
+- [x] Confirmed existing Customer/Expense/Order list RPCs return full private record fields; they are not appropriate as Global Search result payloads.
+- [x] Defined selected-business-only, server-revalidated Owner authorization, minimal result projections, bounded results, query validation and stale-request protection as the required implementation contract.
+- [ ] Complete entitlement and destination behavior review, then implement a dedicated minimal-result search RPC and Owner workspace UI.
+- [ ] Add automated authorization, cross-business isolation, query validation and result-bound tests. Owner manual acceptance remains pending until integrated system completion.
+- No application/database changes in this audit-only increment.
+
 ## Phase 6 — end-to-end acceptance, QA retirement and final launch-gate audit — 6 December 2026
 
 - [x] Owner confirmed the full synthetic guest journey passed: Super Admin guest order creation, guest-token-bound payment proof, WebP compression/upload, confirmation/replay protection, Owner private preview, payment verification and fulfilment completion.
