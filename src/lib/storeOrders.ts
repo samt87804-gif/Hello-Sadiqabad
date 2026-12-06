@@ -127,7 +127,7 @@ export function getStoreOrderDateRangePreset(
 }
 
 export function validateStoreOrderAmountRange(minTotal?: string, maxTotal?: string): void {
-  const validAmount = (value: string) => /^\\d{1,9}(?:\\.\\d{1,2})?$/.test(value) && Number.isFinite(Number(value));
+  const validAmount = (value: string) => /^\d{1,9}(?:\.\d{1,2})?$/.test(value) && Number.isFinite(Number(value));
   if ((minTotal && !validAmount(minTotal)) || (maxTotal && !validAmount(maxTotal))) throw new Error('Enter a valid order amount.');
   if (minTotal && maxTotal && Number(minTotal) > Number(maxTotal)) throw new Error('Minimum amount cannot exceed maximum amount.');
 }
