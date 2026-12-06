@@ -1,3 +1,35 @@
+# Latest checkpoint — Phase 6 end-to-end acceptance and final launch-gate audit — 6 December 2026
+
+## Scope and Owner acceptance
+- Owner explicitly confirmed all manual tests passed: synthetic guest order creation, guest-token-bound payment proof, WebP compression/upload, proof confirmation/replay protection, Owner private preview, payment verification and fulfilment completion.
+- Evidence `c6729be0-db6f-437a-b3b4-a9694c26ff86`: live DB showed evidence `verified`; linked PKR 1 guest order payment `verified`, fulfilment `completed`; WebP size 44,278 bytes.
+
+## Exact QA cleanup
+- Existing cleanup worker response: HTTP 200, `claimed=1, deleted=1, retry_scheduled=0`.
+- A fresh private inspect capability returned HTTP 404 for the exact former R2 object.
+- Removed exact evidence, order item, order, synthetic customer, inactive QA product, disabled fake payment method and all exact-object capabilities. Final QA DB/RPC/capability counts are zero; system audit logs retained.
+- Test Business Awais business, Owner account, Basic plan and published listing were preserved.
+
+## Temporary QA harness retirement
+- Removed temporary Super Admin QA component, Admin nav entry/route, API helper and original harness test.
+- Removed QA-only Edge Function branch; guest checkout is again blocked by the normal server-side launch guard.
+- Dropped QA RPC wrappers through migration `20261206180222_phase6_remove_guest_checkout_qa_harness`.
+- Added `scripts/phase6-qa-retirement.test.mjs` to prevent accidental reintroduction and protect the closed checkout guard.
+
+## Current production state and verification
+- GitHub main implementation commit: `65660c9207dc2013de5c40bba59c155ba2ce2479`.
+- CI run `47682764071`: passed Edge Function type-check, TypeScript, automated tests and production build.
+- Cloudflare Pages deployment `c982adf4-40ef-4ab1-a966-c4cd8a0116a6`: success for the exact commit; canonical alias `https://hellosadiqabad.com`.
+- Edge Functions: `create-guest-store-order` ACTIVE v7, `store-payment-proof` ACTIVE v5, cleanup worker ACTIVE v4; deployed sources match GitHub main.
+- StoreCart frontend flag and server `STORE_CHECKOUT_LAUNCH_ENABLED` are both false. Live create-order smoke returned HTTP 503 `Guest checkout is not open yet.`.
+- Read-only database audit: Test Business Awais remains published on Basic; its store settings, delivery areas and payment methods are all absent (zero rows). QA products/orders/evidence/capabilities/RPCs are all zero.
+- Daily cleanup cron remains active at 02:00 UTC. No RLS/auth policy or subscription/plan setting was changed in the QA retirement.
+
+## Final launch gate / next action
+- Synthetic end-to-end acceptance and cleanup gates are closed.
+- Production launch, guest-checkout unlock, paid-plan/subscription activation and the four-business paid-plan test remain separate scope. They require a separate explicit Owner approval.
+- Do not change frontend/server checkout locks or activate paid plans before that approval. No production launch has been performed.
+
 # Latest checkpoint — Owner Dashboard Business Management Center increment 2 — 6 December 2026
 
 ## User authorization and requested scope
@@ -118,62 +150,3 @@ Next actions: (1) Obtain Owner browser acceptance for public cache/session relia
 - [x] Latest documentation commit `bd800a24ce28e408c5ca6aa9b185f672b12c296c` CI run `47657511655` passed all jobs; exact Pages deployment `15a24b53-dcd2-4e35-b051-f5d2e5a096e3` succeeded.
 - [ ] Remaining Phase 6 gate: live synthetic guest-facing end-to-end order creation → proof initiation → compressed WebP upload via production capability endpoint → proof confirmation/replay protection → Owner review. Do not substitute DB-only tests or the isolated Super Admin upload harness for this complete flow.
 - [ ] Guest checkout remains locked; paid plans/subscriptions remain inactive until this gate passes and the Owner separately approves production launch.
-
-## 2026-12-06 — Current handoff: Phase 6 controlled guest checkout test
-- GitHub main code commit: `5f6ef5de97f9f78083a3b96c9a5cb8ee453c7e1b`.
-- CI run `47681469111`: passed Edge Function type-check, TypeScript, automated tests (including Phase 6 QA regression tests), and production build.
-- Cloudflare Pages production deployment `b9533d6f-ba7e-4341-a5a7-6c29ec16def6`: success for that exact commit.
-- Anonymous RLS test confirms zero public visibility for QA product/payment method; anon/authenticated cannot execute QA RPCs, service_role can.
-
-**Scope:** Continue only the approved Phase 6 final Guest Checkout + Manual Payment Proof integration test. Do not start advanced Orders/Inventory/Customers/Accounting modules.
-
-### Current source/deployment state
-- GitHub main code commit: `5f6ef5de97f9f78083a3b96c9a5cb8ee453c7e1b`.
-- Supabase migrations applied: `20261206174120_phase6_guest_checkout_qa_harness`, `20261206174300_phase6_fix_qa_product_visibility_guard`.
-- Edge Function `create-guest-store-order`: ACTIVE v6, deployed source equals main. `verify_jwt=false` unchanged; QA mode itself validates authenticated active Super Admin.
-- Public StoreCart lock and server `STORE_CHECKOUT_LAUNCH_ENABLED=false` remain closed.
-- CI run `47681469111`: passed.
-- Cloudflare Pages production deployment `b9533d6f-ba7e-4341-a5a7-6c29ec16def6`: success for the same commit.
-- Test Business Awais currently has one inactive QA product fixture and one disabled fake bank-transfer method. The product remains inactive; the method remains disabled outside the transaction. Rollback-only helper test left zero orders/evidence.
-
-### Next user action
-1. Log in as Super Admin and open `https://hellosadiqabad.com/admin/phase6-qa`.
-2. Click **Create synthetic guest order**. Expected: PKR 1 QA order with customer marker `QA PH6 Synthetic Guest`.
-3. Select a harmless screenshot and click **Compress, upload and confirm proof**. Expected: WebP smaller than original, payment status `pending_verification`, replay protection PASS.
-4. Log in as the Owner for Test Business Awais → Owner Portal → My Businesses → Store Orders. Open the QA order, inspect the private proof preview, verify it, and check fulfilment actions.
-5. Send the manual test result. Do not treat Owner acceptance as passed until user confirms.
-
-### After user confirmation
-- Delete the exact QA private R2 object through the existing cleanup capability/worker.
-- Delete exact QA evidence, order items and order; retain audit logs.
-- Remove the inactive QA product, disabled fake payment method, temporary QA RPCs, Edge Function QA branch, API helper, Admin tab/component.
-- Verify zero QA DB/R2 leftovers. Keep public checkout locked; production launch/subscription activation still requires separate explicit approval.
-
-**Still pending:** browser QA execution, actual R2 upload/read/delete, Owner preview/review/fulfilment manual acceptance, cleanup and final launch-gate review.
-
-
-## 2026-12-06 — Phase 6 end-to-end acceptance and cleanup completed
-
-**Owner confirmation:** All manual tests passed, including Super Admin synthetic guest order, guest-token-bound proof upload, WebP compression, confirmation/replay protection, Owner private preview, payment verification and fulfilment completion.
-
-### Verified live evidence
-- Evidence `c6729be0-db6f-437a-b3b4-a9694c26ff86` was `verified`; linked order `HS-261206-03311E00` was a PKR 1 guest order with payment `verified` and fulfilment `completed`.
-- Proof was WebP, 44,278 bytes. User reported replay protection PASS.
-- Existing cleanup worker response for exact synthetic evidence: HTTP 200, `claimed=1, deleted=1, retry_scheduled=0`.
-- Follow-up inspect capability returned HTTP 404 for the exact private R2 object key.
-- Exact evidence, order item, order, synthetic customer, inactive product, disabled fake payment method and all capabilities for the object were removed. Final live DB counts: zero for all QA rows/RPCs/capabilities. System audit logs retained.
-
-### QA harness retired
-- Temporary Super Admin component, nav entry, Admin route, API helper and old QA harness test removed.
-- Guest-order Edge Function QA branch removed; public lock remains enforced by the normal server-side 503 guard.
-- QA RPC wrappers dropped via migration `20261206180222_phase6_remove_guest_checkout_qa_harness`.
-- Retirement regression test added at `scripts/phase6-qa-retirement.test.mjs`.
-- CI run `47682764071` passed all jobs for commit `65660c9207dc2013de5c40bba59c155ba2ce2479`.
-- Edge Function `create-guest-store-order` ACTIVE v7 matches main.
-- Cloudflare Pages deployment `c982adf4-40ef-4ab1-a966-c4cd8a0116a6` succeeded for that exact commit and canonical domain.
-- Live checkout endpoint smoke returned HTTP 503 `Guest checkout is not open yet.`; launch locks remain closed.
-
-### Next safe action
-- Run the final read-only launch-gate audit against the current plan, live schema, RLS/auth, Edge Functions, checkout lock and paid-plan/subscription state.
-- Keep public guest checkout closed. The QA acceptance does not grant production-launch approval; obtain a separate explicit owner decision before changing either checkout lock or activating paid plans/subscriptions.
-
