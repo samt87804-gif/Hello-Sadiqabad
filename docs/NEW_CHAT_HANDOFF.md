@@ -118,3 +118,32 @@ Next actions: (1) Obtain Owner browser acceptance for public cache/session relia
 - [x] Latest documentation commit `bd800a24ce28e408c5ca6aa9b185f672b12c296c` CI run `47657511655` passed all jobs; exact Pages deployment `15a24b53-dcd2-4e35-b051-f5d2e5a096e3` succeeded.
 - [ ] Remaining Phase 6 gate: live synthetic guest-facing end-to-end order creation → proof initiation → compressed WebP upload via production capability endpoint → proof confirmation/replay protection → Owner review. Do not substitute DB-only tests or the isolated Super Admin upload harness for this complete flow.
 - [ ] Guest checkout remains locked; paid plans/subscriptions remain inactive until this gate passes and the Owner separately approves production launch.
+
+## 2026-12-06 — Current handoff: Phase 6 controlled guest checkout test
+
+**Scope:** Continue only the approved Phase 6 final Guest Checkout + Manual Payment Proof integration test. Do not start advanced Orders/Inventory/Customers/Accounting modules.
+
+### Current source/deployment state
+- GitHub main code commit: `b426fe16313754903bde8da9717694117408f572`.
+- Supabase migrations applied: `20261206174120_phase6_guest_checkout_qa_harness`, `20261206174300_phase6_fix_qa_product_visibility_guard`.
+- Edge Function `create-guest-store-order`: ACTIVE v6, deployed source equals main. `verify_jwt=false` unchanged; QA mode itself validates authenticated active Super Admin.
+- Public StoreCart lock and server `STORE_CHECKOUT_LAUNCH_ENABLED=false` remain closed.
+- CI run `47681003804`: passed.
+- Cloudflare Pages production deployment `6ad45b51-5246-4d61-96cd-a27646fb54d0`: success for the same commit.
+- Test Business Awais currently has one inactive QA product fixture and one disabled fake bank-transfer method. The product remains inactive; the method remains disabled outside the transaction. Rollback-only helper test left zero orders/evidence.
+
+### Next user action
+1. Log in as Super Admin and open `https://hellosadiqabad.com/admin/phase6-qa`.
+2. Click **Create synthetic guest order**. Expected: PKR 1 QA order with customer marker `QA PH6 Synthetic Guest`.
+3. Select a harmless screenshot and click **Compress, upload and confirm proof**. Expected: WebP smaller than original, payment status `pending_verification`, replay protection PASS.
+4. Log in as the Owner for Test Business Awais → Owner Portal → My Businesses → Store Orders. Open the QA order, inspect the private proof preview, verify it, and check fulfilment actions.
+5. Send the manual test result. Do not treat Owner acceptance as passed until user confirms.
+
+### After user confirmation
+- Delete the exact QA private R2 object through the existing cleanup capability/worker.
+- Delete exact QA evidence, order items and order; retain audit logs.
+- Remove the inactive QA product, disabled fake payment method, temporary QA RPCs, Edge Function QA branch, API helper, Admin tab/component.
+- Verify zero QA DB/R2 leftovers. Keep public checkout locked; production launch/subscription activation still requires separate explicit approval.
+
+**Still pending:** browser QA execution, actual R2 upload/read/delete, Owner preview/review/fulfilment manual acceptance, cleanup and final launch-gate review.
+
