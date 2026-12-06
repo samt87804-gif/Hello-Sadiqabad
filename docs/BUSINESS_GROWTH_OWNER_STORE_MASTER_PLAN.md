@@ -116,7 +116,7 @@ Required behavior:
 - Enforce eligibility, one-time use, Owner/business scope and trial-vs-paid precedence in database/RPC authorization. Never trust client timestamps or client-supplied plan codes.
 - Trial must not create a paid receipt, payment obligation, discount against historic receipts, or alter existing plan prices/assignments. Existing subscriptions and immutable Finance history remain unchanged.
 
-**Policy decisions to confirm before implementation:** recommended default is one trial per Owner account, attached to one selected eligible business, with Admin approval before activation. The Owner has not yet specified whether a multi-business Owner should trial one selected business or all linked businesses, whether applications should be auto-approved, or whether a previously trialled Owner can ever reapply. Do not silently implement these choices. The one-month duration and automatic Free fallback are Owner-requested requirements.
+**Policy decisions to confirm before implementation:** recommended default is one trial per Owner account, attached to exactly one selected eligible business, with Admin approval before activation. The Owner confirmed on 7 December 2026 that a multi-business Owner's trial applies to exactly one selected business only. Application approval mode and repeat-trial eligibility remain unconfirmed and must not be silently assumed. The one-month duration and automatic Free fallback are Owner-requested requirements.
 
 ### 2.8 Product/store plan matrix
 All product limits apply to active/published products. Owners may create custom variants (e.g. size, colour, weight, pack, model) with their own option names and values.

@@ -241,7 +241,7 @@ The user has requested the complete system, not a silent change to plan pricing 
 - [ ] Countdown uses server time and Asia/Karachi display. At expiry, effective entitlements fall back to Free unless a paid assignment is effective.
 - [ ] Keep all business and operational records; expiry suspends Premium access only. A later paid upgrade restores the plan's eligible access to retained data.
 - [ ] Maintain immutable application/approval/activation/expiry/conversion audit history; enforce eligibility, replay protection, one-time use and plan precedence server-side.
-- [ ] Confirm multi-business scope, approval mode and repeat-trial policy before implementation. Recommended default: Admin-approved, one trial per Owner account, for one selected eligible business.
+- [ ] [x] Confirm multi-business scope: trial applies to exactly one selected business only. Confirm approval mode and repeat-trial policy before implementation. Recommended default: Admin-approved, one trial per Owner account, for one selected eligible business.
 - [ ] Preserve all existing paid assignments, receipts, effective-dated prices, subscription snapshots and checkout launch lock.
 
 ## 7. Phased implementation roadmap
@@ -276,6 +276,15 @@ The roadmap below is the full delivery sequence. Existing deployed foundations a
 - [ ] Establish shared server-authorized activity feed, notification/alert framework, global search contracts and common date/filter/export primitives.
 - [ ] Define server-side entitlement gates, permission matrix and idempotency/source-reference conventions.
 - [ ] Responsive desktop/mobile UI states, loading/empty/error/retry/busy/accessibility behavior.
+
+
+
+### Phase 2 increment — Store Orders PKT date-range filtering — 7 December 2026
+
+- [x] Add inclusive From/To calendar-date filters to Store Orders UI, with clear-date action and valid date input constraints.
+- [x] Apply date boundaries server-side in the Owner order-list RPC before pagination, using `Asia/Karachi` local-day boundaries; preserve existing business scope, plan entitlement, search, payment/fulfilment filters and sort.
+- [x] Add client validation and automated tests for valid, partial, invalid and reversed date ranges.
+- [ ] Verify GitHub CI, exact production deployment and Owner logged-in behavior. Integrated manual acceptance remains deferred until the complete system is ready.
 
 ### Phase 2 — Advanced Orders
 - [ ] Orders KPI dashboard and complete date/status/payment/delivery/customer/product/source/amount filters with pagination.

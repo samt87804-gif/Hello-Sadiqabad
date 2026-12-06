@@ -369,3 +369,11 @@
 - No existing business/customer/order/expense/Finance rows, subscription history, RLS policies or checkout flags were modified. No test customer records were created.
 - [x] CI and exact Pages deployment verified. GitHub CI run `47697932505` passed both jobs: TypeScript, all automated tests (including the entitlement contract suite), production build, dependency advisory gate, SDK Jobs syntax check and Supabase Edge Function typecheck. Cloudflare Pages deployment `012e7d55-3c20-47f9-890d-afffb0445f38` succeeded for exact main commit `1fe8ffb1b7fabf274c99c3ed970e8cde23e1a2ab`; deploy stage is `success` and the canonical `https://hellosadiqabad.com` alias is assigned.
 - [ ] Integrated Owner manual acceptance remains deferred until the full Business Management System build.
+
+
+## Owner Store Orders — Phase 2 date-range filter increment — 7 December 2026
+
+- Implemented PKT calendar-date range filters in Store Orders. `From date` is inclusive at 00:00 Asia/Karachi; `To date` is inclusive through the end of that local date, implemented as an exclusive next-day boundary in SQL.
+- Filters run in the server-side Owner order query before pagination and combine with existing business scope, search, payment/fulfilment filters and sort order. Empty dates preserve existing all-date behavior.
+- Client rejects malformed dates and reversed ranges; SQL validates the range and rechecks active Owner/business ownership plus Basic/Premium entitlement through the public invoker wrapper.
+- Automated tests added for valid partial/full date ranges, invalid dates and reversed ranges. Owner manual acceptance remains deferred until integrated Business Management System completion.

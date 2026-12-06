@@ -39,6 +39,7 @@ export interface StoreOrderDetail {
 export interface StoreOrderFilters {
   paymentStatus?: StoreOrderPaymentStatus | ''; fulfillmentStatus?: StoreOrderFulfillmentStatus | '';
   search?: string; sortOrder?: 'newest' | 'oldest'; businessId?: string;
+  fromDate?: string; toDate?: string;
 }
 export interface StorePaymentProofPreview {
   preview_url: string; capability: string;
@@ -60,16 +61,26 @@ function throwRpcError(error: { message?: string } | null, fallback: string): ne
   throw new Error(error?.message || fallback);
 }
 
+export function validateStoreOrderDateRange(fromDate?: string, toDate?: string): void {
+  const isValidDate = (value: string) => /^\\d{4}-\\d{2}-\\d{2}$/.test(value)
+    && !Number.isNaN(Date.parse(`${value}T00:00:00Z`))
+    && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;
+  if ((fromDate && !isValidDate(fromDate)) || (toDate && !isValidDate(toDate))) throw new Error('Select valid order dates.');
+  if (fromDate && toDate && fromDate > toDate) throw new Error('Start date cannot be after end date.');
+}
+
 export async function fetchOwnerStoreOrders(
   businessId: string, filters: StoreOrderFilters = {}, limit = 50, offset = 0,
 ): Promise<StoreOrderSummary[]> {
   assertUuid(businessId, 'business');
+  validateStoreOrderDateRange(filters.fromDate, filters.toDate);
   const client = requireOnlineClient();
   const { data, error } = await client.rpc('owner_query_store_orders', {
     p_business_id: businessId, p_payment_status: filters.paymentStatus || null,
     p_fulfillment_status: filters.fulfillmentStatus || null, p_search: filters.search?.trim() || null,
     p_sort_order: filters.sortOrder || 'newest', p_limit: Math.max(1, Math.min(100, limit)),
     p_offset: Math.max(0, Math.min(10000, offset)),
+    p_from_date: filters.fromDate || null, p_to_date: filters.toDate || null,
   });
   if (error) throwRpcError(error, 'Orders could not be loaded.');
   if (!Array.isArray(data)) throw new Error('The Owner orders response was invalid.');

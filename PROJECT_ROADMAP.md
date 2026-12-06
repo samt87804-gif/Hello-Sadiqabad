@@ -1,6 +1,14 @@
+## Owner Business Management System — Phase 2 date filter increment — 7 December 2026
+
+- [x] Add Owner Store Orders From/To date inputs with inclusive PKT calendar-day semantics and clear-date action.
+- [x] Apply date filtering server-side before pagination while retaining current search/status/sort, selected-business isolation and Basic/Premium entitlement checks.
+- [x] Add unit coverage for valid, partial, malformed and reversed date ranges.
+- [ ] GitHub CI, exact production deployment and logged-in Owner production behavior verification remain pending.
+- [ ] Integrated Owner desktop/mobile manual acceptance remains deferred until the complete system build.
+
 ## Owner-requested Premium free-trial policy — 7 December 2026
 
-- [ ] Planning requirement recorded in the Business Growth master plan and Owner Business Management System plan: eligible Free-plan Owners may apply for a one-calendar-month Premium trial.
+- [ ] Planning requirement recorded in the Business Growth master plan and Owner Business Management System plan: eligible Free-plan Owners may apply for a one-calendar-month Premium trial for exactly one selected business.
 - [ ] Trial activation must be authorized and server-timestamped; countdown is server-based; expiry automatically falls back to Free unless a paid assignment is effective.
 - [ ] Preserve all Owner/business/store/financial data and immutable subscription history; paid upgrade later restores eligible access to retained data.
 - [ ] Admin approval, one-time eligibility and multi-business scope require a final policy decision before implementation. No trial access is active and no database/application behavior changed by this planning update.

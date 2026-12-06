@@ -91,12 +91,16 @@ export function OwnerOrders() {
   const [searchInput, setSearchInput] = useState(() => new URLSearchParams(location.search).get('search') ?? '');
   const [searchQuery, setSearchQuery] = useState(() => new URLSearchParams(location.search).get('search') ?? '');
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
   useEffect(() => {
     const query = new URLSearchParams(location.search).get('search') ?? '';
     setSearchInput(query);
     setPaymentFilter('');
     setFulfillmentFilter('');
     setSortOrder('newest');
+    setFromDate('');
+    setToDate('');
   }, [location.search]);
   const [busyAction, setBusyAction] = useState('');
   const [rejectionReason, setRejectionReason] = useState('');
@@ -161,7 +165,7 @@ export function OwnerOrders() {
       const nextOffset = reset ? 0 : offsetRef.current;
       const rows = await fetchOwnerStoreOrders(businessId, {
         paymentStatus: paymentFilter, fulfillmentStatus: fulfillmentFilter,
-        search: searchQuery, sortOrder,
+        search: searchQuery, sortOrder, fromDate, toDate,
       }, 50, nextOffset);
       if (requestId !== ordersRequestRef.current) return;
       setOrders((current) => reset ? rows : [...current, ...rows]);
@@ -172,7 +176,7 @@ export function OwnerOrders() {
     } finally {
       if (requestId === ordersRequestRef.current) { setLoading(false); setLoadingMore(false); }
     }
-  }, [businessId, paymentFilter, fulfillmentFilter, searchQuery, sortOrder]);
+  }, [businessId, paymentFilter, fulfillmentFilter, searchQuery, sortOrder, fromDate, toDate]);
 
   useEffect(() => { void loadOrders(true); }, [loadOrders]);
 
@@ -313,7 +317,13 @@ export function OwnerOrders() {
                 </select>
               </label>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <label className="text-xs font-semibold text-on-surface-variant">From date (PKT)
+                <input type="date" value={fromDate} max={toDate || undefined} onChange={(event) => setFromDate(event.target.value)} className="mt-1 w-full min-h-10 rounded-xl border border-outline-variant bg-surface px-3 text-sm text-on-surface" />
+              </label>
+              <label className="text-xs font-semibold text-on-surface-variant">To date (PKT)
+                <input type="date" value={toDate} min={fromDate || undefined} onChange={(event) => setToDate(event.target.value)} className="mt-1 w-full min-h-10 rounded-xl border border-outline-variant bg-surface px-3 text-sm text-on-surface" />
+              </label>
               <label className="text-xs font-semibold text-on-surface-variant">Payment status
                 <select value={paymentFilter} onChange={(event) => setPaymentFilter(event.target.value as StoreOrderPaymentStatus | '')} className="mt-1 w-full min-h-10 rounded-xl border border-outline-variant bg-surface px-3 text-sm text-on-surface">
                   <option value="">All payment states</option>{Object.entries(paymentLabels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}
@@ -325,6 +335,7 @@ export function OwnerOrders() {
                 </select>
               </label>
             </div>
+            {(fromDate || toDate) && <div className="flex justify-end"><Button size="sm" variant="ghost" onClick={() => { setFromDate(''); setToDate(''); }}>Clear date range</Button></div>}
           </Card>
 
           {ordersError && <Card className="p-4 border border-red-300 space-y-2" role="alert">

@@ -1,9 +1,18 @@
+# Latest checkpoint — Owner Store Orders Phase 2 date filters and Premium trial scope — 7 December 2026
+
+- Owner confirmed Premium free trial applies to exactly one selected business only, not all linked businesses. Admin approval mode and repeat-trial eligibility remain open decisions.
+- Phase 2 increment implemented in source: Store Orders supports inclusive From/To dates in Asia/Karachi, server-side filtering before pagination, clear-date action and client date validation. Existing search/status/sort, selected-business scope and Basic/Premium entitlement wrapper are preserved.
+- Added tests for valid/partial dates, invalid dates and reversed ranges. Live migration `20261207021600_owner_store_order_date_filters` was applied and privilege-checked; verify the repository commit/CI/Pages deployment before relying on production application availability.
+- Integrated Owner manual acceptance remains deferred until the full Business Management System is ready.
+
+---
+
 # Latest checkpoint — Premium free-trial requirement recorded — 7 December 2026
 
 - Owner requested an application-based one-calendar-month Premium free trial for eligible Free-plan Owners.
 - Requirement recorded in the Business Growth master plan, Owner Business Management System plan and roadmap. It is planning-only; no trial has been enabled and no subscription, receipt, assignment, business or Owner data was changed.
 - Required lifecycle: authorized activation with server timestamps/countdown; automatic Free entitlement fallback at expiry unless paid upgrade is effective; retain all records and restore paid-plan access after later upgrade; immutable audit history and replay/eligibility protections.
-- Decisions to confirm before implementation: Admin approval vs automatic approval; one selected business vs all linked businesses for multi-business Owners; one-time-per-Owner and repeat eligibility. Recommended default is Admin-approved, one trial per Owner account, attached to one selected eligible business.
+- Owner confirmed: the trial applies to exactly one selected business only, even when the Owner has multiple linked businesses. Still to confirm before trial implementation: Admin approval vs automatic approval and one-time/repeat eligibility.
 - Current application source remains cfbe47485d0e7ca33137cff57a1049f79ac37722. Next execution order from the Business Growth master plan is Phase 2 → Phase 3 → Phase 4 → Phase 5 → Phase 6 → Phase 7 → Phase 8 → Phase 9 → Phase 1. Continue Phase 2 Advanced Orders after rereading current source, active plan, migrations, RLS and tests.
 
 ---

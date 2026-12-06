@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canOwnerRecordCodCashReceived, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions, type StoreOrderSummary, type StorePaymentProofPreview } from './storeOrders';
+import { canOwnerRecordCodCashReceived, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions, validateStoreOrderDateRange, type StoreOrderSummary, type StorePaymentProofPreview } from './storeOrders';
 
 const base: StoreOrderSummary = {
   order_id: '123e4567-e89b-42d3-a456-426614174000', order_number: 'HS-TEST',
@@ -78,4 +78,17 @@ test('private store payment proof preview rejects non-success responses', async 
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+
+test('Owner order date filters accept valid inclusive calendar dates', () => {
+  assert.doesNotThrow(() => validateStoreOrderDateRange('2026-12-01', '2026-12-07'));
+  assert.doesNotThrow(() => validateStoreOrderDateRange(undefined, '2026-12-07'));
+  assert.doesNotThrow(() => validateStoreOrderDateRange('2026-12-01', undefined));
+});
+
+test('Owner order date filters reject invalid dates and reversed ranges', () => {
+  assert.throws(() => validateStoreOrderDateRange('2026-02-30', undefined), /valid order dates/);
+  assert.throws(() => validateStoreOrderDateRange(undefined, '07-12-2026'), /valid order dates/);
+  assert.throws(() => validateStoreOrderDateRange('2026-12-08', '2026-12-07'), /Start date cannot be after end date/);
 });
