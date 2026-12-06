@@ -2529,3 +2529,9 @@ Active detailed plan: \`docs/SUPABASE_STORAGE_IMAGE_PURGE_PLAN.md\`. R2 architec
 - [x] Temporary QA worker/media failure injection removed. Cleanup Edge Function ACTIVE v4 restored to normal queue-only behavior. Temporary database RPC removed by forward-only migration `20261206110350`.
 - [x] Final cleanup code CI run `47641764233` passed and exact-commit Pages deployment `6e264ab6-72c5-487a-9aba-75215c15c414` succeeded for `4990994d0ba750ef7ff8805cab356069543884f9`.
 - [ ] Guest checkout stays locked pending final Phase 6 launch-gate review and explicit owner launch approval.
+
+### Public cache/session reliability — Owner acceptance — 6 December 2026
+
+- [x] Owner confirmed all manual tests passed for Homepage, Search and SDK Jobs on the previously affected browser. This closes public-route browser acceptance for the expired-session/cache fix.
+- [x] CI run `47640016600` passed for `c1e43e668279962d77edc04356a86ecebea9f073`; exact Pages deployment `42cef916-468d-4e04-9141-5ad6bce25a5f` succeeded.
+- [ ] Do not infer Owner/Admin authenticated portal or installed PWA/mobile acceptance from the public-route confirmation.
