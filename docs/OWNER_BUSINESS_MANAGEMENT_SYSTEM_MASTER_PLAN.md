@@ -242,6 +242,17 @@ The roadmap below is the full delivery sequence. Existing deployed foundations a
 - [ ] Before each implementation phase, re-read current main source, live migration ledger/schema, RLS/grants, relevant plan rules and deployment configuration.
 
 ### Phase 1 — Business Management Center foundation
+
+
+### Phase 1 — Increment 3 audit: Owner Global Search contract — 7 December 2026
+
+- [x] Re-read current Owner routes, shared Owner data hook, Customers/Expenses collections, Products manager, Orders list and existing server-side list/search helpers.
+- [x] Rechecked the live Supabase migration ledger and Owner RPC definitions. Customer, Expense and Order list RPCs are authenticated Owner-only server functions with explicit active-Owner and business-ownership checks; their existing payloads include private fields and must not be reused as a Global Search response.
+- [x] Confirmed the existing global-search project plan is public-site focused and does not provide an Owner Global Search implementation. No Owner-wide search component or dedicated minimal-result RPC exists in the inspected Owner source.
+- [x] Defined the safe contract: selected-business only; active signed-in Owner and business ownership revalidated server-side; dedicated bounded RPC; minimal type/id/title/subtitle/route projection only; no phone, address, notes, payment proof, amount or unnecessary private fields; query length validation, bounded results, deterministic ordering and latest-request protection.
+- [ ] Before implementation, finish the live entitlement review for Products/Customers/Expenses and verify exact collection destination behavior. Do not use full-record list RPCs as a substitute for minimal search results.
+- [ ] Implement the dedicated RPC additively with authenticated-only execution and explicit Owner/business checks, then add automated positive/negative authorization, bounded-result, query-validation and cross-business tests. Keep manual acceptance pending until integrated system is ready.
+- No database schema, migration, RLS, grants, Auth, records, checkout setting or application code changed in this audit increment.
 - [x] Increment 1: regrouped all 20 existing Owner destinations into Business Management, Business Profile, Store Setup, Engagement and Account sections on desktop/mobile; preserved every existing route, active state, unread badge and sign-out. Added a regression test for section labels, route retention and responsive navigation landmarks.
 - [ ] Build the unified Overview/Business Management Center shell and extend navigation as the new Orders, Inventory, Customers, Hisab Kitab, Reports, Alerts and Settings screens become available, without removing existing routes.
 - [ ] Add business-context header/switcher and selected-business isolation/stale-response guards to new modules.
