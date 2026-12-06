@@ -326,3 +326,12 @@
 - [x] Existing Owner navigation grouped into Business Management, Business Profile, Store Setup, Engagement and Account on desktop/mobile. All 20 existing destinations, active-route behavior, notification badge and sign-out are preserved.
 - [x] Added automated route-retention/responsive-landmark regression test. CI run `47686167077` passed; exact Pages deployment `2dc6144d-57f4-4d34-a47f-c35dd302fd50` succeeded for commit `c24a0e325e28ad714081f34add99b3c8af8400ae`.
 - [ ] Owner desktop/mobile visual acceptance pending. New module screens and the rest of Phase 1 remain unimplemented.
+
+
+## Business Management Center — selected-business context increment — 6 December 2026
+
+- Added the shared OwnerBusinessContext header to the existing Owner shell and Store Orders. It identifies the active business, category/area, listing status and plan, and presents a switcher for multi-business Owners.
+- Owner workspace selection now follows one tested priority: valid route-selected business, valid current selection, valid persisted selection, then the first business returned by the Owner-authorized listing query.
+- Store Orders now restores and saves the same per-Owner active-business preference used by the other Owner workspace pages. Existing request sequence guards continue to discard stale order/detail responses after switching.
+- Automated unit coverage added for the selection resolver. No database, RLS, Auth, subscription, financial or customer data changed.
+- Owner desktop/mobile visual acceptance is pending with the integrated Business Management System acceptance run.

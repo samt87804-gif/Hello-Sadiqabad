@@ -2596,3 +2596,12 @@ Detailed feature-by-feature checklist and architecture: `docs/OWNER_BUSINESS_MAN
 - [ ] No phase is marked implemented/accepted until evidence exists. Automated checks run with every implementation phase; integrated Owner manual acceptance follows system build. Guest checkout remains separately locked.
 
 - [x] Phase 1 increment 1: regrouped the existing 20 Owner navigation destinations into five labelled desktop/mobile sections; added regression coverage. CI `47686167077` passed and exact Pages deployment `2dc6144d-57f4-4d34-a47f-c35dd302fd50` succeeded for `c24a0e325e28ad714081f34add99b3c8af8400ae`. Owner visual acceptance pending; full Phase 1 remains in progress.
+
+
+## Owner Business Management Center — Phase 1 increment 2 — 6 December 2026
+
+- [x] Shared selected-business context header added to existing Owner workspace shell and Store Orders; single-business Owners see the active context, and multi-business Owners can switch.
+- [x] Selected-business resolution and per-Owner persisted selection are shared across Owner workspace pages and Store Orders; Store Orders restores the previous selection on return.
+- [x] Automated selection resolver tests cover route/current/persisted priority, invalid IDs, empty lists and Owner-scoped storage keys.
+- [ ] New Inventory, Hisab Kitab, Reports, Alerts and Settings screens, shared server-authorized search/alert contracts and integrated Owner desktop/mobile acceptance remain pending.
+- No schema/RLS/Auth, business data, subscription, financial records or checkout state changed.

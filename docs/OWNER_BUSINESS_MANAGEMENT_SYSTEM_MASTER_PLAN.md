@@ -357,3 +357,14 @@ The plan records recommended defaults, not permission to make consequential fina
 - Existing Owner Dashboard/Customer Book/Expenses/manual Orders remain in place and must be extended, not replaced.
 - Existing guest checkout stays locked; paid subscription activation remains separately gated.
 - **Next implementation task:** Phase 1 — Business Management Center foundation. Before coding, perform a fresh focused audit of OwnerNav/routes, current plan flags, business switcher, notifications, global search/indexes, current RLS/RPCs and the live migration ledger. Then implement the smallest compatible foundation slice and update this plan, Owner Portal audit plan, roadmap and handoff.
+
+
+## Phase 1 — Increment 2 implementation checkpoint — 6 December 2026
+
+- [x] Added a reusable selected-business context component for existing Owner workspace pages. It shows the active business name, category/area, listing status and plan; multi-business Owners can switch, while single-business Owners still see the active context.
+- [x] Reused the same context component in Store Orders rather than maintaining a separate business selector.
+- [x] Standardized selected-business resolution (route selection, current selection, last persisted selection, then first server-returned Owner business) and persisted Store Orders selection under the signed-in Owner's existing per-user preference key.
+- [x] Added unit coverage for valid/invalid selections, priority order, empty business lists and user-scoped storage keys. Existing Owner data loaders and Store Orders request-sequence guards remain responsible for stale-response protection.
+- [ ] Full Phase 1 remains in progress: new module screens, shared alerts/search contracts, permission/entitlement matrix, common filters/exports and full responsive/error-state acceptance are not yet complete.
+- [ ] Owner integrated desktop/mobile manual acceptance remains pending until the Business Management System build is ready.
+- No database migration, RLS/grant, Auth, plan entitlement, customer/order/financial record, payment workflow or checkout setting was changed.

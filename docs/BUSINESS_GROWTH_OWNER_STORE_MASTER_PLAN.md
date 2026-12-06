@@ -554,3 +554,10 @@ A phase is not complete merely because code exists or build passes. Record separ
 
 
 - Verification status: exact-main CI run 47576794657 passed; Cloudflare Pages deployment 5953a6c5-7a10-4294-8582-9f9ec585cd1e succeeded for source commit 1b214573ef1cf22b3cbf5030c5c3924a05e123d5. Owner manual acceptance remains pending.
+
+
+## Owner Business Management Center — shared business context checkpoint — 6 December 2026
+
+- Owner Portal and Store Orders now share a selected-business context component. Active business identity, category/area, listing status and plan are visible on the workspace; the switcher appears when multiple Owner-linked businesses exist.
+- The same validated per-Owner selection preference is restored across existing Owner modules and Store Orders. This is UI context only and does not grant access: server RPCs/RLS remain the authorization boundary.
+- No plan entitlements, Finance assignments/receipts, business/customer/order records or checkout launch settings were changed. Manual visual acceptance remains pending.

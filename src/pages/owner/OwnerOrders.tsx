@@ -21,6 +21,8 @@ import {
 import { getStoreOrderHistoryActor, getStoreOrderHistoryPresentation } from '../../lib/storeOrderHistory';
 import { OwnerManualOrderDialog } from '../../components/owner/OwnerManualOrderDialog';
 import { archiveOwnerManualStoreOrder } from '../../lib/ownerBusinessManagement';
+import { OwnerBusinessContext } from '../../components/owner/OwnerBusinessContext';
+import { ownerBusinessSelectionStorageKey, resolveOwnerBusinessSelection } from '../../lib/ownerBusinessSelection';
 
 const paymentLabels: Record<StoreOrderPaymentStatus, string> = {
   awaiting_proof: 'Awaiting proof', pending_verification: 'Pending verification', verified: 'Verified',
@@ -106,12 +108,19 @@ export function OwnerOrders() {
     void fetchOwnerListings(user.id).then((rows) => {
       if (!active) return;
       setBusinesses(rows);
-      setBusinessId((current) => rows.some((row) => row.id === current) ? current : rows[0]?.id ?? '');
+      let persistedId = '';
+      try { persistedId = window.localStorage.getItem(ownerBusinessSelectionStorageKey(user.id)) ?? ''; } catch {}
+      setBusinessId((current) => resolveOwnerBusinessSelection(rows, current, persistedId));
     }).catch((error) => {
       if (active) showToast(error instanceof Error ? error.message : 'Your businesses could not be loaded.', 'error');
     }).finally(() => { if (active) setLoadingBusinesses(false); });
     return () => { active = false; };
   }, [user, showToast]);
+
+  useEffect(() => {
+    if (!user || !businessId || !businesses.some((business) => business.id === businessId)) return;
+    try { window.localStorage.setItem(ownerBusinessSelectionStorageKey(user.id), businessId); } catch {}
+  }, [user?.id, businessId, businesses]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setSearchQuery(searchInput.trim()), 300);
@@ -277,16 +286,10 @@ export function OwnerOrders() {
             <div className="flex flex-wrap gap-2"><Button size="sm" disabled={!businessId || !selectedBusiness} onClick={() => { setManualOrderDetail(null); setManualOrderOpen(true); }}><ShoppingBag className="w-4 h-4 me-1.5" /> Add Order</Button><Button size="sm" variant="outline" disabled={loading || !businessId} onClick={() => void loadOrders(true)}><RefreshCw className="w-4 h-4 me-1.5" /> Refresh</Button></div>
           </div>
 
+          <OwnerBusinessContext businesses={businesses} selectedBusinessId={businessId} onSelect={setBusinessId} loading={loadingBusinesses} />
+
           <Card className="p-3 sm:p-4 space-y-3">
-            <div className="grid gap-3 lg:grid-cols-[minmax(180px,0.8fr)_minmax(260px,1.4fr)_180px]">
-              <label className="block text-xs font-bold text-on-surface">
-                Business
-                {loadingBusinesses ? <span className="block mt-2 font-normal text-on-surface-variant">Businesses load ho rahe hain…</span> : businesses.length ? (
-                  <select value={businessId} onChange={(event) => setBusinessId(event.target.value)} className="mt-1 w-full min-h-11 rounded-xl border border-outline-variant bg-surface px-3 text-sm font-normal">
-                    {businesses.map((business) => <option key={business.id} value={business.id}>{business.name_en}</option>)}
-                  </select>
-                ) : <span className="block mt-2 font-normal text-on-surface-variant">Aap ke account ke saath koi business linked nahi.</span>}
-              </label>
+            <div className="grid gap-3 lg:grid-cols-[minmax(260px,1.4fr)_180px]">
               <label className="block text-xs font-bold text-on-surface">
                 Search orders
                 <span className="relative mt-1 block"><Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-on-surface-variant" />

@@ -1,3 +1,14 @@
+# Latest checkpoint — Business Management Center Phase 1 selected-business context — 6 December 2026
+
+- Added reusable OwnerBusinessContext to the shared Owner shell and Store Orders. The active business, category/area, listing status and plan are visible even when an Owner has only one linked business; a switcher appears for multiple businesses.
+- Unified selected-business resolution priority and persisted Store Orders selection under the existing signed-in-Owner-scoped preference key. Existing request-sequence guards continue to discard stale responses.
+- Added unit tests for route/current/persisted selection priority, invalid IDs, empty lists and user-scoped storage keys.
+- No database/RLS/Auth, plan, business/customer/order/financial data or checkout changes.
+- Owner visual/manual acceptance remains pending until the integrated Business Management System build is ready.
+- Next: continue Phase 1 with workspace overview/shell, common filter/export primitives, and server-authorized alert/search contracts; inspect each existing implementation before adding new modules.
+
+---
+
 # Latest checkpoint — Business Management Center Phase 1 navigation increment — 6 December 2026
 
 - Grouped the 20 existing Owner Portal destinations into five labelled sections: Business Management, Business Profile, Store Setup, Engagement and Account. Desktop sidebar and mobile menu both use the groups.

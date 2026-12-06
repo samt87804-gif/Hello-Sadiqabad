@@ -95,6 +95,8 @@ import { Input, Textarea } from '../../components/ui/FormFields';
 import { Skeleton } from '../../components/ui/Feedback';
 import { useToast } from '../../components/ui/Toast';
 import { OwnerDashboardWorkspace } from '../../components/owner/OwnerDashboardWorkspace';
+import { OwnerBusinessContext } from '../../components/owner/OwnerBusinessContext';
+import { ownerBusinessSelectionStorageKey, resolveOwnerBusinessSelection } from '../../lib/ownerBusinessSelection';
 import { fetchOwnerStoreOrders, type StoreOrderSummary } from '../../lib/storeOrders';
 import { DemoModeNotice } from '../../components/ui/DemoModeNotice';
 import { buildOwnerFinancialCsv } from '../../lib/ownerDashboardExport';
@@ -204,12 +206,8 @@ function useOwnerPortalData(
       setPlans(pls); setSubmissions(ownerRequests); setProfileBusinessIds(profileSelection);
 
       let persistedId = '';
-      try { persistedId = window.localStorage.getItem(`hs_owner_active_business_${user.id}`) ?? ''; } catch {}
-      const preferredId =
-        (routeListingId && owned.some((b) => b.id === routeListingId) ? routeListingId : '') ||
-        (selectedId && owned.some((b) => b.id === selectedId) ? selectedId : '') ||
-        (persistedId && owned.some((b) => b.id === persistedId) ? persistedId : '') ||
-        owned[0]?.id || '';
+      try { persistedId = window.localStorage.getItem(ownerBusinessSelectionStorageKey(user.id)) ?? ''; } catch {}
+      const preferredId = resolveOwnerBusinessSelection(owned, routeListingId, selectedId, persistedId);
       if (preferredId !== selectedId) setSelectedId(preferredId);
       if (!preferredId) { setReviews([]); setInquiries([]); setLoading(false); return; }
 
@@ -329,22 +327,8 @@ function OwnerShell({
       <div className="flex-1 flex flex-col lg:flex-row pb-20">
         <OwnerNav unreadCount={unreadCount} />
         <main className="flex-1 p-4 sm:p-6 pb-10 max-w-5xl w-full mx-auto space-y-5">
-          {showSwitcher && listings.length > 1 && (
-            <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-surface-container-lowest border border-outline-variant/40">
-              <span className="text-xs font-bold text-on-surface-variant">Your Businesses ({listings.length})</span>
-              <select
-                value={selectedId}
-                onChange={(e) => onSelect(e.target.value)}
-                aria-label="Select business listing"
-                className="h-9 px-3 rounded-xl border border-outline-variant bg-surface text-xs font-bold"
-              >
-                {listings.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name_en} ({b.plan_code})
-                  </option>
-                ))}
-              </select>
-            </div>
+          {showSwitcher && listings.length > 0 && (
+            <OwnerBusinessContext businesses={listings} selectedBusinessId={selectedId} onSelect={onSelect} />
           )}
           {loading ? <Skeleton className="h-64 rounded-2xl" /> : children}
         </main>
