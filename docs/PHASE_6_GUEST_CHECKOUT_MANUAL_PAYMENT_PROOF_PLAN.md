@@ -668,3 +668,33 @@ The Owner approved the recommended **180-day retention period after an order is 
 - [x] Exact main documentation commit `bd800a24ce28e408c5ca6aa9b185f672b12c296c` passed GitHub CI run `47657511655` (TypeScript, automated tests, production build, Pages Function syntax and Supabase Edge Function type-check). Exact-commit Pages deployment `15a24b53-dcd2-4e35-b051-f5d2e5a096e3` succeeded with canonical alias `https://hellosadiqabad.com`.
 - [ ] **One launch-critical end-to-end gate remains:** exercise the actual guest order creation → guest-token-bound payment proof initiation → compressed WebP upload through the production media capability endpoint → proof confirmation/replay protection → Owner review using a newly created synthetic QA order. Existing rollback-only DB lifecycle tests and isolated Super Admin upload harness do not, by themselves, prove this entire guest-facing path as one live journey.
 - [ ] Do not unlock guest checkout, activate paid plans/subscriptions or announce launch until the remaining synthetic guest-facing journey is verified and the Owner gives separate explicit production-launch approval.
+
+## 2026-12-06 — Controlled Super Admin QA harness (manual acceptance pending)
+
+### Implemented and verified
+- Added temporary Super Admin-only screen at `/admin/phase6-qa`. It creates one synthetic PKR 1 bank-transfer guest order for the existing `Test Business Awais` fixture and keeps the guest access token in page memory only.
+- The public frontend checkout lock remains `false`; the server-side `STORE_CHECKOUT_LAUNCH_ENABLED` constant also remains `false`. The QA path is a separate request mode and requires a valid authenticated, active `super_admin` profile. It is restricted server-side to the exact test business/product and has a per-admin rate limit.
+- Added inactive QA product and disabled fake bank-transfer method. Product is inactive and payment method is disabled outside the QA transaction. The SQL wrapper temporarily enables both only within the same transaction while calling the existing `private.create_guest_store_order`; other sessions cannot see those temporary states.
+- The QA helper was exercised in a rollback-only transaction. It returned a valid synthetic order result, restored product/payment configuration before returning, and rollback left zero QA orders/evidence. No persistent order was created by this check.
+- Browser QA screen reuses the existing `compressImageFile` WebP re-encode/size guard, guest proof upload capability, media upload endpoint, and confirmation RPC. It confirms the proof twice and expects the second confirmation to be a replay.
+- Supabase migration history: `20261206174120_phase6_guest_checkout_qa_harness`, `20261206174300_phase6_fix_qa_product_visibility_guard`.
+- `create-guest-store-order` is ACTIVE v6; deployed source matches GitHub main. The Edge Function still has `verify_jwt=false` as before, but the QA mode independently validates the Bearer JWT and active Super Admin role. Public checkout remains locked.
+- GitHub CI run `47681003804` passed for code commit `b426fe16313754903bde8da9717694117408f572`.
+- Cloudflare Pages production deployment `6ad45b51-5246-4d61-96cd-a27646fb54d0` succeeded for the same commit.
+
+### Manual acceptance still pending
+1. Super Admin opens `/admin/phase6-qa`, creates the synthetic guest order, chooses a harmless test screenshot, and runs compression/upload/confirmation. Expected: proof status `pending_verification`, compressed WebP smaller than original, replay protection PASS.
+2. Owner logs in and opens Owner Portal → My Businesses → Test Business Awais → Store Orders. Owner checks the payment-proof preview and verifies the proof; then checks the existing order review/fulfilment workflow.
+3. Admin read-only order inspection is checked if needed.
+4. User confirms manual results before acceptance is marked passed.
+
+### Cleanup plan — required after manual review
+1. Use the existing payment-evidence cleanup worker/capability path to delete the exact QA R2 object; verify the object is absent.
+2. Delete only the QA evidence row, its order items, and the exact QA order (customer marker `QA PH6 Synthetic Guest`, business `Test Business Awais`); retain audit logs.
+3. Delete the inactive QA product and disabled fake payment method.
+4. Remove the temporary QA RPCs with a forward-only migration.
+5. Remove the temporary Edge Function QA branch, API helper, Admin QA component, nav item and route.
+6. Keep both public checkout locks closed. Verify zero QA DB rows and zero QA R2 objects, then rerun CI and verify the final deployment.
+
+**Not yet verified:** actual browser invocation of the Super Admin QA path, real private R2 upload/read/delete, Owner preview/review, and user manual acceptance. No production checkout launch is authorized.
+
