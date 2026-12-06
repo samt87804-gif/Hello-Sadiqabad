@@ -97,7 +97,7 @@ The dashboard must use verified existing records and server-authorized data. It 
 
 ## Increment 2 — Period KPI cards, financial reporting and Owner CRUD — 6 December 2026
 
-**Implementation state:** Source implementation and six live database migrations are committed to GitHub main. Exact-commit CI passed and Cloudflare Pages deployment is verified. Owner manual acceptance remains pending.
+**Implementation state:** Source implementation and six live database migrations are committed to GitHub main. Exact-commit CI passed, Cloudflare Pages deployment is verified, and the Owner confirmed all 12 desktop/tablet/mobile manual acceptance tests passed on 6 December 2026.
 
 ### Dashboard periods, KPI cards and reporting definitions
 
@@ -143,7 +143,8 @@ The dashboard must use verified existing records and server-authorized data. It 
 - [x] Supabase Security Advisor showed no new public SECURITY DEFINER warning for these RPC wrappers. Its existing informational RLS-enabled/no-policy findings include private tables with direct table privileges withheld; existing unrelated project warnings remain.
 - [x] Exact-main GitHub CI passed on commit 1b214573ef1cf22b3cbf5030c5c3924a05e123d5 (run 47576794657): TypeScript, automated tests, production build, Edge Function checks and dependency advisory gate passed.
 - [x] Cloudflare Pages production deployment 5953a6c5-7a10-4294-8582-9f9ec585cd1e completed successfully for the exact commit; canonical alias https://hellosadiqabad.com is attached.
-- [ ] Owner desktop/tablet/mobile manual acceptance pending.
+- [x] Owner confirmed all 12 manual acceptance tests passed on 6 December 2026: Today/7D/30D/90D KPI values, financial chart/CSV, KPI arithmetic, Customer CRUD, Expenses CRUD, manual Order creation/server pricing/Cash Due, edit/archive restrictions, business isolation, desktop/tablet/mobile responsiveness, and Admin Store Orders read-only regression.
+- [x] Owner confirmation covers the complete manual acceptance checklist for this increment, including cash-receipt lifecycle and restrictions as represented in the approved test run.
 
 ### Manual acceptance — required after deployment
 
