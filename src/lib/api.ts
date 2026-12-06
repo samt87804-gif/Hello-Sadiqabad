@@ -356,7 +356,7 @@ export async function fetchSiteSettings(): Promise<SiteSettingsMap> {
       ...(snapshot?.directory_image_urls ? { directory_image_urls: snapshot.directory_image_urls } : {}),
     };
   }
-  const client = getSupabaseClient();
+  const client = getPublicSupabaseClient();
   if (client) {
     const { data, error } = await client.from('site_settings').select('*').eq('is_public', true);
     if (error) throw error;
@@ -374,7 +374,7 @@ export async function fetchCity(): Promise<CityRow> {
 }
 
 export async function fetchCategoriesWithCounts(): Promise<CategoryWithChildren[]> {
-  const client = isBrowserOffline() ? null : getSupabaseClient();
+  const client = isBrowserOffline() ? null : getPublicSupabaseClient();
   const [categories, listingRows] = await Promise.all([
     fetchAllCategories(),
     (async (): Promise<Array<{ category_id: string | null; tags: string[] | null }>> => {
@@ -448,7 +448,7 @@ export async function fetchAllCategories(includeInactive = false): Promise<Categ
     const snapshot = await requireOfflineSnapshot();
     return snapshot.categories.map(offlineCategoryToRow).sort((a, b) => a.sort_order - b.sort_order || a.name_en.localeCompare(b.name_en));
   }
-  const client = getSupabaseClient();
+  const client = getPublicSupabaseClient();
   if (client) {
     const { data, error } = await client.from('categories').select('*').order('sort_order');
     if (error) throw error;
@@ -470,7 +470,7 @@ export async function fetchAllAreas(includeInactive = false): Promise<AreaRow[]>
     const snapshot = await requireOfflineSnapshot();
     return snapshot.areas.map(offlineAreaToRow).sort((a, b) => a.name_en.localeCompare(b.name_en));
   }
-  const client = getSupabaseClient();
+  const client = getPublicSupabaseClient();
   if (client) {
     const { data, error } = await client.from('areas').select('*').order('name_en');
     if (error) throw error;
@@ -549,7 +549,7 @@ async function fetchGitHubBusinesses():Promise<BusinessPublicView[]> {
 }
 
 async function loadGitHubBusinesses(generation = githubBusinessCacheGeneration):Promise<BusinessPublicView[]> {
-  const client = getSupabaseClient();
+  const client = getPublicSupabaseClient();
   if (!client) {
     if (generation === githubBusinessCacheGeneration) githubBusinessSlugAliases = new Map();
     throw new Error('Live Supabase connection is required to load the public business directory.');
@@ -610,7 +610,7 @@ async function loadGitHubBusinesses(generation = githubBusinessCacheGeneration):
   return cacheBusinessDirectoryResult(generation, businesses);
 }
 export async function fetchBusinessesForOfflineDownload(): Promise<BusinessPublicView[]> {
-  const client = getSupabaseClient();
+  const client = getPublicSupabaseClient();
   if (!client) throw new Error('A live public database connection is required for a complete offline download.');
   const { count, error } = await client
     .from('businesses')
@@ -1091,7 +1091,7 @@ export async function fetchEmergencyContacts(): Promise<{ items: EmergencyContac
 export async function fetchActiveOffers(): Promise<Array<OfferRow & { business: BusinessPublicView | null }>> {
   const today = todayDateStr();
   const businesses = await fetchGitHubBusinesses();
-  const client = getSupabaseClient();
+  const client = getPublicSupabaseClient();
 
   if (!client) {
     return attachPublicOffers(loadDemoDb().offers, businesses, today);
@@ -1359,7 +1359,7 @@ export async function fetchActiveAds(placement?: AdPlacement): Promise<AdRow[]> 
       .map((ad) => ({ ...ad, notes: null, impressions: 0, clicks: 0, created_by: null, reviewed_by: null } as AdRow));
   }
   const today = todayDateStr();
-  const client = getSupabaseClient();
+  const client = getPublicSupabaseClient();
   if (client) {
     let query = client.from('ads').select('*')
       .eq('status', 'active')
