@@ -1,3 +1,12 @@
+## Owner Store Orders — Bulk fulfilment acceptance — 8 December 2026
+
+- Owner confirmed all nine manual checks passed using two existing orders: selection/count, target status, confirmation summary, resulting statuses, each order's audit history, unchanged payment status/evidence, and responsive mobile controls.
+- Bulk updates use the existing Store Orders entitlement and Owner/business authorization; no separate notification or duplicate-customer subsystem was added by this feature.
+- Application commit `5ce2b15d6b6ca8081b9835ea11ae0ede61a90f9` is deployed successfully to the canonical Pages alias through deployment `1ffc48ab-c42d-49ce-94ae-e95a4baaee0c`. GitHub CI run `47899624435` was queued at the latest check and must be rechecked before recording CI pass.
+- Next Store Orders follow-ups remain notification/reminder behavior and duplicate/repeat-customer indicators. The live notifications schema is currently account-scoped and lacks business/source/schedule fields; design an additive, business-authorized contract before implementing business-specific alerts or scheduled reminders.
+
+---
+
 ## Owner Store Orders — CSV/PDF reports release verification — 7 December 2026
 
 - Application commit `f0e098f07c29fc4dfd35dd2b71c288fea4c057e1` is on GitHub `main`.
