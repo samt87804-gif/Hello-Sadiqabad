@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Eye, RefreshCw, Search, ShoppingBag, Pencil, Archive, Printer, Copy, FileSpreadsheet, FileText } from 'lucide-react';
+import { Eye, RefreshCw, Search, ShoppingBag, Pencil, Archive, Printer, Copy, FileSpreadsheet, FileText, ListChecks } from 'lucide-react';
 import { useAuth } from '../../lib/auth';
 import { fetchOwnerListings } from '../../lib/api';
 import type { BusinessPublicView } from '../../types/directory';
@@ -14,7 +14,7 @@ import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { useToast } from '../../components/ui/Toast';
 import {
-  addOwnerStoreOrderInternalNote, canOwnerRecordCodCashReceived, duplicateOwnerStoreOrder, fetchOwnerStoreOrderDetail, fetchOwnerStoreOrders, fetchOwnerStoreOrdersForExport,
+  addOwnerStoreOrderInternalNote, canOwnerRecordCodCashReceived, duplicateOwnerStoreOrder, fetchOwnerStoreOrderDetail, fetchOwnerStoreOrders, fetchOwnerStoreOrdersForExport, bulkUpdateOwnerStoreOrderFulfillment,
   recordOwnerStoreOrderDispatch,
   recordOwnerStoreDeliveryAttemptFailure, type StoreOrderDeliveryFailureOutcome,
   fetchOwnerStorePaymentProofPreview, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions,
@@ -125,6 +125,9 @@ export function OwnerOrders() {
   }, [location.search]);
   const [busyAction, setBusyAction] = useState('');
   const [reportExportType, setReportExportType] = useState<'' | 'csv' | 'pdf'>('');
+  const [bulkSelectedIds, setBulkSelectedIds] = useState<string[]>([]);
+  const [bulkNextStatus, setBulkNextStatus] = useState<'accepted' | 'processing' | 'ready' | 'out_for_delivery' | 'completed'>('processing');
+  const [bulkUpdating, setBulkUpdating] = useState(false);
   const [rejectionReason, setRejectionReason] = useState('');
   const [internalNoteDraft, setInternalNoteDraft] = useState('');
   const [cancellationReasonDraft, setCancellationReasonDraft] = useState('');
@@ -184,7 +187,7 @@ export function OwnerOrders() {
       return;
     }
     if (reset) {
-      setLoading(true); setOrdersError(''); offsetRef.current = 0; setBulkSelectedIds([]);
+      setLoading(true); setOrdersError(''); offsetRef.current = 0; setBulkSelectedIds([]); setBulkSelectedIds([]);
       detailRequestRef.current += 1; previewRequestRef.current += 1;
       setProofPreviewUrl(''); setBusyAction('');
       if (!preserveSelection) {
@@ -252,6 +255,26 @@ export function OwnerOrders() {
     }
   };
 
+  const toggleBulkOrder = (orderId: string, checked: boolean) => {
+    setBulkSelectedIds((current) => checked ? (current.includes(orderId) || current.length >= 30 ? current : [...current, orderId]) : current.filter((id) => id !== orderId));
+  };
+  const toggleAllVisibleBulkOrders = (checked: boolean) => {
+    setBulkSelectedIds((current) => { if (!checked) return current.filter((id) => !orders.some((order) => order.order_id === id)); const next = [...current];
+      for (const order of orders) if (!next.includes(order.order_id) && next.length < 30) next.push(order.order_id); return next; });
+  };
+  const runBulkFulfillmentUpdate = async () => {
+    if (!businessId || !isPremium || bulkUpdating || bulkSelectedIds.length < 2) return;
+    const selected = orders.filter((order) => bulkSelectedIds.includes(order.order_id));
+    if (selected.length !== bulkSelectedIds.length) { showToast('Selected orders list refresh ho chuki hai. Orders dobara select karein.', 'error'); setBulkSelectedIds([]); return; }
+    const reason = bulkNextStatus === 'accepted' ? (window.prompt('Accept decision ki wajah (3–500 characters) likhein:') || '') : '';
+    if (bulkNextStatus === 'accepted' && reason.trim().length < 3) return;
+    const preview = selected.map((order) => `• ${order.order_number}: ${fulfillmentLabels[order.fulfillment_status]} → ${fulfillmentLabels[bulkNextStatus]}`).join('\n');
+    if (!window.confirm(`Kya aap waqai ${selected.length} orders ka fulfilment status update karna chahte hain?\n\n${preview}\n\nAgar aik bhi order ka transition allowed na hua to poora batch cancel ho jayega. Payment status change nahi hoga.`)) return;
+    setBulkUpdating(true);
+    try { const result = await bulkUpdateOwnerStoreOrderFulfillment(businessId, bulkSelectedIds, bulkNextStatus, reason); setBulkSelectedIds([]); await loadOrders(true, true); if (selectedOrderId) await loadDetail(selectedOrderId); showToast(`${result.updated_count} orders successfully update ho gaye. Har order ki audit history save ho gayi.`, 'success'); }
+    catch (error) { showToast(error instanceof Error ? error.message : 'Bulk status update nahi ho saka. Koi order update nahi hua.', 'error'); }
+    finally { setBulkUpdating(false); }
+  };
   const loadOrderKpis = useCallback(async () => {
     const requestId = ++kpisRequestRef.current;
     if (!businessId || !isPremium) {
@@ -528,6 +551,13 @@ export function OwnerOrders() {
           </Card>}
 
           <Card className="p-3 sm:p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-outline-variant/50 bg-surface-container-low p-3">
+              <div className="flex flex-wrap items-center gap-2"><span className="text-xs font-semibold text-on-surface-variant">{bulkSelectedIds.length}/30 orders selected</span>
+                <select aria-label="Bulk fulfilment status" value={bulkNextStatus} onChange={(event) => setBulkNextStatus(event.target.value as typeof bulkNextStatus)} className="min-h-9 rounded-lg border border-outline-variant bg-surface px-2 text-xs text-on-surface">
+                  <option value="accepted">Accepted</option><option value="processing">Processing</option><option value="ready">Ready</option><option value="out_for_delivery">Out for delivery</option><option value="completed">Completed</option></select>
+                <Button size="sm" disabled={!isPremium || bulkSelectedIds.length < 2 || bulkUpdating || loading || loadingMore} onClick={() => void runBulkFulfillmentUpdate()}><ListChecks className="w-4 h-4 me-1.5" />{bulkUpdating ? "Updating…" : "Update selected"}</Button>
+                {bulkSelectedIds.length > 0 && <Button size="sm" variant="ghost" disabled={bulkUpdating} onClick={() => setBulkSelectedIds([])}>Clear selection</Button>}</div>
+              <p className="text-xs text-on-surface-variant">Atomic batch · 2–30 orders · payment status stays unchanged</p></div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs text-on-surface-variant">Exports current filters · maximum 1,000 matching orders · private contact/evidence excluded</p>
               <div className="flex flex-wrap gap-2">
@@ -615,11 +645,12 @@ export function OwnerOrders() {
           : orders.length > 0 ? <>
             <div className="hidden md:block rounded-2xl border border-outline-variant/50 bg-surface-container-lowest overflow-x-auto">
               <table className="w-full min-w-[1120px] text-sm">
-                <thead className="bg-surface-container-low text-left"><tr>
-                  {['Order #','Customer','Order date / time','Items','Total','Payment method','Payment status','Fulfilment status','Last updated','Actions'].map((heading) =>
+                <thead className="bg-surface-container-low text-left"><tr><th className="px-3 py-3"><input type="checkbox" aria-label="Select all visible orders" checked={orders.length > 0 && orders.every((order) => bulkSelectedIds.includes(order.order_id))} onChange={(event) => toggleAllVisibleBulkOrders(event.target.checked)} disabled={bulkUpdating} /></th>
+                  {['Select','Order #','Customer','Order date / time','Items','Total','Payment method','Payment status','Fulfilment status','Last updated','Actions'].map((heading) =>
                     <th key={heading} scope="col" className="px-3 py-3 text-[11px] font-extrabold uppercase tracking-wide text-on-surface-variant whitespace-nowrap">{heading}</th>)}
                 </tr></thead>
                 <tbody>{orders.map((order) => <tr key={order.order_id} className="border-t border-outline-variant/30 hover:bg-surface-container-low/60">
+                  <td className="px-3 py-3"><input type="checkbox" aria-label={`Select order ${order.order_number}`} checked={bulkSelectedIds.includes(order.order_id)} disabled={bulkUpdating || (!bulkSelectedIds.includes(order.order_id) && bulkSelectedIds.length >= 30)} onChange={(event) => toggleBulkOrder(order.order_id, event.target.checked)} /></td>
                   <td className="px-3 py-3 font-bold whitespace-nowrap">{order.order_number}</td>
                   <td className="px-3 py-3 min-w-40"><div className="font-semibold">{order.customer_name}</div><div className="text-xs text-on-surface-variant">{order.phone}</div></td>
                   <td className="px-3 py-3 whitespace-nowrap text-xs">{dateTime(order.created_at)}</td>
@@ -634,7 +665,7 @@ export function OwnerOrders() {
               </table>
             </div>
 
-            <div className="grid gap-3 md:hidden">{orders.map((order) => <Card key={order.order_id} className="p-4 space-y-3">
+            <div className="grid gap-3 md:hidden">{orders.map((order) => <Card key={order.order_id} className="p-4 space-y-3"><label className="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" checked={bulkSelectedIds.includes(order.order_id)} disabled={bulkUpdating || (!bulkSelectedIds.includes(order.order_id) && bulkSelectedIds.length >= 30)} onChange={(event) => toggleBulkOrder(order.order_id, event.target.checked)} /> Select for bulk update</label>
               <div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="font-extrabold text-sm break-all">{order.order_number}</p><p className="text-xs text-on-surface-variant mt-1">{dateTime(order.created_at)}</p></div><p className="font-extrabold text-sm whitespace-nowrap">Rs. {money(order.total_pkr)}</p></div>
               <div><p className="font-semibold text-sm">{order.customer_name}</p><p className="text-xs text-on-surface-variant">{order.phone}</p></div>
               <div className="grid grid-cols-2 gap-2 text-xs">

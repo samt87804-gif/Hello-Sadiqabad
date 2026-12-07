@@ -162,6 +162,26 @@ export async function fetchOwnerStoreOrders(
   if (!Array.isArray(data)) throw new Error('The Owner orders response was invalid.');
   return data as StoreOrderSummary[];
 }
+export type StoreOrderBulkFulfillmentStatus = 'accepted' | 'processing' | 'ready' | 'out_for_delivery' | 'completed';
+export interface StoreOrderBulkUpdateResult { request_id: string; updated_count: number; results: Array<{ order_id: string; fulfillment_status: StoreOrderBulkFulfillmentStatus }> }
+export function validateStoreOrderBulkUpdate(orderIds: string[], nextStatus: string, reason = ''): string {
+  if (!Array.isArray(orderIds) || orderIds.length < 2 || orderIds.length > 30) throw new Error('Bulk update ke liye 2 se 30 orders select karein.');
+  orderIds.forEach((id) => assertUuid(id, 'order'));
+  if (new Set(orderIds).size !== orderIds.length) throw new Error('Duplicate orders select nahi kiye ja sakte.');
+  if (!['accepted','processing','ready','out_for_delivery','completed'].includes(nextStatus)) throw new Error('Selected fulfilment status allowed nahi hai.');
+  if (nextStatus === 'accepted') return validateStoreOrderDecisionReason(reason);
+  if (reason.trim()) throw new Error('Decision reason is only accepted when accepting orders.');
+  return '';
+}
+export async function bulkUpdateOwnerStoreOrderFulfillment(businessId: string, orderIds: string[], nextStatus: StoreOrderBulkFulfillmentStatus, reason = ''): Promise<StoreOrderBulkUpdateResult> {
+  assertUuid(businessId, 'business'); const normalizedReason = validateStoreOrderBulkUpdate(orderIds, nextStatus, reason);
+  const { data, error } = await requireOnlineClient().rpc('owner_bulk_update_store_order_fulfillment', { p_business_id: businessId, p_order_ids: orderIds, p_next_status: nextStatus, p_decision_reason: normalizedReason || null, p_request_id: crypto.randomUUID() });
+  if (error) throwRpcError(error, 'Bulk order status update could not be completed.');
+  const result = data as StoreOrderBulkUpdateResult;
+  if (!result || result.updated_count !== orderIds.length || !Array.isArray(result.results)) throw new Error('Bulk update response could not be verified.');
+  return result;
+}
+
 export const STORE_ORDER_REPORT_MAX_ROWS = 1000;
 export async function fetchOwnerStoreOrdersForExport(businessId: string, filters: StoreOrderFilters = {}): Promise<StoreOrderSummary[]> {
   const rows: StoreOrderSummary[] = [];
