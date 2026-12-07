@@ -178,10 +178,10 @@ test('partial dispatch validates unique order lines and positive integer quantit
  assert.throws(()=>validateStoreOrderDispatchItems([{orderItemId:id,quantity:1},{orderItemId:id,quantity:1}]),/quantity 1 se 99/);
 });
 test('tracked orders cannot complete until every item quantity is dispatched', () => {
- const tracked={...base,dispatch_tracking_required:true};
+ const tracked={...base,dispatch_tracking_required:true,payment_status:'verified' as const};
  assert.equal(getOwnerAllowedFulfillmentTransitions({...tracked,fulfillment_status:'ready'},[{quantity:3,remaining_quantity:2} as never]).includes('completed'),false);
  assert.equal(getOwnerAllowedFulfillmentTransitions({...tracked,fulfillment_status:'out_for_delivery'},[{quantity:3,remaining_quantity:0} as never]).includes('completed'),true);
- assert.equal(getOwnerAllowedFulfillmentTransitions({...base,fulfillment_status:'ready'},[{quantity:3,remaining_quantity:2} as never]).includes('completed'),true);
+ assert.equal(getOwnerAllowedFulfillmentTransitions({...base,payment_status:'verified',fulfillment_status:'ready'},[{quantity:3,remaining_quantity:2} as never]).includes('completed'),true);
 });
 test('tracked orders with an existing dispatch cannot be cancelled from Owner UI', () => {
  const tracked={...base,dispatch_tracking_required:true,fulfillment_status:'out_for_delivery' as const};
