@@ -1,3 +1,16 @@
+## Owner Store Orders — Bulk Fulfilment Status Updates — 8 December 2026
+
+- Added selection of 2–30 orders from the currently loaded Owner order list (desktop and mobile), with a selected count, select-visible and clear controls.
+- Added one batch target status selector for Accepted, Processing, Ready, Out for delivery and Completed. Rejected and Cancelled are deliberately excluded from bulk actions because they are consequential terminal decisions requiring per-order reasons and extra safeguards.
+- Before applying, Owner sees a confirmation summary showing each order number and its current-to-target status. Accept requires a 3–500 character decision reason.
+- Database RPC is atomic/all-or-nothing: it verifies active Owner, business ownership, Premium entitlement, all selected orders belong to the same business, no duplicates, 2–30 count, and calls the existing per-order transition function for each order. Existing payment verification, dispatch completion, cancellation/rejection and transition rules remain authoritative. Payment status/evidence/amounts are never changed.
+- Every order continues to receive its existing individual audit event. A private RLS-protected append-only idempotency table records the batch request/result; reusing the same request UUID with a changed payload is rejected. A failed order rolls back the whole batch, so there is no partial update.
+- Migration `20261207190609_owner_store_order_bulk_fulfillment` applied. Rollback-only SQL syntax test passed. Production currently has 0 Store Orders, so no real order/customer data was used or modified; a live successful batch journey cannot be demonstrated until legitimate orders exist.
+- Permission verification: anonymous EXECUTE denied, authenticated wrapper EXECUTE allowed, private idempotency table RLS enabled and inaccessible directly; no saved batch requests. Supabase Security Advisor count for existing authenticated SECURITY DEFINER findings remains 19; private RLS-without-policy informational count is now 14 (includes the new intentionally private table).
+- Automated unit tests cover bulk input count, duplicate IDs, allowed status list and decision-reason validation. GitHub CI and exact production deployment pending. Owner manual acceptance pending.
+
+---
+
 ## Owner Store Orders — CSV/PDF reports release verification — 7 December 2026
 
 - Application commit `f0e098f07c29fc4dfd35dd2b71c288fea4c057e1` is on GitHub `main`.
@@ -147,7 +160,7 @@
 - Application commit: `6fe1a275c1f81de32e04898a6f9ddf8f719d5e81`. GitHub CI run `47813394672` passed both jobs: TypeScript, automated tests (including invoice content/escaping/business-isolation tests), production build, dependency advisory gate, Cloudflare SDK syntax and Supabase Edge Function typecheck.
 - Cloudflare Pages deployment `69462107-a053-4b18-8869-e4e00a628132` succeeded for that exact commit and assigned canonical alias `https://hellosadiqabad.com`. Authenticated Owner browser/print-dialog behavior has not been manually verified.
 - No real customer/order/payment/financial records were created or changed. Owner integrated manual acceptance remains deferred until the full BMS build is complete. Guest checkout remains locked.
-- Duplicate Order backend/UI implemented, CI passed and exact production deployment verified for commit `50fcdfbe148bbe13b4222b5edea3c830e0f1fb6c`; Owner confirmed all manual tests passed. CSV/PDF report increment is implemented, CI passed and exact production deployment is verified for commit `f0e098f07c29fc4dfd35dd2b71c288fea4c057e1`; Owner manual acceptance pending. It copies customer/delivery and original item-price snapshots into a new Cash Due/Pending Owner Manual order, never payment evidence/status, dispatches, decisions, notes or old history. Uses server-side Owner/Premium authorization and active product/variant validation.
+- Duplicate Order backend/UI implemented, CI passed and exact production deployment verified for commit `50fcdfbe148bbe13b4222b5edea3c830e0f1fb6c`; Owner confirmed all manual tests passed. CSV/PDF report increment is implemented, CI passed and exact production deployment is verified for commit `f0e098f07c29fc4dfd35dd2b71c288fea4c057e1`; Owner confirmed all manual tests passed. Bulk fulfilment update implementation is underway. It copies customer/delivery and original item-price snapshots into a new Cash Due/Pending Owner Manual order, never payment evidence/status, dispatches, decisions, notes or old history. Uses server-side Owner/Premium authorization and active product/variant validation.
 
 # Latest checkpoint — Owner Store Orders Partial fulfilment — 7 December 2026
 

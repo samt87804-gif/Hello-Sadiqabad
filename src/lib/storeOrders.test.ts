@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canOwnerRecordCodCashReceived, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions, validateStoreOrderDispatchItems, validateStoreOrderDateRange, validateStoreOrderAmountRange, validateStoreOrderInternalNote, validateStoreOrderCancellationReason, validateStoreOrderDecisionReason, validateStoreOrderDeliveryFailure, getStoreOrderDateRangePreset, normalizeStoreOrderKpis, normalizeStoreOrderDuplicateResult, type StoreOrderSummary, type StorePaymentProofPreview } from './storeOrders';
+import { canOwnerRecordCodCashReceived, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions, validateStoreOrderDispatchItems, validateStoreOrderDateRange, validateStoreOrderAmountRange, validateStoreOrderInternalNote, validateStoreOrderCancellationReason, validateStoreOrderDecisionReason, validateStoreOrderDeliveryFailure, getStoreOrderDateRangePreset, normalizeStoreOrderKpis, normalizeStoreOrderDuplicateResult, validateStoreOrderBulkUpdate, type StoreOrderSummary, type StorePaymentProofPreview } from './storeOrders';
 
 const base: StoreOrderSummary = {
   order_id: '123e4567-e89b-42d3-a456-426614174000', order_number: 'HS-TEST',
@@ -215,4 +215,15 @@ test('duplicate order response accepts only a fresh pending cash-due manual orde
     total_pkr: 1, payment_method: 'cash', payment_status: 'cash_due',
     fulfillment_status: 'pending', item_count: 31,
   }), /response was invalid/);
+});
+
+test('bulk fulfilment validation requires 2–30 unique UUIDs and supported transitions', () => {
+  const ids = ['123e4567-e89b-42d3-a456-426614174010', '123e4567-e89b-42d3-a456-426614174011'];
+  assert.equal(validateStoreOrderBulkUpdate(ids, 'processing'), '');
+  assert.equal(validateStoreOrderBulkUpdate(ids, 'accepted', 'Customer order confirmed'), 'Customer order confirmed');
+  assert.throws(() => validateStoreOrderBulkUpdate([ids[0]], 'processing'), /2 se 30/);
+  assert.throws(() => validateStoreOrderBulkUpdate([...ids, ids[0]], 'processing'), /Duplicate/);
+  assert.throws(() => validateStoreOrderBulkUpdate(ids, 'cancelled'), /allowed nahi/);
+  assert.throws(() => validateStoreOrderBulkUpdate(ids, 'accepted', 'x'), /3 se 500/);
+  assert.throws(() => validateStoreOrderBulkUpdate(ids, 'processing', 'unexpected reason'), /only accepted/);
 });

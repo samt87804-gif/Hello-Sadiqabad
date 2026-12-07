@@ -184,7 +184,7 @@ export function OwnerOrders() {
       return;
     }
     if (reset) {
-      setLoading(true); setOrdersError(''); offsetRef.current = 0;
+      setLoading(true); setOrdersError(''); offsetRef.current = 0; setBulkSelectedIds([]);
       detailRequestRef.current += 1; previewRequestRef.current += 1;
       setProofPreviewUrl(''); setBusyAction('');
       if (!preserveSelection) {
