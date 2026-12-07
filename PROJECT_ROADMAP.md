@@ -1,3 +1,13 @@
+## Portal re-login recovery — verification update — 7 December 2026
+
+- Application commit: `d42781c640b58b2dbcea04be62e7eab9427ecef5`.
+- GitHub CI run `47890037409` passed both jobs: TypeScript, full automated tests (including the new portal re-login guard regression), production build, dependency advisory gate, Cloudflare SDK syntax and Supabase Edge Function typecheck.
+- Cloudflare Pages deployment `6ac16d6a-8714-47b4-b61e-e0b7a1909d3b` succeeded for the exact application commit and assigned canonical alias `https://hellosadiqabad.com`.
+- Production browser behavior for a stale/temporarily unverifiable authenticated session still requires Owner manual acceptance. No actual account was suspended/activated and no Auth settings, RLS, database or user records were changed.
+- Manual acceptance: open a protected Admin/Owner URL after the session has become invalid/unverifiable; confirm **Login Again** signs out the stale client and opens `/login`; sign in with the active account and confirm the intended route is restored. Confirm a genuinely inactive account remains denied at sign-in.
+
+---
+
 ## Portal re-login recovery — 7 December 2026
 
 - Production screenshot review found that `RequireRole` displayed “Account Suspended” whenever `isActiveUser` was false. That state is also set when profile/permission verification times out or temporarily fails, so a transient verification problem could be incorrectly described as an Admin suspension.
