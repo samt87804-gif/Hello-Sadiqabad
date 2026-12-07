@@ -498,3 +498,17 @@ The plan records recommended defaults, not permission to make consequential fina
 - [x] GitHub CI run `47788174478` passed; Cloudflare Pages deployment `8fd400d8-f569-4a90-8244-900af6358fba` succeeded for exact commit `0d19f021a4db909c51ca42431b5c8b2942e26017`.
 - [ ] Guest checkout is intentionally still launch-locked, so end-to-end order submission and Owner display remain unverified. Integrated Owner manual acceptance remains deferred until the complete Business Management System is built.
 - [ ] Next: reasoned Owner Accept/Reject lifecycle actions. Decide the correct order-rejection state separately from payment-proof rejection before implementation.
+
+
+## Phase 2 increment — reasoned Order Accept/Reject — 7 December 2026
+
+- [x] Added separate `rejected` fulfilment status; not conflated with cancellation or payment-proof rejection.
+- [x] Pending orders support Accept / Reject / Cancel. Accept and Reject require a 3–500 trimmed-character reason; rejected is terminal.
+- [x] Payment safeguards: order rejection/cancellation are blocked while payment is pending verification, verified or cash received. Payment status remains separate and unchanged by order decisions.
+- [x] Server validates transition, reason, active Owner, business ownership, row lock and Basic/Premium entitlement. SECURITY INVOKER public wrapper; private SECURITY DEFINER implementation; anonymous execution denied. Legacy 2/3 argument signatures remain compatible but cannot accept/reject without a reason.
+- [x] Append-only audit history records Owner actor, server timestamp, from/to status, payment status and decision reason. Owner detail history exposes the reason; no public/customer projection exposes it.
+- [x] Owner decision UI and Admin read-only status label updated. Dashboard KPI includes a separate Rejected Orders count.
+- [x] Live migration ledger version `20261207092246`. GitHub CI `47789904482` passed; Cloudflare Pages deployment `b530a708-965e-4fdc-b476-8c36ee0a8570` succeeded for exact commit `8ae4d2921e1f02072464dc4585ebcd8ea712363c` with canonical alias.
+- [ ] Owner-authenticated production workflow/manual acceptance remains deferred until the integrated Business Management System is complete. No real order/customer/payment/inventory/financial records used for tests.
+- [ ] Next Phase 2 increment: partial fulfilment, with explicit item quantities and immutable history; do not implement inventory reservations or deductions before Phase 3 inventory integration.
+

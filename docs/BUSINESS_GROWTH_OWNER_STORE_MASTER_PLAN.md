@@ -654,3 +654,13 @@ A phase is not complete merely because code exists or build passes. Record separ
 - Live migration `20261207091424` adds the private order field and backward-compatible RPC overload. Owner detail can read it; public and Admin inspection projections do not expose it; audit logs omit the text.
 - Edge Function version 8 deployed with the existing JWT verification setting and checkout launch lock unchanged. GitHub CI run `47788174478` passed; Cloudflare Pages deployment `8fd400d8-f569-4a90-8244-900af6358fba` succeeded for commit `0d19f021a4db909c51ca42431b5c8b2942e26017`.
 - No historical order backfill or real order/customer data testing. Guest checkout remains locked, so live end-to-end submission remains pending. Owner manual acceptance stays deferred until the integrated system build.
+
+
+## Owner Store Orders — reasoned Accept/Reject — 7 December 2026
+
+- Added separate `rejected` fulfilment status, distinct from cancellation and payment-proof rejection. Both acceptance and order rejection require a 3–500 character reason.
+- Rejection is terminal and server-side validated; pending verification, verified payment or received COD cash prevents order rejection/cancellation. Payment state is never silently altered.
+- Owner decision history records the decision reason, from/to status, Owner actor and server timestamp. Owner detail shows the reason; Admin read-only list recognises Rejected.
+- Dashboard includes Rejected Orders KPI. Existing 2/3-argument RPCs retained for compatibility but cannot bypass the mandatory reason for accept/reject. Anonymous execution denied; Owner/business/plan checks preserved.
+- Live migration `20261207092246`; CI `47789904482` passed; Cloudflare Pages deployment `b530a708-965e-4fdc-b476-8c36ee0a8570` succeeded for commit `8ae4d2921e1f02072464dc4585ebcd8ea712363c`.
+- No real order/customer/payment records were modified. Owner manual acceptance is deferred until the integrated BMS is complete. Guest checkout remains locked.

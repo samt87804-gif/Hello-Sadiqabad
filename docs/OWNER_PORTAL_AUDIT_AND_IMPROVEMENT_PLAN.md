@@ -1,3 +1,17 @@
+# Latest checkpoint — Owner Store Orders Accept/Reject decisions — 7 December 2026
+
+- Added a distinct `rejected` fulfilment status; it is separate from `cancelled` and from payment-proof `rejected`. Existing orders/statuses were not rewritten.
+- Pending orders can be accepted, rejected or cancelled. Both Accept and Reject require a trimmed 3–500 character reason. Rejected is terminal; later fulfilment transitions are blocked.
+- Payment/fulfilment separation is preserved. Order rejection and cancellation are blocked while payment is pending verification, verified or COD cash has been received. Payment-proof review remains its own independent action/status.
+- The public RPC wrapper is SECURITY INVOKER and enforces the existing Basic/Premium order entitlement; the private SECURITY DEFINER implementation rechecks active Owner, business ownership and row lock. Anonymous EXECUTE is denied. Legacy 2- and 3-argument RPC signatures remain for compatibility but cannot accept/reject without the mandatory reason.
+- Accept/reject reason, from/to status, payment status, Owner actor and server timestamp are stored in the existing append-only audit log. Owner order detail history now returns and displays decision reasons. No reason text was added to customer-facing or public projections.
+- Owner UI has required-reason Accept Order / Reject Order actions; Admin read-only order list labels the new status. Dashboard KPI adds a separate Rejected Orders count.
+- Live Supabase migration ledger version: `20261207092246` (`owner_store_order_accept_reject_decisions`). The repository migration filename is aligned to this exact live version.
+- GitHub CI run `47789904482` passed both jobs (TypeScript, automated tests, production build, dependency advisory gate, Cloudflare SDK syntax and Supabase Edge Function typecheck). Cloudflare Pages deployment `b530a708-965e-4fdc-b476-8c36ee0a8570` succeeded for exact app commit `8ae4d2921e1f02072464dc4585ebcd8ea712363c`; canonical alias `https://hellosadiqabad.com` assigned.
+- Database checks confirm the new fulfilment constraint, reason-aware RPC, Owner history projection, rejected KPI and anon/authenticated EXECUTE boundaries. Security advisor still reports 19 existing authenticated SECURITY DEFINER warnings; count is unchanged from baseline.
+- No real order/customer/payment/inventory/financial records were created or modified. No order was accepted/rejected during implementation. Guest checkout remains launch-locked. Production Owner-authenticated behavior and integrated manual acceptance remain pending until the full Business Management System build is complete.
+- Next Phase 2 increment: partial fulfilment. Preserve the future inventory rules: no stock reservation/dispatch deduction until the Phase 3 inventory ledger is implemented; partial quantities must be explicitly recorded and auditable.
+
 # Latest checkpoint — Owner Store Orders customer delivery instructions — 7 December 2026
 
 - Added optional customer-provided delivery instructions (maximum 500 trimmed characters) to the guest Store Cart checkout payload and form. The checkout launch lock remains false; no guest order was created.
