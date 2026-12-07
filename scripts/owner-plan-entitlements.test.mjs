@@ -17,6 +17,7 @@ const ownerOrders = read('../src/pages/owner/OwnerOrders.tsx');
 const ownerPages = read('../src/pages/owner/OwnerPortalPages.tsx');
 const dashboard = read('../src/components/owner/OwnerDashboardWorkspace.tsx');
 const ownerApi = read('../src/lib/ownerBusinessManagement.ts');
+const customerHistory = read('../src/lib/customerOrderHistory.ts');
 const seedData = read('../src/lib/seedData.ts');
 const productEntitlements = read('../src/lib/productEntitlements.ts');
 const offers = read('../src/lib/offers.ts');
@@ -110,7 +111,8 @@ test('Duplicate order is Premium-only, Owner-scoped, and never inherits payment 
 
 test('Customer Book shows factual first-recorded and repeat indicators from business-scoped linked order counts', () => {
   assert.match(ownerPages, /getCustomerOrderHistoryIndicator\(customer\.order_count\)/);
-  assert.match(ownerPages, /First recorded order/);
+  assert.match(customerHistory, /First recorded order/);
+  assert.match(customerHistory, /Repeat customer/);
   assert.match(ownerPages, /history\.kind === 'repeat'/);
   assert.match(ownerPages, /including unpaid or cancelled orders/);
   assert.match(ownerApi, /owner_list_business_customers/);
