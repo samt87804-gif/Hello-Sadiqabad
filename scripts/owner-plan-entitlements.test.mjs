@@ -9,6 +9,7 @@ const orderPlanMigration = read('../supabase/migrations/20261206202428_owner_ord
 const savedIdentityMigration = read('../supabase/migrations/20261206202713_owner_manual_order_saved_customer_identity_edit.sql');
 const pricingMigration = read('../supabase/migrations/20261207173412_free_premium_effective_dated_pricing.sql');
 const entitlementMigration = read('../supabase/migrations/20261207174444_free_premium_entitlement_consolidation.sql');
+const pricingWrappersMigration = read('../supabase/migrations/20261207175748_admin_pricing_rpc_invoker_wrappers.sql');
 const manualDialog = read('../src/components/owner/OwnerManualOrderDialog.tsx');
 const ownerOrders = read('../src/pages/owner/OwnerOrders.tsx');
 const ownerPages = read('../src/pages/owner/OwnerPortalPages.tsx');
