@@ -380,7 +380,7 @@ The roadmap below is the full delivery sequence. Existing deployed foundations a
 - [~] Existing order detail, timeline, private proof and Owner-only append-only internal notes implemented; customer instructions remain pending as a separately scoped customer-provided data/communication workflow.
 - [~] Accept/reject reasons, processing/ready/dispatched/delivered, failed attempt/customer unavailable, cancellation reason and partial fulfilment implemented; invoice Print/PDF now implemented; duplicate order and remaining follow-ups continue below.
 - [x] Invoice Print / Save PDF and Duplicate Order are implemented; Owner confirmed Duplicate Order manual tests passed. CSV/PDF order reports are implemented; Owner confirmed all CSV/PDF manual tests passed on 8 December 2026. Bulk fulfilment updates with confirmation and per-order audit are implemented and Owner manual acceptance passed on 8 December 2026 (nine tests across desktop/mobile, two existing orders, audit history and payment/evidence preservation). Cloudflare Pages deployment is verified for commit `5ce2b15d6b6ca8081b9835ea11ae0ede61a90f9f`; GitHub CI run `47899624435` was queued at the latest check.
-- [~] Customer Book repeat-history indicators are implemented on main; automated CI, exact deployment and Owner manual acceptance are pending.
+- [x] Customer Book repeat-history indicators are implemented and deployed; Owner confirmed all six manual tests passed on 8 December 2026. CI for the final combined code/test tree remains unverified.
 - [ ] Business-aware notifications/reminders and broader configurable customer segments/order-frequency insights remain pending.
 - [ ] Keep payment verification separate from fulfilment; preserve current guest checkout launch lock.
 

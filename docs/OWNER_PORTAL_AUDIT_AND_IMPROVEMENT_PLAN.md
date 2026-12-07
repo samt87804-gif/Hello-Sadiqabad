@@ -1,3 +1,11 @@
+## Customer Book — Repeat order-history indicators — Owner acceptance PASS — 8 December 2026
+
+- [x] Owner confirmed all six manual tests passed, covering first recorded order, repeat customer, correct linked-order count, isolation between businesses and responsive mobile labels.
+- [x] The feature reuses the existing Premium-only, authenticated and business-scoped Customer Book. No schema/RLS change or customer/order data mutation was made.
+- [ ] CI for the final combined code/test tree remains unverified; production deployment is confirmed.
+
+---
+
 ## Owner Customer Book — Repeat order-history indicators — 8 December 2026
 
 - Reuses the existing Premium-only, authenticated, business-scoped Customer Book and its existing `order_count`; no new customer table, duplicate CRM system, schema migration, RLS change or plan entitlement was added.
