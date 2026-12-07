@@ -1,3 +1,13 @@
+## Browser smoke exception and verification checkpoint — 7 December 2026
+
+- Main CI for commit `7e84d2c1dee50a0eca2f30c6330a1c19a20b213d` passed. Cloudflare Pages deployment `172e1fdc-905f-4f9d-b445-812483ce46ca` succeeded for that exact `main` commit and has the canonical `https://hellosadiqabad.com` alias.
+- The separate Public Add Business Browser Smoke run `47884489880` failed on its WhatsApp-share-action assertion for a government-scheme route. A prior baseline run `47789736079` on commit `ec3fa...` failed in the same smoke suite at the same category of assertion on another scheme route. This is a pre-existing/out-of-scope public-share smoke issue, not attributed to the Free/Premium subscription changes; it has not been changed without approval.
+- Database final audit remains clean for this scope: Free Rs. 0; Premium Rs. 749/month and Rs. 7,190/year; Basic catalogue row inactive; 0 Basic businesses, 0 Basic assignments, 0 pending Basic requests; 3 completed historical Basic requests retained; no remaining Basic arguments at business/order entitlement helper call sites.
+- Pricing RPCs are public `SECURITY INVOKER` wrappers over private Super Admin-guarded `SECURITY DEFINER` helpers. Security Advisor is back to the prior 19 authenticated SECURITY DEFINER warnings; the 13 private/internal RLS-without-policy informational findings and existing leaked-password-protection warning remain.
+- Owner manual acceptance is still pending. No real assignment, Owner upgrade request, payment, receipt or test business was created. Next action is the combined manual acceptance checklist for Super Admin pricing, Free/Premium UI gates and Owner upgrade quotes.
+
+---
+
 ## Pricing RPC security hardening — 7 December 2026
 
 - Live Supabase migration `20261207175748_admin_pricing_rpc_invoker_wrappers` applied. The two public pricing RPCs are now `SECURITY INVOKER` wrappers; private `SECURITY DEFINER` helpers perform the work and enforce `private.is_super_admin()`. Anonymous execution is revoked. The private price-history table remains inaccessible directly to anon/authenticated roles.
