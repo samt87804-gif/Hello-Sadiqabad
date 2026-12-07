@@ -1,3 +1,12 @@
+
+
+## Free/Premium implementation progress — 7 December 2026
+
+- Re-verified live subscription data: 569 Free businesses, 3 Premium businesses (currently archived), 0 Basic businesses, 0 Basic plan assignments and 2 Free plan assignments. The 3 completed historical Basic plan-upgrade submissions remain audit history and are not to be deleted or rewritten.
+- Added the first Admin/Owner UI code slice on main: Admin Finance now has Premium monthly/yearly price controls and price-history UI; Admin direct assignment reads the current Premium monthly price from the plan catalogue; Owner Plan & Payment shows only Free and Premium and uses the approved Rs. 749/Rs. 7,190 fallback values.
+- Application commits: `cbe387bea92f7a50c5b28e9d56f34583682f80cf` and follow-up cleanup `6412a2673852fd1c468afa61cc2591de91f4c1ff`. CI runs are pending/in progress at this checkpoint; no matching successful CI or Pages deployment has yet been verified.
+- A rollback-only SQL syntax test passed for the initial append-only Premium price-history table and Super Admin pricing RPC design. The transaction was rolled back; no production schema or price changed. Live catalogue prices remain Premium Rs. 1,200/month and Rs. 9,999/year until the coordinated backend migration is ready.
+- Remaining before this increment can be accepted: apply a reviewed migration that centralizes effective-dated price snapshots across Admin assignment and Owner request/review/finance paths; then verify the price update RPC, assignment/request snapshots, Finance history, role restrictions and no Basic new-path behavior. Complete entitlement consolidation and legacy Basic handling in a separate tested pass. Do not claim deployment or manual acceptance until verified.
 # Phase 4 — Subscription Billing & Owner Plan Comparison
 
 **Status (4 December 2026):** Monthly-price initial slice and Owner plan comparison/yearly selection UI manually accepted. Yearly and Free lifecycle backend implemented and rollback-tested. Admin-configured monthly installment scheduling is implemented, applied to live Supabase, rollback-tested, CI-passed and deployed to the canonical Pages domain. Admin/Owner monthly-schedule UI acceptance and final Phase 4 regression remain pending. Phase 4 is not complete.
@@ -13,7 +22,7 @@ This decision supersedes the old three-tier plan/pricing/comparison details in t
 - Price changes are effective-dated and apply to new assignments/renewals only. Existing assignment prices, active subscriptions, receipts and historic Finance records remain immutable.
 - Explicit Free features remain Free; all former paid Basic-only/shared Basic/Premium features become Premium unless the Owner approves otherwise.
 - Existing annual 40/30/30 payment schedule, reminder/grace lifecycle and payment-verification safeguards remain in force.
-- **Existing Basic assignment transition is undecided.** No automatic conversion, cancellation, extension, repricing or downgrade until the Owner confirms the treatment.
+- **Live transition audit — 7 December 2026:** 0 Basic businesses and 0 Basic plan assignments. No active Basic subscriber transition is currently required. Preserve the 3 completed historical Basic upgrade submissions unchanged; do not offer Basic in new requests, assignments or renewals.
 - No application/database cutover, subscription activation or checkout unlock is included in this planning update.
 
 **Implementation order:** audit live Finance/plan assignments, entitlements, RPCs and all public/Owner/Admin pricing consumers; design an additive effective-dated Premium price catalogue and immutable assignment snapshots; implement Admin price management; update all plan displays and new assignment calculations; remove Basic from new assignment and entitlement paths with backward-compatible legacy handling; add role/plan/price-edit/renewal/legacy/expiry tests; then CI and deployment. Do not perform the production Basic cutover until the transition policy is confirmed.

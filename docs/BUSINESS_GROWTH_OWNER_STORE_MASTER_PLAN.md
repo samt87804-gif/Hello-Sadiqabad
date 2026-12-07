@@ -1,3 +1,12 @@
+
+
+## Free/Premium implementation progress — 7 December 2026
+
+- Re-verified live subscription data: 569 Free businesses, 3 Premium businesses (currently archived), 0 Basic businesses, 0 Basic plan assignments and 2 Free plan assignments. The 3 completed historical Basic plan-upgrade submissions remain audit history and are not to be deleted or rewritten.
+- Added the first Admin/Owner UI code slice on main: Admin Finance now has Premium monthly/yearly price controls and price-history UI; Admin direct assignment reads the current Premium monthly price from the plan catalogue; Owner Plan & Payment shows only Free and Premium and uses the approved Rs. 749/Rs. 7,190 fallback values.
+- Application commits: `cbe387bea92f7a50c5b28e9d56f34583682f80cf` and follow-up cleanup `6412a2673852fd1c468afa61cc2591de91f4c1ff`. CI runs are pending/in progress at this checkpoint; no matching successful CI or Pages deployment has yet been verified.
+- A rollback-only SQL syntax test passed for the initial append-only Premium price-history table and Super Admin pricing RPC design. The transaction was rolled back; no production schema or price changed. Live catalogue prices remain Premium Rs. 1,200/month and Rs. 9,999/year until the coordinated backend migration is ready.
+- Remaining before this increment can be accepted: apply a reviewed migration that centralizes effective-dated price snapshots across Admin assignment and Owner request/review/finance paths; then verify the price update RPC, assignment/request snapshots, Finance history, role restrictions and no Basic new-path behavior. Complete entitlement consolidation and legacy Basic handling in a separate tested pass. Do not claim deployment or manual acceptance until verified.
 # Hello Sadiqabad — Business Growth, Owner Operations & Online Store Master Plan
 
 **Status:** Owner-approved planning baseline — 4 December 2026. Documentation only; no application code, database, Auth, RLS, Cloudflare or production settings changed by this plan commit.  
@@ -18,7 +27,7 @@ The Owner has replaced the former Free/Basic/Premium product model with **exactl
 - **Billing:** retain existing verified yearly installment/reminder/grace and payment-verification safeguards unless a later Owner-approved policy changes them. Payment submission never equals verified payment.
 - **Expiry/downgrade:** when Premium expires/defaults, effective entitlements fall back to Free while preserving business, Owner, product, order, customer and financial data.
 - **Compatibility:** inspect live plan codes, Admin Finance assignments, subscription snapshots, receipts, renewal/upgrade paths, lifecycle jobs, RPCs, public plan display and all Owner/Admin entitlement checks before changing behavior. Use a backwards-compatible, auditable transition.
-- **Existing Basic subscriptions:** transition policy is **not yet decided**. Until clarified, do not auto-convert, cancel, extend, reprice or downgrade any existing Basic assignment. Preserve its current snapshot and access behavior; obtain the Owner's decision before any migration or entitlement cutover.
+- **Existing Basic subscriptions — live audit 7 December 2026:** 0 Basic businesses and 0 Basic plan assignments. No active Basic subscriber transition is currently required. Preserve the 3 completed historical Basic upgrade submissions unchanged; no Basic new request, assignment or renewal is allowed.
 - **Release gate:** this planning change does not activate subscriptions or change checkout launch locks.
 
 This direction was directly requested by the Owner on 7 December 2026. Documentation/design is approved; implementation and production cutover remain pending.
