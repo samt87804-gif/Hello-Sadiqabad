@@ -9,6 +9,7 @@ import {
   ChevronRight,
   Clock,
   Crown,
+  Download,
   Edit2,
   Eye,
   Lock,
@@ -52,7 +53,9 @@ import { Badge, Card } from '../ui/Surface';
 import { Button } from '../ui/Button';
 import { Input, Textarea } from '../ui/FormFields';
 import { ConfirmDialog, Modal } from '../ui/Modal';
-import { LineChartSvg } from '../ui/Charts';
+import { OwnerEngagementChart } from './OwnerEngagementChart';
+import { buildOwnerEngagementCsv } from '../../lib/ownerDashboardExport';
+import { uploadOwnerOfferPoster } from '../../lib/ownerOfferPosterUpload';
 import { useToast } from '../ui/Toast';
 import { ImageWithFallback } from '../ui/ImageWithFallback';
 import { fetchOwnerPaymentHistory, fetchPublicSiteSettings, retryOwnerBusinessMediaCleanup, submitPlanUpgradeRequest, submitPremiumTrialRequest, type OwnerPlanSchedule } from '../../lib/api';
@@ -413,7 +416,7 @@ export function OffersManager({
   plan: PlanRow | null;
   onSaveOffer: (
     offer: Partial<OfferRow> & { business_id: string; title: string; valid_from: string; valid_to: string }
-  ) => Promise<void>;
+  ) => Promise<OfferRow | void>;
   onDeleteOffer: (id: string) => Promise<boolean | void>;
 }) {
   const { showToast } = useToast();
@@ -425,7 +428,8 @@ export function OffersManager({
   const [title, setTitle] = useState('');
   const [desc, setDesc] = useState('');
   const [imageUrl, setImageUrl] = useState('');
-  const [discountType, setDiscountType] = useState<'none' | 'percentage' | 'fixed_amount'>('none');
+  const [posterFile, setPosterFile] = useState<File | null>(null);
+  const [discountType, setDiscountType = useState<'none' | 'percentage' | 'fixed_amount'>('none');
   const [discountValue, setDiscountValue] = useState('');
   const [termsAndConditions, setTermsAndConditions] = useState('');
   const [metaTitleEn, setMetaTitleEn] = useState('');
@@ -458,6 +462,7 @@ export function OffersManager({
     setTitle('');
     setDesc('');
     setImageUrl('');
+    setPosterFile(null);
     setDiscountType('none');
     setDiscountValue('');
     setTermsAndConditions('');
@@ -476,6 +481,7 @@ export function OffersManager({
     setTitle(offer.title);
     setDesc(offer.description ?? '');
     setImageUrl(offer.image_url ?? '');
+    setPosterFile(null);
     setDiscountType(offer.discount_type ?? 'none');
     setDiscountValue(offer.discount_value == null ? '' : String(offer.discount_value));
     setTermsAndConditions(offer.terms_and_conditions ?? '');
@@ -541,7 +547,11 @@ export function OffersManager({
       // RULE: Editing an existing offer must preserve its current status ('active' or 'paused').
       // RULE: Editing a paused or expired offer must not automatically activate it.
 
-      await onSaveOffer({
+      if (!editingId && posterFile && (!['image/jpeg','image/png','image/webp','image/avif'].includes(posterFile.type) || posterFile.size <= 0 || posterFile.size > 15 * 1024 * 1024)) {
+        showToast('Choose a JPG, PNG, WebP or AVIF poster no larger than 15 MB.', 'error');
+        return;
+      }
+      const savedOffer = await onSaveOffer({
         id: editingId ?? undefined,
         business_id: business.id,
         title: title.trim(),
@@ -558,11 +568,18 @@ export function OffersManager({
         product_ids: selectedProductIds,
       });
 
-      showToast(
-        'Offer request sent to Admin for approval. It will be visible publicly after approval.',
-        'success'
-      );
       setModalOpen(false);
+      if (!editingId && posterFile) {
+        if (savedOffer && typeof savedOffer.id === 'string' && savedOffer.id !== 'pending') {
+          try {
+            await uploadOwnerOfferPoster(business.id, savedOffer.id, posterFile);
+            showToast('Offer request aur compressed poster dono Admin review ke liye bhej diye gaye hain. Dono approvals ke baad public honge.', 'success');
+          } catch (posterError) {
+            showToast('Offer request submit ho gayi, lekin poster upload nahi ho saka: ' + (posterError instanceof Error ? posterError.message : 'Upload error'), 'error');
+          }
+        } else showToast('Offer request submit ho gayi. Poster ko baad mein upload karein.', 'warning');
+      } else showToast('Offer request sent to Admin for approval. It will be visible publicly after approval.', 'success');
+      setPosterFile(null);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Failed to save offer.', 'error');
     } finally {
@@ -882,7 +899,7 @@ export function OffersManager({
             <Input label="SEO Title (optional)" value={metaTitleEn} onChange={(event) => setMetaTitleEn(event.target.value)} placeholder="Offer page title" />
             <Input label="SEO Description (optional)" value={metaDescriptionEn} onChange={(event) => setMetaDescriptionEn(event.target.value)} placeholder="Short search description" />
           </div>
-          <div className="rounded-xl bg-surface-container-low p-3 space-y-2"><p className="text-xs font-semibold text-on-surface">Offer banner image</p>{imageUrl ? <ImageWithFallback src={imageUrl} alt={title || 'Offer banner'} className="w-full max-h-36 rounded-lg object-cover" fallbackLabel="Image unavailable"/> : <p className="text-xs text-on-surface-variant">Offer poster upload unlocks after Admin approves the offer. Poster images are compressed and sent through a separate Admin review before becoming public.</p>}</div>
+          {!editingId && <div className="rounded-xl bg-surface-container-low p-3 space-y-2"><p className="text-xs font-semibold text-on-surface">Offer banner image (optional)</p><Input label="Choose poster · JPG, PNG, WebP or AVIF · max 15 MB" type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={saving} onChange={(event) => setPosterFile(event.target.files?.[0] ?? null)} />{posterFile && <p className="text-[11px] text-on-surface-variant truncate">{posterFile.name}</p>}<p className="text-[11px] text-on-surface-variant">Image automatically WebP mein compress hogi, private storage mein upload hogi aur Admin poster review queue mein jayegi. Offer aur poster dono approvals ke baad hi public honge.</p></div>}{editingId && <div className="rounded-xl bg-surface-container-low p-3 space-y-2"><p className="text-xs font-semibold text-on-surface">Offer banner image</p>{imageUrl ? <ImageWithFallback src={imageUrl} alt={title || 'Offer banner'} className="w-full max-h-36 rounded-lg object-cover" fallbackLabel="Image unavailable"/> : <p className="text-xs text-on-surface-variant">Existing offer ka poster us ke Offer Poster manager se upload ya manage karein.</p>}</div>}
           <div className="grid grid-cols-2 gap-3">
             <Input
               label="Valid From"
@@ -1367,82 +1384,54 @@ export function InquiriesInbox({
 }
 
 export function OwnerAnalytics({
-  stats,
-  isFullAnalytics,
-  days = 30,
-  onDaysChange,
+  stats, isFullAnalytics, businessName, days = 30, onDaysChange, onRefresh,
 }: {
-  stats: OwnerDashboardStats;
-  isFullAnalytics: boolean;
-  days?: 7 | 30 | 90;
-  onDaysChange?: (next: 7 | 30 | 90) => void;
+  stats: OwnerDashboardStats; isFullAnalytics: boolean; businessName: string;
+  days?: 7 | 30 | 90; onDaysChange?: (next: 7 | 30 | 90) => void; onRefresh?: () => void;
 }) {
-  return (
-    <div className="space-y-4">
-      <DemoModeNotice
-        variant="sample-data"
-        contextLabelEn="Sample Preview Analytics: Engagement trends and top search terms include seeded demo figures in this browser."
-        contextLabelUr="نمونہ پیش نظارہ شماریات: مصروفیت کے ٹرینڈز اور سرچ اصطلاحات اس براؤزر کے ڈیمو ڈیٹا پر مبنی ہیں۔"
-      />
-      <Card className="p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="text-base font-bold text-on-surface">Profile Engagement Trends</h3>
-            {!isFullAnalytics && <Badge variant="warning">Summary (Upgrade for Full)</Badge>}
-          </div>
-          {onDaysChange && (
-            <div className="inline-flex rounded-xl bg-surface-container-low p-1 gap-1" role="group" aria-label="Date range">
-              {([7, 30, 90] as const).map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  onClick={() => onDaysChange(d)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                    days === d
-                      ? 'bg-primary text-on-primary shadow-xs'
-                      : 'text-on-surface-variant hover:text-on-surface'
-                  }`}
-                >
-                  {d}d
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-        <LineChartSvg
-          data={stats.series}
-          series={[
-            { key: 'views', label: 'Views', color: '#006948' },
-            { key: 'calls', label: 'Calls', color: '#904d00' },
-            { key: 'whatsapp', label: 'WhatsApp', color: '#25D366' },
-          ]}
-        />
-      </Card>
-
-      {isFullAnalytics && (
-        <Card className="p-5">
-          <h3 className="text-base font-bold text-on-surface mb-3">Top Search Terms Finding You</h3>
-          {stats.top_search_terms.length > 0 ? (
-            <div className="space-y-2">
-              {stats.top_search_terms.map((t) => (
-                <div
-                  key={t.query}
-                  className="flex items-center justify-between text-sm px-3 py-2 rounded-xl bg-surface-container-low"
-                >
-                  <span className="font-medium text-on-surface">“{t.query}”</span>
-                  <span className="font-bold text-primary tabular-nums">{t.count} searches</span>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="rounded-xl bg-surface-container-low p-3 text-sm text-on-surface-variant">
-              Search-term insights are not available yet. This section will appear when reliable search data is collected for your listing.
-            </p>
-          )}
-        </Card>
-      )}
+  const interactions = stats.totals.calls + stats.totals.whatsapp + stats.totals.directions + stats.totals.shares;
+  const dailyPeak = stats.series.reduce((peak, row) => {
+    const total = row.calls + row.whatsapp + row.directions + row.shares;
+    return total > peak.total ? { date: row.stat_date, total } : peak;
+  }, { date: '', total: 0 });
+  const exportReport = () => {
+    const blob = new Blob([buildOwnerEngagementCsv(stats, businessName, days)], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob); const anchor = document.createElement('a');
+    anchor.href = url; anchor.download = businessName.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-engagement-' + days + 'd.csv';
+    anchor.click(); URL.revokeObjectURL(url);
+  };
+  const metrics = [
+    { label: 'Profile views', value: stats.totals.views, hint: 'Public listing visits' },
+    { label: 'Phone calls', value: stats.totals.calls, hint: 'Tap-to-call actions' },
+    { label: 'WhatsApp clicks', value: stats.totals.whatsapp, hint: 'WhatsApp contact actions' },
+    { label: 'Directions', value: stats.totals.directions, hint: 'Map navigation actions' },
+    { label: 'Shares', value: stats.totals.shares, hint: 'Listing share actions' },
+  ];
+  return <div className="space-y-5">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div><h2 className="text-xl font-extrabold text-on-surface">Business Analytics</h2><p className="text-xs text-on-surface-variant mt-1">{businessName} · Verified listing engagement for the selected reporting period</p></div>
+      <div className="flex items-center gap-2 flex-wrap">
+        {onDaysChange && <div className="inline-flex rounded-xl bg-surface-container-low p-1 gap-1" role="group" aria-label="Analytics date range">
+          {([7,30,90] as const).map((d) => <button key={d} type="button" onClick={() => onDaysChange(d)} className={`px-3 py-2 rounded-lg text-xs font-bold cursor-pointer ${days===d?'bg-primary text-on-primary shadow-xs':'text-on-surface-variant hover:text-on-surface'}`}>{d} days</button>)}
+        </div>}
+        {onRefresh && <Button size="sm" variant="outline" onClick={onRefresh}>Refresh</Button>}
+        {isFullAnalytics && <Button size="sm" onClick={exportReport}><Download className="w-4 h-4 me-1.5"/>Export CSV</Button>}
+      </div>
     </div>
-  );
+    <div className="grid grid-cols-2 xl:grid-cols-5 gap-3">{metrics.map((m) => <Card key={m.label} className="p-4 space-y-2"><p className="text-[11px] font-semibold text-on-surface-variant">{m.label}</p><p className="text-2xl sm:text-3xl font-extrabold tabular-nums text-on-surface">{m.value.toLocaleString('en-PK')}</p><p className="text-[10px] text-on-surface-variant">{m.hint}</p></Card>)}</div>
+    <Card className="p-4 sm:p-5 space-y-4"><div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-base font-bold text-on-surface">Engagement performance</h3><p className="text-xs text-on-surface-variant mt-1">Daily profile views, calls and WhatsApp activity. No estimated figures are added.</p></div><Badge variant="success">{days}-day report</Badge></div><OwnerEngagementChart stats={stats}/></Card>
+    {isFullAnalytics ? <>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <Card className="p-5 lg:col-span-2 space-y-3"><h3 className="text-base font-bold text-on-surface">Top search terms finding your business</h3><p className="text-xs text-on-surface-variant">Actual recorded search terms for this business; empty results are not replaced with sample data.</p>
+          {stats.top_search_terms.length ? <div className="space-y-2">{stats.top_search_terms.map((item,index)=><div key={item.query} className="flex items-center justify-between gap-3 rounded-xl bg-surface-container-low p-3"><div className="flex items-center gap-3 min-w-0"><span className="w-7 h-7 rounded-lg bg-primary/10 text-primary text-xs font-bold flex items-center justify-center shrink-0">{index+1}</span><span className="text-sm font-medium text-on-surface truncate">{item.query}</span></div><span className="text-sm font-bold tabular-nums text-primary shrink-0">{item.count.toLocaleString('en-PK')} searches</span></div>)}</div> : <div className="rounded-xl bg-surface-container-low p-4 text-sm text-on-surface-variant">Search-term insights will appear when reliable search data is recorded for this listing.</div>}
+        </Card>
+        <Card className="p-5 space-y-3"><h3 className="text-base font-bold text-on-surface">Interaction summary</h3><div className="rounded-xl bg-primary/5 p-4"><p className="text-xs text-on-surface-variant">Total interactions</p><p className="text-3xl font-extrabold tabular-nums text-primary">{interactions.toLocaleString('en-PK')}</p><p className="text-[10px] text-on-surface-variant mt-1">Calls + WhatsApp + directions + shares</p></div><div className="flex items-center justify-between text-xs"><span className="text-on-surface-variant">Highest interaction day</span><strong className="text-on-surface">{dailyPeak.date?formatDateShort(dailyPeak.date):'—'}</strong></div><div className="flex items-center justify-between text-xs"><span className="text-on-surface-variant">Daily records</span><strong className="text-on-surface tabular-nums">{stats.series.length}</strong></div><p className="text-[10px] text-on-surface-variant">Profile views are separate and are not included in total interactions.</p></Card>
+      </div>
+      <Card className="p-4 sm:p-5 space-y-3"><div><h3 className="text-base font-bold text-on-surface">Daily activity breakdown</h3><p className="text-xs text-on-surface-variant mt-1">Per-day figures for the selected period · Pakistan local reporting dates</p></div>
+        {stats.series.length ? <div className="max-h-[520px] overflow-auto rounded-xl border border-outline-variant/40"><table className="w-full min-w-[620px] text-xs text-start"><thead className="sticky top-0 bg-surface-container-low text-on-surface-variant"><tr>{['Date','Views','Calls','WhatsApp','Directions','Shares'].map(label=><th key={label} className="px-3 py-2.5 text-start font-bold">{label}</th>)}</tr></thead><tbody className="divide-y divide-outline-variant/25">{[...stats.series].reverse().map(row=><tr key={row.stat_date} className="hover:bg-surface-container-low/60"><td className="px-3 py-2.5 font-semibold text-on-surface">{formatDateShort(row.stat_date)}</td><td className="px-3 py-2.5 tabular-nums">{row.views.toLocaleString('en-PK')}</td><td className="px-3 py-2.5 tabular-nums">{row.calls.toLocaleString('en-PK')}</td><td className="px-3 py-2.5 tabular-nums">{row.whatsapp.toLocaleString('en-PK')}</td><td className="px-3 py-2.5 tabular-nums">{row.directions.toLocaleString('en-PK')}</td><td className="px-3 py-2.5 tabular-nums">{row.shares.toLocaleString('en-PK')}</td></tr>)}</tbody></table></div> : <p className="rounded-xl bg-surface-container-low p-4 text-sm text-on-surface-variant">No daily activity has been recorded for this period yet.</p>}
+      </Card>
+    </> : <Card className="p-5 space-y-2"><Badge variant="warning"><Crown className="w-3 h-3 me-1"/>Premium feature</Badge><h3 className="text-sm font-bold text-on-surface">Unlock full business analytics</h3><p className="text-xs text-on-surface-variant">Premium includes search-term insights, full daily breakdown and downloadable engagement reports.</p><Link to="/owner/plan" className="text-xs font-bold text-primary">View Premium benefits</Link></Card>}
+  </div>;
 }
 
 export function PlanCard({ business, plans, requests, onReload }: { business: BusinessPublicView; plans: PlanRow[]; requests: SubmissionRow[]; onReload: () => Promise<void> }) {

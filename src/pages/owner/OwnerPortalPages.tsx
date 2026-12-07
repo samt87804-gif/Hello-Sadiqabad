@@ -113,7 +113,7 @@ interface OwnerPortalDataOptions {
 }
 const OWNER_DASHBOARD_DATA: OwnerPortalDataOptions = { stats: true, offers: true, reviews: true, inquiries: true };
 const OWNER_LISTING_DATA: OwnerPortalDataOptions = { categories: true, areas: true, plans: true, submissions: true };
-const OWNER_PRODUCTS_DATA: OwnerPortalDataOptions = { products: true, submissions: true };
+const OWNER_PRODUCTS_DATA: OwnerPortalDataOptions = { plans: true, products: true, submissions: true };
 const OWNER_OFFERS_DATA: OwnerPortalDataOptions = { plans: true, offers: true, products: true, submissions: true };
 const OWNER_REVIEWS_DATA: OwnerPortalDataOptions = { paginatedReviews: true };
 const OWNER_INQUIRIES_DATA: OwnerPortalDataOptions = { paginatedInquiries: true };
@@ -902,8 +902,9 @@ export function OwnerOffers() {
           products={data.products}
           plan={plan}
           onSaveOffer={async (offer) => {
-            await upsertOffer(offer);
+            const saved = await upsertOffer(offer);
             await data.reload();
+            return saved;
           }}
           onDeleteOffer={async (id) => {
             const cleanupComplete = await deleteOffer(id, biz.id);
@@ -995,13 +996,14 @@ export function OwnerAnalyticsPage() {
       onSelect={data.setSelectedId}
       loading={data.loading}
     >
-      {biz && data.stats && (
-        <OwnerAnalytics
-          stats={data.stats}
-          isFullAnalytics={effectivePlanCode(biz.plan_code, biz.plan_expires_at) !== 'free'}
-          days={days}
-          onDaysChange={setDays}
-        />
+      {data.loading ? (
+        <Card className="p-5 text-sm text-on-surface-variant">Loading business analytics…</Card>
+      ) : biz && data.stats ? (
+        <OwnerAnalytics stats={data.stats} businessName={biz.name_en}
+          isFullAnalytics={effectivePlanCode(biz.plan_code, biz.plan_expires_at) === 'premium'}
+          days={days} onDaysChange={setDays} onRefresh={() => void data.reload()} />
+      ) : (
+        <Card className="p-5 text-sm text-on-surface-variant">{biz ? 'Analytics could not be loaded. Refresh and try again.' : 'Select a business to view its analytics.'}</Card>
       )}
     </OwnerShell>
   );

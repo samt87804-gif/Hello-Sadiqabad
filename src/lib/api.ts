@@ -2577,9 +2577,15 @@ export async function upsertOffer(offer: Partial<OfferRow> & { business_id: stri
       meta_title_en: offer.meta_title_en?.trim() || null,
       meta_description_en: offer.meta_description_en?.trim() || null,
       product_ids: offer.product_ids ?? [], action: 'upsert' };
-    const { error } = await client.rpc('submit_owner_content_request', { p_business_id: offer.business_id, p_type: 'owner_offer', p_payload: payload });
+    const { data: submissionId, error } = await client.rpc('submit_owner_content_request', { p_business_id: offer.business_id, p_type: 'owner_offer', p_payload: payload });
     if (error) throw error;
-    return { ...offer, id: offer.id ?? 'pending', status: offer.status ?? 'active' } as OfferRow;
+    if (typeof submissionId !== 'string') throw new Error('Offer request ID could not be confirmed.');
+    const { data: submission, error: submissionError } = await client.from('submissions').select('payload').eq('id', submissionId).maybeSingle();
+    if (submissionError || !submission) throw submissionError ?? new Error('Submitted offer details could not be read.');
+    const payloadRecord = submission.payload as Record<string, unknown>;
+    const offerId = typeof payloadRecord.id === 'string' ? payloadRecord.id : '';
+    if (!offerId) throw new Error('Offer ID was not generated for the submitted request.');
+    return { ...offer, id: offerId, status: offer.status ?? 'active' } as OfferRow;
   }
   const db = loadDemoDb();
   if (offer.id) {

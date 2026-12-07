@@ -65,6 +65,7 @@ import { compressBusinessImage, deleteBusinessImages, getBusinessMediaObjectRef,
 import { AdminImageUpload } from './AdminImageUpload';
 import { PlanAssignmentModal } from './PlanAssignmentModal';
 import { DEFAULT_PLAN_PAYMENT_SETTINGS, type PlanPaymentSettings } from '../../lib/siteSettings';
+import { OfferPosterReviewQueue } from './OfferPosterReviewQueue';
 
 export function AdminDashboard({ counts }: { counts: AdminDashboardCounts }) {
   const cards = [
@@ -1590,7 +1591,7 @@ export function ModerationManager({
   onReload: () => Promise<void>;
 }) {
   const { showToast } = useToast();
-  const [subTab, setSubTab] = useState<'submissions' | 'reviews'>('submissions');
+  const [subTab, setSubTab] = useState<'submissions' | 'reviews' | 'offer_posters'>('submissions');
   const [typeFilter, setTypeFilter] = useState<SubmissionFilterGroup>('all');
   const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
   const paymentSetting = settings.find((setting) => setting.key === 'plan_payment_methods');
@@ -1674,6 +1675,7 @@ export function ModerationManager({
         tabs={[
           { id: 'submissions', label: 'Submissions & Claims', count: openSubs.length },
           { id: 'reviews', label: 'Pending Reviews', count: pendingReviews.length },
+          { id: 'offer_posters', label: 'Offer Posters' },
         ]}
       />
 
@@ -1868,6 +1870,8 @@ export function ModerationManager({
           )}
         </div>
       )}
+
+      {subTab === 'offer_posters' && <OfferPosterReviewQueue />}
 
       {subTab === 'reviews' && (
         <div className="space-y-3">

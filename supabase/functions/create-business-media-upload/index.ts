@@ -195,22 +195,35 @@ Deno.serve(async (req: Request) => {
         const offerId = String(body.offer_id);
         const { data: offer, error: offerError } = await db.from("offers")
           .select("id,business_id,status,image_url").eq("id", offerId).eq("business_id", business.id).maybeSingle();
-        if (offerError || !offer || !["active", "paused"].includes(offer.status)) {
-          return response(req, { ok: false, error: "An approved offer belonging to this business is required" }, 403);
+        if (offerError) return response(req, { ok: false, error: "Offer details could not be checked" }, 503);
+        let pendingOfferSubmission: { id: string } | null = null;
+        if (!offer) {
+          const { data: pending, error: pendingError } = await db.from("submissions")
+            .select("id").eq("type", "owner_offer").eq("business_id", business.id)
+            .eq("submitted_by", auth.user.id).in("status", ["new", "in_review"])
+            .filter("payload->>id", "eq", offerId).maybeSingle();
+          if (pendingError) return response(req, { ok: false, error: "Pending offer request could not be verified" }, 503);
+          pendingOfferSubmission = pending;
         }
-        if (offer.image_url) return response(req, { ok: false, error: "This offer already has a poster" }, 409);
+        if ((!offer || !["active", "paused"].includes(offer.status)) && !pendingOfferSubmission) {
+          return response(req, { ok: false, error: "A matching pending or approved offer belonging to this business is required" }, 403);
+        }
+        if (offer?.image_url) return response(req, { ok: false, error: "This offer already has a poster" }, 409);
         const effectivePlan = business.plan_expires_at && new Date(business.plan_expires_at).getTime() < Date.now()
           ? "free" : business.plan_code;
         const { data: plan, error: planError } = await db.from("plans")
           .select("limits,features").eq("code", effectivePlan).eq("is_active", true).maybeSingle();
         if (planError || !plan) return response(req, { ok: false, error: "Offer poster plan allowance could not be checked" }, 503);
         if (Number(plan.limits?.offers ?? 0) <= 0 || plan.features?.offers !== true) {
-          return response(req, { ok: false, error: "Offer posters are available only on Basic and Premium plans" }, 403);
+          return response(req, { ok: false, error: "Offer posters require an active Premium plan" }, 403);
         }
-        const { count, error: posterCountError } = await db.from("business_media_assets")
-          .select("id", { count: "exact", head: true })
-          .eq("business_id", business.id).eq("offer_id", offerId).eq("media_field", "offer")
+        let posterCountQuery = db.from("business_media_assets").select("id", { count: "exact", head: true })
+          .eq("business_id", business.id).eq("media_field", "offer")
           .in("status", ["pending_review", "approved_pending_promotion", "approved_published", "removal_requested"]);
+        posterCountQuery = pendingOfferSubmission
+          ? posterCountQuery.eq("submission_id", pendingOfferSubmission.id)
+          : posterCountQuery.eq("offer_id", offerId);
+        const { count, error: posterCountError } = await posterCountQuery;
         if (posterCountError) return response(req, { ok: false, error: "Offer poster usage could not be checked" }, 503);
         if ((count ?? 0) >= 1) return response(req, { ok: false, error: "This offer already has a poster request or published poster" }, 403);
       } else if (field === "gallery") {
