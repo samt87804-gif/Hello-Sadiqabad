@@ -37,14 +37,20 @@ export function OfferPosterReviewQueue(){
      business_name:businessMap.get(r.business_id)?.name_en??'Business details unavailable'}];
    });
    setItems(base);
-   const previews=await Promise.all(base.filter((i)=>i.status==='pending_review'&&i.bucket_id==='sadiqabad-media-private').map(async(i)=>{
-    try{
-     const{data:p,error:pe}=await client.functions.invoke('review-business-media',{body:{asset_id:i.id,action:'preview'}});
-     if(pe||!p?.ok||typeof p.capability!=='string'||typeof p.preview_url!=='string')throw new Error('Preview authorization failed');
-     const response=await fetch(p.preview_url,{method:'POST',headers:{'X-Media-Capability':p.capability}});
-     if(!response.ok)throw new Error('Private preview failed');const url=URL.createObjectURL(await response.blob());previewUrls.current.push(url);return{id:i.id,url};
-    }catch{return{id:i.id,url:undefined};}
-   }));
+   const pending=base.filter((i)=>i.status==='pending_review'&&i.bucket_id==='sadiqabad-media-private');
+   const previews:Array<{id:string;url:string|undefined}>=[];
+   for(let offset=0;offset<pending.length;offset+=4){
+    const batch=pending.slice(offset,offset+4);
+    const results=await Promise.all(batch.map(async(i)=>{
+     try{
+      const{data:p,error:pe}=await client.functions.invoke('review-business-media',{body:{asset_id:i.id,action:'preview'}});
+      if(pe||!p?.ok||typeof p.capability!=='string'||typeof p.preview_url!=='string')throw new Error('Preview authorization failed');
+      const response=await fetch(p.preview_url,{method:'POST',headers:{'X-Media-Capability':p.capability}});
+      if(!response.ok)throw new Error('Private preview failed');const url=URL.createObjectURL(await response.blob());previewUrls.current.push(url);return{id:i.id,url};
+     }catch{return{id:i.id,url:undefined};}
+    }));
+    previews.push(...results);
+   }
    const previewMap=new Map(previews.map((p)=>[p.id,p.url] as const));setItems((cur)=>cur.map((i)=>({...i,preview_url:previewMap.get(i.id)})));
   }catch(e){const msg=e instanceof Error?e.message:'Offer poster queue could not be loaded.';setLoadError(msg);showToast(msg,'error');}
   finally{setLoading(false);}
@@ -61,7 +67,7 @@ export function OfferPosterReviewQueue(){
   }catch(e){showToast(e instanceof Error?e.message:'Poster review failed.','error');}finally{setBusyId('');}
  };
  return <div className="space-y-3">
-  <div><h3 className="text-base font-bold text-on-surface">Offer Poster Review</h3><p className="text-xs text-on-surface-variant mt-1">Owner-uploaded posters remain private until an authorized Admin approves them. Only posters whose parent offer has already been approved appear here.</p></div>
+  <div className="flex items-center justify-between gap-3"><div><h3 className="text-base font-bold text-on-surface">Offer Poster Review</h3><p className="text-xs text-on-surface-variant mt-1">Owner-uploaded posters remain private until an authorized Admin approves them. Only posters whose parent offer has already been approved appear here.</p></div><Button size="sm" variant="outline" disabled={loading||Boolean(busyId)} onClick={()=>void reload()}>Refresh</Button></div>
   {loadError&&<Card className="p-3 text-xs text-error">{loadError}</Card>}
   {loading?<Card className="p-5 text-sm text-on-surface-variant">Loading pending offer posters…</Card>:items.length===0?<Card className="p-6 text-center text-sm text-on-surface-variant">No offer posters are waiting for review.</Card>:
    items.map((i)=><Card key={i.id} className="p-4 grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4">
