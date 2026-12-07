@@ -29,8 +29,9 @@ Use the existing Owner Notifications inbox. Add business-aware Store Order alert
 - [x] Extend notification type and display business name in the existing inbox.
 - [x] Add bilingual per-business preference controls with all five alert categories enabled by default.
 - [x] Add response validation and automated preference-normalization tests.
-- [ ] Run exact-main CI (TypeScript, tests, production build, Edge Function checks and advisory gate).
-- [ ] Verify exact Cloudflare Pages deployment and production behavior.
+- [x] Exact-main GitHub CI run `47907409494` passed TypeScript, automated tests, production build, dependency advisory gate, SDK Jobs syntax and Supabase Edge Function checks for commit `9b3b3193c1f1a4e779f3324f30f6eb4eaa3b8303`.
+- [x] Exact-commit Cloudflare Pages deployment `93d9fc6a-f37b-4d20-a9f0-ecbed4e06089` completed successfully for commit `9b3b3193c1f1a4e779f3324f30f6eb4eaa3b8303`; canonical alias `https://hellosadiqabad.com` is attached.
+- [ ] Authenticated Owner browser/device behavior and production endpoint behavior remain subject to Owner manual acceptance; public-site web fetch was not available in this session.
 - [ ] Owner manual acceptance remains pending.
 
 ### Safety rules
