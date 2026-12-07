@@ -1,3 +1,13 @@
+# Latest checkpoint — Owner Store Orders customer delivery instructions — 7 December 2026
+
+- Added optional customer-provided delivery instructions (maximum 500 trimmed characters) to the guest Store Cart checkout payload and form. The checkout launch lock remains false; no guest order was created.
+- Live additive migration ledger version `20261207091424` (`owner_store_order_customer_delivery_instructions`) adds nullable `private.store_orders.delivery_instructions`, a 1–500 trimmed-character constraint, a backward-compatible 11-argument private/public RPC overload and Owner detail projection. Existing 10-argument RPC remains intact.
+- Edge Function validates and normalizes the optional field, includes non-empty instructions in the idempotency request hash, and sends it through the new service-role-only RPC. Empty/omitted instructions retain the previous request-hash shape for compatibility with retries. Deployed `create-guest-store-order` version 8 with its existing `verify_jwt=false` setting unchanged.
+- Owner Order Details displays the instructions separately from address and private internal notes. The Owner detail RPC alone exposes the field; Admin read-only details and public responses do not. Instruction text is not copied into audit logs. No historical orders were backfilled; current non-null row count is zero.
+- Database privilege check: anon cannot execute the new public RPC; authenticated cannot execute the private overload; service_role can. GitHub CI run `47788174478` passed both jobs (TypeScript, tests, production build, dependency advisory gate, SDK syntax and Edge Function typecheck). Cloudflare Pages deployment `8fd400d8-f569-4a90-8244-900af6358fba` succeeded for exact app commit `0d19f021a4db909c51ca42431b5c8b2942e26017`; canonical alias assigned.
+- Production checkout remains locked by design, so end-to-end guest submission and Owner display against a newly created real order are not yet behavior-tested. No real customer/order records were created or modified. Integrated Owner manual acceptance remains deferred until the full Business Management System build is complete.
+- Next Phase 2 increment: Owner order Accept/Reject decisions with mandatory reasons and immutable history. Before implementation, inspect the current lifecycle and resolve whether rejection should be a distinct fulfilment state or use the existing cancellation state; do not silently conflate payment-proof rejection with order rejection.
+
 ## Owner Store Orders — private internal notes increment — 7 December 2026
 
 - [x] Added private append-only Owner notes in Order Details. Notes are scoped through the selected order's owning business, server-stamped and 3–1000 trimmed characters.
