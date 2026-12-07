@@ -429,7 +429,7 @@ export function OffersManager({
   const [desc, setDesc] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [posterFile, setPosterFile] = useState<File | null>(null);
-  const [discountType, setDiscountType = useState<'none' | 'percentage' | 'fixed_amount'>('none');
+  const [discountType, setDiscountType] = useState<'none' | 'percentage' | 'fixed_amount'>('none');
   const [discountValue, setDiscountValue] = useState('');
   const [termsAndConditions, setTermsAndConditions] = useState('');
   const [metaTitleEn, setMetaTitleEn] = useState('');
