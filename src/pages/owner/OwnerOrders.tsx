@@ -187,7 +187,7 @@ export function OwnerOrders() {
       return;
     }
     if (reset) {
-      setLoading(true); setOrdersError(''); offsetRef.current = 0; setBulkSelectedIds([]); setBulkSelectedIds([]);
+      setLoading(true); setOrdersError(''); offsetRef.current = 0; setBulkSelectedIds([]);
       detailRequestRef.current += 1; previewRequestRef.current += 1;
       setProofPreviewUrl(''); setBusyAction('');
       if (!preserveSelection) {
@@ -646,7 +646,7 @@ export function OwnerOrders() {
             <div className="hidden md:block rounded-2xl border border-outline-variant/50 bg-surface-container-lowest overflow-x-auto">
               <table className="w-full min-w-[1120px] text-sm">
                 <thead className="bg-surface-container-low text-left"><tr><th className="px-3 py-3"><input type="checkbox" aria-label="Select all visible orders" checked={orders.length > 0 && orders.every((order) => bulkSelectedIds.includes(order.order_id))} onChange={(event) => toggleAllVisibleBulkOrders(event.target.checked)} disabled={bulkUpdating} /></th>
-                  {['Select','Order #','Customer','Order date / time','Items','Total','Payment method','Payment status','Fulfilment status','Last updated','Actions'].map((heading) =>
+                  {['Order #','Customer','Order date / time','Items','Total','Payment method','Payment status','Fulfilment status','Last updated','Actions'].map((heading) =>
                     <th key={heading} scope="col" className="px-3 py-3 text-[11px] font-extrabold uppercase tracking-wide text-on-surface-variant whitespace-nowrap">{heading}</th>)}
                 </tr></thead>
                 <tbody>{orders.map((order) => <tr key={order.order_id} className="border-t border-outline-variant/30 hover:bg-surface-container-low/60">
