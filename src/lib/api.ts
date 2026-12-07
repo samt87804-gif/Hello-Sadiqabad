@@ -1953,7 +1953,7 @@ export async function recordPlanInstallment(input: {
 }
 
 const OWNER_VISIBLE_SUBMISSION_TYPES: SubmissionType[] = [
-  'new_business', 'claim', 'plan_upgrade', 'owner_product', 'owner_service', 'owner_offer',
+  'new_business', 'claim', 'plan_upgrade', 'premium_trial_request', 'owner_product', 'owner_service', 'owner_offer',
 ];
 
 export async function fetchOwnerSubmissions(ownerId: string): Promise<SubmissionRow[]> {
