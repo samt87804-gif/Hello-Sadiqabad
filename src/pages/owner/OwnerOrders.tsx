@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Eye, RefreshCw, Search, ShoppingBag, Pencil, Archive } from 'lucide-react';
+import { Eye, RefreshCw, Search, ShoppingBag, Pencil, Archive, Printer } from 'lucide-react';
 import { useAuth } from '../../lib/auth';
 import { fetchOwnerListings } from '../../lib/api';
 import type { BusinessPublicView } from '../../types/directory';
@@ -22,6 +22,7 @@ import {
   fetchOwnerStoreOrderKpis, getStoreOrderDateRangePreset, type StoreOrderDatePreset, type StoreOrderKpis, type StoreOrderDetail, type StoreOrderFulfillmentStatus, type StoreOrderPaymentStatus, type StoreOrderSummary,
 } from '../../lib/storeOrders';
 import { getStoreOrderHistoryActor, getStoreOrderHistoryPresentation } from '../../lib/storeOrderHistory';
+import { buildStoreOrderInvoiceHtml } from '../../lib/storeOrderInvoice';
 import { OwnerManualOrderDialog } from '../../components/owner/OwnerManualOrderDialog';
 import { archiveOwnerManualStoreOrder } from '../../lib/ownerBusinessManagement';
 import { OwnerBusinessContext } from '../../components/owner/OwnerBusinessContext';
@@ -368,6 +369,25 @@ export function OwnerOrders() {
 
   const openOrder = (orderId: string) => { void loadDetail(orderId); };
   const selectedBusiness = businesses.find((business) => business.id === businessId) ?? null;
+  const printInvoice = () => {
+    if (!detail) return;
+    const invoiceHtml = buildStoreOrderInvoiceHtml(detail, selectedBusiness?.id === detail.order.business_id ? selectedBusiness : null);
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) {
+      showToast('Invoice print karne ke liye browser mein pop-ups allow karein.', 'error');
+      return;
+    }
+    try {
+      printWindow.document.open();
+      printWindow.document.write(invoiceHtml);
+      printWindow.document.close();
+      printWindow.focus();
+      printWindow.print();
+    } catch {
+      printWindow.close();
+      showToast('Invoice open nahi ho saka. Browser pop-up permission check karein.', 'error');
+    }
+  };
   const openManualEdit = async () => {
     if (!detail || detail.order.order_source !== 'owner_manual' || detail.order.paid_at
       || !['awaiting_proof','cash_due','rejected'].includes(detail.order.payment_status)
@@ -562,7 +582,10 @@ export function OwnerOrders() {
         {detailLoading ? <Card className="p-6 text-sm text-on-surface-variant">Order details load ho rahi hain…</Card>
         : detailError ? <Card className="p-5 space-y-3" role="alert"><p className="font-bold">Order details load nahi ho sakin</p><p className="text-sm text-on-surface-variant break-words">{detailError}</p><Button size="sm" variant="outline" disabled={!selectedOrderId} onClick={() => void loadDetail(selectedOrderId)}>Retry</Button></Card>
         : detail ? <div className="space-y-4 sm:space-y-5">
-          <div className="flex flex-wrap items-center gap-2"><StatusPill label={paymentLabels[detail.order.payment_status]} tone={paymentTone(detail.order.payment_status)} /><StatusPill label={fulfillmentLabels[detail.order.fulfillment_status]} tone={fulfillmentTone(detail.order.fulfillment_status)} /><span className="text-xs text-on-surface-variant">Placed {dateTime(detail.order.created_at)}</span></div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2"><StatusPill label={paymentLabels[detail.order.payment_status]} tone={paymentTone(detail.order.payment_status)} /><StatusPill label={fulfillmentLabels[detail.order.fulfillment_status]} tone={fulfillmentTone(detail.order.fulfillment_status)} /><span className="text-xs text-on-surface-variant">Placed {dateTime(detail.order.created_at)}</span></div>
+            <Button size="sm" variant="outline" onClick={printInvoice}><Printer className="w-4 h-4 me-1.5" /> Print / Save PDF</Button>
+          </div>
           {detail.order.order_source === 'owner_manual' && !detail.order.paid_at && ['awaiting_proof','cash_due','rejected'].includes(detail.order.payment_status) && detail.order.fulfillment_status === 'pending' && detail.evidence.length === 0 && <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={() => void openManualEdit()}><Pencil className="w-4 h-4 me-1" /> Edit manual order</Button><Button size="sm" variant="outline" onClick={() => void archiveManualOrder(detail.order as StoreOrderSummary)}><Archive className="w-4 h-4 me-1" /> Archive order</Button></div>}
           <div className="grid gap-4 lg:grid-cols-2">
             <Card className="p-4 space-y-3"><h3 className="font-extrabold">Customer & delivery</h3><div className="space-y-2 text-sm">
