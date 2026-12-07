@@ -1,3 +1,13 @@
+# Owner-approved subscription model change — 7 December 2026
+
+- [ ] Replace the three-tier Free/Basic/Premium model with exactly **Free** and **Premium**. Free remains Rs. 0 with all Free features; Premium contains all paid features.
+- [ ] Initial Premium catalogue: Rs. 749/month and Rs. 7,190/year. Super Admin manages both prices in Admin Panel; public, Owner and Admin screens and new assignment calculations use the same centrally stored current prices.
+- [ ] Re-audit entitlements: preserve explicitly Free capabilities; move former Basic-only and shared paid capabilities into Premium; remove Basic from new plan comparisons, requests, assignments and renewals.
+- [ ] Preserve existing Finance receipts, historic assignment snapshots and active subscription prices. Price changes are effective-dated and apply only to new assignments/renewals.
+- [ ] Existing Basic subscription transition is pending Owner decision. No automatic conversion/cancellation/repricing/downgrade until confirmed.
+- [ ] Retain existing yearly installment and expiry safeguards unless separately changed. No subscription activation or checkout unlock is authorized by this planning update.
+- [ ] First implementation workstream: audit live subscription/Finance schema and code, all Admin/Owner/public price consumers, plan entitlement gates, RPCs, renewal/upgrade/expiry flows and legacy Basic paths; then implement with regression tests.
+
 # Latest checkpoint — Owner Store Order Invoice Print/PDF — 7 December 2026
 
 - Owner Store Order Details now includes **Print / Save PDF**. It opens a clean A4-friendly invoice document using the existing server-loaded order snapshot; the browser print dialog can print it or save it as PDF.

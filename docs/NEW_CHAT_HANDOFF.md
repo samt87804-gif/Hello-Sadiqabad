@@ -1,3 +1,15 @@
+# Latest checkpoint — Owner-approved Free/Premium-only subscription direction — 7 December 2026
+
+- Owner changed the product model from Free/Basic/Premium to exactly **Free and Premium**. Basic is to be removed from new plan comparisons, requests, assignments, renewals and entitlement design after a safe transition.
+- Free is Rs. 0 with all Free features. Premium contains all paid features. Initial Premium prices: Rs. 749/month and Rs. 7,190/year.
+- Super Admin must edit monthly and yearly Premium prices in Admin Panel. One central authoritative catalogue must feed public plan cards, Owner Plan & Payment, Admin assignment/review and new assignment calculations; avoid hard-coded duplicate prices.
+- Price changes are effective-dated; existing assignment snapshots, active subscription terms, receipts and historic Finance records must not be silently rewritten.
+- Explicit Free capabilities remain Free; all former paid Basic-only/shared Basic/Premium capabilities move to Premium unless Owner later approves otherwise.
+- Existing annual 40/30/30 installment and reminder/grace/payment-verification safeguards remain unchanged for now.
+- **Blocker before cutover:** Owner has not decided how existing Basic subscribers should transition. Do not auto-convert, cancel, extend, reprice or downgrade their active assignments. Preserve current behavior until the Owner decides.
+- No code, database, entitlement, subscription, payment, checkout lock or production behavior changed by this planning checkpoint.
+- First next task: audit live subscription/Finance schema and code, all Admin/Owner/public price consumers, plan entitlement gates and legacy Basic paths; design Admin-managed effective-dated Premium pricing and safe compatibility. Existing Basic transition requires Owner decision before production cutover.
+
 # Latest checkpoint — Owner Store Order Invoice Print/PDF — 7 December 2026
 
 - Owner Store Order Details now includes **Print / Save PDF**. It opens a clean A4-friendly invoice document using the existing server-loaded order snapshot; the browser print dialog can print it or save it as PDF.

@@ -2,7 +2,25 @@
 
 **Status (4 December 2026):** Monthly-price initial slice and Owner plan comparison/yearly selection UI manually accepted. Yearly and Free lifecycle backend implemented and rollback-tested. Admin-configured monthly installment scheduling is implemented, applied to live Supabase, rollback-tested, CI-passed and deployed to the canonical Pages domain. Admin/Owner monthly-schedule UI acceptance and final Phase 4 regression remain pending. Phase 4 is not complete.
 
-## Approved pricing and lifecycle
+## Owner-approved two-plan replacement — 7 December 2026
+
+This decision supersedes the old three-tier plan/pricing/comparison details in this document:
+
+- Exactly two plans: **Free** and **Premium**. Basic is not offered for new requests, assignments, renewals or comparisons after cutover.
+- Free is Rs. 0 and includes all Free features.
+- Premium includes all paid features. Initial prices: **Rs. 749/month** and **Rs. 7,190/year**.
+- Super Admin manages Premium monthly/yearly prices in Admin Panel. All public, Owner and Admin pricing displays and new assignment calculations use one centrally stored current catalogue; do not hard-code duplicate prices.
+- Price changes are effective-dated and apply to new assignments/renewals only. Existing assignment prices, active subscriptions, receipts and historic Finance records remain immutable.
+- Explicit Free features remain Free; all former paid Basic-only/shared Basic/Premium features become Premium unless the Owner approves otherwise.
+- Existing annual 40/30/30 payment schedule, reminder/grace lifecycle and payment-verification safeguards remain in force.
+- **Existing Basic assignment transition is undecided.** No automatic conversion, cancellation, extension, repricing or downgrade until the Owner confirms the treatment.
+- No application/database cutover, subscription activation or checkout unlock is included in this planning update.
+
+**Implementation order:** audit live Finance/plan assignments, entitlements, RPCs and all public/Owner/Admin pricing consumers; design an additive effective-dated Premium price catalogue and immutable assignment snapshots; implement Admin price management; update all plan displays and new assignment calculations; remove Basic from new assignment and entitlement paths with backward-compatible legacy handling; add role/plan/price-edit/renewal/legacy/expiry tests; then CI and deployment. Do not perform the production Basic cutover until the transition policy is confirmed.
+
+## Approved pricing and lifecycle — historical three-tier baseline (superseded)
+
+
 
 - Free: Rs. 0, six calendar months from publication; existing 10/7/3/1 reminders, seven-day grace and safe unpublish remain in force.
 - Basic: Rs. 500 monthly or Rs. 4,500 yearly.
@@ -13,12 +31,11 @@
 - Monthly installment schedules are allowed only when Super Admin explicitly configures them for the individual assignment.
 - Existing historic assignments/receipts are not repriced.
 
-## Owner Portal experience
+## Owner Portal experience — Free/Premium only
 
-- Plan & Payment compares Free, Basic and Premium using live plan limits/features; no future store features are advertised.
+- Plan & Payment compares Free and Premium only using the re-audited live plan limits/features; no Basic option is offered.
 - Monthly/Yearly switch updates prices, yearly effective monthly equivalent and savings.
-- Basic yearly savings: Rs. 1,500 versus 12 monthly payments.
-- Premium yearly savings: Rs. 4,401 versus 12 monthly payments.
+- Premium yearly savings are calculated dynamically from the current Admin-configured monthly/yearly catalogue; do not hard-code savings.
 - Yearly request asks the Owner to pay/confirm only the 40% initial installment. It remains pending until an authorized Admin verifies the transaction.
 - After approval, Owner sees total annual price, paid/remaining balance, three installment amounts, due dates and statuses.
 - Admin review shows billing cycle, total fee, amount reported paid and the 30/30 due structure before verification.

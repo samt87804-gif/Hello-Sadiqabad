@@ -5,6 +5,24 @@
 **Production:** https://hellosadiqabad.com  
 **Timezone:** Pakistan Standard Time (UTC+05:00)
 
+## Owner-approved two-plan subscription direction — 7 December 2026
+
+The Owner has replaced the former Free/Basic/Premium product model with **exactly two plans: Free and Premium**. This policy supersedes older three-tier planning tables and prices wherever they conflict.
+
+- **Free:** Rs. 0; includes every capability explicitly classified as Free.
+- **Premium:** all paid features and paid entitlements; there is no intermediate Basic tier.
+- **Initial Premium catalogue values:** Rs. 749 per month and Rs. 7,190 per year. These are initial Admin-configurable values, not permanent code constants.
+- **Admin pricing control:** an authorized Super Admin manages current Premium monthly and yearly prices in Admin Panel. Save validated PKR amounts centrally. Public plan cards, Owner Plan & Payment, Admin assignment/review screens and new assignment calculations must all read the same authoritative current catalogue. Do not keep separate hard-coded copies.
+- **Price history:** preserve effective dates and immutable assignment/receipt price snapshots. A price edit applies only to new assignments/renewals from its explicit effective time; never silently reprice an active subscription or rewrite historic Finance records.
+- **Feature classification:** re-audit the entitlement matrix. Every explicitly Free capability stays Free; all capabilities that were paid (including former Basic-only and shared Basic/Premium capabilities) belong to Premium unless the Owner separately approves a different classification. Remove Basic gates rather than leaving a hidden third tier.
+- **Billing:** retain existing verified yearly installment/reminder/grace and payment-verification safeguards unless a later Owner-approved policy changes them. Payment submission never equals verified payment.
+- **Expiry/downgrade:** when Premium expires/defaults, effective entitlements fall back to Free while preserving business, Owner, product, order, customer and financial data.
+- **Compatibility:** inspect live plan codes, Admin Finance assignments, subscription snapshots, receipts, renewal/upgrade paths, lifecycle jobs, RPCs, public plan display and all Owner/Admin entitlement checks before changing behavior. Use a backwards-compatible, auditable transition.
+- **Existing Basic subscriptions:** transition policy is **not yet decided**. Until clarified, do not auto-convert, cancel, extend, reprice or downgrade any existing Basic assignment. Preserve its current snapshot and access behavior; obtain the Owner's decision before any migration or entitlement cutover.
+- **Release gate:** this planning change does not activate subscriptions or change checkout launch locks.
+
+This direction was directly requested by the Owner on 7 December 2026. Documentation/design is approved; implementation and production cutover remain pending.
+
 ## Owner Dashboard manual acceptance update — 6 December 2026
 
 - [x] Owner confirmed all 12 manual tests for Owner Dashboard Business Management Center increment 2 passed: KPI periods/arithmetic, financial chart/CSV, Customer Book, Expenses, server-priced manual cash Orders, cash-due and edit/archive restrictions, business isolation, desktop/tablet/mobile and Admin read-only regression.
@@ -78,26 +96,13 @@ The Owner has explicitly directed that **Phase 1's remaining performance/offline
 - Responsive desktop/mobile placement; avoid covering page content, navigation, form controls, cookie/install prompts or important CTAs. Respect safe areas and keyboard/screen-reader access.
 - Use a validated number and safe WhatsApp URL construction; do not hardcode the number in multiple components.
 
-### 2.7 Plans, pricing and validity policy
-The Owner's newly confirmed intended public prices are:
-- Free: Rs. 0; validity 6 months from publication date.
-- Basic: Rs. 500/month or Rs. 4,500/year.
-- Premium: Rs. 1,200/month or Rs. 9,999/year.
+### 2.7 Plans, pricing and validity policy — superseded by the two-plan decision above
 
-**Free expiry:** notify at 10, 7, 3 and 1 day(s) before expiry. After the 6-month period, provide a 7-day grace period; after grace, unpublish the business. Preserve the record and media; do not delete it.
+The current target catalogue is Free and Premium only. Follow the complete two-plan policy at the beginning of this document. The former three-tier price/matrix below is historical and must not be used for new plan requests, assignments, renewals or public comparison.
 
-**Paid yearly instalments:**
-- First payment: 40% to activate.
-- Second payment: 30% due within 1 month.
-- Final payment: 30% due within 2 months.
-- Send due reminders. If an instalment is missed, provide 10-day grace. After grace, suspend paid entitlements but keep the business published on Free entitlements and preserve all data.
-- Monthly plan instalments may be allowed only when Admin explicitly configures them for that particular assignment in Admin Panel.
-- Reminders appear in Owner Portal and Admin Panel and may also be sent through WhatsApp, subject to approved messaging/delivery controls.
+Preserve all existing Finance history, assignment snapshots, receipts and active contracts. Current production values and legacy plan codes must be read from live sources before implementation. No existing Basic assignment is to be automatically converted, cancelled, repriced or downgraded until the Owner confirms its transition.
 
-**Critical compatibility note:** the existing deployed subscription and immutable Finance ledger currently record Basic Rs. 700/month and Premium Rs. 1,500/month. Existing receipts, assignments, active subscriptions, historic prices and Owner requests must remain unchanged. Before changing public prices, design effective-dated plan pricing and assignment price snapshots. New prices apply only to new assignments/renewals from an explicit effective date; never rewrite old ledger values or silently reprice an active subscription. This policy needs a reviewed migration and a clear transition/announcement before release.
-
-**Paid expiry:** on unpaid/expired paid subscription, remove paid-only entitlements but retain business publication and all business/product/order/financial data under Free access where permitted. Never cascade-delete records.
-
+The previously approved Free validity/reminder/grace behavior and paid yearly 40/30/30 installment, reminder and grace behavior remain unchanged unless separately amended. Expired Premium entitlements fall back to Free while preserving records and publication as permitted.
 
 
 ### 2.7A Owner-requested Premium free-trial policy — 7 December 2026
@@ -118,35 +123,36 @@ Required behavior:
 
 **Policy decisions to confirm before implementation:** recommended default is one trial per Owner account, attached to exactly one selected eligible business, with Admin approval before activation. The Owner confirmed on 7 December 2026 that a multi-business Owner's trial applies to exactly one selected business only. Application approval mode and repeat-trial eligibility remain unconfirmed and must not be silently assumed. The one-month duration and automatic Free fallback are Owner-requested requirements.
 
-### 2.8 Product/store plan matrix
-All product limits apply to active/published products. Owners may create custom variants (e.g. size, colour, weight, pack, model) with their own option names and values.
+### 2.8 Product/store plan matrix — two-plan target
 
-| Capability | Free | Basic | Premium |
-|---|---:|---:|---:|
-| Active products | Not included | 10 | 80 |
-| Photos per product | Not included | 2 | 5 |
-| Custom variants | Not included | Yes | Yes |
-| Product public page and share link | Not included | Yes | Yes |
-| WhatsApp product inquiry | Not included | Yes | Yes |
-| Basic offers | Not included | 2 | 10 |
-| Video URLs | Not included | 1 | 2 |
-| Video providers | — | YouTube, TikTok, Facebook | YouTube, TikTok, Facebook |
-| Product inventory | Not included | Locked | Full |
-| Order management | Not included | Basic | Full |
-| Sales dashboard | Not included | Basic summary | Advanced |
-| Customer records | Not included | Locked | Yes |
-| Expenses/profit accounting | Not included | Locked | Yes |
-| Product view/conversion analytics | Not included | Basic | Advanced |
-| Business QR | Existing entitlement unchanged until audited | Included | Included |
-| Review/reply management | Existing entitlement unchanged until audited | Included | Included |
+| Capability | Free | Premium |
+|---|---:|---:|
+| Active products | Not included | 80 |
+| Photos per product | Not included | 5 |
+| Custom variants | Not included | Yes |
+| Product public page and share link | Not included | Yes |
+| WhatsApp product inquiry | Existing Free contact entitlement retained | Yes |
+| Offers | Not included | 10 |
+| Video URLs | Not included | 2 |
+| Video providers | — | YouTube, TikTok, Facebook |
+| Product inventory | Not included | Full |
+| Order management | Not included | Full |
+| Sales dashboard | Free dashboard features only | Advanced |
+| Customer records | Not included | Yes |
+| Expenses/profit accounting | Not included | Yes |
+| Product view/conversion analytics | Free analytics only | Advanced |
+| Business QR | Existing Free entitlement retained pending audit | Included |
+| Review/reply management | Existing Free entitlement retained pending audit | Included |
+
+All former paid Basic-only and shared Basic/Premium store capabilities are consolidated into Premium. Re-audit current source entitlements before implementation and preserve explicitly Free features. No future store feature should be advertised as available until implemented and verified.
 
 - No direct video file uploads; only validated video URLs. Embed safely using allowlisted providers and privacy-conscious loading.
-- Basic can receive/manage orders, but Premium-only order controls remain visibly locked with an upgrade explanation.
 - Premium inventory includes stock quantity, SKU, low-stock threshold/alerts, out-of-stock state, stock adjustments/history, cost price, selling price and calculated gross profit.
 - Premium accounting includes manual expenses, sales/income reporting and clear distinction between gross sales, verified payments, refunds/adjustments (if ever approved), expenses and profit. Do not label order totals as cash received.
-- Basic gets a simple sales summary only; do not expose Premium accounting/customer controls as functional.
-- Offer fields: title, description, start/end dates, discount type/value, terms and conditions, one poster per approved offer on Basic and Premium, linked product(s), WhatsApp inquiry. Free has no poster entitlement. Offer posters are uploaded only after Admin approval and pass separate Admin media moderation; multiple-image offer galleries are deferred. Premium may add one video URL per offer if included in the entitlement design.
+- Free receives only its existing explicitly Free business/dashboard capabilities; it must not expose Premium store/customer/accounting controls as functional.
+- Offer posters and any future uploaded media remain subject to Admin approval and mandatory image compression.
 - Each product and offer has a stable public, indexable URL with accurate title/description, canonical, Open Graph/Twitter metadata, image preview and relevant structured data. Share previews must work for WhatsApp/Facebook crawler requests without exposing private/draft content.
+
 
 ### 2.9 Checkout, payments and order verification
 - Guest checkout; customer does not need an account.
