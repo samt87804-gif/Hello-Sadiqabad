@@ -44,7 +44,7 @@
 ## Automated verification still required
 
 - [ ] TypeScript and production build.
-- [ ] Automated unit/source-contract regression tests.
+- [x] Added source-contract regression coverage in `src/lib/ownerPremiumTrial.test.ts` for lifetime uniqueness, server authorization, calendar-month expiry, private-table/submission guards, concurrency protection, paid-Finance exclusion and Owner/Admin RPC wiring.
 - [ ] SQL rollback/adversarial checks for Owner ownership, non-Owner denial, published/Free eligibility, duplicate/pending/lifetime guard, Admin permission, generic status-write guard, exact month boundary, expiry fallback, no Finance receipt and cross-business isolation.
 - [ ] GitHub CI for exact commit.
 - [ ] Exact Cloudflare Pages deployment for the same commit and canonical alias.
