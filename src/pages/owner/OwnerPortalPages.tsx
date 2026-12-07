@@ -103,6 +103,7 @@ import { DemoModeNotice } from '../../components/ui/DemoModeNotice';
 import { buildOwnerFinancialCsv } from '../../lib/ownerDashboardExport';
 import { fetchOwnerBusinessSummary, type OwnerBusinessSummary, archiveOwnerBusinessCustomer, archiveOwnerBusinessExpense, fetchOwnerBusinessCustomers, fetchOwnerBusinessExpenses, saveOwnerBusinessCustomer, saveOwnerBusinessExpense, type OwnerBusinessCustomer, type OwnerBusinessExpense } from '../../lib/ownerBusinessManagement';
 import { getCustomerOrderHistoryIndicator } from '../../lib/customerOrderHistory';
+import { OwnerStoreNotificationPreferences } from '../../components/owner/OwnerStoreNotificationPreferences';
 
 interface OwnerPortalDataOptions {
   categories?: boolean; areas?: boolean; plans?: boolean; stats?: boolean;
@@ -1455,6 +1456,10 @@ export function OwnerNotifications() {
           await setNotificationRead(user.id, notificationId, isRead);
           await data.reload();
         }}
+      />
+      <OwnerStoreNotificationPreferences
+        businesses={data.listings.map((business) => ({ id: business.id, name_en: business.name_en, name_ur: business.name_ur }))}
+        selectedBusinessId={data.selectedId}
       />
     </OwnerShell>
   );

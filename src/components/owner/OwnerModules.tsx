@@ -1738,6 +1738,7 @@ export function NotificationsList({
     plan_expiring: isUrdu ? 'پلان کی یاددہانی' : 'Plan reminders',
     claim: isUrdu ? 'ملکیت کے دعوے' : 'Claims',
     general: isUrdu ? 'عام' : 'General',
+    store_order: isUrdu ? 'اسٹور آرڈر' : 'Store orders',
   };
 
   return (
@@ -1801,6 +1802,7 @@ export function NotificationsList({
                     <span className="font-bold text-sm text-on-surface">{title}</span>
                     {!notification.is_read && <Badge variant="primary">{isUrdu ? 'نئی' : 'New'}</Badge>}
                     <Badge variant="neutral">{typeLabels[notification.type]}</Badge>
+                    {notification.business_name_en && <span className="text-[11px] text-on-surface-variant">{isUrdu && notification.business_name_ur ? notification.business_name_ur : notification.business_name_en}</span>}
                   </div>
                   <p className="text-xs text-on-surface-variant mt-1 whitespace-pre-wrap">{body}</p>
                   <span className="text-[11px] text-outline mt-1 block">{formatDateShort(notification.created_at)}</span>

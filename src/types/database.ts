@@ -74,7 +74,8 @@ export type NotificationType =
   | 'listing_status'
   | 'plan_expiring'
   | 'claim'
-  | 'general';
+  | 'general'
+  | 'store_order';
 export type LeadStatus =
   | 'new'
   | 'contacted'
@@ -583,6 +584,10 @@ export interface NotificationRow {
   body_ur: string;
   link_path: string | null;
   is_read: boolean;
+  business_id?: string | null;
+  store_order_id?: string | null;
+  business_name_en?: string | null;
+  business_name_ur?: string | null;
   created_at: string;
 }
 
