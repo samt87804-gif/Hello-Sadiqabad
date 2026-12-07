@@ -140,9 +140,6 @@ begin
   select 1 from private.store_order_items i where i.order_id=p_order_id
    and i.quantity>coalesce((select sum(di.quantity) from private.store_order_dispatch_items di where di.order_item_id=i.id),0)
  ) then raise exception 'Dispatch all remaining item quantities before completing this order' using errcode='22023'; end if;
- if p_next_status='cancelled' and exists(select 1 from private.store_order_dispatches d where d.order_id=p_order_id) then
-  raise exception 'Partial dispatch cannot be cancelled; complete delivery or use the future return workflow' using errcode='42501';
- end if;
  update private.store_orders set fulfillment_status=p_next_status,
   cancellation_reason=case when p_next_status='cancelled' then v_cancellation_reason else cancellation_reason end,
   completed_at=case when p_next_status='completed' then coalesce(completed_at,now()) else completed_at end,

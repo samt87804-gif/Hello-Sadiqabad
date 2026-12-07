@@ -172,7 +172,7 @@ test('accept and reject decisions require a trimmed 3–500 character reason', (
 test('partial dispatch validates unique order lines and positive integer quantities', () => {
  const id='123e4567-e89b-42d3-a456-426614174099';
  assert.deepEqual(validateStoreOrderDispatchItems([{orderItemId:id,quantity:2}]),[{order_item_id:id,quantity:2}]);
- assert.throws(()=>validateStoreOrderDispatchItems([]),/kam az kam aik/);
+ assert.throws(()=>validateStoreOrderDispatchItems([]),/kam az kam aik/i);
  assert.throws(()=>validateStoreOrderDispatchItems([{orderItemId:id,quantity:0}]),/quantity 1 se 99/);
  assert.throws(()=>validateStoreOrderDispatchItems([{orderItemId:id,quantity:1.5}]),/quantity 1 se 99/);
  assert.throws(()=>validateStoreOrderDispatchItems([{orderItemId:id,quantity:1},{orderItemId:id,quantity:1}]),/quantity 1 se 99/);
