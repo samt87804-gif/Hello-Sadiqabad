@@ -14,7 +14,7 @@
 - Unauthorized no-JWT calls to both pricing RPCs were rejected by the Super Admin guard. No price change or Finance record was created during this check.
 - Supabase Security Advisor's authenticated SECURITY DEFINER warning count returned from 21 to the prior baseline of 19. Remaining findings: 13 RLS-enabled/no-policy informational findings (private/internal tables), and the existing Auth leaked-password-protection warning.
 - Application CI for commit `6fae8ffc217d5dde443f7dd9c571dba4eff2a780` passed: TypeScript, automated tests, production build and Edge Function type-check. Cloudflare Pages deployment `92e59efc-39a9-4966-b99f-5c0ae05d8b2b` succeeded for that exact `main` commit and has the canonical `https://hellosadiqabad.com` alias.
-- Public Add Business browser smoke is still being monitored. Owner manual acceptance remains pending; no production test businesses, assignments, receipts or payments have been created.
+- The separate Public Add Business Browser Smoke later failed at a government-scheme WhatsApp-share assertion; a prior baseline run also failed in the same category. See the browser smoke exception checkpoint. Owner manual acceptance remains pending; no production test businesses, assignments, receipts or payments have been created.
 - Next: confirm the public browser smoke result, verify production UI/RPC behavior, then issue the combined Owner/Super Admin manual acceptance checklist. Do not mark manual acceptance passed until the Owner confirms.
 
 ---
@@ -25,7 +25,7 @@
 - Legacy Basic effective access now resolves to Free. Owner global search, image-change entitlements, offer-poster checks, business-plan limit enforcement, business field review and public search ranking follow the Free/Premium model. Generic moderation can no longer approve a plan-upgrade submission; plan activation must use the payment-verification review workflow.
 - Live database assertions passed: 0 Basic businesses, 0 Basic assignments, 0 pending Basic requests, 3 completed historical Basic requests preserved, and 0 remaining Basic arguments at business/order entitlement-helper call sites.
 - Frontend source is aligned: only Free/Premium demo plans; Free WhatsApp and cover-image entitlements preserved; product catalogue, promotional offers, offer posters, Store Orders, manual orders, Customer Book, Expenses and financial reports are Premium-only. Legacy Basic business rows are presented as Free access. Historical finance types and records remain supported.
-- Current code changes and regression updates are committed on `main` in this checkpoint; CI, exact Cloudflare deployment and production UI behavior are still pending verification. No Owner manual acceptance has been requested yet.
+- Current code changes and regression updates are committed on `main`. CI and exact Cloudflare Pages deployment were subsequently verified in the later verification checkpoint; authenticated Owner/Super Admin UI behavior remains pending manual acceptance.
 - Next: run CI, TypeScript, regression tests and production deployment checks; inspect any failures before issuing the combined manual acceptance checklist. Do not create test businesses, assignments, receipts or payments in production.
 
 ---
