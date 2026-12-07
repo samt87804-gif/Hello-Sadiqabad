@@ -4747,6 +4747,7 @@ export interface GuestStoreOrderPayload {
   customer_name: string;
   phone: string;
   delivery_address: string;
+  delivery_instructions?: string | null;
   payment_method: StorePaymentMethodKey | 'cod';
   items: Array<{ product_id: string; variant_id: string | null; quantity: number }>;
 }
@@ -4816,10 +4817,21 @@ export async function fetchPublicStoreCheckoutOptions(businessId: string): Promi
   };
 }
 
+export function normalizeGuestStoreDeliveryInstructions(value: unknown): string | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'string') throw new Error('Delivery instructions must be text.');
+  const normalized = value.trim();
+  if (normalized.length > 500) throw new Error('Delivery instructions must not exceed 500 characters.');
+  return normalized || null;
+}
+
 export async function createGuestStoreOrder(payload: GuestStoreOrderPayload): Promise<GuestStoreOrderResult> {
   const client = getSupabaseClient();
   if (!client || isBrowserOffline()) throw new Error('Internet connection is required to place an order.');
-  const { data, error } = await client.functions.invoke('create-guest-store-order', { body: payload });
+  const deliveryInstructions = normalizeGuestStoreDeliveryInstructions(payload.delivery_instructions);
+  const { data, error } = await client.functions.invoke('create-guest-store-order', {
+    body: { ...payload, delivery_instructions: deliveryInstructions },
+  });
   if (error || !data?.ok || !data?.order || typeof data.guest_access_token !== 'string') {
     throw new Error(typeof data?.error === 'string' ? data.error : 'Order could not be submitted. Please try again.');
   }

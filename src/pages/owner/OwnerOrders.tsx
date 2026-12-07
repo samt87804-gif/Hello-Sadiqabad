@@ -543,6 +543,10 @@ export function OwnerOrders() {
               <p><span className="text-on-surface-variant">Name:</span> {detail.order.customer_name}</p>
               <p><span className="text-on-surface-variant">Phone:</span> <a className="underline font-semibold" href={`tel:${detail.order.phone}`}>{detail.order.phone}</a></p>
               <p className="break-words"><span className="text-on-surface-variant">Address:</span> {detail.order.delivery_address || '—'}, {detail.order.area_name_en || ''}</p>
+              {detail.order.delivery_instructions && <div className="rounded-xl border border-outline-variant/50 bg-surface-container-low p-3">
+                <p className="text-xs font-bold text-on-surface-variant">Customer delivery instructions</p>
+                <p className="mt-1 whitespace-pre-wrap break-words text-sm">{detail.order.delivery_instructions}</p>
+              </div>}
             </div></Card>
             <Card className="p-4 space-y-3"><h3 className="font-extrabold">Payment summary</h3><div className="space-y-2 text-sm">
               <p><span className="text-on-surface-variant">Method:</span> {methodLabels[detail.order.payment_method] || detail.order.payment_method}</p>

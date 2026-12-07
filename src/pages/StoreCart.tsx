@@ -59,6 +59,7 @@ export function StoreCartPage() {
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
+  const [deliveryInstructions, setDeliveryInstructions] = useState('');
   const [areaId, setAreaId] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -176,6 +177,7 @@ export function StoreCartPage() {
         customer_name: customerName.trim(),
         phone: phone.trim(),
         delivery_address: address.trim(),
+        delivery_instructions: deliveryInstructions.trim() || null,
         payment_method: paymentMethod as 'bank_transfer' | 'jazzcash' | 'easypaisa' | 'cod',
         items: cart.items.map((item) => ({
           product_id: item.productId,
@@ -396,6 +398,13 @@ export function StoreCartPage() {
                       <span className="font-medium text-on-surface">{lang === 'ur' ? 'Mukammal delivery address' : 'Full delivery address'}</span>
                       <textarea value={address} onChange={(event) => { setAddress(event.target.value); resetAttempt(); }}
                         autoComplete="street-address" maxLength={500} required rows={3} className="w-full rounded-xl border border-outline-variant bg-surface px-3 py-2" />
+                    </label>
+                    <label className="block space-y-1 text-sm">
+                      <span className="font-medium text-on-surface">{lang === 'ur' ? 'Delivery ke liye hidayaat (optional)' : 'Delivery instructions (optional)'}</span>
+                      <textarea value={deliveryInstructions} onChange={(event) => { setDeliveryInstructions(event.target.value); resetAttempt(); }}
+                        maxLength={500} rows={2} placeholder={lang === 'ur' ? 'Misal: ghar ke gate par call karein…' : 'e.g. Please call when you reach the gate…'}
+                        className="w-full rounded-xl border border-outline-variant bg-surface px-3 py-2" />
+                      <span className="block text-right text-xs text-on-surface-variant">{deliveryInstructions.length}/500 · {lang === 'ur' ? 'Sirf delivery ke liye' : 'For delivery only'}</span>
                     </label>
                     <label className="block space-y-1 text-sm">
                       <span className="font-medium text-on-surface">{lang === 'ur' ? 'Area' : 'Area'}</span>

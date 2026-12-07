@@ -86,6 +86,8 @@ Deno.serve(async (req: Request) => {
         !validText(body.customer_name, 2, 100) ||
         !validText(body.phone, 10, 20) ||
         !validText(body.delivery_address, 8, 500) ||
+        (body.delivery_instructions !== undefined && body.delivery_instructions !== null &&
+          (typeof body.delivery_instructions !== "string" || body.delivery_instructions.trim().length > 500)) ||
         !["bank_transfer","jazzcash","easypaisa","cod"].includes(String(body.payment_method)) ||
         !Array.isArray(body.items) || body.items.length < 1 || body.items.length > 30) {
       return reply(req, { ok: false, error: "Checkout details are invalid or incomplete" }, 400);
@@ -126,10 +128,13 @@ Deno.serve(async (req: Request) => {
     ]);
     if (!ipAllowed || !phoneAllowed) return reply(req, { ok:false,error:"Too many checkout attempts. Please try again later." },429);
 
+    const deliveryInstructions = typeof body.delivery_instructions === "string"
+      ? body.delivery_instructions.trim() : "";
     const requestData = {
       business_id: body.business_id, items, customer_name: body.customer_name.trim(),
       phone_e164: phone, delivery_address: body.delivery_address.trim(),
       area_id: body.area_id, payment_method: body.payment_method,
+      ...(deliveryInstructions ? { delivery_instructions: deliveryInstructions } : {}),
     };
     const requestHash = await sha256(JSON.stringify(requestData));
     const { data, error } = await db.rpc("create_guest_store_order", {
@@ -138,6 +143,7 @@ Deno.serve(async (req: Request) => {
       p_customer_name: requestData.customer_name,
       p_phone_e164: phone,
       p_delivery_address: requestData.delivery_address,
+      p_delivery_instructions: deliveryInstructions || null,
       p_area_id: body.area_id,
       p_payment_method: body.payment_method,
       p_idempotency_key: body.idempotency_key,
