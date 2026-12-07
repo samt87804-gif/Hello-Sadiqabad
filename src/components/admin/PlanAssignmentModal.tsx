@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import type { BusinessPublicView } from '../../types/directory';
-import type { PlanCode } from '../../types/database';
 import { assignBusinessPlan, fetchPlans } from '../../lib/api';
 import { formatDateShort } from '../../lib/format';
 import { Button } from '../ui/Button';
