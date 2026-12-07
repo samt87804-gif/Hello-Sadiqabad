@@ -691,3 +691,15 @@ A phase is not complete merely because code exists or build passes. Record separ
 - Security advisor has 19 existing authenticated SECURITY DEFINER warnings (unchanged); two private-table RLS/no-policy INFO findings are expected because client table access is denied. One existing Auth leaked-password-protection warning remains.
 - Owner-authenticated manual acceptance remains deferred until the integrated BMS build is complete.
 
+
+
+## Owner Store Orders — Invoice Print/PDF — 7 December 2026
+
+- [x] Added an Owner-only Print / Save PDF action to the existing Order Details view. It generates an A4-friendly, text-based invoice from the existing order detail snapshot and uses the browser print dialog (including Save as PDF); no PDF library or new storage/upload path was introduced.
+- [x] Invoice includes matched selected-business identity/contact fields, customer/delivery information, order number/date, item/variant, quantity, unit/line price, subtotal, delivery fee and total.
+- [x] Payment and fulfilment status remain separate. No "paid" claim is made for pending/cash-due states; payment proof/reference, private notes and internal decision history are excluded. Printing does not change order/payment state.
+- [x] Escaped all dynamic text; automated tests cover totals/status, HTML injection and selected-business mismatch.
+- [x] GitHub CI run `47813394672` passed both jobs; Cloudflare Pages deployment `69462107-a053-4b18-8869-e4e00a628132` succeeded for exact commit `6fe1a275c1f81de32e04898a6f9ddf8f719d5e81` with canonical alias.
+- [ ] Authenticated Owner browser/print-dialog manual acceptance remains deferred until the complete BMS integrated test run.
+- [ ] Duplicate order, CSV/PDF reports, bulk updates and notification indicators remain pending.
+

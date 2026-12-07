@@ -311,8 +311,8 @@ The roadmap below is the full delivery sequence. Existing deployed foundations a
 - [x] Server-side Orders KPI dashboard: total, new, processing, ready-to-ship, out-for-delivery, delivered, cancelled, payment-pending, payment-rejected and cash-due counts; scoped to selected business and inclusive PKT date range.
 - [~] Date/status/payment/customer/product/area/source/amount filters with pagination implemented; a distinct delivery-method filter remains pending because the live order schema has no such field.
 - [~] Existing order detail, timeline, private proof and Owner-only append-only internal notes implemented; customer instructions remain pending as a separately scoped customer-provided data/communication workflow.
-- [~] Accept/reject reasons, processing/ready/dispatched/delivered, failed attempt/customer unavailable, cancellation reason and partial fulfilment implemented; invoice, duplicate order and remaining follow-ups continue below.
-- [ ] Duplicate order, invoice print/PDF, CSV/PDF export, bulk updates with confirmation and audit.
+- [~] Accept/reject reasons, processing/ready/dispatched/delivered, failed attempt/customer unavailable, cancellation reason and partial fulfilment implemented; invoice Print/PDF now implemented; duplicate order and remaining follow-ups continue below.
+- [~] Invoice Print / Save PDF implemented; duplicate order, CSV/PDF export and bulk updates with confirmation/audit remain pending.
 - [ ] Notification/reminder and duplicate/repeat-customer indicators.
 - [ ] Keep payment verification separate from fulfilment; preserve current guest checkout launch lock.
 
@@ -538,4 +538,16 @@ The plan records recommended defaults, not permission to make consequential fina
 - Application commit `757d62b45cd5d2185e17620627d7098f2023fa4c`, CI `47792757268` passed both jobs, and Pages deployment `a47aaf89-4641-45c5-bb22-8851a7e6284a` succeeded with the canonical alias. Public homepage request returned successfully.
 - Security advisor has 19 existing authenticated SECURITY DEFINER warnings (unchanged); two private-table RLS/no-policy INFO findings are expected because client table access is denied. One existing Auth leaked-password-protection warning remains.
 - Owner-authenticated manual acceptance remains deferred until the integrated BMS build is complete.
+
+
+
+## Owner Store Orders — Invoice Print/PDF — 7 December 2026
+
+- [x] Added an Owner-only Print / Save PDF action to the existing Order Details view. It generates an A4-friendly, text-based invoice from the existing order detail snapshot and uses the browser print dialog (including Save as PDF); no PDF library or new storage/upload path was introduced.
+- [x] Invoice includes matched selected-business identity/contact fields, customer/delivery information, order number/date, item/variant, quantity, unit/line price, subtotal, delivery fee and total.
+- [x] Payment and fulfilment status remain separate. No "paid" claim is made for pending/cash-due states; payment proof/reference, private notes and internal decision history are excluded. Printing does not change order/payment state.
+- [x] Escaped all dynamic text; automated tests cover totals/status, HTML injection and selected-business mismatch.
+- [x] GitHub CI run `47813394672` passed both jobs; Cloudflare Pages deployment `69462107-a053-4b18-8869-e4e00a628132` succeeded for exact commit `6fe1a275c1f81de32e04898a6f9ddf8f719d5e81` with canonical alias.
+- [ ] Authenticated Owner browser/print-dialog manual acceptance remains deferred until the complete BMS integrated test run.
+- [ ] Duplicate order, CSV/PDF reports, bulk updates and notification indicators remain pending.
 

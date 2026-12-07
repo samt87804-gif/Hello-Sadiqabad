@@ -1,3 +1,14 @@
+# Latest checkpoint — Owner Store Order Invoice Print/PDF — 7 December 2026
+
+- Owner Store Order Details now includes **Print / Save PDF**. It opens a clean A4-friendly invoice document using the existing server-loaded order snapshot; the browser print dialog can print it or save it as PDF.
+- Invoice includes the selected business's current name/address/area/phone/email only when its ID matches the order's business, customer/delivery details, order date/number, item/variant, quantity, unit price, line total, subtotal, delivery fee and order total.
+- Payment status and fulfilment status are explicitly separate. Invoice does not claim unpaid/pending orders are paid, does not expose payment proof/reference, Owner-only notes, decision reasons or customer private notes, and does not mutate order/payment state.
+- Dynamic text is HTML-escaped. A mismatched selected business cannot leak its contact information into another business's invoice. No schema/migration, RLS, subscription, financial ledger, checkout lock or customer/order record changed.
+- Application commit: `6fe1a275c1f81de32e04898a6f9ddf8f719d5e81`. GitHub CI run `47813394672` passed both jobs: TypeScript, automated tests (including invoice content/escaping/business-isolation tests), production build, dependency advisory gate, Cloudflare SDK syntax and Supabase Edge Function typecheck.
+- Cloudflare Pages deployment `69462107-a053-4b18-8869-e4e00a628132` succeeded for that exact commit and assigned canonical alias `https://hellosadiqabad.com`. Authenticated Owner browser/print-dialog behavior has not been manually verified.
+- No real customer/order/payment/financial records were created or changed. Owner integrated manual acceptance remains deferred until the full BMS build is complete. Guest checkout remains locked.
+- Next Phase 2 item: duplicate order. Before implementation, define safe copy semantics so a new order never inherits the original payment proof, payment status, fulfilment status, dispatches, cancellation/rejection decisions, internal notes or audit history.
+
 # Latest checkpoint — Owner Store Orders Partial fulfilment — 7 December 2026
 
 - Partial dispatch supports multiple shipments per order with exact order-item quantities, server-generated dispatch numbers, Owner actor, timestamp and optional note.
