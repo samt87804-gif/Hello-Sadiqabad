@@ -74,6 +74,16 @@ The dashboard must use verified existing records and server-authorized data. It 
 - [ ] Extend Admin's existing business-inspection mode read-only if requested; preserve the distinction between Owner and Admin actions.
 - [ ] Add retention/privacy review before any CRM-style history, segmentation, marketing or export features.
 
+### Increment 3A — Customer Book recorded order-history indicators — 8 December 2026
+
+- [~] Reuse the existing Premium-only Customer Book and server-returned `order_count`; do not add a duplicate customer directory, customer table, analytics counter or plan entitlement.
+- [~] Saved customer cards distinguish No linked orders, First recorded order and Repeat customer (2+ linked orders). “First recorded” is intentionally not described as a customer's first-ever purchase.
+- [~] The count is all non-deleted orders linked to that customer in the selected business, including unpaid/cancelled orders. It is an order-history count, not paid/delivered spending, loyalty, VIP or lifetime value.
+- [x] Existing guest/order insert synchronization and Customer Book list RPC were inspected: identity is matched by normalized Pakistani phone within a business; list results are checked against active Owner/business ownership and linked customer ID. No database migration or live data change was needed.
+- [~] Automated helper tests cover zero, one, repeat and invalid counts; source-contract regression coverage checks business scoping and the linked non-deleted order count. CI result is pending.
+- [ ] Owner manual acceptance: verify Premium Customer Book labels, accurate counts, no-linked-order state, multi-business isolation and responsive mobile layout.
+- This small UI increment does not complete the broader Increment 3 date-window repeat metrics, configurable CRM segments, Admin read-only dashboard extension or privacy review for advanced CRM features.
+
 ## 6. Manual acceptance checklist
 
 1. Login as a Basic Owner and verify overview, 7/30/90 controls, engagement chart, profile health, inquiry/review/offer counters, recent orders, payment snapshot and Premium customer-feature notice.
