@@ -1,3 +1,14 @@
+## Free/Premium backend pricing cutover — 7 December 2026
+
+- Live Supabase migration `20261207173412_free_premium_effective_dated_pricing` applied. Added append-only private Premium price history and Super Admin-only price update/history RPCs; Premium catalogue now Rs. 749/month and Rs. 7,190/year. Basic catalogue row retained but inactive for new selection/history compatibility.
+- Admin assignment reads the central Premium monthly price and snapshots `price_version_id`. Owner upgrade requests accept Premium only and save the quoted price version. Admin review honors the saved quote; verified Finance assignment records the same version. Existing yearly 40/30/30 allocation remains unchanged.
+- Live audit after migration: 0 Basic businesses, 0 Basic assignments, 0 pending Basic requests; 3 completed historical Basic requests remain unchanged. No assignment, payment, receipt, or Owner request was created during migration.
+- SQL post-deployment checks passed for catalogue prices, history row, inactive Basic catalogue, assignment version column, Premium-only request/review guards and Finance version snapshot. Security Advisor reports 21 authenticated SECURITY DEFINER warnings (2 added for the new protected pricing RPCs), 13 RLS-enabled/no-policy informational findings (including the private append-only price table), and the existing Auth leaked-password-protection warning. The new public RPCs enforce Super Admin authorization internally; this advisor warning requires later review.
+- Admin/Owner UI is deployed from the existing app commit `6412a2673852fd1c468afa61cc2591de91f4c1ff`; the exact Pages deployment succeeded. Pricing and subscription workflows still need Owner manual acceptance. Do not test with real payments or create fake finance records.
+- Next: complete Free/Premium entitlement consolidation and regression coverage, then provide the combined manual acceptance checklist. Owner acceptance remains pending.
+
+---
+
 
 
 ## Free/Premium implementation progress — 7 December 2026
