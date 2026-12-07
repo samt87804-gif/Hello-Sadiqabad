@@ -4,7 +4,7 @@ export type StoreOrderPaymentStatus =
   | 'awaiting_proof' | 'pending_verification' | 'verified' | 'rejected'
   | 'cash_due' | 'cash_received';
 export type StoreOrderFulfillmentStatus =
-  | 'pending' | 'accepted' | 'processing' | 'ready'
+  | 'pending' | 'accepted' | 'rejected' | 'processing' | 'ready'
   | 'out_for_delivery' | 'completed' | 'cancelled';
 
 export interface StoreOrderSummary {
@@ -33,7 +33,7 @@ export interface StoreOrderInternalNote {
 export interface StoreOrderHistoryEvent {
   event_id: string; action: string; actor_label?: string | null; created_at: string;
   from_status?: string | null; to_status?: string | null; payment_status?: string | null;
-  rejection_reason?: string | null; cancellation_reason?: string | null;
+  rejection_reason?: string | null; decision_reason?: string | null; cancellation_reason?: string | null;
   delivery_outcome?: 'customer_unavailable' | 'address_issue' | 'customer_rescheduled' | 'other' | null;
   delivery_reason?: string | null; attempt_number?: number | null;
 }
@@ -78,13 +78,13 @@ export function validateStoreOrderDateRange(fromDate?: string, toDate?: string):
 
 export interface StoreOrderKpis {
   totalOrders: number; newOrders: number; processingOrders: number; readyToShipOrders: number;
-  outForDeliveryOrders: number; deliveredOrders: number; cancelledOrders: number;
+  outForDeliveryOrders: number; deliveredOrders: number; cancelledOrders: number; rejectedOrders: number;
   paymentPendingOrders: number; paymentRejectedOrders: number; cashDueOrders: number;
 }
 const storeOrderKpiFields = {
   totalOrders: 'total_orders', newOrders: 'new_orders', processingOrders: 'processing_orders',
   readyToShipOrders: 'ready_to_ship_orders', outForDeliveryOrders: 'out_for_delivery_orders',
-  deliveredOrders: 'delivered_orders', cancelledOrders: 'cancelled_orders',
+  deliveredOrders: 'delivered_orders', cancelledOrders: 'cancelled_orders', rejectedOrders: 'rejected_orders',
   paymentPendingOrders: 'payment_pending_orders', paymentRejectedOrders: 'payment_rejected_orders',
   cashDueOrders: 'cash_due_orders',
 } as const;
@@ -192,11 +192,21 @@ export function validateStoreOrderCancellationReason(reason: string): string {
   if (normalized.length < 3 || normalized.length > 500) throw new Error('Cancellation reason 3 se 500 characters ka hona chahiye.');
   return normalized;
 }
-export async function updateOwnerStoreOrderFulfillment(orderId: string, nextStatus: StoreOrderFulfillmentStatus, cancellationReason = ''): Promise<void> {
+export function validateStoreOrderDecisionReason(reason: string): string {
+  const normalized = reason.trim();
+  if (normalized.length < 3 || normalized.length > 500) throw new Error('Accept/reject reason 3 se 500 characters ka hona chahiye.');
+  return normalized;
+}
+export async function updateOwnerStoreOrderFulfillment(orderId: string, nextStatus: StoreOrderFulfillmentStatus, reason = ''): Promise<void> {
   assertUuid(orderId, 'order');
-  const normalizedReason = nextStatus === 'cancelled' ? validateStoreOrderCancellationReason(cancellationReason) : null;
+  const isDecision = nextStatus === 'accepted' || nextStatus === 'rejected';
+  const normalizedReason = isDecision
+    ? validateStoreOrderDecisionReason(reason)
+    : nextStatus === 'cancelled' ? validateStoreOrderCancellationReason(reason) : null;
   const { error } = await requireOnlineClient().rpc('owner_update_store_order_fulfillment', {
-    p_order_id: orderId, p_next_status: nextStatus, p_cancellation_reason: normalizedReason,
+    p_order_id: orderId, p_next_status: nextStatus,
+    p_decision_reason: isDecision ? normalizedReason : null,
+    p_cancellation_reason: nextStatus === 'cancelled' ? normalizedReason : null,
   });
   if (error) throwRpcError(error, 'Order status could not be updated.');
 }
@@ -264,14 +274,14 @@ export async function fetchPrivateStoreProofObjectUrl(preview: StorePaymentProof
 }
 
 const fulfillmentTransitions: Record<StoreOrderFulfillmentStatus, StoreOrderFulfillmentStatus[]> = {
-  pending: ['accepted', 'cancelled'], accepted: ['processing', 'cancelled'],
-  processing: ['ready', 'cancelled'], ready: ['out_for_delivery', 'completed', 'cancelled'],
+  pending: ['accepted', 'rejected', 'cancelled'], accepted: ['processing', 'cancelled'],
+  rejected: [], processing: ['ready', 'cancelled'], ready: ['out_for_delivery', 'completed', 'cancelled'],
   out_for_delivery: ['completed', 'cancelled'], completed: [], cancelled: [],
 };
 export function getOwnerAllowedFulfillmentTransitions(order: StoreOrderSummary): StoreOrderFulfillmentStatus[] {
   let next = [...fulfillmentTransitions[order.fulfillment_status]];
   if (order.payment_method !== 'cod' && order.payment_status !== 'verified') next = next.filter((status) => !['processing', 'ready', 'out_for_delivery', 'completed'].includes(status));
-  if (['pending_verification', 'verified', 'cash_received'].includes(order.payment_status)) next = next.filter((status) => status !== 'cancelled');
+  if (['pending_verification', 'verified', 'cash_received'].includes(order.payment_status)) next = next.filter((status) => !['cancelled', 'rejected'].includes(status));
   return next;
 }
 export function canOwnerRecordCodCashReceived(order: StoreOrderSummary): boolean {

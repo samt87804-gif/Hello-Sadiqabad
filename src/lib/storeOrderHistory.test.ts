@@ -39,3 +39,14 @@ test('failed delivery attempt timeline identifies customer unavailable and attem
     title: 'Attempt 2 · Customer unavailable', detail: 'No response at delivery address',
   });
 });
+
+\ntest('order acceptance and rejection display their separate decision reasons', () => {
+  assert.deepEqual(getStoreOrderHistoryPresentation(event({
+    action: 'owner.store_order_fulfillment_updated', from_status: 'pending', to_status: 'accepted',
+    decision_reason: 'Items are available',
+  })), { title: 'Order accepted', detail: 'Pending → Accepted · Items are available' });
+  assert.deepEqual(getStoreOrderHistoryPresentation(event({
+    action: 'owner.store_order_fulfillment_updated', from_status: 'pending', to_status: 'rejected',
+    decision_reason: 'Item is out of stock',
+  })), { title: 'Order rejected', detail: 'Pending → Rejected · Item is out of stock' });
+});

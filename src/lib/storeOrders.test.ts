@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canOwnerRecordCodCashReceived, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions, validateStoreOrderDateRange, validateStoreOrderAmountRange, validateStoreOrderInternalNote, validateStoreOrderCancellationReason, validateStoreOrderDeliveryFailure, getStoreOrderDateRangePreset, normalizeStoreOrderKpis, type StoreOrderSummary, type StorePaymentProofPreview } from './storeOrders';
+import { canOwnerRecordCodCashReceived, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions, validateStoreOrderDateRange, validateStoreOrderAmountRange, validateStoreOrderInternalNote, validateStoreOrderCancellationReason, validateStoreOrderDecisionReason, validateStoreOrderDeliveryFailure, getStoreOrderDateRangePreset, normalizeStoreOrderKpis, type StoreOrderSummary, type StorePaymentProofPreview } from './storeOrders';
 
 const base: StoreOrderSummary = {
   order_id: '123e4567-e89b-42d3-a456-426614174000', order_number: 'HS-TEST',
@@ -12,24 +12,27 @@ const base: StoreOrderSummary = {
 };
 
 test('manual-payment orders can be accepted but cannot progress to fulfilment before verification', () => {
-  assert.deepEqual(getOwnerAllowedFulfillmentTransitions(base), ['accepted', 'cancelled']);
+  assert.deepEqual(getOwnerAllowedFulfillmentTransitions(base), ['accepted', 'rejected', 'cancelled']);
   assert.deepEqual(getOwnerAllowedFulfillmentTransitions({ ...base, fulfillment_status: 'accepted' }), ['cancelled']);
   assert.deepEqual(getOwnerAllowedFulfillmentTransitions({ ...base, payment_status: 'verified', fulfillment_status: 'accepted' }), ['processing']);
 });
 test('orders with submitted, verified or received payment cannot be cancelled from Owner UI', () => {
   for (const payment_status of ['pending_verification', 'verified', 'cash_received'] as const) {
-    assert.equal(getOwnerAllowedFulfillmentTransitions({ ...base, payment_status }).includes('cancelled'), false);
+    const allowed = getOwnerAllowedFulfillmentTransitions({ ...base, payment_status });
+    assert.equal(allowed.includes('cancelled'), false);
+    assert.equal(allowed.includes('rejected'), false);
   }
 });
 test('COD may move through fulfilment and cash can only be recorded after completion', () => {
   const cod = { ...base, payment_method: 'cod', payment_status: 'cash_due' as const };
-  assert.deepEqual(getOwnerAllowedFulfillmentTransitions(cod), ['accepted', 'cancelled']);
+  assert.deepEqual(getOwnerAllowedFulfillmentTransitions(cod), ['accepted', 'rejected', 'cancelled']);
   assert.equal(canOwnerRecordCodCashReceived(cod), false);
   assert.equal(canOwnerRecordCodCashReceived({ ...cod, fulfillment_status: 'completed' }), true);
 });
 test('completed and cancelled orders have no further fulfilment transitions', () => {
   assert.deepEqual(getOwnerAllowedFulfillmentTransitions({ ...base, fulfillment_status: 'completed' }), []);
   assert.deepEqual(getOwnerAllowedFulfillmentTransitions({ ...base, fulfillment_status: 'cancelled' }), []);
+  assert.deepEqual(getOwnerAllowedFulfillmentTransitions({ ...base, fulfillment_status: 'rejected' }), []);
 });
 
 
@@ -114,11 +117,11 @@ test('Owner quick date presets use Pakistan calendar dates, including UTC day ro
 test('Store Orders KPI response accepts only complete non-negative integer aggregates', () => {
   assert.deepEqual(normalizeStoreOrderKpis({
     total_orders: 12, new_orders: 2, processing_orders: 3, ready_to_ship_orders: 1,
-    out_for_delivery_orders: 1, delivered_orders: 3, cancelled_orders: 2,
+    out_for_delivery_orders: 1, delivered_orders: 3, cancelled_orders: 2, rejected_orders: 1,
     payment_pending_orders: 4, payment_rejected_orders: 1, cash_due_orders: 2,
   }), {
     totalOrders: 12, newOrders: 2, processingOrders: 3, readyToShipOrders: 1,
-    outForDeliveryOrders: 1, deliveredOrders: 3, cancelledOrders: 2,
+    outForDeliveryOrders: 1, deliveredOrders: 3, cancelledOrders: 2, rejectedOrders: 1,
     paymentPendingOrders: 4, paymentRejectedOrders: 1, cashDueOrders: 2,
   });
   assert.throws(() => normalizeStoreOrderKpis({ total_orders: -1 }), /response was invalid/);
@@ -155,4 +158,11 @@ test('failed delivery attempt validates the outcome and a 3–500 character note
   assert.throws(() => validateStoreOrderDeliveryFailure('unknown' as never, 'Some reason'), /valid delivery attempt outcome/);
   assert.throws(() => validateStoreOrderDeliveryFailure('address_issue', '  '), /3 se 500 characters/);
   assert.throws(() => validateStoreOrderDeliveryFailure('other', 'x'.repeat(501)), /3 se 500 characters/);
+});
+
+\ntest('accept and reject decisions require a trimmed 3–500 character reason', () => {
+  assert.equal(validateStoreOrderDecisionReason('  Stock not available  '), 'Stock not available');
+  assert.throws(() => validateStoreOrderDecisionReason('  '), /3 se 500 characters/);
+  assert.throws(() => validateStoreOrderDecisionReason('ab'), /3 se 500 characters/);
+  assert.throws(() => validateStoreOrderDecisionReason('x'.repeat(501)), /3 se 500 characters/);
 });

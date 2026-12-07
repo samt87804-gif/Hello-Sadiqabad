@@ -1,7 +1,7 @@
 import type { StoreOrderHistoryEvent } from './storeOrders';
 
 const fulfillmentLabels: Record<string, string> = {
-  pending: 'Pending', accepted: 'Accepted', processing: 'Processing', ready: 'Ready',
+  pending: 'Pending', accepted: 'Accepted', rejected: 'Rejected', processing: 'Processing', ready: 'Ready',
   out_for_delivery: 'Out for delivery', completed: 'Completed', cancelled: 'Cancelled',
 };
 
@@ -16,6 +16,8 @@ export function getStoreOrderHistoryPresentation(event: StoreOrderHistoryEvent):
       const from = event.from_status ? (fulfillmentLabels[event.from_status] ?? event.from_status) : '';
       const to = event.to_status ? (fulfillmentLabels[event.to_status] ?? event.to_status) : 'Updated';
       const detail = from ? `${from} → ${to}` : to;
+      if (to === 'Rejected') return { title: 'Order rejected', detail: event.decision_reason?.trim() ? `${detail} · ${event.decision_reason.trim()}` : detail };
+      if (to === 'Accepted') return { title: 'Order accepted', detail: event.decision_reason?.trim() ? `${detail} · ${event.decision_reason.trim()}` : detail };
       return { title: to === 'Cancelled' ? 'Order cancelled' : 'Order status updated', detail: to === 'Cancelled' && event.cancellation_reason ? `${detail} · ${event.cancellation_reason}` : detail };
     }
     case 'owner.store_order_cash_received': return { title: 'COD cash received' };

@@ -14,7 +14,7 @@ const paymentLabels: Record<StoreOrderPaymentStatus, string> = {
   rejected: 'Rejected', cash_due: 'Cash due', cash_received: 'Cash received',
 };
 const fulfillmentLabels: Record<StoreOrderFulfillmentStatus, string> = {
-  pending: 'Pending', accepted: 'Accepted', processing: 'Processing', ready: 'Ready',
+  pending: 'Pending', accepted: 'Accepted', rejected: 'Rejected', processing: 'Processing', ready: 'Ready',
   out_for_delivery: 'Out for delivery', completed: 'Completed', cancelled: 'Cancelled',
 };
 const methodLabels: Record<string, string> = {
