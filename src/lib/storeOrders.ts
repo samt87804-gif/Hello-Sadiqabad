@@ -162,6 +162,21 @@ export async function fetchOwnerStoreOrders(
   if (!Array.isArray(data)) throw new Error('The Owner orders response was invalid.');
   return data as StoreOrderSummary[];
 }
+export const STORE_ORDER_REPORT_MAX_ROWS = 1000;
+export async function fetchOwnerStoreOrdersForExport(businessId: string, filters: StoreOrderFilters = {}): Promise<StoreOrderSummary[]> {
+  const rows: StoreOrderSummary[] = [];
+  for (let offset = 0; offset <= STORE_ORDER_REPORT_MAX_ROWS; offset += 100) {
+    const limit = offset === STORE_ORDER_REPORT_MAX_ROWS ? 1 : Math.min(100, STORE_ORDER_REPORT_MAX_ROWS - offset);
+    const page = await fetchOwnerStoreOrders(businessId, filters, limit, offset);
+    if (offset === STORE_ORDER_REPORT_MAX_ROWS && page.length > 0) {
+      throw new Error('More than 1,000 orders match these filters. Narrow the date, status or search filters and export again.');
+    }
+    rows.push(...page);
+    if (page.length < limit) return rows;
+  }
+  return rows;
+}
+
 export function validateStoreOrderInternalNote(note: string): string {
   const normalized = note.trim();
   if (normalized.length < 3 || normalized.length > 1000) throw new Error('Internal note 3 se 1000 characters ka hona chahiye.');

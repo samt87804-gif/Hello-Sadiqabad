@@ -1,3 +1,15 @@
+## Owner Store Orders — filtered CSV/PDF reports — 7 December 2026
+
+- Added Owner Store Orders report actions for CSV and browser Print / Save PDF. Both exports reuse the existing server-side order query and the complete active filter set (search, PKT date range, payment/fulfilment state, customer/product/area search, source, amount bounds and sort direction); they do not export only the currently loaded UI page.
+- Export is bounded to 1,000 matching rows. The client fetches in 100-row pages and probes one extra row; if more than 1,000 match, it refuses a partial report and asks the Owner to narrow filters.
+- Default export deliberately excludes customer name, phone, delivery address, payment reference/evidence, internal notes and private decision history. Included fields are order number, PKT date/time, item count, item subtotal, delivery fee, order value, payment method/status, fulfilment status and source.
+- CSV uses UTF-8 BOM, RFC-style quoted cells and formula-leading string neutralization. PDF/print report HTML-escapes all dynamic content, is A4 landscape and states that order value is not necessarily collected revenue or profit. It includes selected business, generation time (PKT), filter summary and row count.
+- No database/schema/RLS/Auth/finance/checkout changes and no customer/order/payment records created or modified. Existing Premium gate remains in place; report fetching goes through the same authenticated Owner-scoped query RPC.
+- Automated report tests cover CSV formula injection, PKT dates/filter metadata, privacy exclusions, HTML escaping and financial wording. TypeScript/CI/Pages verification pending.
+- Owner manual acceptance pending.
+
+---
+
 ## Owner Store Orders — Duplicate Order verification — 7 December 2026
 
 - Application commit `50fcdfbe148bbe13b4222b5edea3c830e0f1fb6c` is on GitHub `main`. GitHub CI run `47893908273` passed both jobs: TypeScript, automated tests, production build, dependency advisory gate, Cloudflare SDK syntax and Supabase Edge Function typecheck.
@@ -126,7 +138,7 @@
 - Application commit: `6fe1a275c1f81de32e04898a6f9ddf8f719d5e81`. GitHub CI run `47813394672` passed both jobs: TypeScript, automated tests (including invoice content/escaping/business-isolation tests), production build, dependency advisory gate, Cloudflare SDK syntax and Supabase Edge Function typecheck.
 - Cloudflare Pages deployment `69462107-a053-4b18-8869-e4e00a628132` succeeded for that exact commit and assigned canonical alias `https://hellosadiqabad.com`. Authenticated Owner browser/print-dialog behavior has not been manually verified.
 - No real customer/order/payment/financial records were created or changed. Owner integrated manual acceptance remains deferred until the full BMS build is complete. Guest checkout remains locked.
-- Duplicate Order backend/UI implemented, CI passed and exact production deployment verified for commit `50fcdfbe148bbe13b4222b5edea3c830e0f1fb6c`; Owner manual acceptance remains pending. It copies customer/delivery and original item-price snapshots into a new Cash Due/Pending Owner Manual order, never payment evidence/status, dispatches, decisions, notes or old history. Uses server-side Owner/Premium authorization and active product/variant validation.
+- Duplicate Order backend/UI implemented, CI passed and exact production deployment verified for commit `50fcdfbe148bbe13b4222b5edea3c830e0f1fb6c`; Owner confirmed all manual tests passed. CSV/PDF report increment is implemented; CI/deployment and manual acceptance pending. It copies customer/delivery and original item-price snapshots into a new Cash Due/Pending Owner Manual order, never payment evidence/status, dispatches, decisions, notes or old history. Uses server-side Owner/Premium authorization and active product/variant validation.
 
 # Latest checkpoint — Owner Store Orders Partial fulfilment — 7 December 2026
 

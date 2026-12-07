@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Eye, RefreshCw, Search, ShoppingBag, Pencil, Archive, Printer, Copy } from 'lucide-react';
+import { Eye, RefreshCw, Search, ShoppingBag, Pencil, Archive, Printer, Copy, FileSpreadsheet, FileText } from 'lucide-react';
 import { useAuth } from '../../lib/auth';
 import { fetchOwnerListings } from '../../lib/api';
 import type { BusinessPublicView } from '../../types/directory';
@@ -14,7 +14,7 @@ import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { useToast } from '../../components/ui/Toast';
 import {
-  addOwnerStoreOrderInternalNote, canOwnerRecordCodCashReceived, duplicateOwnerStoreOrder, fetchOwnerStoreOrderDetail, fetchOwnerStoreOrders,
+  addOwnerStoreOrderInternalNote, canOwnerRecordCodCashReceived, duplicateOwnerStoreOrder, fetchOwnerStoreOrderDetail, fetchOwnerStoreOrders, fetchOwnerStoreOrdersForExport,
   recordOwnerStoreOrderDispatch,
   recordOwnerStoreDeliveryAttemptFailure, type StoreOrderDeliveryFailureOutcome,
   fetchOwnerStorePaymentProofPreview, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions,
@@ -23,6 +23,7 @@ import {
 } from '../../lib/storeOrders';
 import { getStoreOrderHistoryActor, getStoreOrderHistoryPresentation } from '../../lib/storeOrderHistory';
 import { buildStoreOrderInvoiceHtml } from '../../lib/storeOrderInvoice';
+import { buildStoreOrdersCsv, buildStoreOrdersPrintHtml } from '../../lib/storeOrderReport';
 import { OwnerManualOrderDialog } from '../../components/owner/OwnerManualOrderDialog';
 import { archiveOwnerManualStoreOrder } from '../../lib/ownerBusinessManagement';
 import { OwnerBusinessContext } from '../../components/owner/OwnerBusinessContext';
@@ -123,6 +124,7 @@ export function OwnerOrders() {
     setMaxTotal('');
   }, [location.search]);
   const [busyAction, setBusyAction] = useState('');
+  const [reportExportType, setReportExportType] = useState<'' | 'csv' | 'pdf'>('');
   const [rejectionReason, setRejectionReason] = useState('');
   const [internalNoteDraft, setInternalNoteDraft] = useState('');
   const [cancellationReasonDraft, setCancellationReasonDraft] = useState('');
@@ -211,6 +213,44 @@ export function OwnerOrders() {
   }, [businessId, isPremium, paymentFilter, fulfillmentFilter, searchQuery, sortOrder, fromDate, toDate, customerSearch, productSearch, areaSearch, orderSource, minTotal, maxTotal]);
 
   useEffect(() => { void loadOrders(true); }, [loadOrders]);
+
+  const exportStoreOrdersReport = async (type: 'csv' | 'pdf') => {
+    if (!businessId || !selectedBusiness || !isPremium || reportExportType) return;
+    const printWindow = type === 'pdf' ? window.open('', '_blank') : null;
+    if (type === 'pdf' && !printWindow) {
+      showToast('PDF report ke liye browser pop-up allow karein, phir dobara try karein.', 'error');
+      return;
+    }
+    setReportExportType(type);
+    try {
+      const filters = {
+        paymentStatus: paymentFilter, fulfillmentStatus: fulfillmentFilter, search: searchQuery, sortOrder,
+        fromDate, toDate, customerSearch, productSearch, areaSearch, orderSource, minTotal, maxTotal,
+      };
+      const rows = await fetchOwnerStoreOrdersForExport(businessId, filters);
+      if (type === 'csv') {
+        const csv = buildStoreOrdersCsv(rows, selectedBusiness.name_en || 'Selected business', filters);
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `store-orders-${new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date())}.csv`;
+        document.body.appendChild(link); link.click(); link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } else if (printWindow) {
+        printWindow.document.open();
+        printWindow.document.write(buildStoreOrdersPrintHtml(rows, selectedBusiness.name_en || 'Selected business', filters));
+        printWindow.document.close();
+        window.setTimeout(() => { printWindow.focus(); printWindow.print(); }, 350);
+      }
+      showToast(`${rows.length} matching order(s) report mein tayyar hain.`, 'success');
+    } catch (error) {
+      printWindow?.close();
+      showToast(error instanceof Error ? error.message : 'Store Orders report export nahi ho saki.', 'error');
+    } finally {
+      setReportExportType('');
+    }
+  };
 
   const loadOrderKpis = useCallback(async () => {
     const requestId = ++kpisRequestRef.current;
@@ -488,6 +528,13 @@ export function OwnerOrders() {
           </Card>}
 
           <Card className="p-3 sm:p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-on-surface-variant">Exports current filters · maximum 1,000 matching orders · private contact/evidence excluded</p>
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" variant="outline" disabled={!isPremium || !!reportExportType || loading || loadingMore} onClick={() => void exportStoreOrdersReport('csv')}><FileSpreadsheet className="w-4 h-4 me-1.5" />{reportExportType === 'csv' ? 'Preparing CSV…' : 'Export CSV'}</Button>
+                <Button size="sm" variant="outline" disabled={!isPremium || !!reportExportType || loading || loadingMore} onClick={() => void exportStoreOrdersReport('pdf')}><FileText className="w-4 h-4 me-1.5" />{reportExportType === 'pdf' ? 'Preparing PDF…' : 'Print / Save PDF'}</Button>
+              </div>
+            </div>
             <div className="grid gap-3 lg:grid-cols-[minmax(260px,1.4fr)_180px]">
               <label className="block text-xs font-bold text-on-surface">
                 Search orders
