@@ -1,3 +1,14 @@
+## Free/Premium entitlement consolidation — 7 December 2026
+
+- Live Supabase migration `20261207174444_free_premium_entitlement_consolidation` applied. The private business-plan entitlement helper now accepts Premium only; all legacy helper call sites that requested Basic were moved to Premium.
+- Legacy Basic effective access now resolves to Free. Owner global search, image-change entitlements, offer-poster checks, business-plan limit enforcement, business field review and public search ranking follow the Free/Premium model. Generic moderation can no longer approve a plan-upgrade submission; plan activation must use the payment-verification review workflow.
+- Live database assertions passed: 0 Basic businesses, 0 Basic assignments, 0 pending Basic requests, 3 completed historical Basic requests preserved, and 0 remaining Basic arguments at business/order entitlement-helper call sites.
+- Frontend source is aligned: only Free/Premium demo plans; Free WhatsApp and cover-image entitlements preserved; product catalogue, promotional offers, offer posters, Store Orders, manual orders, Customer Book, Expenses and financial reports are Premium-only. Legacy Basic business rows are presented as Free access. Historical finance types and records remain supported.
+- Current code changes and regression updates are committed on `main` in this checkpoint; CI, exact Cloudflare deployment and production UI behavior are still pending verification. No Owner manual acceptance has been requested yet.
+- Next: run CI, TypeScript, regression tests and production deployment checks; inspect any failures before issuing the combined manual acceptance checklist. Do not create test businesses, assignments, receipts or payments in production.
+
+---
+
 ## Free/Premium backend pricing cutover — 7 December 2026
 
 - Live Supabase migration `20261207173412_free_premium_effective_dated_pricing` applied. Added append-only private Premium price history and Super Admin-only price update/history RPCs; Premium catalogue now Rs. 749/month and Rs. 7,190/year. Basic catalogue row retained but inactive for new selection/history compatibility.

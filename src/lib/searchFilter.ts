@@ -50,7 +50,6 @@ export function matchesDirectoryBusinessQuery(business: BusinessPublicView, quer
 
 const PLAN_PRIORITY: Record<string, number> = {
   premium: 3,
-  basic: 2,
   free: 1,
 };
 
@@ -62,12 +61,12 @@ export function effectivePlanCode(
   planCode: 'free' | 'basic' | 'premium',
   planExpiresAt: string | null | undefined,
   now: Date = new Date()
-): 'free' | 'basic' | 'premium' {
-  if (planCode === 'free') return 'free';
-  if (!planExpiresAt) return planCode;
+): 'free' | 'premium' {
+  if (planCode !== 'premium') return 'free';
+  if (!planExpiresAt) return 'premium';
   const exp = new Date(planExpiresAt);
-  if (Number.isNaN(exp.getTime())) return planCode;
-  return exp.getTime() > now.getTime() ? planCode : 'free';
+  if (Number.isNaN(exp.getTime())) return 'premium';
+  return exp.getTime() > now.getTime() ? 'premium' : 'free';
 }
 
 export function filterAndRankBusinesses(

@@ -1700,13 +1700,13 @@ export async function fetchOwnerListings(ownerId: string): Promise<BusinessPubli
 
 export async function submitPlanUpgradeRequest(input: {
   businessId: string;
-  requestedPlan: 'basic' | 'premium';
+  requestedPlan: 'premium';
   billingCycle: 'monthly' | 'yearly';
   paymentMethod: 'jazzcash' | 'easypaisa' | 'ubl';
   transactionReference: string;
   ownerConfirmedPaid: boolean;
   note?: string;
-}): Promise<{ submission_id: string; status: string; requested_plan: string; billing_cycle: string; total_price_pkr: number; payment_amount_pkr: number }> {
+}): Promise<{ submission_id: string; status: string; requested_plan: string; billing_cycle: string; total_price_pkr: number; payment_amount_pkr: number; price_version_id: string }> {
   const client = getSupabaseClient();
   if (!client) throw new Error('Plan payment requests require your live Owner account.');
   const { data, error } = await client.rpc('submit_plan_upgrade_request', {
@@ -1716,7 +1716,7 @@ export async function submitPlanUpgradeRequest(input: {
     p_billing_cycle: input.billingCycle,
   });
   if (error) throw error;
-  return data as { submission_id: string; status: string; requested_plan: string; billing_cycle: string; total_price_pkr: number; payment_amount_pkr: number };
+  return data as { submission_id: string; status: string; requested_plan: string; billing_cycle: string; total_price_pkr: number; payment_amount_pkr: number; price_version_id: string };
 }
 
 export async function reviewPlanUpgradeRequest(submissionId: string, action: 'approve' | 'reject', adminNote: string): Promise<void> {
@@ -3344,8 +3344,8 @@ export async function reviewSubmission(
       }
     } else if (sub.type === 'plan_upgrade' && sub.business_id) {
       const biz = db.businesses.find((b) => b.id === sub.business_id);
-      if (biz && (p.requested_plan === 'basic' || p.requested_plan === 'premium')) {
-        biz.plan_code = p.requested_plan;
+      if (biz && p.requested_plan === 'premium') {
+        biz.plan_code = 'premium';
         const nextYr = new Date();
         nextYr.setFullYear(nextYr.getFullYear() + 1);
         biz.plan_expires_at = nextYr.toISOString();

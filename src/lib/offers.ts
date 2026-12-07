@@ -115,13 +115,11 @@ export function isOfferCurrentlyValid(
 /**
  * Plan Offer Limits:
  * - Free: 0 offers
- * - Basic: 2 offers
  * - Premium: 10 offers
  */
 export function getPlanOfferLimit(planCode?: string | null): number {
   const code = (planCode ?? '').toLowerCase().trim();
   if (code === 'premium') return 10;
-  if (code === 'basic') return 2;
   return 0; // free or unspecified
 }
 

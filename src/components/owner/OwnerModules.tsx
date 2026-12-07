@@ -116,7 +116,7 @@ export function ProductCatalogueManager({
     if (!canAddProduct) {
       showToast(
         maxProducts === 0
-          ? 'The product catalogue is available on Basic and Premium plans.'
+          ? 'The product catalogue is available on Premium only.'
           : `Your plan allows up to ${maxProducts} active products. Hide a product or upgrade your plan to add another.`,
         'error'
       );
@@ -222,7 +222,7 @@ export function ProductCatalogueManager({
           <p className="text-xs text-on-surface-variant">
             {maxProducts > 0
               ? `Your plan allows up to ${maxProducts} active products for ${business.name_en}. New products and edits need Admin approval; deletion is immediate.`
-              : `Product catalogue is available on Basic and Premium plans for ${business.name_en}.`}
+              : `Product catalogue is available on Premium only for ${business.name_en}.`}
           </p>
           <p className="font-urdu text-xs text-primary mt-1" dir="rtl">فعال مصنوعات کی حد آپ کے پلان کے مطابق ہے</p>
           {pendingNewProductCount > 0 && <p className="text-xs text-warning">New product requests awaiting approval: {pendingNewProductCount}</p>}
@@ -249,7 +249,7 @@ export function ProductCatalogueManager({
           <p className="text-xs text-on-surface-variant">
             {maxProducts > 0
               ? `Add up to ${maxProducts} active products to display on your public business profile.`
-              : 'Product catalogue is available on Basic and Premium plans.'}
+              : 'Product catalogue is available on Premium only.'}
           </p>
           <div><Button size="sm" onClick={openNew} disabled={!canAddProduct}>Add your first product</Button></div>
         </Card>
@@ -439,7 +439,7 @@ export function OffersManager({
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const effPlan = effectivePlanCode(business.plan_code, business.plan_expires_at);
-  const maxOffers = plan?.limits.offers ?? getPlanOfferLimit(plan?.code ?? effPlan);
+  const maxOffers = effPlan === 'premium' ? (plan?.limits.offers ?? getPlanOfferLimit('premium')) : 0;
   const activeCount = countEffectiveActiveOffers(offers, todayStr);
   const isAtLimit = maxOffers === 0 || activeCount >= maxOffers;
 
@@ -651,7 +651,7 @@ export function OffersManager({
               <Crown className="w-4 h-4 text-tertiary" /> Promotional Offers Locked on Free Plan
             </p>
             <p className="text-xs text-on-surface-variant">
-              Upgrade to Basic (2 active offers) or Premium (10 active offers) to promote deals in Sadiqabad.
+              Upgrade to Premium (up to 10 active offers) to promote deals in Sadiqabad.
             </p>
           </div>
           <Link to="/owner/plan">

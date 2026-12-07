@@ -832,7 +832,7 @@ export function ListingEditor({
                 </div>
                 {!canWhatsApp && (
                   <p className="text-xs text-secondary flex items-center gap-1">
-                    <Lock className="w-3.5 h-3.5" /> WhatsApp button requires Basic or Premium plan.
+                    <Lock className="w-3.5 h-3.5" /> WhatsApp contact is included in the Free plan.
                   </p>
                 )}
               </div>
@@ -849,7 +849,7 @@ export function ListingEditor({
               />
               <div className="space-y-1.5">
                 <Input label="Website URL (HTTPS)" dir="ltr" disabled={!canWebsite} value={form.website_url ?? ''} onChange={(e) => update({ website_url: e.target.value })} placeholder="https://..." />
-                {!canWebsite && <p className="text-xs text-secondary flex items-center gap-1"><Lock className="w-3.5 h-3.5" /> Website URL Basic aur Premium plans mein available hai. Existing saved link ko preserve kiya gaya hai.</p>}
+                {!canWebsite && <p className="text-xs text-secondary flex items-center gap-1"><Lock className="w-3.5 h-3.5" /> Website URL is available on Premium only. Existing saved link ko preserve kiya gaya hai.</p>}
               </div>
             </div>
           </Card>
@@ -873,7 +873,7 @@ export function ListingEditor({
             {!canSocial && (
               <div className="p-3 rounded-xl bg-secondary-fixed/50 text-on-secondary-fixed text-xs flex items-center gap-2">
                 <Lock className="w-4 h-4 shrink-0" />
-                <span>Social profile links are unlocked on Basic and Premium plans.</span>
+                <span>Social profile links are available on Premium only.</span>
               </div>
             )}
 
@@ -1240,7 +1240,7 @@ export function ListingEditor({
                     <Button size="sm" fullWidth disabled={!coverChangeFile || imageChangeBusy !== ''} loading={imageChangeBusy === 'cover'} onClick={() => void requestImageChange('cover', coverChangeFile)}>Send cover for Admin review</Button>
                   </>
                 ) : (
-                  <p className="text-xs text-on-surface-variant">Cover images are included in Free, Basic and Premium plans. <Link to="/owner/plan" className="font-bold text-primary underline">View plans</Link></p>
+                  <p className="text-xs text-on-surface-variant">Cover images are included in Free and Premium plans. <Link to="/owner/plan" className="font-bold text-primary underline">View plans</Link></p>
                 )}
               </Card>
             </div>

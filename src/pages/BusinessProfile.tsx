@@ -263,13 +263,13 @@ export function BusinessProfile() {
     business.effective_features ?? business.plan?.features,
     'whatsapp'
   );
-  const canGallery = effPlan === 'basic' || effPlan === 'premium';
-  const canVideos = effPlan === 'basic' || effPlan === 'premium';
-  const canQr = effPlan === 'basic' || effPlan === 'premium';
-  const canInquiry = effPlan === 'basic' || effPlan === 'premium';
+  const canGallery = effPlan === 'premium';
+  const canVideos = effPlan === 'premium';
+  const canQr = effPlan === 'premium';
+  const canInquiry = effPlan === 'premium';
   const canWriteReview = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(business.id);
-  const canSocial = effPlan === 'basic' || effPlan === 'premium';
-  const canWebsite = effPlan === 'basic' || effPlan === 'premium';
+  const canSocial = effPlan === 'premium';
+  const canWebsite = effPlan === 'premium';
   const isSaved = favorites.includes(business.id);
   const gallery = canGallery
     ? business.gallery_urls.length > 0

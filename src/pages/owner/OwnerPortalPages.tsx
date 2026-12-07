@@ -555,6 +555,7 @@ export function OwnerDashboard() {
   const data = useOwnerPortalData(days, undefined, OWNER_DASHBOARD_DATA);
   const realtimeRefreshKey = useRealtimeRefreshKey(['businesses', 'offers', 'reviews', 'inquiries', 'daily_business_stats', 'notifications', 'site_settings']);
   const biz = data.activeBusiness;
+  const effCode = biz ? effectivePlanCode(biz.plan_code, biz.plan_expires_at) : 'free';
   const [recentOrders, setRecentOrders] = useState<StoreOrderSummary[]>([]);
   const [recentOrdersLoading, setRecentOrdersLoading] = useState(false);
   const [recentOrdersError, setRecentOrdersError] = useState<string | null>(null);
@@ -587,9 +588,9 @@ export function OwnerDashboard() {
   }, [realtimeRefreshKey, data.reload]);
 
   useEffect(() => {
-    void loadRecentOrders(biz?.id ?? null);
+    void loadRecentOrders(effCode === 'premium' ? biz?.id ?? null : null);
     return () => { orderRequestSequence.current += 1; };
-  }, [biz?.id, realtimeRefreshKey, loadRecentOrders]);
+  }, [biz?.id, effCode, realtimeRefreshKey, loadRecentOrders]);
 
   const loadFinancialSummary = useCallback(async (businessId: string | null, range: 1 | 7 | 30 | 90) => {
     const requestId = ++financialRequestSequence.current;
@@ -607,9 +608,9 @@ export function OwnerDashboard() {
   }, []);
 
   useEffect(() => {
-    void loadFinancialSummary(biz?.id ?? null, days);
+    void loadFinancialSummary(effCode === 'premium' ? biz?.id ?? null : null, days);
     return () => { financialRequestSequence.current += 1; };
-  }, [biz?.id, days, realtimeRefreshKey, loadFinancialSummary]);
+  }, [biz?.id, effCode, days, realtimeRefreshKey, loadFinancialSummary]);
 
   const exportFinancial = () => {
     if (!financialSummary || !biz) return;
@@ -625,8 +626,8 @@ export function OwnerDashboard() {
 
   const refreshDashboard = () => {
     void data.reload();
-    void loadRecentOrders(biz?.id ?? null);
-    void loadFinancialSummary(biz?.id ?? null, days);
+    void loadRecentOrders(effCode === 'premium' ? biz?.id ?? null : null);
+    void loadFinancialSummary(effCode === 'premium' ? biz?.id ?? null : null, days);
   };
 
   const newInquiriesCount = biz
@@ -636,8 +637,6 @@ export function OwnerDashboard() {
     ? data.reviews.filter((r) => r.business_id === biz.id && !r.owner_reply).length
     : 0;
   const activeOffersCount = countEffectiveActiveOffers(data.offers);
-  const effCode = biz ? effectivePlanCode(biz.plan_code, biz.plan_expires_at) : 'free';
-
   const checklist = biz
     ? [
         {

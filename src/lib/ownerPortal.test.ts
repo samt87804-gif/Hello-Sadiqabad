@@ -360,9 +360,9 @@ test('5. Expired offers do not count toward active offer usage', () => {
   assert.equal(activeCount, 1); // Only 1 active offer
 });
 
-test('6. Plan offer limits: Free (0), Basic (2), Premium (10)', () => {
+test('6. Plan offer limits: Free (0), legacy Basic (0), Premium (10)', () => {
   assert.equal(getPlanOfferLimit('free'), 0);
-  assert.equal(getPlanOfferLimit('basic'), 2);
+  assert.equal(getPlanOfferLimit('basic'), 0);
   assert.equal(getPlanOfferLimit('premium'), 10);
   assert.equal(getPlanOfferLimit(null), 0);
   assert.equal(getPlanOfferLimit('gold'), 0); // fallback

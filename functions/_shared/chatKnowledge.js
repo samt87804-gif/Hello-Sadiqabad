@@ -95,8 +95,8 @@ export function resolveBusinessSearchIntent(query, categories = [], areas = []) 
 export function mapPublicBusinessSearchResult(row, siteUrl = DEFAULT_SITE_URL, query = '') {
   const base = siteUrl.replace(/\/+$/, '');
   const expiry = row.plan_expires_at ? new Date(row.plan_expires_at).getTime() : null;
-  const effectivePlan = expiry && expiry < Date.now() ? 'free' : row.plan_code;
-  const hasPaidFeatures = effectivePlan === 'basic' || effectivePlan === 'premium';
+  const effectivePlan = row.plan_code === 'basic' || (expiry && expiry < Date.now()) ? 'free' : row.plan_code;
+  const hasPaidFeatures = effectivePlan === 'premium';
   const queryText = String(query || '').toLocaleLowerCase();
   const wantsSocial = /social|facebook|instagram|youtube|tiktok|سوشل|فیس بک|انسٹاگرام/.test(queryText);
   const wantsPhotos = /photo|photos|image|images|gallery|picture|tasveer|tasveerein|تصویر|تصاویر|فوٹو/.test(queryText);

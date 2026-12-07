@@ -70,7 +70,7 @@ const mockPlans: PlanRow[] = [
     name_en: 'Free',
     name_ur: 'مفت',
     limits: { gallery: 0, max_photos: 0, videos: 0, max_videos: 0, social_links: 0, offers: 0, search_priority: 1 },
-    features: { whatsapp: false, cover: false, gallery: false, videos: false, social_links: false, offers: false, inquiry: false, verified_badge: false, qr: false, analytics_full: false },
+    features: { whatsapp: true, cover: true, gallery: false, videos: false, social_links: false, offers: false, inquiry: false, verified_badge: false, qr: false, analytics_full: false },
     price_note: 'Free',
     is_active: true,
     sort_order: 1,
@@ -509,10 +509,11 @@ test('Emergency contacts only include verified national/Punjab shortcodes withou
   }
 });
 
-test('Seed plans match Free (0), Basic (2), and Premium (10) offer limits without Gold naming', () => {
+test('Seed plans expose only Free (0) and Premium (10) offer limits without Gold naming', () => {
   const byCode = new Map(SEED_PLANS.map((p) => [p.code, p]));
   assert.equal(byCode.get('free')?.limits.offers, 0);
-  assert.equal(byCode.get('basic')?.limits.offers, 2);
+  assert.equal(byCode.size, 2);
+  assert.equal(byCode.has('basic'), false);
   assert.equal(byCode.get('premium')?.limits.offers, 10);
   assert.ok(!byCode.get('premium')?.name_en.toLowerCase().includes('gold'));
 });

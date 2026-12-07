@@ -133,6 +133,10 @@ export function OwnerOrders() {
   const [proofPreviewUrl, setProofPreviewUrl] = useState('');
   const [manualOrderOpen, setManualOrderOpen] = useState(() => new URLSearchParams(window.location.search).get('new') === '1');
   const [manualOrderDetail, setManualOrderDetail] = useState<StoreOrderDetail | null>(null);
+  const selectedBusiness = businesses.find((business) => business.id === businessId) ?? null;
+  const isPremium = selectedBusiness
+    ? effectivePlanCode(selectedBusiness.plan_code, selectedBusiness.plan_expires_at) === 'premium'
+    : false;
   const previousBusinessId = useRef('');
   useEffect(() => {
     if (previousBusinessId.current && previousBusinessId.current !== businessId) {
@@ -169,7 +173,7 @@ export function OwnerOrders() {
 
   const loadOrders = useCallback(async (reset = true, preserveSelection = false) => {
     const requestId = ++ordersRequestRef.current;
-    if (!businessId) {
+    if (!businessId || !isPremium) {
       setOrders([]); offsetRef.current = 0; setHasMore(false);
       detailRequestRef.current += 1; previewRequestRef.current += 1; selectedOrderRef.current = '';
       setSelectedOrderId(''); setDetail(null); setDetailLoading(false); setProofPreviewUrl('');
@@ -203,13 +207,13 @@ export function OwnerOrders() {
     } finally {
       if (requestId === ordersRequestRef.current) { setLoading(false); setLoadingMore(false); }
     }
-  }, [businessId, paymentFilter, fulfillmentFilter, searchQuery, sortOrder, fromDate, toDate, customerSearch, productSearch, areaSearch, orderSource, minTotal, maxTotal]);
+  }, [businessId, isPremium, paymentFilter, fulfillmentFilter, searchQuery, sortOrder, fromDate, toDate, customerSearch, productSearch, areaSearch, orderSource, minTotal, maxTotal]);
 
   useEffect(() => { void loadOrders(true); }, [loadOrders]);
 
   const loadOrderKpis = useCallback(async () => {
     const requestId = ++kpisRequestRef.current;
-    if (!businessId) {
+    if (!businessId || !isPremium) {
       setOrderKpis(null); setOrderKpisError(''); setOrderKpisLoading(false);
       return;
     }
@@ -224,7 +228,7 @@ export function OwnerOrders() {
     } finally {
       if (requestId === kpisRequestRef.current) setOrderKpisLoading(false);
     }
-  }, [businessId, fromDate, toDate]);
+  }, [businessId, isPremium, fromDate, toDate]);
 
   useEffect(() => {
     void loadOrderKpis();
@@ -232,6 +236,7 @@ export function OwnerOrders() {
   }, [loadOrderKpis]);
 
   const loadDetail = useCallback(async (orderId: string) => {
+    if (!isPremium) return;
     const requestId = ++detailRequestRef.current;
     previewRequestRef.current += 1;
     selectedOrderRef.current = orderId;
@@ -249,7 +254,7 @@ export function OwnerOrders() {
     } finally {
       if (requestId === detailRequestRef.current) setDetailLoading(false);
     }
-  }, []);
+  }, [isPremium]);
 
   const closeDetail = useCallback(() => {
     detailRequestRef.current += 1; previewRequestRef.current += 1; selectedOrderRef.current = '';
@@ -368,7 +373,6 @@ export function OwnerOrders() {
   };
 
   const openOrder = (orderId: string) => { void loadDetail(orderId); };
-  const selectedBusiness = businesses.find((business) => business.id === businessId) ?? null;
   const printInvoice = () => {
     if (!detail) return;
     const invoiceHtml = buildStoreOrderInvoiceHtml(detail, selectedBusiness?.id === detail.order.business_id ? selectedBusiness : null);
@@ -421,11 +425,18 @@ export function OwnerOrders() {
         <main className="flex-1 p-3 sm:p-6 pb-10 max-w-[1600px] w-full mx-auto space-y-5 min-w-0">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div><h1 className="text-xl sm:text-2xl font-extrabold">Store Orders</h1><p className="text-sm text-on-surface-variant mt-1">Apne business ke orders, payment proof aur delivery progress manage karein.</p></div>
-            <div className="flex flex-wrap gap-2"><Button size="sm" disabled={!businessId || !selectedBusiness} onClick={() => { setManualOrderDetail(null); setManualOrderOpen(true); }}><ShoppingBag className="w-4 h-4 me-1.5" /> Add Order</Button><Button size="sm" variant="outline" disabled={loading || !businessId} onClick={() => { void loadOrders(true); void loadOrderKpis(); }}><RefreshCw className="w-4 h-4 me-1.5" /> Refresh</Button></div>
+            <div className="flex flex-wrap gap-2"><Button size="sm" disabled={!isPremium || !businessId || !selectedBusiness} onClick={() => { setManualOrderDetail(null); setManualOrderOpen(true); }}><ShoppingBag className="w-4 h-4 me-1.5" /> Add Order</Button><Button size="sm" variant="outline" disabled={!isPremium || loading || !businessId} onClick={() => { void loadOrders(true); void loadOrderKpis(); }}><RefreshCw className="w-4 h-4 me-1.5" /> Refresh</Button></div>
           </div>
 
           <OwnerBusinessContext businesses={businesses} selectedBusinessId={businessId} onSelect={setBusinessId} loading={loadingBusinesses} />
-          {!loadingBusinesses && businessId && <OwnerGlobalSearch businessId={businessId} />}
+          {selectedBusiness && !isPremium ? (
+            <Card className="p-5 space-y-2">
+              <h2 className="font-extrabold text-lg">Store Orders are a Premium feature</h2>
+              <p className="text-sm text-on-surface-variant">Store orders, manual orders, payment verification and fulfilment management require an active Premium plan. Your Free listing and contact features remain available.</p>
+              <Button size="sm" onClick={() => { window.location.href = '/owner/plan'; }}>View Premium benefits</Button>
+            </Card>
+          ) : <>
+          {!loadingBusinesses && isPremium && businessId && <OwnerGlobalSearch businessId={businessId} />}
 
           {businessId && <Card className="p-3 sm:p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -570,10 +581,11 @@ export function OwnerOrders() {
             </Card>)}</div>
             {hasMore && <div className="flex justify-center"><Button size="sm" variant="outline" disabled={loadingMore} onClick={() => void loadOrders(false)}>{loadingMore ? 'Loading…' : 'Load more orders'}</Button></div>}
           </> : null}
+                  </>}
         </main>
       </div>
 
-      {selectedBusiness && <OwnerManualOrderDialog open={manualOrderOpen} business={selectedBusiness} order={manualOrderDetail} onClose={() => { setManualOrderOpen(false); setManualOrderDetail(null); if (new URLSearchParams(window.location.search).has('new')) window.history.replaceState({}, '', window.location.pathname); }} onSaved={onManualOrderSaved} />}
+      {selectedBusiness && isPremium && <OwnerManualOrderDialog open={manualOrderOpen} business={selectedBusiness} order={manualOrderDetail} onClose={() => { setManualOrderOpen(false); setManualOrderDetail(null); if (new URLSearchParams(window.location.search).has('new')) window.history.replaceState({}, '', window.location.pathname); }} onSaved={onManualOrderSaved} />}
 
       <Modal open={Boolean(selectedOrderId)} onClose={closeDetail}
         title={detail?.order.order_number || 'Order details'}

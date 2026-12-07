@@ -62,7 +62,7 @@ export function OwnerDashboardWorkspace({
   financialSummary, financialSummaryLoading, onExportFinancial,
 }: {
   business: BusinessPublicView; ownerName?: string | null; stats: OwnerDashboardStats | null;
-  planCode: 'free' | 'basic' | 'premium'; days: RangeDays; onDaysChange: (days: RangeDays) => void;
+  planCode: 'free' | 'premium'; days: RangeDays; onDaysChange: (days: RangeDays) => void;
   onRefresh: () => void; newInquiriesCount: number; unansweredReviewsCount: number; activeOffersCount: number;
   recentOrders: StoreOrderSummary[]; recentOrdersLoading: boolean; recentOrdersError: string | null;
   checklist: ChecklistItem[]; completenessPct: number; waDigits: string;
@@ -103,7 +103,7 @@ export function OwnerDashboardWorkspace({
     { to: '/owner/analytics', icon: BarChart3, label: 'Analytics', detail: 'Engagement reports' },
     { to: '/owner/reviews', icon: Star, label: 'Reviews', detail: 'Customer feedback' },
     { to: '/owner/plan', icon: Crown, label: 'Plan & Benefits', detail: 'Your entitlements' },
-  ];
+  ].filter((action) => isPremium || ['Edit Listing', 'Analytics', 'Reviews', 'Plan & Benefits'].includes(action.label));
 
   return <div className="space-y-5 sm:space-y-6">
     <section className="relative overflow-hidden rounded-3xl border border-outline-variant/35 bg-gradient-to-br from-primary/10 via-surface-container-lowest to-secondary/10 p-5 sm:p-7">
@@ -123,10 +123,12 @@ export function OwnerDashboardWorkspace({
         </div>
         <div className="flex flex-wrap gap-2">
           <Link to={`/business/${business.slug}`} className="min-h-11 px-4 rounded-xl border border-outline-variant bg-surface/80 text-xs font-bold inline-flex items-center gap-2 hover:border-primary/50">View Public Profile <ArrowUpRight className="w-4 h-4" /></Link>
-          <Link to="/owner/orders?new=1" className="min-h-11 px-4 rounded-xl bg-primary text-on-primary text-xs font-bold inline-flex items-center gap-2 shadow-sm hover:brightness-110"><ShoppingBag className="w-4 h-4" /> Add Order</Link>
-          <Link to="/owner/customers" className="min-h-11 px-4 rounded-xl border border-outline-variant bg-surface/80 text-xs font-bold inline-flex items-center gap-2 hover:border-primary/50"><Users className="w-4 h-4" /> Customers</Link>
-          <Link to="/owner/expenses" className="min-h-11 px-4 rounded-xl border border-outline-variant bg-surface/80 text-xs font-bold inline-flex items-center gap-2 hover:border-primary/50"><WalletCards className="w-4 h-4" /> Expenses</Link>
-          <Link to="/owner/orders" className="min-h-11 px-4 rounded-xl border border-outline-variant bg-surface/80 text-xs font-bold inline-flex items-center gap-2 hover:border-primary/50"><ShoppingBag className="w-4 h-4" /> Open Orders</Link>
+          {isPremium && <>
+            <Link to="/owner/orders?new=1" className="min-h-11 px-4 rounded-xl bg-primary text-on-primary text-xs font-bold inline-flex items-center gap-2 shadow-sm hover:brightness-110"><ShoppingBag className="w-4 h-4" /> Add Order</Link>
+            <Link to="/owner/customers" className="min-h-11 px-4 rounded-xl border border-outline-variant bg-surface/80 text-xs font-bold inline-flex items-center gap-2 hover:border-primary/50"><Users className="w-4 h-4" /> Customers</Link>
+            <Link to="/owner/expenses" className="min-h-11 px-4 rounded-xl border border-outline-variant bg-surface/80 text-xs font-bold inline-flex items-center gap-2 hover:border-primary/50"><WalletCards className="w-4 h-4" /> Expenses</Link>
+            <Link to="/owner/orders" className="min-h-11 px-4 rounded-xl border border-outline-variant bg-surface/80 text-xs font-bold inline-flex items-center gap-2 hover:border-primary/50"><ShoppingBag className="w-4 h-4" /> Open Orders</Link>
+          </>}
           <Button size="sm" variant="outline" onClick={onRefresh} leftIcon={<RefreshCw className="w-4 h-4" />}>Refresh</Button>
         </div>
       </div>
@@ -155,25 +157,37 @@ export function OwnerDashboardWorkspace({
           <div><h3 className="text-base font-bold text-on-surface">Business finances</h3><p className="text-xs text-on-surface-variant">Collected sales, orders and recorded expenses · Pakistan time</p></div>
           {isPremium && <Button size="sm" variant="outline" disabled={!financialSummary} onClick={onExportFinancial} leftIcon={<Download className="w-4 h-4" />}>Export financial report</Button>}
         </div>
-        {financialSummaryLoading ? <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">{[1,2,3,4].map((item) => <div key={item} className="h-28 rounded-2xl bg-surface-container-low animate-pulse" />)}</div>
-          : financialSummary ? <>
-            <div className={isPremium ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3" : "grid grid-cols-1 sm:grid-cols-2 gap-3"}>
-              <Card className="p-4"><p className="text-xs font-semibold text-on-surface-variant">Collected sales</p><p className="mt-2 text-2xl font-extrabold tabular-nums text-on-surface">Rs. {Number(financialSummary.sales_amount || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 })}</p><p className="mt-2 text-[11px] text-on-surface-variant">Today: Rs. {Number(financialSummary.today_sales_amount || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 })}</p></Card>
-              <Card className="p-4"><p className="text-xs font-semibold text-on-surface-variant">Total orders</p><p className="mt-2 text-2xl font-extrabold tabular-nums text-on-surface">{Number(financialSummary.orders_count || 0).toLocaleString('en-PK')}</p><p className="mt-2 text-[11px] text-on-surface-variant">Today: {Number(financialSummary.today_orders_count || 0).toLocaleString('en-PK')}</p></Card>
-              {isPremium && <Card className="p-4"><p className="text-xs font-semibold text-on-surface-variant">Total expenses</p><p className="mt-2 text-2xl font-extrabold tabular-nums text-on-surface">Rs. {Number(financialSummary.expenses_amount || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 })}</p><p className="mt-2 text-[11px] text-on-surface-variant">Today: Rs. {Number(financialSummary.today_expenses_amount || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 })}</p></Card>}
-              {isPremium && <Card className="p-4"><p className="text-xs font-semibold text-on-surface-variant">Active customers</p><p className="mt-2 text-2xl font-extrabold tabular-nums text-on-surface">{Number(financialSummary.active_customers_count || 0).toLocaleString('en-PK')}</p><p className="mt-2 text-[11px] text-on-surface-variant">Current customer book</p></Card>}
-            </div>
-            {isPremium ? <Card className="p-4 sm:p-6 space-y-3">
-              <div><h4 className="text-sm font-bold text-on-surface">Sales vs expenses</h4><p className="text-xs text-on-surface-variant">Sales count only verified payments and cash received. Cash due is shown separately.</p></div>
-              <OwnerFinancialChart summary={financialSummary} />
-            </Card> : <p className="text-xs text-on-surface-variant">Basic plan includes a simple collected-sales and order-count summary. Expenses, customer-book totals and advanced financial reporting require Premium.</p>}
-          </> : <Card className="p-4 text-sm text-on-surface-variant">Financial report is unavailable. Refresh to retry.</Card>}
+        {isPremium ? (
+          <>
+            {financialSummaryLoading ? <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">{[1,2,3,4].map((item) => <div key={item} className="h-28 rounded-2xl bg-surface-container-low animate-pulse" />)}</div>
+              : financialSummary ? <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+                  <Card className="p-4"><p className="text-xs font-semibold text-on-surface-variant">Collected sales</p><p className="mt-2 text-2xl font-extrabold tabular-nums text-on-surface">Rs. {Number(financialSummary.sales_amount || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 })}</p><p className="mt-2 text-[11px] text-on-surface-variant">Today: Rs. {Number(financialSummary.today_sales_amount || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 })}</p></Card>
+                  <Card className="p-4"><p className="text-xs font-semibold text-on-surface-variant">Total orders</p><p className="mt-2 text-2xl font-extrabold tabular-nums text-on-surface">{Number(financialSummary.orders_count || 0).toLocaleString('en-PK')}</p><p className="mt-2 text-[11px] text-on-surface-variant">Today: {Number(financialSummary.today_orders_count || 0).toLocaleString('en-PK')}</p></Card>
+                  <Card className="p-4"><p className="text-xs font-semibold text-on-surface-variant">Total expenses</p><p className="mt-2 text-2xl font-extrabold tabular-nums text-on-surface">Rs. {Number(financialSummary.expenses_amount || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 })}</p><p className="mt-2 text-[11px] text-on-surface-variant">Today: Rs. {Number(financialSummary.today_expenses_amount || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 })}</p></Card>
+                  <Card className="p-4"><p className="text-xs font-semibold text-on-surface-variant">Active customers</p><p className="mt-2 text-2xl font-extrabold tabular-nums text-on-surface">{Number(financialSummary.active_customers_count || 0).toLocaleString('en-PK')}</p><p className="mt-2 text-[11px] text-on-surface-variant">Current customer book</p></Card>
+                </div>
+                <Card className="p-4 sm:p-6 space-y-3">
+                  <div><h4 className="text-sm font-bold text-on-surface">Sales vs expenses</h4><p className="text-xs text-on-surface-variant">Sales count only verified payments and cash received. Cash due is shown separately.</p></div>
+                  <OwnerFinancialChart summary={financialSummary} />
+                </Card>
+              </> : <Card className="p-4 text-sm text-on-surface-variant">Financial report is unavailable. Refresh to retry.</Card>}
+          </>
+        ) : (
+          <Card className="p-4 space-y-2">
+            <Badge variant="warning"><Crown className="w-3 h-3 me-1" /> Premium feature</Badge>
+            <p className="text-sm font-semibold text-on-surface">Business finances are part of Premium</p>
+            <p className="text-xs text-on-surface-variant">Store sales, order totals, expenses, customer-book totals and financial reports require Premium. Your Free listing and contact features remain available.</p>
+            <Link to="/owner/plan" className="text-xs font-bold text-primary inline-flex items-center gap-1">View Premium benefits <ArrowUpRight className="w-3.5 h-3.5" /></Link>
+          </Card>
+        )}
       </section>
 {stats ? <Card className="p-4 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-2"><div><div className="flex items-center gap-2"><FileBarChart2 className="w-5 h-5 text-primary" /><h3 className="text-base font-bold text-on-surface">Engagement trend report</h3></div><p className="text-xs text-on-surface-variant mt-1">Daily profile views, calls and WhatsApp activity. No estimated or sample figures are added.</p></div><span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-on-surface-variant"><CalendarDays className="w-4 h-4" /> {days === 1 ? 'Today' : days + '-day view'}</span></div>
         <OwnerEngagementChart stats={stats} />
       </Card> : <Card className="p-4 text-sm text-on-surface-variant">Engagement analytics are unavailable right now. Financial reporting is loaded separately.</Card>}
 
+    {isPremium ? (
     <section className="grid grid-cols-1 xl:grid-cols-3 gap-4">
       <Card className="p-5 xl:col-span-2 space-y-4">
         <div className="flex items-center justify-between gap-2"><div><h3 className="text-base font-bold text-on-surface">Store activity</h3><p className="text-xs text-on-surface-variant">A clearly labelled snapshot of the latest five orders</p></div><Link to="/owner/orders" className="text-xs font-bold text-primary inline-flex items-center gap-1">All orders <ArrowUpRight className="w-3.5 h-3.5" /></Link></div>
@@ -216,12 +230,20 @@ export function OwnerDashboardWorkspace({
               <div className="grid grid-cols-2 gap-2"><div className="rounded-xl bg-surface-container-low p-3"><p className="text-[10px] text-on-surface-variant">Unique buyers</p><p className="text-2xl font-extrabold tabular-nums">{uniqueCustomers}</p></div><div className="rounded-xl bg-surface-container-low p-3"><p className="text-[10px] text-on-surface-variant">Repeat buyers</p><p className="text-2xl font-extrabold tabular-nums">{repeatCustomers}</p></div></div>
             </> : <>
               <Badge variant="warning"><Crown className="w-3 h-3 me-1" /> Premium feature</Badge>
-              <p className="text-xs text-on-surface-variant">Customer insights are part of Premium full analytics. Your Basic plan can still manage customer details inside each order.</p>
+              <p className="text-xs text-on-surface-variant">Customer insights and saved customer details are available on Premium.</p>
               <Link to="/owner/plan" className="text-xs font-bold text-primary inline-flex items-center gap-1">View Premium benefits <ArrowUpRight className="w-3.5 h-3.5" /></Link>
             </>}
         </Card>
       </div>
     </section>
+    ) : (
+      <Card className="p-4 space-y-2">
+        <Badge variant="warning"><Crown className="w-3 h-3 me-1" /> Premium feature</Badge>
+        <p className="text-sm font-semibold text-on-surface">Store orders and customer insights are part of Premium</p>
+        <p className="text-xs text-on-surface-variant">Create manual orders, review store payments, and manage customer activity after upgrading to Premium.</p>
+        <Link to="/owner/plan" className="text-xs font-bold text-primary inline-flex items-center gap-1">View Premium benefits <ArrowUpRight className="w-3.5 h-3.5" /></Link>
+      </Card>
+    )}
 
     <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <Card className="p-5 lg:col-span-2 space-y-3">

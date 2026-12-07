@@ -26,7 +26,7 @@ export function OwnerOfferPosterManager({ business, offer }: { business: Busines
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const realtimeRefreshKey = useRealtimeRefreshKey(['business_media_assets', 'offers']);
   const planCode = effectivePlanCode(business.plan_code, business.plan_expires_at);
-  const canUpload = planCode === 'basic' || planCode === 'premium';
+  const canUpload = planCode === 'premium';
   const reservedAsset = assets.find((asset) => RESERVED_STATUSES.includes(asset.status));
   const atCapacity = Boolean(posterUrl) || Boolean(reservedAsset);
 
@@ -156,7 +156,7 @@ export function OwnerOfferPosterManager({ business, offer }: { business: Busines
       {posterUrl && <ImageWithFallback src={posterUrl} alt={offer.title + ' offer poster'}
         className="w-full max-h-40 rounded-lg object-contain bg-surface-container-low" />}
       {!canUpload ? (
-        <p className="text-[11px] text-on-surface-variant">Offer posters Basic aur Premium plans mein available hain. Existing poster data محفوظ rahega.</p>
+        <p className="text-[11px] text-on-surface-variant">Offer posters are available on Premium only. Existing poster data محفوظ rahega.</p>
       ) : business.status !== 'published' ? (
         <p className="text-[11px] text-on-surface-variant">Business publish hone ke baad poster upload kar sakte hain.</p>
       ) : atCapacity ? (

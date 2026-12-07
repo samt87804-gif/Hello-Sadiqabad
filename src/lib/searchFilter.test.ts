@@ -41,7 +41,7 @@ const plans: PlanRow[] = [
     name_en: 'Free',
     name_ur: 'مفت',
     limits: { gallery: 0, max_photos: 0, videos: 0, max_videos: 0, social_links: 0, offers: 0, search_priority: 1 },
-    features: { whatsapp: false, cover: false, gallery: false, videos: false, social_links: false, offers: false, inquiry: false, verified_badge: false, qr: false, analytics_full: false },
+    features: { whatsapp: true, cover: true, gallery: false, videos: false, social_links: false, offers: false, inquiry: false, verified_badge: false, qr: false, analytics_full: false },
     price_note: 'Free forever',
     is_active: true,
     sort_order: 1,
@@ -194,10 +194,10 @@ test('plan feature helper respects the database entitlement for Free WhatsApp', 
   assert.equal(isPlanFeatureEnabled(undefined, 'whatsapp'), false);
 });
 
-test('effectivePlanCode downgrades expired plans to free and preserves active Basic access', () => {
+test('effectivePlanCode downgrades expired plans and legacy Basic to Free', () => {
   assert.equal(effectivePlanCode('premium', '2020-01-01T00:00:00Z', new Date('2026-11-13T00:00:00Z')), 'free');
   assert.equal(effectivePlanCode('premium', '2027-01-01T00:00:00Z', new Date('2026-11-13T00:00:00Z')), 'premium');
-  assert.equal(effectivePlanCode('basic', '2027-01-01T00:00:00Z', new Date('2026-11-13T00:00:00Z')), 'basic');
+  assert.equal(effectivePlanCode('basic', '2027-01-01T00:00:00Z', new Date('2026-11-13T00:00:00Z')), 'free');
   assert.equal(effectivePlanCode('basic', '2020-01-01T00:00:00Z', new Date('2026-11-13T00:00:00Z')), 'free');
 });
 
