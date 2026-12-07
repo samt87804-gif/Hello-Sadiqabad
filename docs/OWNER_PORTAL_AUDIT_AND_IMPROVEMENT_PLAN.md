@@ -596,3 +596,11 @@
 - [ ] Authenticated Owner browser/print-dialog manual acceptance remains deferred until the complete BMS integrated test run.
 - [x] Duplicate Order Owner manual acceptance confirmed passed. [x] CSV/PDF order report Owner manual acceptance confirmed passed on 8 December 2026. Bulk fulfilment status updates with atomic confirmation/audit are implemented; [ ] Owner manual acceptance pending. Notification/reminder and duplicate/repeat-customer indicators remain pending.
 
+## Owner Premium Products, Analytics and Offer Poster follow-up — 8 December 2026
+
+- [x] Corrected Products plan data wiring so the Owner Add Product control receives the current plan limit.
+- [x] Replaced the basic Analytics presentation with a Premium report using the existing business-scoped data source: KPIs, engagement chart, search terms, daily breakdown and CSV export.
+- [x] Owner can attach a poster while creating an Offer. The image is compressed, uploaded privately, and remains unpublished until the parent Offer is approved and Admin separately approves the poster.
+- [x] Added a dedicated Admin Offer Posters review queue with private preview and explicit approve/reject actions.
+- [x] CI passed; production Pages deployment succeeded; Supabase upload issuer deployed at Edge Function version 11.
+- [ ] Owner/Admin manual acceptance for these three fixes remains pending.

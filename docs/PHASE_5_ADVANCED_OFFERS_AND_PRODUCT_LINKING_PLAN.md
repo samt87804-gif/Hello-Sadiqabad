@@ -126,3 +126,17 @@ Separate existing production browser smoke run `47347292279`: Add Business mobil
 - Automated tests cover current published offers, unknown slugs, unpublished businesses, crawler metadata, canonical URL and structured data. All tests and TypeScript passed in CI run `47354421681`.
 - Exact-commit Pages deployment `4ccfccd7-9c9f-46f4-b9eb-970bac009f4e` succeeded and received `https://hellosadiqabad.com`.
 - Live offers count is zero; therefore positive real-offer production behavior remains unverified. No synthetic business/offer rows were created. Owner/Admin manual acceptance remains deferred.
+
+## Owner-selected offer poster during offer creation — 8 December 2026
+
+- [x] Owner can choose an optional poster in the new Offer form before submitting the Offer request.
+- [x] Poster is converted to WebP and blocked unless the processed file is smaller than the original and no larger than 5 MB; the original upload limit is 15 MB.
+- [x] Upload uses the existing private R2 capability workflow, authenticated Owner/business checks, effective Premium entitlement, single-use capability verification and one-poster-per-offer guard.
+- [x] Pending poster asset is associated with the Owner's pending `owner_offer` submission. Parent Offer approval links the asset to the approved offer; parent Offer rejection marks it unpublished and queues private-object cleanup.
+- [x] Admin → Moderation Queue → Offer Posters provides a private preview and explicit Approve & Publish / Reject actions. Poster publication remains separate from parent Offer approval.
+- [x] Supabase migration `20261207213924_owner_offer_preapproval_poster_upload` applied; `create-business-media-upload` Edge Function deployed as version 11 with JWT verification enabled.
+- [x] GitHub CI and Cloudflare Pages production deployment passed; production alias `https://hellosadiqabad.com` verified.
+- [ ] Owner/Admin manual acceptance is pending.
+
+### Current plan entitlement correction
+The active catalogue is Free + Premium. Basic is inactive/legacy. Offer creation and posters require effective Premium; do not advertise Basic poster entitlement.

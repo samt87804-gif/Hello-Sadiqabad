@@ -53,3 +53,8 @@
 ## Owner manual acceptance
 
 Follow the Premium Free Trial section in `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md`. Do not mark Owner acceptance passed until the Owner reports the tests passed.
+
+## Owner manual acceptance checkpoint — 8 December 2026
+
+- [x] Owner confirmed all Free Trial manual tests passed: request pending state, Admin approval/rejection, one-calendar-month Premium activation, selected-business isolation, Premium feature access, lifetime one-trial rule and paid-upgrade workflow.
+- This confirmation applies to the Free Trial feature only; the later Products, Analytics and Offer Poster fixes still require their own manual acceptance.

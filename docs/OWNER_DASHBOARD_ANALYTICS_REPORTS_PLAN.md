@@ -197,3 +197,12 @@ The dashboard must use verified existing records and server-authorized data. It 
 - The dedicated Store Orders page now has a separate server-side operational KPI summary for fulfilment states and payment workflow counts.
 - These operational counts are deliberately separate from the Owner Dashboard financial report. They do not represent collected sales or revenue; existing accounting rules continue to count only verified electronic payments and COD cash actually received.
 - Full-range aggregation is scoped to the selected business and PKT date boundaries, not the latest-five dashboard snapshot. GitHub CI `47706543454` passed for application commit `d5224f9b8cbb367523bb4570872263fa02cc75e3`; Cloudflare Pages deployment `978fe5cf-5c26-42ca-a311-2da6db7cb814` succeeded for exact latest docs commit `cd56fbdf112b39e04f136dab50269a2f252ed7ff`.
+
+## Premium Owner Analytics and Product entitlement correction — 8 December 2026
+
+- [x] Owner Products data options load the live plan catalogue together with products and submissions. The Add Product control now receives the effective Premium product allowance instead of defaulting to a missing/zero limit.
+- [x] Premium Analytics uses the existing business-scoped dashboard statistics source. The report includes five KPIs (views, calls, WhatsApp, directions, shares), engagement chart, total interaction summary, actual top search terms, daily activity table and UTF-8 CSV export.
+- [x] Full reporting is gated by the effective Premium plan only. A valid Premium trial qualifies; Free and expired plans do not receive Premium-only reporting.
+- [x] GitHub CI TypeScript check, automated tests and production build passed on `c465712eb8e0740898a4339b2b1e9bd7c2cfba16`.
+- [x] Cloudflare Pages production deployment succeeded: `9ce8ba7b-7e05-4a39-acdd-b58589dab6d1`; canonical domain alias verified.
+- [ ] Owner manual acceptance for Products and Analytics is pending.

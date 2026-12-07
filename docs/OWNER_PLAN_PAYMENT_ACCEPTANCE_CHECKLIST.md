@@ -107,3 +107,15 @@ Notes:
 
 **Important test-data restriction (4 December 2026):** Owner selected `Test Business Awais` (`test-business-awais-x1z`) as the designated test business. It is currently archived, has an active linked Owner account, and has no Finance assignment or receipt. Global Finance ledger is also empty (0 assignments, 0 receipts, 0 installments). Do not unarchive/publish it, alter its subscription period, or create/approve a fabricated receipt. The UI schedule flow requires a genuine, independently verified initial payment and remaining balance. After that payment exists, create the clearly-labelled test assignment for Awais and complete the Admin/Owner tests. Until then, keep these manual UI items pending and use rollback-only SQL fixtures for backend verification.
 
+## Owner Premium Products, Analytics and Offer Poster acceptance — 8 December 2026
+
+Automated verification: GitHub CI passed (TypeScript, automated tests, production build and Edge Function type-check). Production Pages deployment succeeded and the upload Edge Function is active at version 11.
+
+1. On a published business with effective Premium (paid or valid trial), open Owner Portal → Products. Confirm Add Product is enabled while below the Premium product limit. Submit a product and confirm it still follows Admin product moderation.
+2. Open Owner Portal → Analytics. Switch 7/30/90-day ranges; verify profile views, calls, WhatsApp clicks, directions and shares; inspect the chart, top search terms and daily breakdown; export CSV and compare its totals with the displayed report.
+3. Owner Portal → Offers → Add Offer: select a poster and submit. Confirm it uploads as compressed WebP to private storage and is not publicly accessible.
+4. Admin approves the parent Offer. Then Admin → Moderation Queue → Offer Posters: inspect the private preview and approve/publish the poster. Confirm the public Offer displays it.
+5. Repeat with another synthetic Offer and reject the poster; confirm it remains private. Reject a parent Offer with a pending poster and verify private cleanup is queued.
+6. Confirm Free/expired plans cannot add Products, Offers or posters; Basic remains inactive/legacy; Guest Checkout remains locked.
+
+Manual acceptance for this follow-up is not yet confirmed.

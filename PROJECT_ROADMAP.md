@@ -2932,3 +2932,13 @@ Detailed feature-by-feature checklist and architecture: `docs/OWNER_BUSINESS_MAN
 - Live additive migrations applied: `20261206233844_owner_store_order_cancellation_and_delivery_attempts` and corrective `20261206233940_fix_store_delivery_attempt_event_id_type`. New public RPCs deny anon execution; public wrappers are SECURITY INVOKER and private implementations SECURITY DEFINER. RLS/privileges and server-side validation were retained.
 - Application automated tests added for cancellation reason validation, failed-delivery outcome/note validation and timeline rendering. GitHub CI run `47717698938` passed (TypeScript, automated tests, production build, dependency gate, SDK syntax and Edge Function typecheck). Cloudflare Pages deployment `ec6668e0-b015-47a6-8e07-c9d6ef565ce5` succeeded for exact application commit `0f1462b17f5b674afcfb8000d19bb74b0b0963bb` and assigned the canonical `https://hellosadiqabad.com` alias. Owner-authenticated production behavior and manual acceptance remain pending. Owner integrated manual acceptance remains deferred until the complete Business Management System is ready.
 - No real order, customer, payment, inventory or financial record was created or modified for testing. Rollback is additive: revert the app commit and, if required, drop the new RPCs/trigger/function and the newly added nullable `cancellation_reason` column only after confirming no release uses them; do not delete audit events or historical order data.
+
+## Owner Premium Products, Analytics and Offer Poster fixes — 8 December 2026
+
+- [x] Owner Products now loads plan limits so eligible Premium Owners can add products.
+- [x] Premium Analytics now shows five business-engagement KPIs, chart, search-term insights, daily activity and CSV export from the existing statistics source.
+- [x] Owner can attach a compressed poster when creating an Offer; the upload remains private and is linked after parent Offer approval.
+- [x] Admin has a dedicated Offer Posters review queue; poster publication requires explicit Admin approval.
+- [x] Database migration applied; upload Edge Function v11 deployed with JWT verification.
+- [x] GitHub CI passed and Pages production deployment succeeded; canonical production alias verified.
+- [ ] Owner/Admin manual testing remains pending. No real Owner/business/offer/media records were created or changed for implementation testing.
