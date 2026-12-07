@@ -5,7 +5,7 @@
 - Database foundation includes private RLS-protected trial ledger, server-validated Owner request RPC, moderation-authorized Admin review RPC, one-time Owner uniqueness, immutable trial identity/period, submission insert/update guards, notifications/audit events and a 15-minute expiry-status job.
 - Approval activates Premium only for the selected published Free business for one calendar month. Existing effective-plan expiry behavior falls back to Free without deleting saved data.
 - Paid Premium request/payment verification remains separate; verified paid period starts after the trial expiry. Free trial approval creates no Finance receipt. Guest Checkout remains locked.
-- Owner Plan & Payment and Admin Moderation Queue UI changes are included in the coordinated main implementation; automated checks, CI and Pages deployment remain pending. Owner manual acceptance is pending.
+- Owner Plan & Payment and Admin Moderation Queue UI are deployed. Automated CI and Pages deployment pass on commit `c1b0e2418e4fdad7cb1bac033dce465dfb8f2765`; Owner manual acceptance remains pending.
 - No real Owner/business/trial request or Finance/payment record was created for testing.
 - Feature plan: `docs/OWNER_PREMIUM_FREE_TRIAL_PLAN.md`.
 

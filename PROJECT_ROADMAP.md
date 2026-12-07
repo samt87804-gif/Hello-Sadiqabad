@@ -246,7 +246,7 @@
 - [x] Additive live Supabase migrations `20261207204026_owner_premium_free_trial` and `20261207204103_guard_premium_trial_submission_workflow` and `20261207204653_premium_trial_pending_owner_unique_guard` and `20261207204831_premium_trial_finance_metrics_and_action_guard` applied. Private trial ledger, RLS/no-direct-access, owner/admin RPCs, dedicated submission guards and 15-minute expiry status job are active.
 - [x] Server-side approval grants Premium on the selected published Free business for exactly one calendar month; the existing effective-plan logic falls back to Free after expiry without deleting any business/store/financial data.
 - [x] Existing paid upgrade/payment-verification/Finance flow is reused; a verified paid Premium request during trial starts its paid period after the trial expiry. Trial approvals create no Finance receipt and are excluded from paid-subscription Finance counts.
-- [~] Owner Plan & Payment UI and Admin Moderation Queue UI are included in the current main implementation; automated tests, CI and exact Cloudflare deployment are not yet verified.
+- [x] Owner Plan & Payment UI and Admin Moderation Queue UI are deployed. TypeScript, automated tests, production build and exact Cloudflare Pages deployment pass on commit `c1b0e2418e4fdad7cb1bac033dce465dfb8f2765`.
 - [ ] Owner/Admin manual acceptance remains pending. Guest Checkout remains locked; no real trial request or test Owner/business was created.
 
 ## Owner Business Management Center — Global Search implementation — 7 December 2026

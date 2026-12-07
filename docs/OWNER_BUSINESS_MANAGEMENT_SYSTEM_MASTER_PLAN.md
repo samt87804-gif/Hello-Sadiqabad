@@ -309,7 +309,7 @@ The user has requested the complete system, not a silent change to plan pricing 
 - [x] Approval sets the selected business to Premium with server-side start and one-calendar-month expiry. Existing effective-plan logic automatically falls back to Free at expiry; all business/store/financial records remain retained.
 - [x] Existing paid Premium upgrade flow remains available during trial. Its existing period-start rule schedules the verified paid period after the current trial expiry; paid Finance receipts remain separate from the free trial.
 - [x] No trial Finance receipt is created, and trial-only Premium access is excluded from paid-subscription Finance counts. Existing plan prices, paid assignments, receipts, yearly installments, guest checkout lock and payment-verification safeguards remain unchanged.
-- [~] Owner/Admin UI, automated regression coverage, CI and exact production deployment are in progress; Owner manual acceptance remains pending.
+- [x] Owner/Admin UI, regression coverage, TypeScript, automated CI, production build and exact Cloudflare Pages deployment are verified on commit `c1b0e2418e4fdad7cb1bac033dce465dfb8f2765`; Owner manual acceptance remains pending.
 - See `docs/OWNER_PREMIUM_FREE_TRIAL_PLAN.md` for implementation details and acceptance steps.
 
 ## 7. Phased implementation roadmap

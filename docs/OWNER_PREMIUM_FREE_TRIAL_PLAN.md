@@ -1,7 +1,7 @@
 # Owner Premium Free Trial — Implementation Plan
 
 **Date:** 8 December 2026  
-**Status:** Database foundation applied; coordinated Owner/Admin UI release and automated CI verification pending. Owner manual acceptance pending.
+**Status:** Production deployed on `c1b0e2418e4fdad7cb1bac033dce465dfb8f2765`; TypeScript, automated tests, production build and Cloudflare Pages deployment pass. Owner manual acceptance pending.
 
 ## Approved policy
 
@@ -43,12 +43,12 @@
 
 ## Automated verification still required
 
-- [ ] TypeScript and production build.
-- [x] Added source-contract regression coverage in `src/lib/ownerPremiumTrial.test.ts` for lifetime uniqueness, server authorization, calendar-month expiry, private-table/submission guards, concurrency protection, paid-Finance exclusion and Owner/Admin RPC wiring.
+- [x] TypeScript type-check and production build.
+- [x] Added source-contract regression coverage in `src/lib/ownerPremiumTrial.test.ts` for lifetime uniqueness, server authorization, calendar-month expiry, private-table/submission guards, concurrency protection, paid-Finance exclusion and Owner/Admin RPC wiring; CI test suite passes.
 - [ ] SQL rollback/adversarial checks for Owner ownership, non-Owner denial, published/Free eligibility, duplicate/pending/lifetime guard, Admin permission, generic status-write guard, exact month boundary, expiry fallback, no Finance receipt and cross-business isolation.
-- [ ] GitHub CI for exact commit.
-- [ ] Exact Cloudflare Pages deployment for the same commit and canonical alias.
-- [ ] Production RPC permission/cron/table-grant verification after release.
+- [x] GitHub CI for exact commit `c1b0e2418e4fdad7cb1bac033dce465dfb8f2765` passes.
+- [x] Exact Cloudflare Pages deployment for the same commit succeeds; canonical alias `https://hellosadiqabad.com` verified.
+- [x] Production RPC permissions, cron schedule and private-table grants verified after release.
 
 ## Owner manual acceptance
 
