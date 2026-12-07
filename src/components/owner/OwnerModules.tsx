@@ -577,7 +577,7 @@ export function OffersManager({
           } catch (posterError) {
             showToast('Offer request submit ho gayi, lekin poster upload nahi ho saka: ' + (posterError instanceof Error ? posterError.message : 'Upload error'), 'error');
           }
-        } else showToast('Offer request submit ho gayi. Poster ko baad mein upload karein.', 'warning');
+        } else showToast('Offer request submit ho gayi. Poster ko baad mein upload karein.', 'info');
       } else showToast('Offer request sent to Admin for approval. It will be visible publicly after approval.', 'success');
       setPosterFile(null);
     } catch (err) {
