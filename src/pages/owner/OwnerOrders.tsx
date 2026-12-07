@@ -28,6 +28,7 @@ import { archiveOwnerManualStoreOrder } from '../../lib/ownerBusinessManagement'
 import { OwnerBusinessContext } from '../../components/owner/OwnerBusinessContext';
 import { useLocation } from 'react-router-dom';
 import { ownerBusinessSelectionStorageKey, resolveOwnerBusinessSelection } from '../../lib/ownerBusinessSelection';
+import { effectivePlanCode } from '../../lib/searchFilter';
 
 const paymentLabels: Record<StoreOrderPaymentStatus, string> = {
   awaiting_proof: 'Awaiting proof', pending_verification: 'Pending verification', verified: 'Verified',
