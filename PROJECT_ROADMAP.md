@@ -1,3 +1,12 @@
+## Owner manual acceptance — portal session recovery — 7 December 2026
+
+- Owner confirmed all six stale-session recovery tests passed for both Super Admin and Owner Portal: waiting with the browser tab, reopening the protected Admin route, using **Login Again**, signing in again, returning to the Admin Panel, and repeating the flow in Owner Portal.
+- Manual acceptance is now passed for the portal re-login recovery change deployed in application commit `d42781c640b58b2dbcea04be62e7eab9427ecef5`.
+- The acceptance covers recovery navigation and return-to-route behavior. It does not certify that a genuinely inactive account can sign in; the existing inactive-account denial remains a separate security behavior.
+- No Auth settings, RLS, permissions, user records or session lifetime settings were changed.
+
+---
+
 ## Owner manual acceptance — Free/Premium subscription cutover — 7 December 2026
 
 - Owner confirmed all five manual test groups passed: Super Admin Premium pricing and history; Admin Free/Premium assignment options and monthly price; Owner Free/Premium plan prices and yearly 40/30/30 schedule; Free/Premium feature restrictions and preserved Free WhatsApp/cover capabilities; public Free business profile capabilities and Premium-only extras.
@@ -11,7 +20,7 @@
 - Application commit: `d42781c640b58b2dbcea04be62e7eab9427ecef5`.
 - GitHub CI run `47890037409` passed both jobs: TypeScript, full automated tests (including the new portal re-login guard regression), production build, dependency advisory gate, Cloudflare SDK syntax and Supabase Edge Function typecheck.
 - Cloudflare Pages deployment `6ac16d6a-8714-47b4-b61e-e0b7a1909d3b` succeeded for the exact application commit and assigned canonical alias `https://hellosadiqabad.com`.
-- Production browser behavior for a stale/temporarily unverifiable authenticated session still requires Owner manual acceptance. No actual account was suspended/activated and no Auth settings, RLS, database or user records were changed.
+- Owner confirmed all manual stale-session recovery tests passed; production browser behavior is now manually accepted. No actual account was suspended/activated and no Auth settings, RLS, database or user records were changed.
 - Manual acceptance: open a protected Admin/Owner URL after the session has become invalid/unverifiable; confirm **Login Again** signs out the stale client and opens `/login`; sign in with the active account and confirm the intended route is restored. Confirm a genuinely inactive account remains denied at sign-in.
 
 ---

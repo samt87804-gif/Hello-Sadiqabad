@@ -6,7 +6,7 @@
 - [x] Added a focused static regression test for the recovery control and route preservation.
 - [x] GitHub CI run `47890037409` passed TypeScript, full automated tests, production build, dependency advisory gate, Cloudflare SDK syntax and Supabase Edge Function typecheck.
 - [x] Cloudflare Pages deployment `6ac16d6a-8714-47b4-b61e-e0b7a1909d3b` succeeded for exact application commit `d42781c640b58b2dbcea04be62e7eab9427ecef5`, canonical alias `https://hellosadiqabad.com`.
-- [ ] Owner manual acceptance: encounter a stale or invalid portal session, confirm the recovery button opens login, sign in with an active account, and confirm the intended Admin/Owner route opens; confirm genuinely inactive account remains denied.
+- [x] Owner manual acceptance: Owner confirmed all six supplied stale-session recovery tests passed for Super Admin and Owner Portal, including Login Again and successful return to the intended portal route.
 - No database/Auth settings/RLS/permission policy/user record was changed.
 
 ---
@@ -18,7 +18,7 @@
 - [x] Added **Login Again / دوبارہ لاگ اِن کریں** to the unverified/inactive screen and role-mismatch screen. It signs out the stale client session and routes to `/login` with the current protected path in the `next` parameter; successful login can return to that route. Existing sign-in checks still reject genuinely inactive accounts.
 - [x] Added a focused static regression test for the recovery control and route preservation.
 - [ ] TypeScript, complete automated tests, production build, CI and exact Cloudflare Pages deployment.
-- [ ] Owner manual acceptance: simulate/encounter a stale or invalid portal session, confirm the recovery button opens login, sign in with an active account, and confirm the intended Admin/Owner route opens; confirm genuinely inactive account remains denied.
+- [x] Owner manual acceptance: Owner confirmed all six supplied stale-session recovery tests passed for Super Admin and Owner Portal, including Login Again and successful return to the intended portal route.
 - No database/Auth settings/RLS/permission policy/user record was changed.
 
 ---
