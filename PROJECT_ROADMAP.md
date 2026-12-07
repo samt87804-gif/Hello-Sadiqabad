@@ -243,7 +243,7 @@
 
 ## Owner-requested Premium free trial — 8 December 2026
 - [x] Owner confirmed one approved trial per Owner account lifetime, attached to exactly one selected business; rejected applications do not consume the entitlement.
-- [x] Additive live Supabase migrations `20261207204026_owner_premium_free_trial` and `20261207204103_guard_premium_trial_submission_workflow` applied. Private trial ledger, RLS/no-direct-access, owner/admin RPCs, dedicated submission guards and 15-minute expiry status job are active.
+- [x] Additive live Supabase migrations `20261207204026_owner_premium_free_trial` and `20261207204103_guard_premium_trial_submission_workflow` and `20261207204653_premium_trial_pending_owner_unique_guard` applied. Private trial ledger, RLS/no-direct-access, owner/admin RPCs, dedicated submission guards and 15-minute expiry status job are active.
 - [x] Server-side approval grants Premium on the selected published Free business for exactly one calendar month; the existing effective-plan logic falls back to Free after expiry without deleting any business/store/financial data.
 - [x] Existing paid upgrade/payment-verification/Finance flow is reused; a verified paid Premium request during trial starts its paid period after the trial expiry. Trial approvals create no Finance receipt.
 - [~] Owner Plan & Payment UI and Admin Moderation Queue UI are included in the current main implementation; automated tests, CI and exact Cloudflare deployment are not yet verified.

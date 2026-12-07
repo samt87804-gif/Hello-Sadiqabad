@@ -305,7 +305,7 @@ The user has requested the complete system, not a silent change to plan pricing 
 
 - [x] Confirmed final policy: one approved trial in the lifetime of each Owner account, for exactly one selected business. Rejected requests do not consume the lifetime entitlement; only Admin approval does.
 - [x] Trial is optional and application-based. Owner requests from Plan & Payment; an authorized Admin approves/rejects from the existing Moderation Queue.
-- [x] Live database foundation is applied: private one-time trial ledger, Owner/Admin RPCs, submission workflow guards, append-only trial identity/period history and 15-minute expiry-status job.
+- [x] Live database foundation is applied: private one-time trial ledger, Owner/Admin RPCs, submission workflow guards, append-only trial identity/period history, a concurrency-safe one-pending-request-per-Owner index and 15-minute expiry-status job.
 - [x] Approval sets the selected business to Premium with server-side start and one-calendar-month expiry. Existing effective-plan logic automatically falls back to Free at expiry; all business/store/financial records remain retained.
 - [x] Existing paid Premium upgrade flow remains available during trial. Its existing period-start rule schedules the verified paid period after the current trial expiry; paid Finance receipts remain separate from the free trial.
 - [x] No trial Finance receipt is created. Existing plan prices, paid assignments, receipts, yearly installments, guest checkout lock and payment-verification safeguards remain unchanged.

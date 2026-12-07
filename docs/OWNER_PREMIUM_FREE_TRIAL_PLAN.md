@@ -29,6 +29,7 @@
 
 - `20261207204026_owner_premium_free_trial` applied.
 - `20261207204103_guard_premium_trial_submission_workflow` applied.
+- `20261207204653_premium_trial_pending_owner_unique_guard` applied; a partial unique index prevents concurrent pending requests for one Owner account.
 - RLS enabled; direct table SELECT privileges false for anon/authenticated/service_role.
 - RPC grants: anon denied; authenticated EXECUTE allowed (authorization enforced inside each function).
 - Expiry cron job `expire-business-premium-trials` scheduled every 15 minutes.
