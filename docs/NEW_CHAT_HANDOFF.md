@@ -4,8 +4,12 @@
 - Server-side row locking, active Owner/business/plan checks, payment verification checks, duplicate/foreign item rejection and remaining-quantity limits protect dispatch operations.
 - Owner detail exposes per-item ordered/dispatched/remaining quantities plus immutable dispatch history. New orders require all quantities to be dispatched before completion; historical orders retain legacy completion behavior.
 - Once a shipment is recorded, cancellation is blocked pending the future Returns workflow. No inventory reservation/deduction, COGS or financial posting is included.
-- Live migrations: `20261207093740_owner_store_order_partial_fulfilment` and `20261207093916_owner_store_order_dispatch_cancel_guard`. Private dispatch tables use RLS and deny direct client table access; anonymous RPC execution is denied.
-- Application code and automated verification are in progress. Manual Owner acceptance remains deferred until the full BMS is complete. Checkout remains locked.
+- Live migrations: `20261207093740_owner_store_order_partial_fulfilment` and `20261207093916_owner_store_order_dispatch_cancel_guard`. Private dispatch tables use RLS, deny direct client table access and have immutable update/delete triggers; anonymous RPC execution is denied.
+- Application commit: `757d62b45cd5d2185e17620627d7098f2023fa4c`; GitHub CI run `47792757268` passed both jobs (TypeScript, all automated tests, production build, dependency advisory gate, Cloudflare SDK syntax and Supabase Edge Function typecheck).
+- Cloudflare Pages deployment `a47aaf89-4641-45c5-bb22-8851a7e6284a` succeeded for that exact commit, with canonical alias `https://hellosadiqabad.com`. The public homepage request returned successfully.
+- Supabase security advisor: 19 authenticated SECURITY DEFINER warnings remain unchanged. The 12 RLS-enabled/no-policy INFO findings include the two new private dispatch tables; this is intentional because direct client table access is denied and all writes use guarded RPCs. One existing Auth leaked-password-protection warning remains.
+- No real customer/order/payment/inventory/financial rows were created or modified. No order was dispatched. Owner-authenticated manual acceptance remains deferred until the complete BMS is built; guest checkout remains locked.
+
 
 # Latest checkpoint — Owner Store Orders Accept/Reject decisions — 7 December 2026
 
