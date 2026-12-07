@@ -11,6 +11,7 @@ const pricingMigration = read('../supabase/migrations/20261207173412_free_premiu
 const entitlementMigration = read('../supabase/migrations/20261207174444_free_premium_entitlement_consolidation.sql');
 const pricingWrappersMigration = read('../supabase/migrations/20261207175748_admin_pricing_rpc_invoker_wrappers.sql');
 const duplicateOrderMigration = read('../supabase/migrations/20261207184002_owner_store_order_duplicate.sql');
+const customerBookMigration = read('../supabase/migrations/20261205215929_owner_business_management_center.sql');
 const manualDialog = read('../src/components/owner/OwnerManualOrderDialog.tsx');
 const ownerOrders = read('../src/pages/owner/OwnerOrders.tsx');
 const ownerPages = read('../src/pages/owner/OwnerPortalPages.tsx');
@@ -105,4 +106,15 @@ test('Duplicate order is Premium-only, Owner-scoped, and never inherits payment 
   assert.match(duplicateOrderMigration, /revoke all on function public\.owner_duplicate_store_order\(uuid\) from public,anon,authenticated,service_role/);
   assert.match(ownerOrders, /Duplicate Order/);
   assert.match(ownerOrders, /Previous payment proof, dispatches, notes and decisions will not be copied/);
+});
+
+test('Customer Book shows factual first-recorded and repeat indicators from business-scoped linked order counts', () => {
+  assert.match(ownerPages, /getCustomerOrderHistoryIndicator\(customer\.order_count\)/);
+  assert.match(ownerPages, /First recorded order/);
+  assert.match(ownerPages, /history\.kind === 'repeat'/);
+  assert.match(ownerPages, /including unpaid or cancelled orders/);
+  assert.match(ownerApi, /owner_list_business_customers/);
+  assert.match(customerBookMigration, /b\.id=p_business_id and b\.owner_id=auth\.uid\(\)/);
+  assert.match(customerBookMigration, /c\.business_id=p_business_id and c\.archived_at is null/);
+  assert.match(customerBookMigration, /where o\.customer_id=c\.id and o\.deleted_at is null/);
 });
