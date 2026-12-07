@@ -102,6 +102,7 @@ import { fetchOwnerStoreOrders, type StoreOrderSummary } from '../../lib/storeOr
 import { DemoModeNotice } from '../../components/ui/DemoModeNotice';
 import { buildOwnerFinancialCsv } from '../../lib/ownerDashboardExport';
 import { fetchOwnerBusinessSummary, type OwnerBusinessSummary, archiveOwnerBusinessCustomer, archiveOwnerBusinessExpense, fetchOwnerBusinessCustomers, fetchOwnerBusinessExpenses, saveOwnerBusinessCustomer, saveOwnerBusinessExpense, type OwnerBusinessCustomer, type OwnerBusinessExpense } from '../../lib/ownerBusinessManagement';
+import { getCustomerOrderHistoryIndicator } from '../../lib/customerOrderHistory';
 
 interface OwnerPortalDataOptions {
   categories?: boolean; areas?: boolean; plans?: boolean; stats?: boolean;
@@ -1762,11 +1763,11 @@ export function OwnerCustomers() {
         </form>
       </Card>
       <Card className="p-4 sm:p-5 space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><h2 className="text-base font-bold text-on-surface">Saved customers</h2><p className="text-xs text-on-surface-variant">Search by customer name or mobile number</p></div><input className={ownerFieldClass+' sm:max-w-xs'} placeholder="Search name / 03... / +923..." value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><h2 className="text-base font-bold text-on-surface">Saved customers</h2><p className="text-xs text-on-surface-variant">Search by customer name or mobile number</p><p className="mt-1 text-[11px] text-on-surface-variant">History counts all non-deleted linked orders, including unpaid or cancelled orders. Labels describe recorded history only.</p></div><input className={ownerFieldClass+' sm:max-w-xs'} placeholder="Search name / 03... / +923..." value={search} onChange={(e) => setSearch(e.target.value)} /></div>
         {loadingCustomers ? <p className="py-8 text-center text-sm text-on-surface-variant">Loading customers…</p>
           : customers.length === 0 ? <p className="rounded-xl bg-surface-container-low p-5 text-center text-sm text-on-surface-variant">No customer records found.</p>
           : <div className="space-y-2">{customers.map((customer) => <div key={customer.id} className="rounded-2xl border border-outline-variant/40 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="min-w-0"><p className="font-bold text-sm text-on-surface break-words">{customer.full_name}</p><p className="text-xs text-on-surface-variant">{customer.phone_e164}{customer.email ? ' · '+customer.email : ''}</p><p className="text-xs text-on-surface-variant mt-1">{customer.order_count} linked orders{customer.last_order_at ? ' · Last order '+new Intl.DateTimeFormat('en-PK',{dateStyle:'medium',timeZone:'Asia/Karachi'}).format(new Date(customer.last_order_at)) : ''}</p></div>
+            <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="font-bold text-sm text-on-surface break-words">{customer.full_name}</p>{(() => { const history = getCustomerOrderHistoryIndicator(customer.order_count); return <span title={history.description} className={'inline-flex items-center rounded-full px-2 py-1 text-[10px] font-bold '+(history.kind === 'repeat' ? 'bg-primary/10 text-primary' : history.kind === 'first' ? 'bg-surface-container-high text-on-surface-variant' : 'bg-surface-container-low text-on-surface-variant')}>{history.label}</span>; })()}</div><p className="text-xs text-on-surface-variant">{customer.phone_e164}{customer.email ? ' · '+customer.email : ''}</p><p className="text-xs text-on-surface-variant mt-1">{customer.order_count} linked orders{customer.last_order_at ? ' · Last order '+new Intl.DateTimeFormat('en-PK',{dateStyle:'medium',timeZone:'Asia/Karachi'}).format(new Date(customer.last_order_at)) : ''}</p></div>
             <div className="flex gap-2 shrink-0"><Button size="sm" variant="outline" onClick={() => beginEdit(customer)}>Edit</Button><Button size="sm" variant="outline" onClick={() => void archive(customer)}>Archive</Button></div>
           </div>)}</div>}
       </Card>
