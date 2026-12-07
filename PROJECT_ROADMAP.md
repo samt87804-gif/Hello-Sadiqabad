@@ -1,3 +1,11 @@
+## Owner manual acceptance — Free/Premium subscription cutover — 7 December 2026
+
+- Owner confirmed all five manual test groups passed: Super Admin Premium pricing and history; Admin Free/Premium assignment options and monthly price; Owner Free/Premium plan prices and yearly 40/30/30 schedule; Free/Premium feature restrictions and preserved Free WhatsApp/cover capabilities; public Free business profile capabilities and Premium-only extras.
+- This records manual acceptance of the Free/Premium pricing and entitlement cutover only. It does not mark the entire Phase 4 subscription lifecycle complete; renewals, expiry/reminders, payment/Finance lifecycle and other separately listed acceptance gates retain their existing status.
+- No test assignment, Owner upgrade request, payment, receipt or business record was created as part of the manual check.
+
+---
+
 ## Portal re-login recovery — verification update — 7 December 2026
 
 - Application commit: `d42781c640b58b2dbcea04be62e7eab9427ecef5`.

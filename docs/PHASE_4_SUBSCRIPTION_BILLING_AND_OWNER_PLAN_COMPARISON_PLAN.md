@@ -1,3 +1,11 @@
+## Owner manual acceptance — Free/Premium subscription cutover — 7 December 2026
+
+- Owner confirmed all five manual test groups passed: Super Admin Premium pricing and history; Admin Free/Premium assignment options and monthly price; Owner Free/Premium plan prices and yearly 40/30/30 schedule; Free/Premium feature restrictions and preserved Free WhatsApp/cover capabilities; public Free business profile capabilities and Premium-only extras.
+- This records manual acceptance of the Free/Premium pricing and entitlement cutover only. It does not mark the entire Phase 4 subscription lifecycle complete; renewals, expiry/reminders, payment/Finance lifecycle and other separately listed acceptance gates retain their existing status.
+- No test assignment, Owner upgrade request, payment, receipt or business record was created as part of the manual check.
+
+---
+
 ## Browser smoke exception and verification checkpoint — 7 December 2026
 
 - Main CI for commit `7e84d2c1dee50a0eca2f30c6330a1c19a20b213d` passed. Cloudflare Pages deployment `172e1fdc-905f-4f9d-b445-812483ce46ca` succeeded for that exact `main` commit and has the canonical `https://hellosadiqabad.com` alias.
