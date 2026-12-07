@@ -1,0 +1,1 @@
+revoke all on function public.prevent_product_delete_with_live_photos() from public,anon,authenticated;

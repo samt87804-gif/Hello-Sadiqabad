@@ -1,0 +1,94 @@
+project_id = "efwohfzqitevkuybnyif"
+
+[functions.submit-review]
+verify_jwt = false
+
+[functions.submit-inquiry]
+verify_jwt = false
+
+[functions.submit-suggestion]
+verify_jwt = false
+
+[functions.track-event]
+verify_jwt = false
+
+[functions.owner-presence-heartbeat]
+verify_jwt = true
+
+[functions.get-owner-presence]
+verify_jwt = true
+
+[functions.admin-create-user]
+verify_jwt = true
+
+[functions.admin-reset-password]
+verify_jwt = true
+
+[functions.admin-set-user-active]
+verify_jwt = true
+
+[functions.manage-owner-registration]
+verify_jwt = true
+
+[functions.track-site-analytics]
+verify_jwt = false
+
+[functions.create-business-media-upload]
+verify_jwt = false
+
+[functions.cleanup-business-media-upload]
+verify_jwt = false
+
+[functions.create-admin-site-media-upload]
+verify_jwt = true
+
+[functions.create-sdk-job-poster-upload]
+verify_jwt = true
+
+[functions.review-sdk-job-poster]
+verify_jwt = true
+
+[functions.publish-sdk-job]
+verify_jwt = true
+
+[functions.get-sdk-job-employer-details]
+verify_jwt = true
+
+[functions.review-business-media]
+verify_jwt = true
+
+[functions.send-business-owner-invitation]
+verify_jwt = true
+
+[functions.consume-r2-media-capability]
+verify_jwt = false
+
+[functions.create-admin-government-job-poster-upload]
+verify_jwt = true
+
+[functions.create-admin-government-scheme-poster-upload]
+verify_jwt = true
+
+[functions.create-admin-authority-profile-photo-upload]
+verify_jwt = true
+
+[functions.create-legacy-media-migration-read]
+verify_jwt = true
+
+[functions.purge-legacy-supabase-media]
+verify_jwt = true
+
+[functions.owner-delete-business-media]
+verify_jwt = true
+
+[functions.create-guest-store-order]
+verify_jwt = false
+
+[functions.store-payment-proof]
+verify_jwt = false
+
+[functions.cleanup-expired-store-payment-evidence]
+verify_jwt = false
+
+[functions.admin-store-order-inspection]
+verify_jwt = true

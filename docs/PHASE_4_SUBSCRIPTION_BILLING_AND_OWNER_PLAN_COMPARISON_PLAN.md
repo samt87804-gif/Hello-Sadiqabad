@@ -1,0 +1,80 @@
+# Phase 4 — Subscription Billing & Owner Plan Comparison
+
+**Status (4 December 2026):** Monthly-price initial slice and Owner plan comparison/yearly selection UI manually accepted. Yearly and Free lifecycle backend implemented and rollback-tested. Admin-configured monthly installment scheduling is implemented, applied to live Supabase, rollback-tested, CI-passed and deployed to the canonical Pages domain. Admin/Owner monthly-schedule UI acceptance and final Phase 4 regression remain pending. Phase 4 is not complete.
+
+## Approved pricing and lifecycle
+
+- Free: Rs. 0, six calendar months from publication; existing 10/7/3/1 reminders, seven-day grace and safe unpublish remain in force.
+- Basic: Rs. 500 monthly or Rs. 4,500 yearly.
+- Premium: Rs. 1,200 monthly or Rs. 9,999 yearly.
+- Yearly: 40% at activation, 30% due one calendar month later, final 30% due two calendar months later.
+- Reminder schedule per unpaid installment: seven days before due date, on due date, and on the final day of the ten-day grace period.
+- After grace, paid entitlements downgrade to Free; listing publication and all business/financial data remain preserved.
+- Monthly installment schedules are allowed only when Super Admin explicitly configures them for the individual assignment.
+- Existing historic assignments/receipts are not repriced.
+
+## Owner Portal experience
+
+- Plan & Payment compares Free, Basic and Premium using live plan limits/features; no future store features are advertised.
+- Monthly/Yearly switch updates prices, yearly effective monthly equivalent and savings.
+- Basic yearly savings: Rs. 1,500 versus 12 monthly payments.
+- Premium yearly savings: Rs. 4,401 versus 12 monthly payments.
+- Yearly request asks the Owner to pay/confirm only the 40% initial installment. It remains pending until an authorized Admin verifies the transaction.
+- After approval, Owner sees total annual price, paid/remaining balance, three installment amounts, due dates and statuses.
+- Admin review shows billing cycle, total fee, amount reported paid and the 30/30 due structure before verification.
+
+## Admin-configured monthly installments — 4 December 2026
+
+- Super Admin may configure a monthly installment schedule on an individual **monthly** paid-plan assignment only after at least one genuine payment receipt has already been recorded and a balance remains.
+- The first installment row snapshots the already-recorded initial payment; it does not create or modify a receipt. The remaining net balance is split into **2–12 equal future monthly installments**. Any paisa rounding remainder is assigned to the final installment.
+- Admin selects the first future due date. Later due dates fall on the corresponding monthly dates. Existing receipt rows and adjustments remain append-only.
+- An assignment can have only one schedule; it cannot be replaced or silently edited. Invalid counts, same-day/past due dates, zero initial payment, no outstanding balance, yearly assignments and duplicate schedules are rejected server-side.
+- Monthly reminders go to the Owner and active Super Admins seven days before each due date, on the due date and on the final day of the 10-day grace period. After grace, the installment is marked defaulted and remains visible as outstanding; a later verified receipt can settle it.
+- The monthly payment schedule does **not** extend or shorten the existing subscription period, change plan entitlements, or unpublish a business. Existing plan expiry continues independently.
+- Owner sees the schedule read-only in My Payments. Admin sees the schedule in Finance → Plan assignment history and continues recording actual receipts through the existing immutable ledger.
+- Private installment table remains deny-all to direct clients. Admin configuration is a Super Admin-authorized SECURITY DEFINER RPC; Owner schedule remains inside the existing Owner-identity-checked payment-history RPC.
+- Migrations applied: `20261204111323_phase4_admin_configured_monthly_installment_schedules`, `20261204111856_phase4_consolidate_monthly_schedule_into_finance_rpc`, and `20261204112358_phase4_require_future_monthly_installment_due_date`. Schedule setup uses the existing protected `admin_record_plan_installment` RPC; the internal helper is private and not directly executable by clients. The final migration enforces a strictly future first due date. Verified cron jobs: yearly 02:05 PKT and monthly 02:10 PKT; the first migration also re-established the missing yearly cron.
+- Controlled rollback-only SQL tests passed for schedule creation, equal split/final-paisa rounding, future-date/count/duplicate/plan/payment guards, reminder deduplication, 10-day grace/default and later-receipt recovery. GitHub CI and exact Cloudflare Pages deployment passed for the latest application commit. Admin/Owner manual UI acceptance remains pending.
+
+
+
+## Designated monthly-schedule UI test record — 4 December 2026
+
+- Owner selected the existing `Test Business Awais` record (`test-business-awais-x1z`) for the remaining Admin/Owner monthly schedule UI acceptance.
+- Live inspection: business status is `archived`; an active Owner account is linked; there is currently no Finance plan assignment, no receipt and no installment for this business. Global Finance ledger is also empty (0 assignments, 0 receipts, 0 installments).
+- Do not unarchive/publish the business, change its plan period, create a receipt, or fabricate a payment as part of this test selection. The monthly schedule RPC requires an existing genuine initial receipt and an outstanding balance. Once an actual payment is received and independently verified, create the explicitly approved test assignment using that verified amount, then complete the Admin/Owner UI checks. Until then, manual acceptance remains blocked.
+
+## Backend and security
+
+- Private plan assignments snapshot monthly/yearly billing cycle at assignment time.
+- Private installment rows are RLS-enabled, deny-all to direct clients and accessed through the existing Owner payment-history RPC and trusted database functions.
+- Receipts remain append-only; installment status is recalculated from net receipts and append-only receipt adjustments.
+- Owner schedule data is included in the existing owner payment-history response after active Owner identity validation; no new public Owner RPC was retained.
+- Existing six-argument Owner RPC clients remain compatible through default monthly billing on the updated seven-argument function.
+- Yearly cron: hello-sadiqabad-yearly-installments, daily 02:05 PKT. Monthly Admin-configured schedules use hello-sadiqabad-monthly-installments, daily 02:10 PKT. Reminder events are deduplicated through private plan lifecycle events.
+- Security Advisor after the final migration: 19 existing authenticated-callable SECURITY DEFINER warnings, 3 existing RLS-enabled/no-policy INFO findings and the existing leaked-password-protection warning remain. The monthly schedule helper is private, revoked from client roles, and no new public RPC was added.
+
+## Implementation and release evidence
+
+- Supabase migrations: 20261204104731 phase4_yearly_billing_and_installment_lifecycle; 20261204104811 phase4_harden_yearly_billing_and_owner_schedule; 20261204105503 phase4_yearly_rpc_null_input_validation.
+- Application commits: ae43faab5130ba545307788287c73190b1ef24b7 (Owner comparison/yearly selection) and 121b2196893c38d11946d688e044dfc4103deb0e (refresh schedule after Admin activation).
+- Final main commit 4cfb300707470bf1e8659045cd8e7d1923fd30bc; CI run 47320622513 passed TypeScript, automated tests, production build and Edge Function checks.
+- Cloudflare Pages deployment 2f76f793-ea5d-48f5-b6f7-f707ac4902ec succeeded for the exact commit with canonical alias https://hellosadiqabad.com.
+- No yearly Owner payment or live assignment has been submitted during implementation.
+- [x] Owner manually confirmed the six comparison UI/monthly-yearly selection tests passed on 4 December 2026.
+- [x] Controlled rollback-only tests passed for yearly request/Admin approval, 40/30/30 receipt allocation, Owner-scoped schedule, reminder delivery/deduplication, no early downgrade and post-grace default with listing preserved.
+- [x] Controlled rollback-only tests passed for Free 10/7/3/1 reminders, Owner/Admin notifications, reminder deduplication, seven-day grace and safe suspension with business/Owner data retained.
+- [x] All temporary test Auth users, businesses, submissions, receipts, installment rows, notifications and lifecycle events rolled back; verified zero leftovers.
+- [x] Admin-configured monthly installment backend, Admin Finance configuration UI and Owner My Payments read-only schedule display implemented; all three monthly migrations applied.
+- [ ] Final Phase 4 regression and acceptance.
+
+## Manual acceptance
+
+See the Phase 4 section in docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md. Never submit a real payment solely to test this workflow.
+
+
+## Owner-directed manual acceptance deferral — 4 December 2026
+
+- Owner has requested that Admin/Owner monthly-schedule UI testing and final Phase 4 regression be deferred until all planned Owner Portal and public-side store features are implemented.
+- Do not create a fabricated receipt, temporary Finance assignment or schedule fixture during this development period. Keep `Test Business Awais` archived and unchanged.
+- Keep Phase 4 marked incomplete; return to its combined manual acceptance checklist during the final testing window, using only a genuine verified initial payment if a live schedule scenario is required.

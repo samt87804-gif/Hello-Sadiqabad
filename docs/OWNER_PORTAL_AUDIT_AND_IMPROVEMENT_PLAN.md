@@ -1,0 +1,436 @@
+# Latest checkpoint — Owner Store Orders customer delivery instructions — 7 December 2026
+
+- Added optional customer-provided delivery instructions (maximum 500 trimmed characters) to the guest Store Cart checkout payload and form. The checkout launch lock remains false; no guest order was created.
+- Live additive migration ledger version `20261207091424` (`owner_store_order_customer_delivery_instructions`) adds nullable `private.store_orders.delivery_instructions`, a 1–500 trimmed-character constraint, a backward-compatible 11-argument private/public RPC overload and Owner detail projection. Existing 10-argument RPC remains intact.
+- Edge Function validates and normalizes the optional field, includes non-empty instructions in the idempotency request hash, and sends it through the new service-role-only RPC. Empty/omitted instructions retain the previous request-hash shape for compatibility with retries. Deployed `create-guest-store-order` version 8 with its existing `verify_jwt=false` setting unchanged.
+- Owner Order Details displays the instructions separately from address and private internal notes. The Owner detail RPC alone exposes the field; Admin read-only details and public responses do not. Instruction text is not copied into audit logs. No historical orders were backfilled; current non-null row count is zero.
+- Database privilege check: anon cannot execute the new public RPC; authenticated cannot execute the private overload; service_role can. GitHub CI run `47788174478` passed both jobs (TypeScript, tests, production build, dependency advisory gate, SDK syntax and Edge Function typecheck). Cloudflare Pages deployment `8fd400d8-f569-4a90-8244-900af6358fba` succeeded for exact app commit `0d19f021a4db909c51ca42431b5c8b2942e26017`; canonical alias assigned.
+- Production checkout remains locked by design, so end-to-end guest submission and Owner display against a newly created real order are not yet behavior-tested. No real customer/order records were created or modified. Integrated Owner manual acceptance remains deferred until the full Business Management System build is complete.
+- Next Phase 2 increment: Owner order Accept/Reject decisions with mandatory reasons and immutable history. Before implementation, inspect the current lifecycle and resolve whether rejection should be a distinct fulfilment state or use the existing cancellation state; do not silently conflate payment-proof rejection with order rejection.
+
+## Owner Dashboard Business Management Center — manual acceptance passed — 6 December 2026
+
+- [x] Owner confirmed all 12 manual tests passed for Dashboard increment 2: Today/7D/30D/90D KPIs, collected Sales/Orders/Expenses/Active Customers, interaction arithmetic excluding Profile Views, financial chart/CSV, Customer CRUD, Expense CRUD, server-priced manual cash Orders and Cash Due, edit/archive restrictions, cross-business isolation, desktop/tablet/mobile responsiveness, and Super Admin Store Orders read-only regression.
+- [x] Exact implementation and release evidence is tracked in `docs/OWNER_DASHBOARD_ANALYTICS_REPORTS_PLAN.md` and `docs/NEW_CHAT_HANDOFF.md`.
+- [x] Owner manual acceptance is complete for this increment. This does not unlock guest checkout, activate subscriptions, or accept unrelated Phase 6 gates.
+
+## Phase 1 — Owner Global Search implementation — 7 December 2026
+
+- Added a shared debounced Global Search UI for the selected Owner business, including Store Orders' separate shell.
+- Results navigate to the existing Orders, Customers, Products or Expenses module with the search term prefilled. Product search does not change plan-limit counts; expense global search clears the default 30-day date filter.
+- The server-side search RPC revalidates active Owner/business ownership and effective plan. Free returns no store results; Basic searches Orders/Products; Premium searches all four modules.
+- Result projection is limited to ID/type/title/subtitle. Contact details, addresses, private notes, order/payment amounts, payment state and proof are excluded. Results are bounded to 5 per module and 20 total; query length is 2–80 characters.
+- Automated tests cover destination mapping, minimal-field normalization, invalid rows and result bounds. Live migration `20261206195430` applied. GitHub CI `47694626607` passed all jobs and Cloudflare Pages deployment `ec1faed8-8cc1-449e-94e3-58f0c61eacd2` succeeded for the exact application commit and production alias. Logged-in Owner production behavior remains pending manual acceptance.
+- Known follow-up: existing Customers/Expenses and Store Orders RPCs do not all enforce the approved plan matrix themselves. This search increment does not change existing CRUD access; record and review entitlement hardening separately before final system release.
+- Owner manual acceptance remains deferred until the integrated Business Management System build is complete.
+
+---
+
+# Owner Portal — Audit & Improvement Implementation Plan
+
+**Status:** Owner approved the full roadmap on 27 November 2026. Phase 0 manual acceptance is now complete after Owner confirmed the Business Field Approval queue displays the four active requests. Phase 1 technical implementation is deployed and awaits its specific Owner manual acceptance. Phase 3E Reviews/Inquiries filters are implemented on `main` and Cloudflare Pages build/deployment is verified on the canonical production domain; GitHub Actions status is unverified and Owner acceptance is pending. Work is performed directly on `main` under `docs/PROJECT_WORKING_RULES.md`.
+
+## Working agreement
+
+- Keep this checklist current as work proceeds; tick only tasks implemented and verified.
+- Explain every completed change in practical Roman Urdu: what changed, why it helps, how it works, and exact Owner actions.
+- Preserve all existing Owner/Admin workflows, records, approvals, RLS and image-compression safeguards.
+- Existing Supabase project only. Reconcile live migration history before any schema change; never replay the baseline.
+- Do not call a feature complete based only on a green build. Track CI, deployment, endpoint checks and Owner manual acceptance separately.
+
+## Phase 0 — Security: private Admin notes
+
+**Goal:** Owners must never be able to read internal Admin notes attached to their own submissions. Admin review must continue working.
+
+- [x] Re-read canonical working rules, roadmap, handoff, Owner Portal source and live RLS/grants.
+- [x] Confirmed `authenticated` has table-wide SELECT on `public.submissions`, including `admin_note`; Owner RLS permits reading the Owner's own eligible submissions.
+- [x] Applied additive Admin-only note-reader RPC to the existing Supabase project. Live migration version: `20261126202451` (`owner_submission_private_notes_rpc`). It checks Super Admin or `moderation.review`, uses a fixed empty search path, and is not executable by anon.
+- [x] Updated Owner submission query to stop requesting `admin_note`.
+- [x] Updated Business Field Review Admin queue to load prior private notes through the permission-checked RPC; generated database types updated.
+- [x] Commit the application/RPC migration and verify GitHub CI + Cloudflare Pages deployment (commit `2d3f306839e17500abaa5f2b6bd7216bcdfc2330`; CI run `45890993686` succeeded; Cloudflare Pages deployment `7bf8e537-e786-4688-a283-8d0c16dbd355` build/deploy succeeded).
+- [x] Apply additive privilege migrations `20261126202642` and `20261126202723`: removed table-wide SELECT, granted only required non-private columns, and removed `assigned_to` SELECT.
+- [x] Verify live grants: authenticated table-wide SELECT is false; `admin_note` and `assigned_to` SELECT are false; required safe columns remain selectable.
+- [x] Rollback/auth simulation: non-Admin private-note RPC call is denied; simulated Super Admin can retrieve the note result through the protected RPC without exposing note text in the test output.
+- [x] Owner manually confirmed My Businesses request history/statuses load and private Admin notes are not exposed in Owner Portal.
+- [x] Owner manually confirmed My Payments history and Plan details still load.
+- [x] Owner confirmed Admin → Business Field Approval displays the four active request cards after Refresh (27 November 2026). This closes the previously reported empty-queue visibility acceptance.
+- [x] Owner manual acceptance for Phase 0 recorded on 27 November 2026. Previous-note content itself could not be demonstrated because live records contain no non-null legacy `admin_note`; private-note access remains protected by the Admin-only RPC and column grants.
+
+**Important migration note:** The repository contains a later-timestamped financial-profile migration file while the live ledger already records that feature under earlier versions. That file must not be replayed. The notes RPC and access restrictions are recorded as live migrations `20261126202451` (`owner_submission_private_notes_rpc`), `20261126202642` (`restrict_owner_submission_private_note_select`) and `20261126202723` (`restrict_submission_assignment_column_select`). Keep each repository migration file aligned to the exact live version; do not replay the unmatched financial migration.
+
+## Phase 1 — Data correctness
+
+- [x] Count both `new` and `in_review` Owner business requests in the pending-review summary; added a regression test.
+- [x] Pending-review summary now uses a separate exact count query scoped to the signed-in Owner and the same six Owner-visible submission types; it is independent of the 20-row request-history page. Demo mode counts the full matching set. Added a regression test with 28 Owner requests, including pending rows beyond the first 20, plus other-owner, wrong-type and final-status exclusions.
+- [x] Set `handled_by` only when an inquiry is marked `handled`; marking it `read` no longer assigns the current user as handler. Demo and live API paths match; added regression assertions.
+- [x] Added regression tests for pending-review counting and inquiry handler tracking.
+- [x] CI and production deployment verified: commit `b63a8a4a42a6dffd90f435e7ae1bb8e0d002015b`, CI run `45891440166`, Pages deployment `54bea682-bd88-4285-8daf-c9b60d59ae8b`.
+- [ ] Owner manual test of pending-review count and inquiry read/handled workflow.
+
+### Phase 1 count accuracy follow-up — implementation awaiting CI/deployment
+
+- Owner approved the narrow correction on 27 November 2026.
+- The counter now queries the exact count of rows for the signed-in Owner, limited to the existing Owner-visible request types and statuses `new` / `in_review`; it no longer derives the summary from the first 20 history rows.
+- Existing history pagination and Load older requests behavior are unchanged. Demo mode applies the same Owner/type/status filters across all in-memory submissions.
+- Regression coverage creates 28 matching Owner requests with pending rows only beyond the first 20, and verifies other-owner, correction-type and rejected rows are excluded.
+- No schema, RLS, permissions, submission records or migration changes are included. Follow-up commit `251ca5b8c15d285daef86696b9b8b37b5cde1b67` corrected a test-only missing type import. GitHub Actions CI run `45911463787` passed TypeScript, automated tests, production build and Edge Function typecheck. Cloudflare Pages production deployment `06180522-7bd2-4592-ab49-3471600c9017` passed build and deploy. Owner manual acceptance is still pending.
+
+## Phase 2 — Owner experience
+
+- [x] Add per-notification read/unread actions and use stored `link_path` only for safe internal Owner Portal navigation; added regression tests for the path guard and demo read/unread behavior.
+- [x] Show Urdu notification title/body when Urdu is selected, falling back to English when Urdu text is empty.
+- [x] Add per-item and mark-all loading states plus success/error feedback for notification actions.
+- [x] Load the current unread notification count on My Payments instead of hard-coding zero.
+- [x] Replace the long horizontal mobile navigation strip with a compact collapsible menu; all existing destinations and sign-out remain available.
+- [x] Add an honest empty state when no real search-attribution terms are available; no fabricated metrics.
+
+## Phase 3 — Reliability and scale
+
+- [x] Prevent stale business-scoped data from appearing after switching selected businesses: clear stats/offers/products immediately and discard results from superseded requests.
+- [x] Sequence overlapping Owner data loads; invalidate in-flight requests on dependency changes/unmount, ignore stale responses/errors, and clear business-scoped state before/at selection changes.
+- [x] Reduce unnecessary cross-page notification fetching: Owner pages now request only the unread count for the navigation badge; the full notification rows load only on Owner Portal → Notifications. Dashboard's full reviews/inquiries data remains intact for accurate aggregate counts.
+- [x] Reviews and Inquiries use server-side pages of 20; My Businesses request history uses pages of 20 with Load older requests. Existing records and order are preserved.
+- [x] Owner confirmed all Phase 3D unread-badge manual tests passed on 27 November 2026 (badge decreases on Read, increases on Unread, and stays consistent on Dashboard/My Payments).
+
+## Phase 4 — Business listing management
+
+- [x] Replace the hard-coded offer expiry default with a date 30 calendar days after today's Pakistan-local date; existing start/end-date validation remains enforced.
+- [x] Phase 4B Owner gallery management designed and implemented with mandatory smaller WebP compression, plan limits, private upload, Admin approval, Owner removal requests and serialized publication; see `docs/OWNER_GALLERY_MANAGEMENT_PLAN.md`.
+- [x] Owner confirmed all gallery upload/approval/rejection/removal manual tests passed on 27 November 2026.
+- [x] Added a dedicated Owner Portal → Photo Gallery page at `/owner/gallery`, reusing the same R2 gallery manager in both the standalone page and Edit Listing → Preview. CI and Pages deployment passed on 30 November 2026.
+- [ ] Owner manual acceptance of the new standalone Photo Gallery page remains pending; use the numbered checklist in `docs/OWNER_GALLERY_MANAGEMENT_PLAN.md`.
+
+## Phase 5 — Optional Owner profile improvements
+
+- [x] Evaluated Owner profile photo and notification preference controls. Neither is added in this phase: there is no existing persisted preference model, and profile-photo support would need a separately approved upload, mandatory compression, private review and publication lifecycle. No new personal data fields or upload routes were introduced.
+- [x] My Payments now shows an actionable load error with Retry, retains already-loaded history if a refresh fails, ignores stale overlapping reload responses and disables refresh/correction actions while busy.
+- [x] Payment correction submission has an immediate in-flight guard to prevent rapid duplicate submissions; receipt data remains read-only until Admin approval.
+- [x] Owner Profile now shows request-history loading/error states and a Retry action; profile approval submission stays disabled until existing request history is loaded successfully, preventing an unnoticed duplicate pending request.
+- [x] Profile approval and password update buttons show busy states and block repeat submissions while their requests are in flight.
+- [x] Owner confirmed Profile and My Payments manual tests passed on 27 November 2026 (loading/retry and busy/duplicate-submit behavior).
+- [ ] If Owner wants profile photos or saved notification preferences later, request separate scope approval before design/implementation.
+
+### Phase 3D — notification overfetch reduction (implemented, deployed and Owner-manually accepted)
+
+- Added `fetchUnreadNotificationCount`: live Supabase requests return only an exact count of the signed-in Owner's unread notifications; demo mode calculates the same count locally.
+- Shared Owner Portal pages now fetch only that count for the navigation badge instead of downloading every notification row. The Notifications page alone fetches full notification content. My Payments also uses the lightweight count.
+- Added a regression test for unread count changes when a notification is marked read. Existing per-notification read/unread, safe internal links and Owner notification list remain unchanged.
+- Dashboard full reviews/inquiries datasets were deliberately preserved because Dashboard totals depend on them. No migration, RLS/grant change, notification mutation or user-data change was made.
+- API commit `4bde7385f1b0936e40543125963c9f5cd8d5df6c`; Owner UI commit `08e6a06d277e224a656d1cb25692f63d1f675313`; regression test commit `fad60e254f66c8b8783245b1e132bf42a6fd6cdb`.
+- Cloudflare Pages production deployment `f4095c61-159d-4489-b4d7-02b2b0d46a9b` succeeded; canonical alias `https://hellosadiqabad.com` is attached.
+- Owner explicitly confirmed all unread-badge tests passed on 27 November 2026: marking Read decreases the badge, marking Unread increases it, and Dashboard/My Payments remain consistent. This is Owner-reported acceptance.
+- GitHub Actions status for the added regression test remains unverified because the connected commit-status check returned no statuses; do not claim CI passed.
+
+
+### Phase 3E — Reviews and Inquiries status filters (implemented and Pages-deployed; GitHub CI status unverified; Owner acceptance pending)
+
+- Owner Reviews now has All / Replied / Not replied filters. Replied state is based on a non-empty `owner_reply`; only approved public reviews remain eligible, as before.
+- Owner Inquiries now has All / New / Read / Handled filters using the existing inquiry status values.
+- Filters are applied in the Supabase query before the existing 20-row pagination, so matching older records are not missed. Demo mode applies the same filter before pagination.
+- Changing a filter resets the list to its first page; Load more continues within that filter. Existing sort order, owner-selected business scope, reply editing, inquiry actions and Dashboard aggregate loaders remain unchanged.
+- No schema migration, RLS/grant change, new data field or existing-record mutation was introduced.
+- Commits: API `dc68cdd464c3523b38d351c5763a4679ddf1e323`; Owner page wiring `41781e579de653626105c3974c74d3046aad96a1`; filter controls `36408b907bdfa10244dbb0ad72922ad20e89abd4`; initial regression tests `f4869d72cffd5c995d73d33f545644b37747eaac`; expanded 63-row filtered-pagination regression tests `4590ce4ee79ffd0d534ce76ccfe6c669993b0ef5`.
+- Cloudflare Pages production deployment `a9db5c36-39db-47f4-a73c-6ef67a69d5e5` succeeded for test commit `4590ce4`; all stages passed and canonical alias `https://hellosadiqabad.com` is attached. This deploy includes the filter UI and server-side query changes.
+- GitHub combined commit status returned no statuses for the test commit; automated test execution is not claimed. Pages `npm run build` passed, but it does not substitute for the separate automated test suite.
+- [ ] Owner manual acceptance of all four filter choices, correct results and Load more pagination.
+
+## Phase 6 — Final verification and release
+
+- [x] GitHub CI run `45902085685` passed TypeScript typecheck, automated tests, production build and Supabase Edge Function typecheck for Phase 5 commit `f4a211284354ec4d02f1894e0ff9bc8049235a11`.
+- [x] Verified GitHub Actions CI run `45902085685` and matching Cloudflare Pages production deployment `cb4d87a5-9254-44b7-9761-c0dfaf5cebc3` for Phase 5 commit `f4a211284354ec4d02f1894e0ff9bc8049235a11`.
+- [x] Owner confirmed the Phase 5 Profile/My Payments checks passed on 27 November 2026.
+- [x] Owner confirmed the deployed public gallery `Close / بند کریں` button test passed; mobile/desktop confirmation is recorded as Owner-reported, not independently browser-tested.
+- [x] Updated this plan, `PROJECT_ROADMAP.md` and `docs/NEW_CHAT_HANDOFF.md` with Owner acceptance and the next safe roadmap task.
+- [x] Owner confirmed Phase 3D notification badge behavior passed on 27 November 2026.
+- [ ] Continue remaining Phase 3D search/filter audit; preserve Dashboard aggregate accuracy, notification privacy and existing pagination.
+
+
+## Phase 0 release evidence
+
+- Application commit: `2d3f306839e17500abaa5f2b6bd7216bcdfc2330`.
+- GitHub Actions CI: run `45890993686`, completed successfully. TypeScript typecheck, automated tests, production build and Edge Function typecheck passed.
+- Cloudflare Pages: deployment `7bf8e537-e786-4688-a283-8d0c16dbd355`, production build and deploy stages succeeded for the same commit; canonical domain alias is present.
+- Supabase live migrations: `20261126202451`, `20261126202642`, `20261126202723`.
+- Post-migration permission check: authenticated has no table-wide SELECT on `public.submissions`; SELECT on `admin_note` and `assigned_to` is false; required safe columns remain selectable.
+- Supabase security advisor still reports the generic authenticated SECURITY DEFINER warning for this new RPC. This is intentional: it is the only Admin read path for private notes, checks Super Admin / `moderation.review` inside the function, and non-Admin denial was tested. Other existing security/performance advisor findings remain separately tracked; no broad security relaxation was made.
+- Remaining acceptance: signed-in Owner/Admin browser testing by the Owner. No authenticated browser session was used by the assistant.
+
+
+## Phase 1 release evidence
+
+- Commit: `b63a8a4a42a6dffd90f435e7ae1bb8e0d002015b`.
+- GitHub Actions CI run `45891440166` passed: TypeScript, automated tests (including the new pending-count and inquiry-handler regression tests), production build and Edge Function typecheck.
+- Cloudflare Pages deployment `54bea682-bd88-4285-8daf-c9b60d59ae8b` succeeded for the same commit.
+- Owner manual acceptance remains pending.
+
+
+### Phase 2 database hardening
+
+- Live migration `20261126203248` (`restrict_notification_updates_to_read_flag`) revokes table-wide notification UPDATE from `authenticated` and grants UPDATE only on `is_read`.
+- Existing RLS remains in force: users can update only their own notification rows. The existing mark-all-read RPC changes only `is_read` and remains compatible.
+
+
+## Phase 2 release evidence
+
+- App commit: `1cc43f63c1499308fbe417dd08509fb0e8ccfcb5`.
+- GitHub Actions CI run `45892045086` passed: TypeScript, automated tests (including safe-link and per-notification read/unread tests), production build and Edge Function typecheck.
+- Cloudflare Pages deployment `d788df3a-58a0-489f-9f47-e535c83601d9` succeeded for the same commit.
+- Supabase migration `20261126203248` restricts authenticated notification UPDATE to `is_read`; RLS still limits rows to `auth.uid()`. Verified table-wide UPDATE false, `is_read` UPDATE true, `title_en` and `link_path` UPDATE false. Existing mark-all-read RPC passed a rollback/authenticated-role check.
+- Owner manual acceptance remains pending.
+
+
+### Phase 3A — reliability release pending
+
+- Updated `useOwnerPortalData` with a request sequence guard and cleanup invalidation. Older requests cannot overwrite newer selected-business data or show stale errors.
+- Business-specific analytics, offers and products clear immediately when the selected listing changes or a reload starts; they remain empty if the new listing's data fails to load.
+- Remaining Phase 3 work: reduce unnecessary cross-page fetching and add server-side pagination/filtering for reviews, inquiries and request history.
+
+
+### Phase 3A release evidence
+
+- Commit: c2902820e052e9df1cefc34568ce153a1f5f2843.
+- GitHub Actions CI run 45892395019 passed.
+- Cloudflare Pages deployment d85a8d11-4fe5-4908-98c1-534a175091f6 succeeded for the same commit.
+
+### Phase 3B — implementation pending CI
+
+- Owner pages now fetch only the datasets used by that screen; shared business list and unread notifications remain available for navigation.
+- Reviews and Inquiries screens fetch 20 records at a time for the selected business and offer a Load more control. Dashboard full engagement data remains unchanged so its counts are not silently under-reported.
+- Added demo-mode regression coverage for page boundaries, has-more state and duplicate-free concatenation.
+- Request history still shows the most recent 50 records; pagination for that history remains a separate follow-up.
+
+
+### Phase 3B release evidence
+
+- Commit: 93f414bc5a745f00a3d08453421a15893702cd5e.
+- GitHub Actions CI run 45893377773 passed: TypeScript type check, automated tests, production build and Edge Function type check.
+- Cloudflare Pages deployment 3d9864f2-ae0c-4238-8b23-64614921e1c4 succeeded for the same commit.
+- Owner manual acceptance remains pending.
+
+
+### Phase 3C — Owner request history pagination (implemented, CI-passed and deployed)
+
+- My Businesses request history now fetches 20 newest Owner submissions per request and offers Load older requests when another page exists.
+- Existing request rows and status meanings are preserved; records are appended without duplicate IDs. No submissions are modified.
+
+
+### Phase 3C release evidence
+
+- App commit: 44fee047542dc1c1735e891b4ded48ecbb39121a.
+- GitHub Actions CI run 45893853551 passed: TypeScript, automated tests, production build and Edge Function typecheck.
+- Cloudflare Pages deployment 984fd83b-5b23-4aed-a659-942c50480be2 succeeded for the same commit.
+- An initial CI run for commit b164654cf2c07f5ed4f6d58a99f64dcfc9b75737 caught a missing test import; the import was corrected in 44fee047 and the full CI passed. No production data was changed.
+
+
+### Phase 4A — offer expiry default (implemented, CI-passed and deployed)
+
+- New Owner offers now default to 30 days from the current Pakistan-local date instead of a fixed 2027 date. Editing an existing offer continues to preserve its saved dates.
+- Added tests for normal month rollover and leap-year date arithmetic. Existing validation still prevents an end date before the start date.
+
+
+### Phase 4A release evidence
+
+- Commit: d6700c75b7626c597ec57bc0969c0e117231c5c0.
+- GitHub Actions CI run 45894239701 passed: TypeScript, automated tests (including date-default boundary/leap-year tests), production build and Edge Function typecheck.
+- Cloudflare Pages deployment 99e9d170-37a8-487c-a31b-7186ca455f3e succeeded for the same commit.
+
+### Owner manual feedback — Phase 0 partial acceptance (27 November 2026)
+
+- Owner confirmed the Owner request history loads, request statuses are visible and private Admin notes are not shown in the Owner Portal.
+- Owner confirmed My Payments payment history and Plan details still load as before.
+- Admin Business Field Approval / Previous note check is blocked: Owner reports no cards visible. Live read-only checks show 2 new + 2 in_review new-business submissions and 26 pending field rows. Authenticated Super Admin simulation can read these rows. There are 13 completed new-business submissions, which are not shown in the active queue unless media/invitation work remains. None of the 17 new-business submissions currently has a non-null legacy admin_note, so there is no existing Previous note content to display.
+- Correct menu destination is Admin → Business Field Approval, not Admin → Moderation Queue. If the correct page still appears empty after Refresh, collect a screenshot including heading and any toast/error. Do not alter data to manufacture a test record.
+- Phase 0 remains partially accepted, not fully accepted, until the Admin queue visibility check is resolved.
+
+
+## Phase 5 release evidence — Profile and My Payments reliability
+
+- Commit: `f4a211284354ec4d02f1894e0ff9bc8049235a11` (`Improve Owner profile and payment request feedback`).
+- GitHub Actions CI: run `45902085685` passed TypeScript typecheck, automated tests, production build and Supabase Edge Function typecheck.
+- Cloudflare Pages production deployment: `cb4d87a5-9254-44b7-9761-c0dfaf5cebc3` succeeded for the same commit; canonical alias `https://hellosadiqabad.com` is attached.
+- No database migration, payment receipt, profile record, approval request or existing user data was changed.
+- Owner/device manual acceptance remains pending. Test steps: Owner Portal → My Payments: refresh history; if a load error is shown, Retry should work and existing data should remain visible. Open a receipt correction form, submit once and verify the button stays disabled until completion; pending correction should prevent another request. Owner Portal → Profile: request history should show loading/error and Retry; approval request should remain unavailable until history is loaded; submit a valid profile change request and verify one pending request appears; password update should show an in-progress state and prevent repeat clicks. Do not submit a real financial correction or change account details solely for testing unless using an appropriate test account.
+
+
+## Business Field Approval queue visibility — diagnostic checkpoint (27 November 2026)
+
+- Re-read the canonical `docs/PROJECT_WORKING_RULES.md`, roadmap, handoff, active Owner Portal plan and the current Admin queue, Admin route, permission and migration sources before continuing. Permanent rules remain unchanged: direct `main` workflow, narrow backward-compatible changes, no unapproved schema/data changes, and no Owner acceptance claim without Owner confirmation.
+- Read-only live Supabase checks (including a transaction-scoped authenticated Super Admin simulation) confirm **4 active new-business submissions** are visible under RLS: 2 `new` and 2 `in_review`. The same simulated role can read **39 field-review rows** attached to these active submissions, including **26 pending** rows. The `submissions` and `business_field_reviews` SELECT policies permit Super Admin / `moderation.review`; required submission columns are selectable while private `admin_note` and `assigned_to` remain non-selectable directly. No production rows, statuses, notes, accounts or media were changed.
+- Source inspection confirms the active queue query selects `new` and `in_review` submissions, the route is `/admin/business-review`, and the component is gated by `moderation.review` (Super Admin passes this permission check). The separate Moderation Queue is not the correct page.
+- Likely failure path identified: before commit `8cc2e5027c1fd8ef613141550e40df0c39f3551c`, any error in optional media, linked Owner-request, private-note RPC or signed-preview loading aborted the entire queue load. The narrow diagnostic change makes those dependent loads non-blocking and displays warnings; required submission/field-review failures now show a visible error and Retry. This is a plausible cause, **not yet a proven root cause**, until the live Admin page is checked.
+- Commit `8cc2e5027c1fd8ef613141550e40df0c39f3551c` is on `main`. Cloudflare Pages production deployment `4a8d53e3-5550-43c6-93b0-1b55343a5a75` completed all stages successfully and is attached to `https://hellosadiqabad.com`. The connected GitHub status/workflow lookup returned no CI run/status, so automated CI is **unverified**; do not claim it passed.
+- Owner manual acceptance is still pending. Next: Super Admin (or staff with `moderation.review`) → Admin → Business Field Approval → Refresh. Expected: four active request cards. If an optional warning appears, cards should still display. If the page remains empty or a required error appears, send a screenshot showing the page heading, all warning/error text and the Refresh result. No dummy submissions should be created.
+- Existing records contain no non-null legacy `submissions.admin_note` among the 17 new-business submissions, so a prior-note preview cannot be confirmed from current legacy data. Phase 0 remains partially accepted until the queue is visible and Owner confirms the manual check.
+- Other Owner Portal acceptance remains open: Phase 3E Reviews/Inquiries filters and Load more; Phase 1 pending count/inquiry handled workflow; Phase 2 notifications/mobile navigation/analytics empty state; Phase 3B Reviews/Inquiries pagination; Phase 3C My Businesses request-history pagination; Phase 4A offer date behavior. Do not mark these owner-tested without explicit confirmation.
+
+
+## Owner confirmation — Phase 0 complete (27 November 2026)
+
+- Owner explicitly reported **test pass** after signing in as Super Admin, opening Admin → Business Field Approval and refreshing; the four active request cards were visible.
+- This resolves the prior queue-visibility blocker. Combined with the previously confirmed Owner request history/statuses, private Admin-note non-disclosure, My Payments history and Plan details, Phase 0 manual acceptance is complete.
+- Existing production data has no non-null legacy `submissions.admin_note` among the 17 new-business submissions, so actual Previous note text could not be demonstrated; no note was created or changed just for testing. Admin-only note access remains protected.
+- Next in documented order: Phase 1 manual acceptance — pending-review count and inquiry Read/Handled behavior. Do not change real customer inquiry state solely for testing; use an appropriate test inquiry or an existing inquiry that is genuinely ready to be handled.
+
+
+## Phase 1 audit finding — pending-review count is page-limited (27 November 2026)
+
+- During source audit after Phase 0 acceptance, found `OwnerBusinesses` loads only the first 20 submissions initially via `fetchOwnerSubmissionsPage(user.id, 0, 20)`.
+- The “Requests awaiting review” summary currently calls `countOwnerRequestsAwaitingReview(requests)` on that in-memory first page. Therefore, when an Owner has more than 20 requests, pending `new` / `in_review` requests on older pages are omitted until Load older requests is used; the displayed count can be understated.
+- Proposed narrow remedy (awaiting Owner approval): add an Owner-scoped exact-count query for allowed submission types and statuses `new` / `in_review`, preserving existing RLS and pagination. Demo mode should count the full Owner request set. No schema change, existing record mutation or workflow replacement is needed.
+- [ ] Owner approval required before implementing this accuracy fix. After approval, add regression coverage for more than 20 submissions and verify CI/production deployment.
+- Phase 1 inquiry handler behavior remains separately awaiting Owner manual acceptance: Read must not set `handled_by`; Handled should set the current Owner as handler.
+
+
+### Phase 1 exact-count release evidence
+
+- Implementation commit: `e98caf117daa8365c5bb341d3fcd8495838cb4d3`.
+- Follow-up test-import correction and documentation commit: `251ca5b8c15d285daef86696b9b8b37b5cde1b67`.
+- GitHub Actions CI run `45911463787` passed: TypeScript typecheck, automated tests, production build and Supabase Edge Function typecheck. The first run `45911358060` caught a missing test-only type import; the follow-up run is fully green.
+- Cloudflare Pages production deployment `06180522-7bd2-4592-ab49-3471600c9017` completed successfully for the follow-up commit.
+- No schema migration, RLS/grant/permission change, existing-record mutation or data migration was performed.
+- [ ] Owner manual acceptance: verify My Businesses pending count and inquiry Read/Handled behavior. The exact count is independent of the 20-row history page; loading older history must not change the summary count.
+
+
+## Owner invitation and password setup follow-up — 27 November 2026
+
+- Production logs show the Owner profile self-edit trigger can fail with `permission denied for schema private` because it calls the private Super Admin helper from an invoker-context trigger. The fix keeps the approval guard and lets the trigger check the JWT role under a tightly scoped SECURITY DEFINER trigger function; private schema usage is not granted to authenticated users.
+- The Owner invitation function no longer overwrites `full_name` / `phone` when an Auth user already has a profile. It inserts only when absent, then updates only role/activation flags if required.
+- The Reset Password page establishes a valid Supabase session from invite/recovery token hashes, PKCE codes, or access/refresh tokens before enabling password Save.
+- Verification and Owner acceptance are tracked in `docs/OWNER_INVITATION_AND_ADMIN_MODERATION_FIX_PLAN.md`; do not claim success until a fresh owner-authorized invitation is accepted and password sign-in is confirmed.
+
+
+### Release evidence — invitation/password follow-up (27 November 2026)
+
+- Main commit `eaf7379319d21c8fefadba85a7f9e6ef001b6bea`; CI run `46001682834` passed; Pages deployment `ff61c63d-5b7d-4863-a19b-05d286953667` succeeded.
+- Live migration `20261127124555` repairs the profile trigger without granting authenticated users private-schema access.
+- Owner invitation and Owner registration Edge Functions deployed (versions 2 and 7).
+- Transaction-scoped test confirms an Owner self-edit receives the intended approval-required error and is rolled back. No Owner account or production record was changed.
+- [ ] Owner must still verify a real authorized invitation, password save and Owner Portal sign-in.
+
+
+## Phase 4 — Owner Dashboard, Analytics & Reports — 6 December 2026
+
+- [x] Owner directly authorized an improved desktop/mobile Owner landing dashboard with analytics, reports, payments, orders and customer information.
+- [x] Added the dedicated plan docs/OWNER_DASHBOARD_ANALYTICS_REPORTS_PLAN.md; increment 1 reuses the existing dashboard stats source and business-scoped Owner Store Orders RPC without a new table or analytics counter.
+- [x] Dashboard increment 1 includes effective business/plan status, 7/30/90-day engagement KPIs, a professional responsive SVG chart, engagement CSV report, latest-five orders, latest-five payment-status snapshot, Premium analytics_full customer insight sample, profile health, action centre and quick links.
+- [x] Latest-five snapshots are labelled as such. Order value is not called income or cash received. Store payments remain separate from subscription Finance history. CSV exports omit customer phone/address and neutralize formula-leading cells.
+- [x] Exact-main CI passed (run 47572692597) and exact Cloudflare Pages production deployment succeeded (901acb82-74dc-46a7-98a7-c2b402d4592a; canonical alias assigned).
+- [ ] Owner desktop/mobile manual acceptance remains pending.
+- [x] Full-range server-side financial reporting and the private Customer Book are delivered in increment 2 with live business-scoped RPCs, RLS and direct-table access withheld.
+- Guest checkout remains locked and no paid plan/subscription was activated by this dashboard task.
+
+
+## Phase 5 — Owner Dashboard Business Management Center increment 2 — 6 December 2026
+
+- [x] Owner requested Today/7D/30D/90D KPI cards, Today comparisons, financial reporting, quick actions and Owner CRUD for Orders, Customers and Expenses.
+- [x] Dashboard KPI definitions are explicit: collected Sales by PKT paid_at for Verified/Cash Received only; Orders by PKT created_at; Expenses by PKT expense_date; Total Interactions excludes Profile Views.
+- [x] Add financial chart/CSV, Active Customers count, Today comparisons, and quick actions for Add Order, Customers and Expenses.
+- [x] Add private Customer Book and Expense Register with create/search/edit/soft-archive.
+- [x] Add manual cash Order create/edit/soft-archive. Server recalculates product/variant prices. Manual orders start Cash Due; cash receipt is blocked until completion. Guest orders cannot be edited/archived by these Owner CRUD RPCs.
+- [x] Six live Supabase migrations are source-controlled for the Owner Business Management Center; rollback-only tests passed for CRUD, server pricing, order lifecycle, cash-receipt guard, guest-order protection and cross-business denial.
+- [x] Exact-main CI passed (run 47576794657) and Cloudflare Pages production deployment 5953a6c5-7a10-4294-8582-9f9ec585cd1e succeeded for commit 1b214573ef1cf22b3cbf5030c5c3924a05e123d5.
+- [ ] Owner manual desktop/tablet/mobile acceptance pending.
+- Guest checkout remains locked. No subscription/plan activation, payment gateway or inventory/stock changes.
+- Active plan: docs/OWNER_DASHBOARD_ANALYTICS_REPORTS_PLAN.md.
+
+
+
+## Owner Business Management System — complete approved scope and next implementation sequence — 6 December 2026
+
+- [x] Owner requested the full connected Business Management System described in `docs/OWNER_BUSINESS_MANAGEMENT_SYSTEM_MASTER_PLAN.md`; all listed Orders, Inventory, Customers/CRM, Hisab Kitab, connected automation, reports, responsive UI, security and future ERP capabilities are retained in a dedicated checklist.
+- [x] Current Owner Dashboard increment 2, Customer Book, Expenses, manual cash Orders and Store Orders are existing foundations; extend them rather than replace them.
+- [x] Planning distinguishes existing implementation from future work and records dependencies, data/security invariants, plan entitlements, financial definitions and policy checkpoints.
+- [ ] Next: Phase 1 Business Management Center foundation. Manual integrated acceptance remains for after the system is built; automated tests and security checks remain mandatory during each phase.
+
+
+## Business Management Center — Phase 1 navigation increment — 6 December 2026
+
+- [x] Existing Owner navigation grouped into Business Management, Business Profile, Store Setup, Engagement and Account on desktop/mobile. All 20 existing destinations, active-route behavior, notification badge and sign-out are preserved.
+- [x] Added automated route-retention/responsive-landmark regression test. CI run `47686167077` passed; exact Pages deployment `2dc6144d-57f4-4d34-a47f-c35dd302fd50` succeeded for commit `c24a0e325e28ad714081f34add99b3c8af8400ae`.
+- [ ] Owner desktop/mobile visual acceptance pending. New module screens and the rest of Phase 1 remain unimplemented.
+
+
+## Business Management Center — selected-business context increment — 6 December 2026
+
+- Added the shared OwnerBusinessContext header to the existing Owner shell and Store Orders. It identifies the active business, category/area, listing status and plan, and presents a switcher for multi-business Owners.
+- Owner workspace selection now follows one tested priority: valid route-selected business, valid current selection, valid persisted selection, then the first business returned by the Owner-authorized listing query.
+- Store Orders now restores and saves the same per-Owner active-business preference used by the other Owner workspace pages. Existing request sequence guards continue to discard stale order/detail responses after switching.
+- Automated unit coverage added for the selection resolver. No database, RLS, Auth, subscription, financial or customer data changed.
+- Owner desktop/mobile visual acceptance is pending with the integrated Business Management System acceptance run.
+
+- Verification evidence: exact-main commit `b2b7482d0f8f238e2c5e00c550f4e516ff1873e9`; GitHub CI run `47687301666` passed TypeScript, automated tests, production build, dependency advisory gate and Edge Function typecheck. Cloudflare Pages production deployment `7c286524-fa78-47ed-8d13-04be6ac026ac` succeeded for the same commit and canonical alias `https://hellosadiqabad.com` is assigned. Production Owner UI and device behavior remain unverified pending the integrated manual acceptance run.
+
+
+## Business Management Center — Owner Alerts & Notifications increment — 7 December 2026
+
+- Enhanced the existing Owner Notifications page with bilingual search across title/message, read/unread/all filtering, notification-type filtering, result counts, clear filters and an honest no-match state. Existing safe-link handling, realtime refresh and server-backed read/unread operations are preserved.
+- Renamed only the navigation label to Alerts & Notifications; the existing `/owner/notifications` route is unchanged.
+- Live schema audit confirmed `public.notifications` is Owner-account scoped and has no `business_id`, due date, schedule or source-record reference. Current mark-read RPC updates only rows for `auth.uid()`. The inbox therefore remains account-wide; no client-side business filter or invented association was added.
+- Automated pure-filter tests added. No database/RLS/Auth, business/customer/order/financial data, entitlement or checkout change. Integrated Owner manual acceptance remains pending.
+
+- Verification evidence: exact application commit `7a3b36d4a979abcaf147fe49c7e35cde25dfcbca`; GitHub CI run `47692191371` completed successfully (TypeScript, automated tests, production build, dependency advisory gate and Edge Function typecheck). Cloudflare Pages production deployment `abc2189e-94c1-4349-8f7f-f12f7de509d1` succeeded for the same commit and canonical alias `https://hellosadiqabad.com` is assigned. Authenticated Owner inbox behavior and responsive device acceptance remain unverified pending integrated manual testing.
+
+
+## Owner Store plan-entitlement hardening and Basic manual orders — 7 December 2026
+
+- Basic Owners enter customer name/mobile on the manual order form; the server creates/matches a private customer identity and links the order. Premium saved-customer selection remains available.
+- Customer Book and Expenses are Premium-only in UI and server RPCs. Store Orders remain available to active Basic/Premium. Expired plans fall back to Free. Basic dashboard shows simple collected-sales/order totals only.
+- Four additive migrations applied: `20261206202248`, `20261206202342`, `20261206202428`, `20261206202713`. Public wrappers are SECURITY INVOKER; private helpers enforce active Owner, business ownership and effective plan. Anonymous execute is denied.
+- No existing business/customer/order/expense/Finance rows, subscription history, RLS policies or checkout flags were modified. No test customer records were created.
+- [x] CI and exact Pages deployment verified. GitHub CI run `47697932505` passed both jobs: TypeScript, all automated tests (including the entitlement contract suite), production build, dependency advisory gate, SDK Jobs syntax check and Supabase Edge Function typecheck. Cloudflare Pages deployment `012e7d55-3c20-47f9-890d-afffb0445f38` succeeded for exact main commit `1fe8ffb1b7fabf274c99c3ed970e8cde23e1a2ab`; deploy stage is `success` and the canonical `https://hellosadiqabad.com` alias is assigned.
+- [ ] Integrated Owner manual acceptance remains deferred until the full Business Management System build.
+
+
+## Owner Store Orders — Phase 2 date-range filter increment — 7 December 2026
+
+- Implemented PKT calendar-date range filters in Store Orders. `From date` is inclusive at 00:00 Asia/Karachi; `To date` is inclusive through the end of that local date, implemented as an exclusive next-day boundary in SQL.
+- Filters run in the server-side Owner order query before pagination and combine with existing business scope, search, payment/fulfilment filters and sort order. Empty dates preserve existing all-date behavior.
+- Client rejects malformed dates and reversed ranges; SQL validates the range and rechecks active Owner/business ownership plus Basic/Premium entitlement through the public invoker wrapper.
+- Automated tests added for valid partial/full date ranges, invalid dates and reversed ranges. Owner manual acceptance remains deferred until integrated Business Management System completion.
+
+
+## Owner Store Orders — PKT quick date presets — 7 December 2026
+
+- Added Today, Yesterday, Last 7 days and Last 30 days shortcuts to the existing custom PKT date range filters.
+- Preset calculation uses Asia/Karachi calendar dates and the existing server-side inclusive date range. Deterministic unit tests cover date rollover.
+- No schema, RLS, Auth, customer/order/financial data or checkout settings changed. GitHub CI `47705197195` passed and Pages deployment `029a604e-aeeb-4b24-8495-17c385a3d615` succeeded for exact commit `3a96e3215a71e4a3e098b00cbfa6e73c22d7f805`; integrated Owner manual acceptance remains deferred until the complete Business Management System is ready.
+
+
+## Owner Store Orders — KPI dashboard — 7 December 2026
+
+- Added the Orders Overview to Store Orders with server-side full-range counts for total/new/processing/ready/out-for-delivery/delivered/cancelled and separate payment-pending/payment-rejected/cash-due counts.
+- Counts use the selected business and inclusive PKT date range, ignore list pagination/search/status filters, and exclude soft-archived orders. Payment and fulfilment counts intentionally overlap and are not revenue.
+- Live additive migration `20261207010000_owner_store_order_kpis`; public wrapper is SECURITY INVOKER, private helper validates active Owner/business, Basic/Premium plan guard retained, anon execute denied. Automated response-contract tests added.
+- [x] GitHub CI run `47706543454` passed for application commit `d5224f9b8cbb367523bb4570872263fa02cc75e3`; Cloudflare Pages deployment `978fe5cf-5c26-42ca-a311-2da6db7cb814` succeeded for exact latest main/docs commit `cd56fbdf112b39e04f136dab50269a2f252ed7ff` with canonical alias assigned.
+- [ ] Integrated Owner manual acceptance remains deferred until the complete Business Management System is ready.
+
+
+### Phase 2 increment — Advanced Store Orders filters — 7 December 2026
+
+- [x] Extended the existing server-side Owner Store Orders query with customer name/mobile, product/variant name, delivery area/address, Online customer vs Owner manual source, and minimum/maximum order-total filters.
+- [x] All filters combine with existing business scope, payment/fulfilment status, general search, inclusive PKT date range and stable paginated results. Filtering is applied before pagination; KPI aggregates remain independent of list filters.
+- [x] Added client-side amount-range validation and database-side validation for source, amount bounds, search lengths and reversed ranges. Existing 9-argument and 7-argument RPC signatures remain intact; the new 15-argument overload is SECURITY INVOKER at the public boundary and delegates to the private Owner/business-authorized helper. Anonymous execution is denied.
+- [ ] Separate delivery-method filter remains pending: the verified live order schema has no delivery-method column. Area/address search is available and is not represented as a delivery-method filter.
+- [x] GitHub CI and exact-commit Cloudflare deployment verified. No order/customer/payment/financial records or checkout settings were changed.
+- [x] Final application commit: `af88a757df0231bcdb6781f6ae4bf84ab84b91ad`; GitHub CI run `47707495830` passed Edge Function typecheck, SDK Jobs syntax, dependency advisory gate, TypeScript, automated tests and production build. An initial amount-regex test failure was corrected in the follow-up commit before final acceptance.
+- [x] Cloudflare Pages deployment `fe3d8e04-0933-418c-88eb-4295a6ce7cf8` succeeded for that exact final commit; canonical alias `https://hellosadiqabad.com` assigned.
+- [ ] Owner integrated desktop/mobile manual acceptance remains deferred until the full Business Management System is ready.
+
+
+
+## Owner Store Orders — private internal notes increment — 7 December 2026
+
+- Added an Owner-only private notes panel to existing Order Details. Notes are append-only, server-stamped, limited to 3–1000 trimmed characters and reloaded after successful save.
+- Live migration `20261207130000_owner_store_order_internal_notes` creates a private-schema table with RLS enabled, no direct table access for anon/authenticated/service_role, immutable update/delete trigger and guarded SECURITY DEFINER private helpers. Public add-note RPC is SECURITY INVOKER and enforces the existing Basic/Premium order entitlement. Anonymous execute denied.
+- Private note body is not copied into the general audit log; only note ID/length and business/order context are logged. Admin read-only order inspection and public/customer responses do not include notes.
+- Customer delivery instructions and Owner-to-customer messaging are not implemented in this increment. No operational order/customer/payment data was created or changed. CI and exact-commit deployment passed: run `47708239040`, commit `fe92cfa699a484fe2e06da8ba7d97ca704a37e04`, Pages deployment `befc5708-a8da-4c6a-9f13-6b6b421e2742` (canonical alias assigned). Rollback-only synthetic immutability test passed; live note table contains zero rows. Owner manual acceptance remains pending.
+
+
+## Owner Store Orders — cancellation reasons and failed delivery attempts — 7 December 2026
+
+- Implemented in application source: cancellation now requires an Owner-entered 3–500 character reason; the reason is persisted with the order and included in the immutable audit timeline. Existing historical cancelled orders remain readable with a null reason; no historical data was backfilled.
+- Added a separate failed-delivery-attempt action available only while an order is Out for delivery. Outcomes are Customer unavailable, Address issue, Customer requested reschedule, or Other; a 3–500 character note is required. Each event receives a server-side attempt number, actor and timestamp and appears in the Owner timeline. The order remains Out for delivery; no customer notification is sent.
+- Payment verification/fulfilment separation, existing cancellation payment restrictions, active Owner/business ownership and Basic/Premium entitlement wrappers remain enforced. The old two-argument fulfilment RPC remains backward-compatible for non-cancellation transitions; cancellation through that old signature is rejected because it cannot supply a reason.
+- Live additive migrations applied: `20261206233844_owner_store_order_cancellation_and_delivery_attempts` and corrective `20261206233940_fix_store_delivery_attempt_event_id_type`. New public RPCs deny anon execution; public wrappers are SECURITY INVOKER and private implementations SECURITY DEFINER. RLS/privileges and server-side validation were retained.
+- Application automated tests added for cancellation reason validation, failed-delivery outcome/note validation and timeline rendering. GitHub CI run `47717698938` passed (TypeScript, automated tests, production build, dependency gate, SDK syntax and Edge Function typecheck). Cloudflare Pages deployment `ec6668e0-b015-47a6-8e07-c9d6ef565ce5` succeeded for exact application commit `0f1462b17f5b674afcfb8000d19bb74b0b0963bb` and assigned the canonical `https://hellosadiqabad.com` alias. Owner-authenticated production behavior and manual acceptance remain pending. Owner integrated manual acceptance remains deferred until the complete Business Management System is ready.
+- No real order, customer, payment, inventory or financial record was created or modified for testing. Rollback is additive: revert the app commit and, if required, drop the new RPCs/trigger/function and the newly added nullable `cancellation_reason` column only after confirming no release uses them; do not delete audit events or historical order data.

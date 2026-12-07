@@ -1,0 +1,42 @@
+{
+  "name": "hello-sadiqabad",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port=3000 --host=0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview",
+    "clean": "rm -rf dist server.js",
+    "lint": "tsc --noEmit",
+    "test": "tsx --test src/lib/*.test.ts functions/product/product-seo.test.js supabase/functions/cleanup-expired-store-payment-evidence/cleanupBatch.test.ts && node --test functions/api/media/health.test.js functions/api/media/media-api.test.js functions/api/media/migrate.test.js functions/_shared/fetchWithTimeout.test.js functions/business/slugAlias.test.js functions/image.test.js scripts/sdk-jobs-image-fallback.test.mjs scripts/site-image-fallback.test.mjs scripts/authority-profile-photo-r2.test.mjs scripts/legacy-media-migration.test.mjs scripts/supabase-media-purge.test.mjs scripts/government-job-poster-r2.test.mjs scripts/government-scheme-poster-r2.test.mjs scripts/sdk-job-social-preview.test.mjs scripts/mobile-bottom-nav.test.mjs scripts/owner-business-management-nav.test.mjs scripts/gov-navigation.test.mjs scripts/business-profile-mobile-ux.test.mjs scripts/owner-plan-entitlements.test.mjs scripts/phase6-qa-retirement.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/leaflet": "^1.9.22",
+    "@types/qrcode": "^1.5.6",
+    "@vitejs/plugin-react": "^6.1.1",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
+    "qrcode": "^1.5.4",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "react-router-dom": "^7.18.5",
+    "vite": "^8.3.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.4.21",
+    "esbuild": "^0.25.0",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+test('public business WhatsApp visibility uses the effective database plan feature', () => {
+ const profile=read('../src/pages/BusinessProfile.tsx'); const editor=read('../src/components/owner/ListingEditor.tsx');
+ assert.match(profile,/isPlanFeatureEnabled\(\s*business\.effective_features\s*\?\?\s*business\.plan\?\.features,\s*'whatsapp'\s*\)/);
+ assert.match(editor,/const canWhatsApp = activePlan\?\.features\.whatsapp \?\? false;/);
+ assert.match(editor,/whatsapp: canWhatsApp \? form\.whatsapp\?\.trim\(\) \|\| null : null/);
+});
+test('gallery viewer is mobile-safe and supports touch navigation', () => {
+ const v=read('../src/components/ui/DataDisplay.tsx');
+ assert.match(v,/h-\[100dvh\]/); assert.match(v,/env\(safe-area-inset-top\)/); assert.match(v,/env\(safe-area-inset-bottom\)/);
+ assert.match(v,/onTouchStart=\{handleTouchStart\}/); assert.match(v,/onTouchEnd=\{handleTouchEnd\}/);
+ assert.doesNotMatch(v,/Business contact/); assert.match(v,/document\.body\.style\.overflow = 'hidden'/); assert.match(v,/Close \/ بند کریں/);
+});
+test('business sharing opens an adaptive mobile sheet and closes the viewer first', () => {
+ const m=read('../src/components/ui/Modal.tsx'); const a=read('../src/components/directory/ActionModals.tsx'); const p=read('../src/pages/BusinessProfile.tsx');
+ assert.match(m,/flex justify-center/); assert.match(m,/mobileSheet\?: boolean/); assert.match(m,/items-end sm:items-center/); assert.match(a,/mobileSheet/);
+ assert.match(a,/wa\.me/); assert.match(a,/facebook\.com\/sharer/); assert.match(a,/navigator\.share/);
+ assert.match(p,/onShare=\{\(\) => \{ setLightboxIdx\(null\); setShareOpen\(true\); \}\}/);
+});
