@@ -40,7 +40,8 @@ test('failed delivery attempt timeline identifies customer unavailable and attem
   });
 });
 
-\ntest('order acceptance and rejection display their separate decision reasons', () => {
+
+test('order acceptance and rejection display their separate decision reasons', () => {
   assert.deepEqual(getStoreOrderHistoryPresentation(event({
     action: 'owner.store_order_fulfillment_updated', from_status: 'pending', to_status: 'accepted',
     decision_reason: 'Items are available',

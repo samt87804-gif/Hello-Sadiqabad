@@ -160,7 +160,8 @@ test('failed delivery attempt validates the outcome and a 3–500 character note
   assert.throws(() => validateStoreOrderDeliveryFailure('other', 'x'.repeat(501)), /3 se 500 characters/);
 });
 
-\ntest('accept and reject decisions require a trimmed 3–500 character reason', () => {
+
+test('accept and reject decisions require a trimmed 3–500 character reason', () => {
   assert.equal(validateStoreOrderDecisionReason('  Stock not available  '), 'Stock not available');
   assert.throws(() => validateStoreOrderDecisionReason('  '), /3 se 500 characters/);
   assert.throws(() => validateStoreOrderDecisionReason('ab'), /3 se 500 characters/);
