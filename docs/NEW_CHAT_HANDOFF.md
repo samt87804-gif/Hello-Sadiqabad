@@ -1,3 +1,12 @@
+# Latest checkpoint — Owner Store Orders Partial fulfilment — 7 December 2026
+
+- Partial dispatch supports multiple shipments per order with exact order-item quantities, server-generated dispatch numbers, Owner actor, timestamp and optional note.
+- Server-side row locking, active Owner/business/plan checks, payment verification checks, duplicate/foreign item rejection and remaining-quantity limits protect dispatch operations.
+- Owner detail exposes per-item ordered/dispatched/remaining quantities plus immutable dispatch history. New orders require all quantities to be dispatched before completion; historical orders retain legacy completion behavior.
+- Once a shipment is recorded, cancellation is blocked pending the future Returns workflow. No inventory reservation/deduction, COGS or financial posting is included.
+- Live migrations: `20261207093740_owner_store_order_partial_fulfilment` and `20261207093916_owner_store_order_dispatch_cancel_guard`. Private dispatch tables use RLS and deny direct client table access; anonymous RPC execution is denied.
+- Application code and automated verification are in progress. Manual Owner acceptance remains deferred until the full BMS is complete. Checkout remains locked.
+
 # Latest checkpoint — Owner Store Orders Accept/Reject decisions — 7 December 2026
 
 - Added a distinct `rejected` fulfilment status; it is separate from `cancelled` and from payment-proof `rejected`. Existing orders/statuses were not rewritten.

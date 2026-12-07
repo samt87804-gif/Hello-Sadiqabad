@@ -8,6 +8,7 @@ export type StoreOrderFulfillmentStatus =
   | 'out_for_delivery' | 'completed' | 'cancelled';
 
 export interface StoreOrderSummary {
+  dispatch_tracking_required?: boolean;
   order_id: string; order_number: string; business_id: string; business_name: string;
   owner_name?: string | null; customer_name: string; phone: string; delivery_address?: string;
   area_id?: string; area_name_en?: string | null; area_name_ur?: string | null;
@@ -21,8 +22,10 @@ export interface StoreOrderSummary {
 export interface StoreOrderItem {
   id?: string; product_id?: string | null; variant_id?: string | null; product_name_en: string; product_name_ur?: string | null;
   variant_name_en?: string | null; variant_name_ur?: string | null;
-  quantity: number; unit_price_pkr: number; line_total_pkr: number;
+  quantity: number; dispatched_quantity?: number; remaining_quantity?: number; unit_price_pkr: number; line_total_pkr: number;
 }
+export interface StoreOrderDispatchItem { order_item_id: string; product_name_en: string; variant_name_en?: string | null; quantity: number; }
+export interface StoreOrderDispatch { dispatch_id: string; dispatch_number: number; note?: string | null; actor_label: string; created_at: string; items: StoreOrderDispatchItem[]; }
 export interface StoreOrderEvidence {
   evidence_id: string; transaction_reference: string; status: string; size_bytes: number;
   submitted_at?: string | null; reviewed_at?: string | null; rejection_reason?: string | null;
@@ -39,7 +42,7 @@ export interface StoreOrderHistoryEvent {
 }
 export interface StoreOrderDetail {
   order: StoreOrderSummary; items: StoreOrderItem[]; evidence: StoreOrderEvidence[];
-  history?: StoreOrderHistoryEvent[]; internal_notes?: StoreOrderInternalNote[];
+  history?: StoreOrderHistoryEvent[]; internal_notes?: StoreOrderInternalNote[]; dispatches?: StoreOrderDispatch[];
 }
 export interface StoreOrderFilters {
   paymentStatus?: StoreOrderPaymentStatus | ''; fulfillmentStatus?: StoreOrderFulfillmentStatus | '';
@@ -225,6 +228,24 @@ export async function recordOwnerStoreDeliveryAttemptFailure(orderId: string, ou
   });
   if (error) throwRpcError(error, 'Failed delivery attempt could not be recorded.');
 }
+export function validateStoreOrderDispatchItems(items: Array<{ orderItemId: string; quantity: number }>): Array<{ order_item_id: string; quantity: number }> {
+  if (!Array.isArray(items) || items.length < 1 || items.length > 30) throw new Error('Kam az kam aik dispatch item select karein.');
+  const seen = new Set<string>();
+  return items.map((item) => {
+    if (!item || typeof item.orderItemId !== 'string' || !/^[0-9a-f-]{36}$/i.test(item.orderItemId)
+      || !Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 99 || seen.has(item.orderItemId)) throw new Error('Har dispatch item ki quantity 1 se 99 ke darmiyan honi chahiye.');
+    seen.add(item.orderItemId);
+    return { order_item_id: item.orderItemId, quantity: item.quantity };
+  });
+}
+export async function recordOwnerStoreOrderDispatch(orderId: string, items: Array<{ orderItemId: string; quantity: number }>, note = ''): Promise<void> {
+  assertUuid(orderId, 'order');
+  const normalizedItems = validateStoreOrderDispatchItems(items);
+  const normalizedNote = note.trim();
+  if (normalizedNote && (normalizedNote.length < 3 || normalizedNote.length > 500)) throw new Error('Dispatch note 3 se 500 characters ka hona chahiye.');
+  const { error } = await requireOnlineClient().rpc('owner_record_store_order_dispatch', { p_order_id: orderId, p_items: normalizedItems, p_note: normalizedNote || null });
+  if (error) throwRpcError(error, 'Partial dispatch could not be recorded.');
+}
 export async function markOwnerStoreOrderCashReceived(orderId: string): Promise<void> {
   assertUuid(orderId, 'order');
   const { error } = await requireOnlineClient().rpc('owner_mark_store_order_cash_received', { p_order_id: orderId });
@@ -278,8 +299,10 @@ const fulfillmentTransitions: Record<StoreOrderFulfillmentStatus, StoreOrderFulf
   rejected: [], processing: ['ready', 'cancelled'], ready: ['out_for_delivery', 'completed', 'cancelled'],
   out_for_delivery: ['completed', 'cancelled'], completed: [], cancelled: [],
 };
-export function getOwnerAllowedFulfillmentTransitions(order: StoreOrderSummary): StoreOrderFulfillmentStatus[] {
+export function getOwnerAllowedFulfillmentTransitions(order: StoreOrderSummary, items?: StoreOrderItem[]): StoreOrderFulfillmentStatus[] {
   let next = [...fulfillmentTransitions[order.fulfillment_status]];
+  if (order.dispatch_tracking_required && items?.some((item) => (item.remaining_quantity ?? item.quantity) > 0)) next = next.filter((status) => status !== 'completed');
+  if (items?.some((item) => (item.dispatched_quantity ?? 0) > 0)) next = next.filter((status) => status !== 'cancelled');
   if (order.payment_method !== 'cod' && order.payment_status !== 'verified') next = next.filter((status) => !['processing', 'ready', 'out_for_delivery', 'completed'].includes(status));
   if (['pending_verification', 'verified', 'cash_received'].includes(order.payment_status)) next = next.filter((status) => !['cancelled', 'rejected'].includes(status));
   return next;

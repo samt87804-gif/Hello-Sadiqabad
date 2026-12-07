@@ -15,6 +15,7 @@ import { Modal } from '../../components/ui/Modal';
 import { useToast } from '../../components/ui/Toast';
 import {
   addOwnerStoreOrderInternalNote, canOwnerRecordCodCashReceived, fetchOwnerStoreOrderDetail, fetchOwnerStoreOrders,
+  recordOwnerStoreOrderDispatch,
   recordOwnerStoreDeliveryAttemptFailure, type StoreOrderDeliveryFailureOutcome,
   fetchOwnerStorePaymentProofPreview, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions,
   markOwnerStoreOrderCashReceived, reviewOwnerStorePaymentProof, updateOwnerStoreOrderFulfillment,
@@ -126,6 +127,8 @@ export function OwnerOrders() {
   const [decisionReasonDraft, setDecisionReasonDraft] = useState('');
   const [deliveryOutcome, setDeliveryOutcome] = useState<StoreOrderDeliveryFailureOutcome>('customer_unavailable');
   const [deliveryReasonDraft, setDeliveryReasonDraft] = useState('');
+  const [dispatchQuantities, setDispatchQuantities] = useState<Record<string, string>>({});
+  const [dispatchNoteDraft, setDispatchNoteDraft] = useState('');
   const [proofPreviewUrl, setProofPreviewUrl] = useState('');
   const [manualOrderOpen, setManualOrderOpen] = useState(() => new URLSearchParams(window.location.search).get('new') === '1');
   const [manualOrderDetail, setManualOrderDetail] = useState<StoreOrderDetail | null>(null);
@@ -235,7 +238,11 @@ export function OwnerOrders() {
     setDetailLoading(true); setProofPreviewUrl(''); setRejectionReason(''); setInternalNoteDraft(''); setBusyAction('');
     try {
       const result = await fetchOwnerStoreOrderDetail(orderId);
-      if (requestId === detailRequestRef.current) setDetail(result);
+      if (requestId === detailRequestRef.current) {
+        setDetail(result);
+        setDispatchQuantities(Object.fromEntries(result.items.map((item) => [item.id ?? '', '0']).filter(([id]) => Boolean(id))));
+        setDispatchNoteDraft('');
+      }
     } catch (error) {
       if (requestId === detailRequestRef.current) setDetailError(error instanceof Error ? error.message : 'Order details could not be loaded.');
     } finally {
@@ -306,6 +313,20 @@ export function OwnerOrders() {
       showToast(status === 'accepted' ? 'Order accepted; decision reason history mein save ho gaya.' : status === 'rejected' ? 'Order rejected; reason history mein save ho gaya.' : status === 'cancelled' ? 'Order cancelled with reason recorded.' : 'Order fulfilment status updated.', 'success');
       await refreshSelected();
     } catch (error) { showToast(error instanceof Error ? error.message : 'Order status could not be updated.', 'error'); }
+    finally { setBusyAction(''); }
+  };
+
+  const recordPartialDispatch = async () => {
+    if (!detail || busyAction || !['ready','out_for_delivery'].includes(detail.order.fulfillment_status)) return;
+    const items = detail.items.map((item) => ({ orderItemId: item.id ?? '', quantity: Number(dispatchQuantities[item.id ?? ''] ?? '0') })).filter((item) => item.quantity > 0);
+    if (items.length === 0) { showToast('Dispatch ke liye kam az kam aik item ki quantity enter karein.', 'error'); return; }
+    setBusyAction('dispatch');
+    try {
+      await recordOwnerStoreOrderDispatch(detail.order.order_id, items, dispatchNoteDraft);
+      setDispatchNoteDraft('');
+      showToast('Partial dispatch save ho gayi. Shipment history record ho gayi hai.', 'success');
+      await refreshSelected();
+    } catch (error) { showToast(error instanceof Error ? error.message : 'Partial dispatch record nahi ho saki.', 'error'); }
     finally { setBusyAction(''); }
   };
 
@@ -592,20 +613,34 @@ export function OwnerOrders() {
 
           <Card className="p-4 space-y-3"><h3 className="font-extrabold">Fulfilment progress</h3>
             <p className="text-xs text-on-surface-variant">Payment verification aur order fulfilment alag processes hain. Manual payment verify hone se pehle processing/delivery start nahi ho sakti.</p>
-            {getOwnerAllowedFulfillmentTransitions(detail.order).some((status) => status === 'accepted' || status === 'rejected') && <div className="space-y-2 rounded-xl border border-outline-variant/50 p-3">
+            {['ready','out_for_delivery'].includes(detail.order.fulfillment_status) && (detail.order.payment_method === 'cod' || detail.order.payment_status === 'verified') && (
+              <div className="space-y-3 rounded-xl border border-outline-variant/50 p-3">
+                <div><h4 className="font-bold text-sm">Partial dispatch</h4><p className="text-xs text-on-surface-variant">Har shipment mein bheji jane wali quantity enter karein. Baqi quantity baad mein alag dispatch ho sakti hai. Stock abhi update nahi hota.</p></div>
+                <div className="space-y-2">{detail.items.map((item) => {
+                  const remaining = item.remaining_quantity ?? item.quantity;
+                  return <div key={item.id} className="grid grid-cols-[minmax(0,1fr)_96px] items-center gap-3">
+                    <div className="min-w-0"><p className="text-sm font-semibold break-words">{item.product_name_en}{item.variant_name_en ? ` — ${item.variant_name_en}` : ''}</p><p className="text-xs text-on-surface-variant">Ordered: {item.quantity} · Sent: {item.dispatched_quantity ?? 0} · Remaining: {remaining}</p></div>
+                    <label className="text-xs font-semibold">Dispatch qty<input type="number" min="0" max={remaining} step="1" value={dispatchQuantities[item.id ?? ''] ?? '0'} onChange={(event) => setDispatchQuantities((current) => ({ ...current, [item.id ?? '']: event.target.value }))} disabled={remaining <= 0 || busyAction !== ''} className="mt-1 w-full min-h-10 rounded-lg border border-outline-variant bg-surface px-2 text-sm" /></label>
+                  </div>;
+                })}</div>
+                <label className="block text-xs font-semibold">Shipment note (optional)<textarea value={dispatchNoteDraft} onChange={(event) => setDispatchNoteDraft(event.target.value)} maxLength={500} rows={2} placeholder="Courier / parcel / shipment note" className="mt-1 w-full min-h-16 rounded-xl border border-outline-variant bg-surface px-3 py-2 text-sm" /></label>
+                <div className="flex justify-end"><Button size="sm" disabled={busyAction !== '' || !detail.items.some((item) => Number(dispatchQuantities[item.id ?? ''] ?? 0) > 0)} onClick={() => void recordPartialDispatch()}>{busyAction === 'dispatch' ? 'Saving dispatch…' : 'Record partial dispatch'}</Button></div>
+              </div>
+            )}
+            {getOwnerAllowedFulfillmentTransitions(detail.order, detail.items).some((status) => status === 'accepted' || status === 'rejected') && <div className="space-y-2 rounded-xl border border-outline-variant/50 p-3">
               <div><h4 className="font-bold text-sm">Order decision</h4><p className="text-xs text-on-surface-variant">Accept ya reject karne ki wajah 3–500 characters mein lazmi likhein. Yeh payment proof ke decision se alag hai.</p></div>
               <label className="block text-xs font-semibold">Decision reason (required)
                 <textarea value={decisionReasonDraft} onChange={(event) => setDecisionReasonDraft(event.target.value)} maxLength={500} rows={2} placeholder="Order accept ya reject karne ki wajah likhein…" className="mt-1 w-full min-h-20 rounded-xl border border-outline-variant bg-surface px-3 py-2 text-sm" />
               </label>
               <div className="flex flex-wrap justify-end gap-2">
-                {getOwnerAllowedFulfillmentTransitions(detail.order).includes('accepted') && <Button size="sm" disabled={busyAction !== '' || decisionReasonDraft.trim().length < 3} onClick={() => void updateFulfillment('accepted')}>{busyAction === 'accepted' ? 'Saving…' : 'Accept Order'}</Button>}
-                {getOwnerAllowedFulfillmentTransitions(detail.order).includes('rejected') && <Button size="sm" variant="outline" disabled={busyAction !== '' || decisionReasonDraft.trim().length < 3} onClick={() => void updateFulfillment('rejected')}>{busyAction === 'rejected' ? 'Saving…' : 'Reject Order'}</Button>}
+                {getOwnerAllowedFulfillmentTransitions(detail.order, detail.items).includes('accepted') && <Button size="sm" disabled={busyAction !== '' || decisionReasonDraft.trim().length < 3} onClick={() => void updateFulfillment('accepted')}>{busyAction === 'accepted' ? 'Saving…' : 'Accept Order'}</Button>}
+                {getOwnerAllowedFulfillmentTransitions(detail.order, detail.items).includes('rejected') && <Button size="sm" variant="outline" disabled={busyAction !== '' || decisionReasonDraft.trim().length < 3} onClick={() => void updateFulfillment('rejected')}>{busyAction === 'rejected' ? 'Saving…' : 'Reject Order'}</Button>}
               </div>
-              {!getOwnerAllowedFulfillmentTransitions(detail.order).includes('rejected') && ['pending_verification','verified','cash_received'].includes(detail.order.payment_status) && <p className="text-xs text-on-surface-variant">Payment verification/receipt state mein order rejection blocked hai. Payment ko alag se resolve karein.</p>}
+              {!getOwnerAllowedFulfillmentTransitions(detail.order, detail.items).includes('rejected') && ['pending_verification','verified','cash_received'].includes(detail.order.payment_status) && <p className="text-xs text-on-surface-variant">Payment verification/receipt state mein order rejection blocked hai. Payment ko alag se resolve karein.</p>}
             </div>}
-            <div className="flex flex-wrap gap-2">{getOwnerAllowedFulfillmentTransitions(detail.order).filter((status) => !['accepted','rejected','cancelled'].includes(status)).map((status) =>
+            <div className="flex flex-wrap gap-2">{getOwnerAllowedFulfillmentTransitions(detail.order, detail.items).filter((status) => !['accepted','rejected','cancelled'].includes(status)).map((status) =>
               <Button key={status} size="sm" disabled={busyAction !== ''} onClick={() => void updateFulfillment(status)}>{busyAction === status ? 'Saving…' : fulfillmentLabels[status]}</Button>)}</div>
-            {getOwnerAllowedFulfillmentTransitions(detail.order).includes('cancelled') && <div className="space-y-2 rounded-xl border border-outline-variant/50 p-3">
+            {getOwnerAllowedFulfillmentTransitions(detail.order, detail.items).includes('cancelled') && <div className="space-y-2 rounded-xl border border-outline-variant/50 p-3">
               <label className="block text-xs font-semibold">Cancellation reason (required)
                 <textarea value={cancellationReasonDraft} onChange={(event) => setCancellationReasonDraft(event.target.value)} maxLength={500} rows={2} placeholder="Order cancel karne ki wajah likhein…" className="mt-1 w-full min-h-20 rounded-xl border border-outline-variant bg-surface px-3 py-2 text-sm" />
               </label>
@@ -639,6 +674,14 @@ export function OwnerOrders() {
             </div>)}</div>}
           </Card>
 
+          {(detail.dispatches ?? []).length > 0 && <Card className="p-4 space-y-3">
+            <div><h3 className="font-extrabold">Dispatch history</h3><p className="text-xs text-on-surface-variant">Har shipment ki quantity, Owner aur waqt alag record hain.</p></div>
+            {(detail.dispatches ?? []).map((dispatch) => <div key={dispatch.dispatch_id} className="rounded-xl border border-outline-variant/50 p-3 space-y-2">
+              <div className="flex flex-wrap justify-between gap-2"><p className="font-bold text-sm">Dispatch #{dispatch.dispatch_number}</p><p className="text-xs text-on-surface-variant">{dateTime(dispatch.created_at)} · {dispatch.actor_label}</p></div>
+              {dispatch.note && <p className="text-sm text-on-surface-variant">{dispatch.note}</p>}
+              <ul className="space-y-1 text-sm">{dispatch.items.map((item) => <li key={item.order_item_id} className="flex justify-between gap-3"><span>{item.product_name_en}{item.variant_name_en ? ` — ${item.variant_name_en}` : ''}</span><strong>Qty {item.quantity}</strong></li>)}</ul>
+            </div>)}
+          </Card>}
           <Card className="p-4 space-y-4">
             <div><h3 className="font-extrabold">Order activity history</h3><p className="text-xs text-on-surface-variant mt-1">Server-recorded events in chronological order. Viewing an order is not shown as a lifecycle event.</p></div>
             {(detail.history ?? []).length === 0 ? <p className="text-sm text-on-surface-variant">Abhi is order ki activity history available nahi.</p> : (

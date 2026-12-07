@@ -664,3 +664,15 @@ A phase is not complete merely because code exists or build passes. Record separ
 - Dashboard includes Rejected Orders KPI. Existing 2/3-argument RPCs retained for compatibility but cannot bypass the mandatory reason for accept/reject. Anonymous execution denied; Owner/business/plan checks preserved.
 - Live migration `20261207092246`; CI `47789904482` passed; Cloudflare Pages deployment `b530a708-965e-4fdc-b476-8c36ee0a8570` succeeded for commit `8ae4d2921e1f02072464dc4585ebcd8ea712363c`.
 - No real order/customer/payment records were modified. Owner manual acceptance is deferred until the integrated BMS is complete. Guest checkout remains locked.
+
+
+## Owner Store Orders — Partial fulfilment — 7 December 2026
+
+- Added an append-only dispatch ledger with separate shipment headers and item quantities. One order can be dispatched across multiple shipments; each dispatch stores a server-generated sequence number, Owner actor, timestamp, optional operational note and exact order-line quantities.
+- Owner order detail now reports ordered, dispatched and remaining quantity per item and shows a dedicated dispatch history. Each successful dispatch also creates an immutable audit event.
+- Dispatch RPC locks the order row, verifies active Owner/business ownership and existing Basic/Premium order entitlement, requires the order to be Ready or Out for delivery, preserves manual-payment verification rules, rejects duplicate/foreign order lines and prevents dispatch quantities exceeding remaining quantities.
+- A new order is marked for dispatch tracking by default. Existing historical orders are marked legacy/untracked so their previous completion workflow is preserved. A tracked order cannot be completed until all ordered quantities have been dispatched. Once any dispatch exists, cancellation is blocked; returns will be handled in the later Returns phase.
+- Dispatch and dispatch-item tables have RLS enabled, no direct client table privileges and append-only update/delete triggers. Anonymous RPC execution is denied; authenticated Owner execution goes through a SECURITY INVOKER plan-entitlement wrapper and private SECURITY DEFINER authorization.
+- Inventory reservation, stock deduction, stock restoration, COGS and financial posting are intentionally not implemented here; those remain Phase 3/Finance scope. Guest checkout remains launch-locked.
+- Live Supabase migrations: `20261207093740_owner_store_order_partial_fulfilment` and `20261207093916_owner_store_order_dispatch_cancel_guard`. Database verification confirmed both private tables exist with RLS, direct anon/authenticated SELECT denied, anon RPC EXECUTE denied and authenticated RPC EXECUTE granted. No existing orders were present for metadata backfill; no customer/order/payment/stock/financial rows were created or modified.
+- Application source/tests and CI/deployment status are recorded in the latest handoff after verification. Owner-authenticated manual acceptance remains deferred until the integrated BMS build is complete.

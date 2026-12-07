@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canOwnerRecordCodCashReceived, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions, validateStoreOrderDateRange, validateStoreOrderAmountRange, validateStoreOrderInternalNote, validateStoreOrderCancellationReason, validateStoreOrderDecisionReason, validateStoreOrderDeliveryFailure, getStoreOrderDateRangePreset, normalizeStoreOrderKpis, type StoreOrderSummary, type StorePaymentProofPreview } from './storeOrders';
+import { canOwnerRecordCodCashReceived, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions, validateStoreOrderDispatchItems, validateStoreOrderDateRange, validateStoreOrderAmountRange, validateStoreOrderInternalNote, validateStoreOrderCancellationReason, validateStoreOrderDecisionReason, validateStoreOrderDeliveryFailure, getStoreOrderDateRangePreset, normalizeStoreOrderKpis, type StoreOrderSummary, type StorePaymentProofPreview } from './storeOrders';
 
 const base: StoreOrderSummary = {
   order_id: '123e4567-e89b-42d3-a456-426614174000', order_number: 'HS-TEST',
@@ -166,4 +166,26 @@ test('accept and reject decisions require a trimmed 3–500 character reason', (
   assert.throws(() => validateStoreOrderDecisionReason('  '), /3 se 500 characters/);
   assert.throws(() => validateStoreOrderDecisionReason('ab'), /3 se 500 characters/);
   assert.throws(() => validateStoreOrderDecisionReason('x'.repeat(501)), /3 se 500 characters/);
+});
+
+
+test('partial dispatch validates unique order lines and positive integer quantities', () => {
+ const id='123e4567-e89b-42d3-a456-426614174099';
+ assert.deepEqual(validateStoreOrderDispatchItems([{orderItemId:id,quantity:2}]),[{order_item_id:id,quantity:2}]);
+ assert.throws(()=>validateStoreOrderDispatchItems([]),/kam az kam aik/);
+ assert.throws(()=>validateStoreOrderDispatchItems([{orderItemId:id,quantity:0}]),/quantity 1 se 99/);
+ assert.throws(()=>validateStoreOrderDispatchItems([{orderItemId:id,quantity:1.5}]),/quantity 1 se 99/);
+ assert.throws(()=>validateStoreOrderDispatchItems([{orderItemId:id,quantity:1},{orderItemId:id,quantity:1}]),/quantity 1 se 99/);
+});
+test('tracked orders cannot complete until every item quantity is dispatched', () => {
+ const tracked={...base,dispatch_tracking_required:true};
+ assert.equal(getOwnerAllowedFulfillmentTransitions({...tracked,fulfillment_status:'ready'},[{quantity:3,remaining_quantity:2} as never]).includes('completed'),false);
+ assert.equal(getOwnerAllowedFulfillmentTransitions({...tracked,fulfillment_status:'out_for_delivery'},[{quantity:3,remaining_quantity:0} as never]).includes('completed'),true);
+ assert.equal(getOwnerAllowedFulfillmentTransitions({...base,fulfillment_status:'ready'},[{quantity:3,remaining_quantity:2} as never]).includes('completed'),true);
+});
+test('tracked orders with an existing dispatch cannot be cancelled from Owner UI', () => {
+ const tracked={...base,dispatch_tracking_required:true,fulfillment_status:'out_for_delivery' as const};
+ const transitions=getOwnerAllowedFulfillmentTransitions(tracked,[{quantity:4,dispatched_quantity:1,remaining_quantity:3} as never]);
+ assert.equal(transitions.includes('cancelled'),false);
+ assert.equal(transitions.includes('completed'),false);
 });
