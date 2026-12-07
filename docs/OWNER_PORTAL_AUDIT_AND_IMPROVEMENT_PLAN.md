@@ -1,3 +1,11 @@
+## Owner Store Notifications & Reminders — manual acceptance — 8 December 2026
+
+- [x] Owner confirmed the supplied nine-step manual checklist passed: legacy notifications remain visible, all five business-specific defaults are ON, saved preference persistence works after refresh, a second business retains independent settings, English/Urdu controls display, existing Read/Unread/Mark All Read work, and mobile layout passes.
+- [ ] Supplementary notification-link destination and explicit no-outbound-customer-message/Guest-Checkout-lock checks were not part of the Owner's reported checklist and remain pending.
+- Application CI run `47907409494` passed and exact Pages deployment `93d9fc6a-f37b-4d20-a9f0-ecbed4e06089` succeeded for application commit `9b3b3193c1f1a4e779f3324f30f6eb4eaa3b8303`.
+
+---
+
 ## Customer Book — Repeat order-history indicators — Owner acceptance PASS — 8 December 2026
 
 - [x] Owner confirmed all six manual tests passed, covering first recorded order, repeat customer, correct linked-order count, isolation between businesses and responsive mobile labels.

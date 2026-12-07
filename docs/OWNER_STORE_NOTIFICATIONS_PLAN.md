@@ -32,7 +32,8 @@ Use the existing Owner Notifications inbox. Add business-aware Store Order alert
 - [x] Exact-main GitHub CI run `47907409494` passed TypeScript, automated tests, production build, dependency advisory gate, SDK Jobs syntax and Supabase Edge Function checks for commit `9b3b3193c1f1a4e779f3324f30f6eb4eaa3b8303`.
 - [x] Exact-commit Cloudflare Pages deployment `93d9fc6a-f37b-4d20-a9f0-ecbed4e06089` completed successfully for commit `9b3b3193c1f1a4e779f3324f30f6eb4eaa3b8303`; canonical alias `https://hellosadiqabad.com` is attached.
 - [ ] Authenticated Owner browser/device behavior and production endpoint behavior remain subject to Owner manual acceptance; public-site web fetch was not available in this session.
-- [ ] Owner manual acceptance remains pending.
+- [x] Owner confirmed all nine steps in the supplied manual checklist passed on 8 December 2026: legacy inbox visibility, per-business defaults and persistence, cross-business setting isolation, English/Urdu UI, existing read/unread actions and mobile layout.
+- [ ] Two supplementary checks in this plan were not included in the Owner's reported checklist and remain outstanding: verify each store-order notification link opens the correct internal Orders page, and reconfirm no outbound customer messaging is sent while Guest Checkout remains locked.
 
 ### Safety rules
 

@@ -1,3 +1,11 @@
+## Owner Store Notifications & Reminders — acceptance checkpoint — 8 December 2026
+
+- [x] Owner confirmed all nine supplied manual checks passed: inbox compatibility, default-on preferences, persistence after refresh, per-business isolation, bilingual labels, read/unread actions and mobile layout.
+- [ ] Supplementary link-target and no-outbound-customer-message/Guest-Checkout-lock checks remain pending.
+- Implementation, CI and exact Pages deployment evidence is maintained in `docs/OWNER_STORE_NOTIFICATIONS_PLAN.md`.
+
+---
+
 # Owner Dashboard, Analytics & Reports — Implementation Plan
 
 **Status:** Increment 1 committed to main and deployed to the canonical production alias on 6 December 2026. GitHub CI passed (run 47572692597); Cloudflare Pages deployment 901acb82-74dc-46a7-98a7-c2b402d4592a succeeded. Owner desktop/mobile manual acceptance is pending. This plan does not authorize checkout launch, subscription activation, payment gateway integration, or changes to plan pricing.

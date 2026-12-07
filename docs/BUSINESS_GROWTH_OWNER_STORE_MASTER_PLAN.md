@@ -1,3 +1,11 @@
+## Owner Store Notifications & Reminders — acceptance checkpoint — 8 December 2026
+
+- [x] Business-aware Owner Store notifications and per-business preferences are implemented and deployed; Owner confirmed the supplied nine-step manual checklist passed.
+- [ ] Supplementary internal-link target and explicit no-outbound-customer-message/Guest-Checkout-lock checks remain pending. No customer messaging integration or checkout launch change is authorized by this work.
+- See `docs/OWNER_STORE_NOTIFICATIONS_PLAN.md` for approved timing, security boundaries and evidence.
+
+---
+
 ## Owner Customer Book — Repeat order-history indicators — Owner acceptance PASS — 8 December 2026
 
 - [x] Owner confirmed all six manual tests passed: first recorded order, repeat customer, correct linked-order count, cross-business isolation and mobile layout.

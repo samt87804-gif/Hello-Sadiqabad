@@ -1,3 +1,12 @@
+## Owner Store Notifications & Reminders — Owner manual acceptance PASS — 8 December 2026
+
+- [x] Owner confirmed all nine supplied manual checks passed: legacy notifications remain visible, five per-business defaults are ON, save/refresh persistence works, settings stay isolated across businesses, English/Urdu labels display, existing Read/Unread/Mark All Read work, and mobile layout is usable.
+- [x] Acceptance is recorded in `docs/OWNER_STORE_NOTIFICATIONS_PLAN.md` and `PROJECT_ROADMAP.md`.
+- [ ] Two additional plan checks were not included in the supplied test list: verify each store-order alert link opens the correct internal Orders page; explicitly reconfirm no customer SMS/WhatsApp/email is sent and Guest Checkout remains locked.
+- Application code commit: `9b3b3193c1f1a4e779f3324f30f6eb4eaa3b8303`; CI run `47907409494` passed; exact Cloudflare Pages deployment `93d9fc6a-f37b-4d20-a9f0-ecbed4e06089` succeeded with canonical alias. Later docs-only commit/deployment are recorded below in Git history.
+
+---
+
 ## Owner Customer Book — Repeat order-history indicators — 8 December 2026
 
 - Reuses the existing Premium-only, authenticated, business-scoped Customer Book and its existing `order_count`; no new customer table, duplicate CRM system, schema migration, RLS change or plan entitlement was added.
