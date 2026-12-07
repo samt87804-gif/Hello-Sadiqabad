@@ -1,3 +1,14 @@
+## Owner Store Orders — Duplicate Order increment — 7 December 2026
+
+- Implemented additive live migration `20261207184002_owner_store_order_duplicate`. The public RPC is `SECURITY INVOKER`; its private helper locks the source order, rechecks active Owner/business ownership and Premium entitlement, and validates the active delivery area plus every current product/variant before creating a new order.
+- The new order copies customer and delivery details/instructions and the original item/variant name, quantity and unit-price snapshots. It receives a fresh order ID/number/idempotency key and is created as an Owner Manual order with `cash` / `cash_due` / `pending` states and dispatch tracking enabled. Existing source item prices are preserved; the current catalogue price is not silently substituted.
+- Payment proof/reference, paid timestamp/status, fulfilment state, dispatch ledger, cancellation/rejection decisions, delivery attempts, internal notes and prior audit history are not copied. A new server-side audit event records the source order number; the new order detail timeline identifies its source.
+- Duplicate is blocked for archived/deleted source orders, wrong-business/unauthorized Owners, non-Premium access, inactive delivery areas, inactive/deleted products or variants, empty/invalid item snapshots and inconsistent source totals. No inventory reservation/deduction is performed (Phase 3 scope).
+- Production preflight found 0 existing Store Orders, 0 order items, 0 payment-evidence rows, 0 dispatches and 0 internal notes; no production order/customer/payment records were used or modified for implementation/testing.
+- Automated regression coverage and exact CI/Pages deployment are pending. Owner manual acceptance is pending and must use a legitimate existing order when one is available; do not create a fake production order solely for testing.
+
+---
+
 ## Owner manual acceptance — portal session recovery — 7 December 2026
 
 - Owner confirmed all six stale-session recovery tests passed for both Super Admin and Owner Portal: waiting with the browser tab, reopening the protected Admin route, using **Login Again**, signing in again, returning to the Admin Panel, and repeating the flow in Owner Portal.
@@ -105,7 +116,7 @@
 - Application commit: `6fe1a275c1f81de32e04898a6f9ddf8f719d5e81`. GitHub CI run `47813394672` passed both jobs: TypeScript, automated tests (including invoice content/escaping/business-isolation tests), production build, dependency advisory gate, Cloudflare SDK syntax and Supabase Edge Function typecheck.
 - Cloudflare Pages deployment `69462107-a053-4b18-8869-e4e00a628132` succeeded for that exact commit and assigned canonical alias `https://hellosadiqabad.com`. Authenticated Owner browser/print-dialog behavior has not been manually verified.
 - No real customer/order/payment/financial records were created or changed. Owner integrated manual acceptance remains deferred until the full BMS build is complete. Guest checkout remains locked.
-- Next Phase 2 item: duplicate order. Before implementation, define safe copy semantics so a new order never inherits the original payment proof, payment status, fulfilment status, dispatches, cancellation/rejection decisions, internal notes or audit history.
+- Duplicate Order backend/UI implemented in source and live DB; exact app deployment and Owner manual acceptance remain pending. It copies customer/delivery and original item-price snapshots into a new Cash Due/Pending Owner Manual order, never payment evidence/status, dispatches, decisions, notes or old history. Uses server-side Owner/Premium authorization and active product/variant validation.
 
 # Latest checkpoint — Owner Store Orders Partial fulfilment — 7 December 2026
 

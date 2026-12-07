@@ -10,6 +10,7 @@ const savedIdentityMigration = read('../supabase/migrations/20261206202713_owner
 const pricingMigration = read('../supabase/migrations/20261207173412_free_premium_effective_dated_pricing.sql');
 const entitlementMigration = read('../supabase/migrations/20261207174444_free_premium_entitlement_consolidation.sql');
 const pricingWrappersMigration = read('../supabase/migrations/20261207175748_admin_pricing_rpc_invoker_wrappers.sql');
+const duplicateOrderMigration = read('../supabase/migrations/20261207184002_owner_store_order_duplicate.sql');
 const manualDialog = read('../src/components/owner/OwnerManualOrderDialog.tsx');
 const ownerOrders = read('../src/pages/owner/OwnerOrders.tsx');
 const ownerPages = read('../src/pages/owner/OwnerPortalPages.tsx');
@@ -92,4 +93,16 @@ test('Entitlement wrappers remain SECURITY INVOKER and the business guard remain
   assert.match(invokerMigration, /security invoker/);
   assert.match(invokerMigration, /grant execute on function private\.owner_require_business_plan\(uuid,text\) to authenticated/);
   assert.match(legacyStoreMigration, /revoke all on function public\.owner_list_business_customers/);
+});
+
+test('Duplicate order is Premium-only, Owner-scoped, and never inherits payment or operational history', () => {
+  assert.match(duplicateOrderMigration, /create or replace function private\.owner_duplicate_store_order/);
+  assert.match(duplicateOrderMigration, /owner_require_business_plan\(v_source\.business_id,'premium'\)/);
+  assert.match(duplicateOrderMigration, /join public\.businesses b on b\.id=o\.business_id and b\.owner_id=v_owner_id/);
+  assert.match(duplicateOrderMigration, /'cash','cash_due','pending','owner_manual'/);
+  assert.match(duplicateOrderMigration, /source_order_number/);
+  assert.match(duplicateOrderMigration, /public\.owner_duplicate_store_order[\s\S]*?security invoker/);
+  assert.match(duplicateOrderMigration, /revoke all on function public\.owner_duplicate_store_order\(uuid\) from public,anon,authenticated,service_role/);
+  assert.match(ownerOrders, /Duplicate Order/);
+  assert.match(ownerOrders, /Previous payment proof, dispatches, notes and decisions will not be copied/);
 });

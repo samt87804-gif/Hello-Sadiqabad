@@ -8,6 +8,7 @@ const fulfillmentLabels: Record<string, string> = {
 export function getStoreOrderHistoryPresentation(event: StoreOrderHistoryEvent): { title: string; detail?: string } {
   switch (event.action) {
     case 'guest.store_order_created': return { title: 'Order placed' };
+    case 'owner.store_order_duplicated': return { title: 'Order duplicated', detail: event.source_order_number ? `Copied from ${event.source_order_number}` : 'Created from an existing order' };
     case 'guest.store_payment_proof_submitted': return { title: 'Payment proof submitted' };
     case 'owner.store_payment_proof_verify': return { title: 'Payment verified' };
     case 'owner.store_payment_proof_reject':

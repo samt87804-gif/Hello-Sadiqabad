@@ -1,3 +1,14 @@
+## Owner Store Orders — Duplicate Order increment — 7 December 2026
+
+- Implemented additive live migration `20261207184002_owner_store_order_duplicate`. The public RPC is `SECURITY INVOKER`; its private helper locks the source order, rechecks active Owner/business ownership and Premium entitlement, and validates the active delivery area plus every current product/variant before creating a new order.
+- The new order copies customer and delivery details/instructions and the original item/variant name, quantity and unit-price snapshots. It receives a fresh order ID/number/idempotency key and is created as an Owner Manual order with `cash` / `cash_due` / `pending` states and dispatch tracking enabled. Existing source item prices are preserved; the current catalogue price is not silently substituted.
+- Payment proof/reference, paid timestamp/status, fulfilment state, dispatch ledger, cancellation/rejection decisions, delivery attempts, internal notes and prior audit history are not copied. A new server-side audit event records the source order number; the new order detail timeline identifies its source.
+- Duplicate is blocked for archived/deleted source orders, wrong-business/unauthorized Owners, non-Premium access, inactive delivery areas, inactive/deleted products or variants, empty/invalid item snapshots and inconsistent source totals. No inventory reservation/deduction is performed (Phase 3 scope).
+- Production preflight found 0 existing Store Orders, 0 order items, 0 payment-evidence rows, 0 dispatches and 0 internal notes; no production order/customer/payment records were used or modified for implementation/testing.
+- Automated regression coverage and exact CI/Pages deployment are pending. Owner manual acceptance is pending and must use a legitimate existing order when one is available; do not create a fake production order solely for testing.
+
+---
+
 # Hello Sadiqabad — Owner Business Management System Master Plan
 
 **Status:** Owner-approved complete product scope; planning baseline. Implementation is phased and begins only after this plan is committed. No application code, database schema/data, Auth, RLS, R2, checkout flag or production business records are changed by this planning commit.  
@@ -312,7 +323,7 @@ The roadmap below is the full delivery sequence. Existing deployed foundations a
 - [~] Date/status/payment/customer/product/area/source/amount filters with pagination implemented; a distinct delivery-method filter remains pending because the live order schema has no such field.
 - [~] Existing order detail, timeline, private proof and Owner-only append-only internal notes implemented; customer instructions remain pending as a separately scoped customer-provided data/communication workflow.
 - [~] Accept/reject reasons, processing/ready/dispatched/delivered, failed attempt/customer unavailable, cancellation reason and partial fulfilment implemented; invoice Print/PDF now implemented; duplicate order and remaining follow-ups continue below.
-- [~] Invoice Print / Save PDF implemented; duplicate order, CSV/PDF export and bulk updates with confirmation/audit remain pending.
+- [~] Invoice Print / Save PDF and Duplicate Order are implemented; duplicate-order manual acceptance remains pending. CSV/PDF export and bulk updates with confirmation/audit remain pending.
 - [ ] Notification/reminder and duplicate/repeat-customer indicators.
 - [ ] Keep payment verification separate from fulfilment; preserve current guest checkout launch lock.
 

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Eye, RefreshCw, Search, ShoppingBag, Pencil, Archive, Printer } from 'lucide-react';
+import { Eye, RefreshCw, Search, ShoppingBag, Pencil, Archive, Printer, Copy } from 'lucide-react';
 import { useAuth } from '../../lib/auth';
 import { fetchOwnerListings } from '../../lib/api';
 import type { BusinessPublicView } from '../../types/directory';
@@ -14,7 +14,7 @@ import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { useToast } from '../../components/ui/Toast';
 import {
-  addOwnerStoreOrderInternalNote, canOwnerRecordCodCashReceived, fetchOwnerStoreOrderDetail, fetchOwnerStoreOrders,
+  addOwnerStoreOrderInternalNote, canOwnerRecordCodCashReceived, duplicateOwnerStoreOrder, fetchOwnerStoreOrderDetail, fetchOwnerStoreOrders,
   recordOwnerStoreOrderDispatch,
   recordOwnerStoreDeliveryAttemptFailure, type StoreOrderDeliveryFailureOutcome,
   fetchOwnerStorePaymentProofPreview, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions,
@@ -374,6 +374,24 @@ export function OwnerOrders() {
   };
 
   const openOrder = (orderId: string) => { void loadDetail(orderId); };
+  const duplicateCurrentOrder = async () => {
+    if (!detail || busyAction) return;
+    const confirmed = window.confirm(
+      `Create a new Owner Manual order from ${detail.order.order_number}?\n\nCustomer and delivery details plus the original item/variant prices will be copied. The new order starts as Cash Due and Pending. Previous payment proof, dispatches, notes and decisions will not be copied.`,
+    );
+    if (!confirmed) return;
+    setBusyAction('duplicate');
+    try {
+      const created = await duplicateOwnerStoreOrder(detail.order.order_id);
+      showToast(`New order ${created.order_number} created. Cash Due · Pending.`, 'success');
+      await loadOrders(true);
+      await loadDetail(created.order_id);
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Order could not be duplicated.', 'error');
+    } finally {
+      setBusyAction('');
+    }
+  };
   const printInvoice = () => {
     if (!detail) return;
     const invoiceHtml = buildStoreOrderInvoiceHtml(detail, selectedBusiness?.id === detail.order.business_id ? selectedBusiness : null);
@@ -597,7 +615,7 @@ export function OwnerOrders() {
         : detail ? <div className="space-y-4 sm:space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2"><StatusPill label={paymentLabels[detail.order.payment_status]} tone={paymentTone(detail.order.payment_status)} /><StatusPill label={fulfillmentLabels[detail.order.fulfillment_status]} tone={fulfillmentTone(detail.order.fulfillment_status)} /><span className="text-xs text-on-surface-variant">Placed {dateTime(detail.order.created_at)}</span></div>
-            <Button size="sm" variant="outline" onClick={printInvoice}><Printer className="w-4 h-4 me-1.5" /> Print / Save PDF</Button>
+            <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={busyAction !== ''} onClick={() => void duplicateCurrentOrder()}><Copy className="w-4 h-4 me-1.5" />{busyAction === 'duplicate' ? 'Creating…' : 'Duplicate Order'}</Button><Button size="sm" variant="outline" onClick={printInvoice}><Printer className="w-4 h-4 me-1.5" /> Print / Save PDF</Button></div>
           </div>
           {detail.order.order_source === 'owner_manual' && !detail.order.paid_at && ['awaiting_proof','cash_due','rejected'].includes(detail.order.payment_status) && detail.order.fulfillment_status === 'pending' && detail.evidence.length === 0 && <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={() => void openManualEdit()}><Pencil className="w-4 h-4 me-1" /> Edit manual order</Button><Button size="sm" variant="outline" onClick={() => void archiveManualOrder(detail.order as StoreOrderSummary)}><Archive className="w-4 h-4 me-1" /> Archive order</Button></div>}
           <div className="grid gap-4 lg:grid-cols-2">

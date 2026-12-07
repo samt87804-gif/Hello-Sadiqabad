@@ -1,3 +1,14 @@
+## Owner Store Orders — Duplicate Order increment — 7 December 2026
+
+- Implemented additive live migration `20261207184002_owner_store_order_duplicate`. The public RPC is `SECURITY INVOKER`; its private helper locks the source order, rechecks active Owner/business ownership and Premium entitlement, and validates the active delivery area plus every current product/variant before creating a new order.
+- The new order copies customer and delivery details/instructions and the original item/variant name, quantity and unit-price snapshots. It receives a fresh order ID/number/idempotency key and is created as an Owner Manual order with `cash` / `cash_due` / `pending` states and dispatch tracking enabled. Existing source item prices are preserved; the current catalogue price is not silently substituted.
+- Payment proof/reference, paid timestamp/status, fulfilment state, dispatch ledger, cancellation/rejection decisions, delivery attempts, internal notes and prior audit history are not copied. A new server-side audit event records the source order number; the new order detail timeline identifies its source.
+- Duplicate is blocked for archived/deleted source orders, wrong-business/unauthorized Owners, non-Premium access, inactive delivery areas, inactive/deleted products or variants, empty/invalid item snapshots and inconsistent source totals. No inventory reservation/deduction is performed (Phase 3 scope).
+- Production preflight found 0 existing Store Orders, 0 order items, 0 payment-evidence rows, 0 dispatches and 0 internal notes; no production order/customer/payment records were used or modified for implementation/testing.
+- Automated regression coverage and exact CI/Pages deployment are pending. Owner manual acceptance is pending and must use a legitimate existing order when one is available; do not create a fake production order solely for testing.
+
+---
+
 ## Portal session recovery and re-login — 7 December 2026
 
 - [x] Identified false-positive suspension wording: the route guard receives `isActiveUser=false` both for a genuinely inactive account and when Auth profile/permission hydration fails closed after a temporary verification error.

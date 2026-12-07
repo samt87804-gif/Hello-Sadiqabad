@@ -38,7 +38,7 @@ export interface StoreOrderHistoryEvent {
   from_status?: string | null; to_status?: string | null; payment_status?: string | null;
   rejection_reason?: string | null; decision_reason?: string | null; cancellation_reason?: string | null;
   delivery_outcome?: 'customer_unavailable' | 'address_issue' | 'customer_rescheduled' | 'other' | null;
-  delivery_reason?: string | null; attempt_number?: number | null;
+  delivery_reason?: string | null; attempt_number?: number | null; source_order_number?: string | null;
 }
 export interface StoreOrderDetail {
   order: StoreOrderSummary; items: StoreOrderItem[]; evidence: StoreOrderEvidence[];
@@ -166,6 +166,31 @@ export function validateStoreOrderInternalNote(note: string): string {
   const normalized = note.trim();
   if (normalized.length < 3 || normalized.length > 1000) throw new Error('Internal note 3 se 1000 characters ka hona chahiye.');
   return normalized;
+}
+export interface StoreOrderDuplicateResult {
+  order_id: string; order_number: string; source_order_id: string; total_pkr: number;
+  payment_method: 'cash'; payment_status: 'cash_due'; fulfillment_status: 'pending'; item_count: number;
+}
+export function normalizeStoreOrderDuplicateResult(value: unknown): StoreOrderDuplicateResult {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('The duplicate order response was invalid.');
+  const row = value as Record<string, unknown>;
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  if (typeof row.order_id !== 'string' || !uuid.test(row.order_id)
+    || typeof row.source_order_id !== 'string' || !uuid.test(row.source_order_id)
+    || typeof row.order_number !== 'string' || !/^HS-[0-9]{6}-[A-F0-9]{8}$/.test(row.order_number)
+    || typeof row.total_pkr !== 'number' || !Number.isFinite(row.total_pkr) || row.total_pkr < 0
+    || row.payment_method !== 'cash' || row.payment_status !== 'cash_due'
+    || row.fulfillment_status !== 'pending' || typeof row.item_count !== 'number'
+    || !Number.isSafeInteger(row.item_count) || row.item_count < 1 || row.item_count > 30) {
+    throw new Error('The duplicate order response was invalid.');
+  }
+  return row as unknown as StoreOrderDuplicateResult;
+}
+export async function duplicateOwnerStoreOrder(orderId: string): Promise<StoreOrderDuplicateResult> {
+  assertUuid(orderId, 'order');
+  const { data, error } = await requireOnlineClient().rpc('owner_duplicate_store_order', { p_order_id: orderId });
+  if (error) throwRpcError(error, 'Order could not be duplicated.');
+  return normalizeStoreOrderDuplicateResult(data);
 }
 export async function addOwnerStoreOrderInternalNote(orderId: string, note: string): Promise<void> {
   assertUuid(orderId, 'order');

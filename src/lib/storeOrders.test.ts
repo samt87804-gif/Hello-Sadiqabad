@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canOwnerRecordCodCashReceived, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions, validateStoreOrderDispatchItems, validateStoreOrderDateRange, validateStoreOrderAmountRange, validateStoreOrderInternalNote, validateStoreOrderCancellationReason, validateStoreOrderDecisionReason, validateStoreOrderDeliveryFailure, getStoreOrderDateRangePreset, normalizeStoreOrderKpis, type StoreOrderSummary, type StorePaymentProofPreview } from './storeOrders';
+import { canOwnerRecordCodCashReceived, fetchPrivateStoreProofObjectUrl, getOwnerAllowedFulfillmentTransitions, validateStoreOrderDispatchItems, validateStoreOrderDateRange, validateStoreOrderAmountRange, validateStoreOrderInternalNote, validateStoreOrderCancellationReason, validateStoreOrderDecisionReason, validateStoreOrderDeliveryFailure, getStoreOrderDateRangePreset, normalizeStoreOrderKpis, normalizeStoreOrderDuplicateResult, type StoreOrderSummary, type StorePaymentProofPreview } from './storeOrders';
 
 const base: StoreOrderSummary = {
   order_id: '123e4567-e89b-42d3-a456-426614174000', order_number: 'HS-TEST',
@@ -188,4 +188,31 @@ test('tracked orders with an existing dispatch cannot be cancelled from Owner UI
  const transitions=getOwnerAllowedFulfillmentTransitions(tracked,[{quantity:4,dispatched_quantity:1,remaining_quantity:3} as never]);
  assert.equal(transitions.includes('cancelled'),false);
  assert.equal(transitions.includes('completed'),false);
+});
+
+test('duplicate order response accepts only a fresh pending cash-due manual order', () => {
+  const result = normalizeStoreOrderDuplicateResult({
+    order_id: '123e4567-e89b-42d3-a456-426614174010',
+    source_order_id: base.order_id,
+    order_number: 'HS-261207-ABCDEF12',
+    total_pkr: 1250,
+    payment_method: 'cash',
+    payment_status: 'cash_due',
+    fulfillment_status: 'pending',
+    item_count: 2,
+  });
+  assert.equal(result.payment_status, 'cash_due');
+  assert.equal(result.fulfillment_status, 'pending');
+  assert.equal(result.item_count, 2);
+  assert.throws(() => normalizeStoreOrderDuplicateResult(null), /response was invalid/);
+  assert.throws(() => normalizeStoreOrderDuplicateResult({
+    order_id: base.order_id, source_order_id: base.order_id, order_number: 'bad',
+    total_pkr: 1, payment_method: 'bank_transfer', payment_status: 'verified',
+    fulfillment_status: 'completed', item_count: 1,
+  }), /response was invalid/);
+  assert.throws(() => normalizeStoreOrderDuplicateResult({
+    order_id: base.order_id, source_order_id: base.order_id, order_number: 'HS-261207-ABCDEF12',
+    total_pkr: 1, payment_method: 'cash', payment_status: 'cash_due',
+    fulfillment_status: 'pending', item_count: 31,
+  }), /response was invalid/);
 });
