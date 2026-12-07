@@ -301,15 +301,16 @@ The user has requested the complete system, not a silent change to plan pricing 
 
 
 
-### Subscription extension — Owner-requested Premium free trial (7 December 2026)
+### Subscription extension — Owner-requested Premium free trial (8 December 2026)
 
-- [ ] Add an application-based one-month Premium trial for eligible Free-plan Owners; this requirement is approved for planning but not implemented or active.
-- [ ] Owner submits an application; no Premium access until the authorized activation workflow approves and records server-side start/end timestamps.
-- [ ] Countdown uses server time and Asia/Karachi display. At expiry, effective entitlements fall back to Free unless a paid assignment is effective.
-- [ ] Keep all business and operational records; expiry suspends Premium access only. A later paid upgrade restores the plan's eligible access to retained data.
-- [ ] Maintain immutable application/approval/activation/expiry/conversion audit history; enforce eligibility, replay protection, one-time use and plan precedence server-side.
-- [ ] [x] Confirm multi-business scope: trial applies to exactly one selected business only. Confirm approval mode and repeat-trial policy before implementation. Recommended default: Admin-approved, one trial per Owner account, for one selected eligible business.
-- [ ] Preserve all existing paid assignments, receipts, effective-dated prices, subscription snapshots and checkout launch lock.
+- [x] Confirmed final policy: one approved trial in the lifetime of each Owner account, for exactly one selected business. Rejected requests do not consume the lifetime entitlement; only Admin approval does.
+- [x] Trial is optional and application-based. Owner requests from Plan & Payment; an authorized Admin approves/rejects from the existing Moderation Queue.
+- [x] Live database foundation is applied: private one-time trial ledger, Owner/Admin RPCs, submission workflow guards, append-only trial identity/period history and 15-minute expiry-status job.
+- [x] Approval sets the selected business to Premium with server-side start and one-calendar-month expiry. Existing effective-plan logic automatically falls back to Free at expiry; all business/store/financial records remain retained.
+- [x] Existing paid Premium upgrade flow remains available during trial. Its existing period-start rule schedules the verified paid period after the current trial expiry; paid Finance receipts remain separate from the free trial.
+- [x] No trial Finance receipt is created. Existing plan prices, paid assignments, receipts, yearly installments, guest checkout lock and payment-verification safeguards remain unchanged.
+- [~] Owner/Admin UI, automated regression coverage, CI and exact production deployment are in progress; Owner manual acceptance remains pending.
+- See `docs/OWNER_PREMIUM_FREE_TRIAL_PLAN.md` for implementation details and acceptance steps.
 
 ## 7. Phased implementation roadmap
 

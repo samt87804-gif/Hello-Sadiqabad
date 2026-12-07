@@ -241,12 +241,13 @@
 - [ ] Logged-in Owner production behavior and integrated manual acceptance remain pending.
 - [ ] Integrated Owner desktop/mobile manual acceptance remains deferred until the complete system build.
 
-## Owner-requested Premium free-trial policy — 7 December 2026
-
-- [ ] Planning requirement recorded in the Business Growth master plan and Owner Business Management System plan: eligible Free-plan Owners may apply for a one-calendar-month Premium trial for exactly one selected business.
-- [ ] Trial activation must be authorized and server-timestamped; countdown is server-based; expiry automatically falls back to Free unless a paid assignment is effective.
-- [ ] Preserve all Owner/business/store/financial data and immutable subscription history; paid upgrade later restores eligible access to retained data.
-- [ ] Admin approval, one-time eligibility and multi-business scope require a final policy decision before implementation. No trial access is active and no database/application behavior changed by this planning update.
+## Owner-requested Premium free trial — 8 December 2026
+- [x] Owner confirmed one approved trial per Owner account lifetime, attached to exactly one selected business; rejected applications do not consume the entitlement.
+- [x] Additive live Supabase migrations `20261207204026_owner_premium_free_trial` and `20261207204103_guard_premium_trial_submission_workflow` applied. Private trial ledger, RLS/no-direct-access, owner/admin RPCs, dedicated submission guards and 15-minute expiry status job are active.
+- [x] Server-side approval grants Premium on the selected published Free business for exactly one calendar month; the existing effective-plan logic falls back to Free after expiry without deleting any business/store/financial data.
+- [x] Existing paid upgrade/payment-verification/Finance flow is reused; a verified paid Premium request during trial starts its paid period after the trial expiry. Trial approvals create no Finance receipt.
+- [~] Owner Plan & Payment UI and Admin Moderation Queue UI are included in the current main implementation; automated tests, CI and exact Cloudflare deployment are not yet verified.
+- [ ] Owner/Admin manual acceptance remains pending. Guest Checkout remains locked; no real trial request or test Owner/business was created.
 
 ## Owner Business Management Center — Global Search implementation — 7 December 2026
 

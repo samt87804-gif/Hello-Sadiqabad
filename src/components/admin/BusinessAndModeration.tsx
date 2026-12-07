@@ -46,6 +46,7 @@ import {
   moderateReview,
   reviewSubmission,
   reviewPlanUpgradeRequest,
+  reviewPremiumTrialRequest,
   updateInquiryStatus,
   upsertArea,
 } from '../../lib/api';
@@ -1567,6 +1568,7 @@ type SubmissionFilterGroup =
   | 'corrections'
   | 'claim'
   | 'plan_upgrade'
+  | 'premium_trial_request'
   | 'reports'
   | 'owner_content';
 
@@ -1606,6 +1608,7 @@ export function ModerationManager({
       return s.type === 'correction' || s.type === 'phone_suggestion';
     if (typeFilter === 'claim') return s.type === 'claim';
     if (typeFilter === 'plan_upgrade') return s.type === 'plan_upgrade';
+    if (typeFilter === 'premium_trial_request') return s.type === 'premium_trial_request';
     if (typeFilter === 'owner_content') return s.type === 'owner_product' || s.type === 'owner_service' || s.type === 'owner_offer';
     return s.type === 'report' || s.type === 'broken_image';
   });
@@ -1625,6 +1628,12 @@ export function ModerationManager({
   const handlePlanPaymentDecision = async (id: string, action: 'approve' | 'reject') => {
     await reviewPlanUpgradeRequest(id, action, noteDrafts[id] ?? '');
     showToast(action === 'approve' ? 'Payment verified and plan activated.' : 'Plan payment request rejected.', 'success');
+    await onReload();
+  };
+
+  const handlePremiumTrialDecision = async (id: string, action: 'approve' | 'reject') => {
+    await reviewPremiumTrialRequest(id, action, noteDrafts[id] ?? '');
+    showToast(action === 'approve' ? 'One-month Premium free trial approved and activated.' : 'Premium free trial request rejected.', 'success');
     await onReload();
   };
 
@@ -1690,6 +1699,10 @@ export function ModerationManager({
                   label: `Plan Upgrades (${openSubs.filter((s) => s.type === 'plan_upgrade').length})`,
                 },
                 {
+                  id: 'premium_trial_request',
+                  label: `Premium Free Trials (${openSubs.filter((s) => s.type === 'premium_trial_request').length})`,
+                },
+                {
                   id: 'owner_content',
                   label: `Owner Products / Services / Offers (${openSubs.filter((s) => ['owner_product','owner_service','owner_offer'].includes(s.type)).length})`,
                 },
@@ -1753,7 +1766,16 @@ export function ModerationManager({
                   </div>
 
                   {/* Diff Viewer when editing/correcting an existing listing */}
-                  {sub.type === 'plan_upgrade' ? (
+                  {sub.type === 'premium_trial_request' ? (
+                    <div className="p-3 rounded-xl bg-surface-container-low text-xs space-y-2">
+                      <p className="font-bold text-sm text-primary">One-month Premium free-trial application</p>
+                      <p><strong>Selected business:</strong> {targetBiz?.name_en ?? 'Business record unavailable'}</p>
+                      <p><strong>Owner account:</strong> {sub.submitted_by ?? 'Unavailable'}</p>
+                      <p><strong>Owner note:</strong> {typeof payload.owner_note === 'string' && payload.owner_note ? payload.owner_note : 'No note provided'}</p>
+                      <p><strong>Eligibility:</strong> Approval is allowed only if this business is still published and Free, and this Owner has never received a trial.</p>
+                      <p className="text-warning font-semibold">Approval grants Premium to this single business for exactly one calendar month. This is not a payment and must not create a Finance receipt.</p>
+                    </div>
+                  ) : sub.type === 'plan_upgrade' ? (
                     <div className="p-3 rounded-xl bg-surface-container-low text-xs space-y-2">
                       {(() => {
                         const methodKey = String(payload.payment_method ?? '') as keyof typeof paymentMethods;
@@ -1828,7 +1850,10 @@ export function ModerationManager({
                       className="flex-1 min-h-[40px] px-3 rounded-xl border border-outline-variant/60 bg-surface text-xs"
                     />
                     <div className="flex gap-2">
-                      {sub.type === 'plan_upgrade' ? <>
+                      {sub.type === 'premium_trial_request' ? <>
+                        <Button size="sm" onClick={() => handlePremiumTrialDecision(sub.id, 'approve')} leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}>Approve 1-Month Trial</Button>
+                        <Button size="sm" variant="danger" onClick={() => handlePremiumTrialDecision(sub.id, 'reject')} leftIcon={<XCircle className="w-3.5 h-3.5" />}>Reject Trial</Button>
+                      </> : sub.type === 'plan_upgrade' ? <>
                         <Button size="sm" disabled={payload.owner_confirmed_paid !== true || !String(payload.transaction_reference ?? '').trim()} onClick={() => handlePlanPaymentDecision(sub.id, 'approve')} leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}>Verify Payment &amp; Activate {payload.billing_cycle === 'yearly' ? '1 Year' : '1 Month'}</Button>
                         <Button size="sm" variant="danger" onClick={() => handlePlanPaymentDecision(sub.id, 'reject')} leftIcon={<XCircle className="w-3.5 h-3.5" />}>Reject Payment</Button>
                       </> : <>

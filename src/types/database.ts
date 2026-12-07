@@ -57,6 +57,7 @@ export type SubmissionType =
   | 'report'
   | 'broken_image'
   | 'plan_upgrade'
+  | 'premium_trial_request'
   | 'owner_product'
   | 'owner_service'
   | 'owner_offer';

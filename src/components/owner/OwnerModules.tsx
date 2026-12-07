@@ -55,7 +55,7 @@ import { ConfirmDialog, Modal } from '../ui/Modal';
 import { LineChartSvg } from '../ui/Charts';
 import { useToast } from '../ui/Toast';
 import { ImageWithFallback } from '../ui/ImageWithFallback';
-import { fetchOwnerPaymentHistory, fetchPublicSiteSettings, retryOwnerBusinessMediaCleanup, submitPlanUpgradeRequest, type OwnerPlanSchedule } from '../../lib/api';
+import { fetchOwnerPaymentHistory, fetchPublicSiteSettings, retryOwnerBusinessMediaCleanup, submitPlanUpgradeRequest, submitPremiumTrialRequest, type OwnerPlanSchedule } from '../../lib/api';
 import { DEFAULT_PLAN_PAYMENT_SETTINGS, type PlanPaymentMethodKey, type PlanPaymentSettings } from '../../lib/siteSettings';
 import { getActiveProductLimit } from '../../lib/productEntitlements';
 import { OwnerProductPhotoManager } from './OwnerProductPhotoManager';
@@ -1456,9 +1456,18 @@ export function PlanCard({ business, plans, requests, onReload }: { business: Bu
   const [ownerConfirmedPaid, setOwnerConfirmedPaid] = useState(false);
   const [requestNote, setRequestNote] = useState('');
   const [sending, setSending] = useState(false);
+  const [trialSending, setTrialSending] = useState(false);
   const [planSchedule, setPlanSchedule] = useState<OwnerPlanSchedule | null>(null);
   const effCode = effectivePlanCode(business.plan_code, business.plan_expires_at);
   const planRequests = requests.filter((request) => request.type === 'plan_upgrade' && request.business_id === business.id).sort((a,b) => Date.parse(b.created_at)-Date.parse(a.created_at));
+  const trialRequests = requests.filter((request) => request.type === 'premium_trial_request').sort((a,b) => Date.parse(b.created_at)-Date.parse(a.created_at));
+  const approvedTrialRequest = trialRequests.find((request) => request.status === 'done');
+  const pendingTrialRequest = trialRequests.find((request) => request.status === 'new' || request.status === 'in_review');
+  const approvedTrialPayload = (approvedTrialRequest?.payload ?? {}) as Record<string, unknown>;
+  const trialStartAt = typeof approvedTrialPayload.trial_started_at === 'string' ? approvedTrialPayload.trial_started_at : null;
+  const trialExpiresAt = typeof approvedTrialPayload.trial_expires_at === 'string' ? approvedTrialPayload.trial_expires_at : null;
+  const trialIsActive = Boolean(trialExpiresAt && Date.parse(trialExpiresAt) > Date.now() && approvedTrialRequest?.business_id === business.id);
+  const formatTrialDate = (value: string) => new Intl.DateTimeFormat('en-PK', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Karachi' }).format(new Date(value));
   const pendingRequest = planRequests.find((request) => request.status === 'new' || request.status === 'in_review');
   const money = (value: number) => 'Rs. ' + Number(value || 0).toLocaleString('en-PK', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
   const prices = { premium: { monthly: 749, yearly: 7190 } };
@@ -1545,6 +1554,17 @@ export function PlanCard({ business, plans, requests, onReload }: { business: Bu
       setSending(false);
     }
   };
+  const submitTrialRequest = async () => {
+    if (trialSending || effCode !== 'free' || approvedTrialRequest || pendingTrialRequest) return;
+    setTrialSending(true);
+    try {
+      await submitPremiumTrialRequest({ businessId: business.id });
+      showToast('Free Trial ki request Admin ko bhej di gayi hai. Approval se pehle Premium access start nahi hoga.', 'success');
+      await onReload();
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Free Trial request submit nahi ho saki.', 'error');
+    } finally { setTrialSending(false); }
+  };
   const selectedMethod = paymentSettings.methods[paymentMethod];
   const methodKeys: PlanPaymentMethodKey[] = ['jazzcash','easypaisa','ubl'];
   const statusLabel = (status: OwnerPlanSchedule['installments'][number]['status']) =>
@@ -1561,6 +1581,34 @@ export function PlanCard({ business, plans, requests, onReload }: { business: Bu
         </div>
         <Badge variant="gold">{business.is_verified ? 'Verified Badge Active' : 'Unverified'}</Badge>
       </div>
+    </Card>
+
+    <Card className="p-4 space-y-3 border border-secondary/30">
+      <div className="flex items-center gap-2"><Crown className="w-5 h-5 text-secondary"/><div><h3 className="text-base font-bold">One-Time Premium Free Trial</h3><p className="text-xs text-on-surface-variant">One calendar month · One business · Once per Owner account</p></div></div>
+      {approvedTrialRequest ? (
+        <div className="rounded-xl bg-surface-container-low p-3 space-y-1 text-xs">
+          <Badge variant={trialIsActive ? 'success' : 'neutral'}>{trialIsActive ? 'Trial active' : 'Lifetime trial used'}</Badge>
+          <p className="font-semibold">{approvedTrialRequest.business_id === business.id ? 'This business' : 'Another business under your Owner account'} used your one-time Premium trial.</p>
+          {trialStartAt && <p className="text-on-surface-variant">Started: {formatTrialDate(trialStartAt)} PKT</p>}
+          {trialExpiresAt && <p className="text-on-surface-variant">Trial ends: {formatTrialDate(trialExpiresAt)} PKT</p>}
+          {trialIsActive && <p className="text-on-surface-variant">All Premium features are enabled for this business during the trial. You may request a paid Premium upgrade during the trial; after payment verification, the paid period is scheduled after the trial end.</p>}
+          {!trialIsActive && approvedTrialRequest.business_id === business.id && <p className="text-on-surface-variant">Trial benefits have ended. This business uses its current effective plan; saved business and store data remain retained.</p>}
+        </div>
+      ) : pendingTrialRequest ? (
+        <div className="rounded-xl bg-surface-container-low p-3 text-xs space-y-1">
+          <Badge variant="warning">Waiting for Admin</Badge>
+          <p>Your one-time trial request for {pendingTrialRequest.business_id === business.id ? 'this business' : 'another business'} is under review. Premium access starts only after Admin approval.</p>
+          <p className="text-on-surface-variant">Submitted: {formatDateShort(pendingTrialRequest.created_at)}</p>
+        </div>
+      ) : effCode === 'free' ? (
+        <>
+          <p className="text-xs text-on-surface-variant">Request a free one-month Premium trial for this published business. Admin approval is required. You can choose not to request a trial and upgrade through the normal paid process at any time.</p>
+          <Button onClick={() => void submitTrialRequest()} loading={trialSending} disabled={trialSending}>Request Free Trial</Button>
+        </>
+      ) : <p className="text-xs text-on-surface-variant">Free trial request is available only when this business is on the Free plan. Your Owner account may use one approved trial in its lifetime.</p>}
+      {trialRequests.filter((request) => request.status === 'rejected').slice(0,2).map((request) => (
+        <p key={request.id} className="text-[11px] text-error">Previous request rejected · {formatDateShort(request.created_at)}{request.admin_note ? ' · '+request.admin_note : ''}</p>
+      ))}
     </Card>
 
     {planSchedule && (

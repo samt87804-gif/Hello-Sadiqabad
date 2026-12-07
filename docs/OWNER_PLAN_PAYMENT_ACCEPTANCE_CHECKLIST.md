@@ -1,5 +1,24 @@
 # Owner Plan & Payment — Manual Acceptance Checklist
 
+## Premium Free Trial — Owner/Admin manual acceptance (8 December 2026)
+
+- [ ] Sign in as an eligible Owner and open My Businesses → select a published Free business → Plan & Payment.
+- [ ] Confirm the optional **Request Free Trial** control explains Admin approval, one calendar month, one selected business and one approved trial per Owner account lifetime.
+- [ ] Submit one trial request. Confirm it appears as Waiting for Admin and the business remains Free until approval.
+- [ ] Sign in as Admin → Moderation Queue → Premium Free Trials. Confirm the request and selected business are shown.
+- [ ] Approve the request. Confirm the Owner receives an in-app notification and the selected business becomes Premium with server-recorded start and expiry exactly one calendar month apart.
+- [ ] Confirm all Premium features unlock for that business, including Products, Store Orders (through existing Premium product/order access), Customer Book and Expenses. Confirm another business under the same Owner remains on its own plan.
+- [ ] Confirm the Owner cannot request another trial for a second business after approval, including after the first trial expires.
+- [ ] During trial, submit a normal paid Premium request only after a genuine payment. Admin must independently verify it; confirm the paid period starts after the trial expiry and Finance records only the genuine paid receipt.
+- [ ] Using a rollback-only/synthetic test, verify trial expiry returns effective entitlements to Free while products, orders, customers, expenses and business publication/data remain retained.
+- [ ] Confirm rejection sends an Owner notification, grants no Premium access and creates no Finance receipt. A rejected request does not consume lifetime eligibility.
+- [ ] Confirm Guest Checkout remains locked and no customer SMS/WhatsApp/email is sent.
+
+Owner acceptance: [ ] Accepted  [ ] Issues found
+Tester/date:
+Notes:
+
+
 **Status:** Initial Owner plan comparison/monthly-yearly selection acceptance passed 4 December 2026. Admin-configured monthly installment workflow is implemented; Admin/Owner manual acceptance pending.
 
 ## Confirmed plan configuration

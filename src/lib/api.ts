@@ -1719,6 +1719,21 @@ export async function submitPlanUpgradeRequest(input: {
   return data as { submission_id: string; status: string; requested_plan: string; billing_cycle: string; total_price_pkr: number; payment_amount_pkr: number; price_version_id: string };
 }
 
+export async function submitPremiumTrialRequest(input: { businessId: string; note?: string }): Promise<{ submission_id: string; status: string; business_id: string }> {
+  const client = getSupabaseClient();
+  if (!client) throw new Error('Premium free-trial requests require your live Owner account.');
+  const { data, error } = await client.rpc('submit_premium_trial_request', { p_business_id: input.businessId, p_note: input.note?.trim() || null });
+  if (error) throw error;
+  return data as { submission_id: string; status: string; business_id: string };
+}
+
+export async function reviewPremiumTrialRequest(submissionId: string, action: 'approve' | 'reject', adminNote: string): Promise<void> {
+  const client = getSupabaseClient();
+  if (!client) throw new Error('Premium free-trial review requires the live Admin account.');
+  const { error } = await client.rpc('review_premium_trial_request', { p_submission_id: submissionId, p_action: action, p_admin_note: adminNote.trim() || null });
+  if (error) throw error;
+}
+
 export async function reviewPlanUpgradeRequest(submissionId: string, action: 'approve' | 'reject', adminNote: string): Promise<void> {
   const client = getSupabaseClient();
   if (!client) throw new Error('Plan payment review requires the live Admin account.');

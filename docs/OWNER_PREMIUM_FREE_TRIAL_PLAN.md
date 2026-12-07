@@ -1,0 +1,54 @@
+# Owner Premium Free Trial — Implementation Plan
+
+**Date:** 8 December 2026  
+**Status:** Database foundation applied; coordinated Owner/Admin UI release and automated CI verification pending. Owner manual acceptance pending.
+
+## Approved policy
+
+- One approved Premium free trial per Owner account for its lifetime.
+- One selected published Free business receives the trial.
+- Rejected requests do not consume lifetime eligibility; one pending request per Owner at a time.
+- Trial is optional. Owner submits the request and authorized Admin approves/rejects.
+- Approval starts immediately using the database clock and expires at exactly `starts_at + interval '1 month'`.
+- Premium includes all existing Premium entitlements, including Products. Store Orders use the existing Premium product/order checks; no separate trial entitlement is introduced.
+- Existing paid Premium request and independent payment verification remain unchanged. If paid Premium is verified during a trial, the existing period-start calculation schedules the paid period after the trial expiry.
+- No Finance receipt is generated for a free trial. Guest Checkout remains locked.
+- Expiry changes effective access to Free; it does not delete or archive business, product, order, customer, expense, media or financial data.
+
+## Database implementation
+
+- `private.business_premium_trials` is the lifetime eligibility ledger: Owner primary key, unique business and submission, server start/expiry, approver and controlled status.
+- RLS is enabled; anon, authenticated and service_role have no direct table privileges.
+- `public.submit_premium_trial_request` derives Owner from `auth.uid()`, checks active Owner role, ownership, published business, Free effective plan, no previously approved trial and no pending request; applies rate limiting and audit logging.
+- `public.review_premium_trial_request` requires `moderation.review`, rechecks business ownership/eligibility, records one calendar month, updates the existing business plan fields and sends an Owner notification/audit event.
+- Submission guards ensure only the dedicated RPCs can create or change trial submissions; generic moderation cannot mark a trial approved.
+- Existing `private.effective_plan` uses `businesses.plan_expires_at`, so expiry automatically returns the business to Free without a new entitlement path. A pg_cron job updates the trial audit status every 15 minutes.
+- The paid plan workflow and Finance trigger remain separate; trial approval does not create a paid assignment or receipt.
+
+## Live migration evidence
+
+- `20261207204026_owner_premium_free_trial` applied.
+- `20261207204103_guard_premium_trial_submission_workflow` applied.
+- RLS enabled; direct table SELECT privileges false for anon/authenticated/service_role.
+- RPC grants: anon denied; authenticated EXECUTE allowed (authorization enforced inside each function).
+- Expiry cron job `expire-business-premium-trials` scheduled every 15 minutes.
+- No trial requests, Owner accounts, business records, paid assignments or Finance receipts were created for testing.
+
+## Application changes
+
+- Owner Plan & Payment displays optional trial request, pending/approved/rejected state, PKT start/expiry and lifetime usage.
+- Admin Moderation Queue has a dedicated Premium Free Trials filter and dedicated approve/reject RPC actions.
+- Paid Premium upgrade control remains available during trial; the existing verified payment workflow is used.
+
+## Automated verification still required
+
+- [ ] TypeScript and production build.
+- [ ] Automated unit/source-contract regression tests.
+- [ ] SQL rollback/adversarial checks for Owner ownership, non-Owner denial, published/Free eligibility, duplicate/pending/lifetime guard, Admin permission, generic status-write guard, exact month boundary, expiry fallback, no Finance receipt and cross-business isolation.
+- [ ] GitHub CI for exact commit.
+- [ ] Exact Cloudflare Pages deployment for the same commit and canonical alias.
+- [ ] Production RPC permission/cron/table-grant verification after release.
+
+## Owner manual acceptance
+
+Follow the Premium Free Trial section in `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md`. Do not mark Owner acceptance passed until the Owner reports the tests passed.
