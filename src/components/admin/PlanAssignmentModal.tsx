@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import type { BusinessPublicView } from '../../types/directory';
 import type { PlanCode } from '../../types/database';
-import { assignBusinessPlan } from '../../lib/api';
+import { assignBusinessPlan, fetchPlans } from '../../lib/api';
 import { formatDateShort } from '../../lib/format';
 import { Button } from '../ui/Button';
 import { Input, Select, Textarea } from '../ui/FormFields';
 import { Modal } from '../ui/Modal';
 import { useToast } from '../ui/Toast';
 
-const STANDARD_PRICES: Record<PlanCode, number> = { free: 0, basic: 500, premium: 1200 };
+const INITIAL_PRICES = { free: 0, premium: 749 };
 const money = (value: number) => 'Rs. ' + value.toLocaleString('en-PK', { maximumFractionDigits: 2 });
 
 export function PlanAssignmentModal({
@@ -21,7 +21,8 @@ export function PlanAssignmentModal({
   onSuccess: () => Promise<void>;
 }) {
   const { showToast } = useToast();
-  const [planCode, setPlanCode] = useState<PlanCode>('free');
+  const [planCode, setPlanCode] = useState<'free' | 'premium'>('free');
+  const [premiumMonthlyPrice, setPremiumMonthlyPrice] = useState(749);
   const [agreedFee, setAgreedFee] = useState('0');
   const [receivedNow, setReceivedNow] = useState('0');
   const [paymentMethod, setPaymentMethod] = useState('');
@@ -31,15 +32,23 @@ export function PlanAssignmentModal({
 
   useEffect(() => {
     if (!business) return;
-    setPlanCode(business.plan_code);
-    setAgreedFee(String(STANDARD_PRICES[business.plan_code]));
+    const initialPlan: 'free' | 'premium' = business.plan_code === 'premium' ? 'premium' : 'free';
+    setPlanCode(initialPlan);
+    setAgreedFee(String(initialPlan === 'premium' ? premiumMonthlyPrice : 0));
+    void fetchPlans().then((plans) => {
+      const premium = plans.find((plan) => plan.code === 'premium');
+      if (premium?.monthly_price_pkr != null) {
+        setPremiumMonthlyPrice(Number(premium.monthly_price_pkr));
+        if (initialPlan === 'premium') setAgreedFee(String(premium.monthly_price_pkr));
+      }
+    }).catch(() => undefined);
     setReceivedNow('0');
     setPaymentMethod('');
     setReference('');
     setNote('');
   }, [business?.id]);
 
-  const standardPrice = STANDARD_PRICES[planCode];
+  const standardPrice = planCode === 'premium' ? premiumMonthlyPrice : INITIAL_PRICES.free;
   const agreed = Number(agreedFee);
   const received = Number(receivedNow);
   const validAmounts = Number.isFinite(agreed) && Number.isFinite(received) &&
@@ -56,9 +65,9 @@ export function PlanAssignmentModal({
     : 'The paid period starts from ' + currentExpiry + ' (whichever is later than today) and runs for one month.';
 
   const changePlan = (value: string) => {
-    const next = value as PlanCode;
+    const next = value as 'free' | 'premium';
     setPlanCode(next);
-    setAgreedFee(String(STANDARD_PRICES[next]));
+    setAgreedFee(String(next === 'premium' ? premiumMonthlyPrice : 0));
     setReceivedNow('0');
     setPaymentMethod('');
     setReference('');
@@ -123,8 +132,7 @@ export function PlanAssignmentModal({
 
           <Select label="New Plan" value={planCode} onChange={(event) => changePlan(event.target.value)}>
             <option value="free">Free — Rs. 0</option>
-            <option value="basic">Basic — Rs. 500 / month</option>
-            <option value="premium">Premium — Rs. 1,200 / month</option>
+            <option value="premium">Premium — {money(premiumMonthlyPrice)} / month</option>
           </Select>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

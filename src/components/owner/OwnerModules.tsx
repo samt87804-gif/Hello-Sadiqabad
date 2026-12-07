@@ -1448,7 +1448,7 @@ export function OwnerAnalytics({
 export function PlanCard({ business, plans, requests, onReload }: { business: BusinessPublicView; plans: PlanRow[]; requests: SubmissionRow[]; onReload: () => Promise<void> }) {
   const { showToast } = useToast();
   const [paymentSettings, setPaymentSettings] = useState<PlanPaymentSettings>(DEFAULT_PLAN_PAYMENT_SETTINGS);
-  const [selectedPlan, setSelectedPlan] = useState<'basic' | 'premium' | null>(null);
+  const [selectedPlan, setSelectedPlan] = useState<'premium' | null>(null);
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
   const [selectedCycle, setSelectedCycle] = useState<'monthly' | 'yearly'>('monthly');
   const [paymentMethod, setPaymentMethod] = useState<PlanPaymentMethodKey>('jazzcash');
@@ -1461,14 +1461,11 @@ export function PlanCard({ business, plans, requests, onReload }: { business: Bu
   const planRequests = requests.filter((request) => request.type === 'plan_upgrade' && request.business_id === business.id).sort((a,b) => Date.parse(b.created_at)-Date.parse(a.created_at));
   const pendingRequest = planRequests.find((request) => request.status === 'new' || request.status === 'in_review');
   const money = (value: number) => 'Rs. ' + Number(value || 0).toLocaleString('en-PK', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
-  const prices = {
-    basic: { monthly: 500, yearly: 4500 },
-    premium: { monthly: 1200, yearly: 9999 },
-  };
+  const prices = { premium: { monthly: 749, yearly: 7190 } };
   const getPlanPrice = (code: string, cycle: 'monthly' | 'yearly') => {
     if (code === 'free') return 0;
     const plan = plans.find((item) => item.code === code);
-    const fallback = prices[code as 'basic' | 'premium']?.[cycle] ?? 0;
+    const fallback = code === 'premium' ? prices.premium[cycle] : 0;
     const configured = cycle === 'monthly' ? plan?.monthly_price_pkr : plan?.yearly_price_pkr;
     return Number(configured ?? fallback);
   };
@@ -1602,9 +1599,9 @@ export function PlanCard({ business, plans, requests, onReload }: { business: Bu
         </div>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {plans.map((p) => {
+        {plans.filter((p) => p.code === 'free' || p.code === 'premium').map((p) => {
           const isCurrent = p.code === effCode;
-          const isDowngrade = effCode === 'premium' && p.code === 'basic';
+          const isDowngrade = false;
           const monthly = getPlanPrice(p.code,'monthly');
           const yearly = getPlanPrice(p.code,'yearly');
           const price = getPlanPrice(p.code,billingCycle);
@@ -1620,7 +1617,7 @@ export function PlanCard({ business, plans, requests, onReload }: { business: Bu
                     {billingCycle === 'yearly' && <p className="text-[11px] text-on-surface-variant">Equivalent to {money(yearly / 12)} / month · Save {money(saving)} vs 12 monthly payments</p>}
                   </div>
                 )}
-                <p className="text-xs text-on-surface-variant">{p.code === 'free' ? 'Basic business listing features.' : billingCycle === 'yearly' ? '12 months of paid-plan benefits, subject to installment payments.' : 'One month of paid-plan benefits after payment verification.'}</p>
+                <p className="text-xs text-on-surface-variant">{p.code === 'free' ? 'Core business listing features.' : billingCycle === 'yearly' ? '12 months of paid-plan benefits, subject to installment payments.' : 'One month of paid-plan benefits after payment verification.'}</p>
                 <div className="border-t border-outline-variant/30 pt-2 text-xs text-on-surface-variant space-y-1">
                   <p>Photos: <strong>{p.limits.max_photos}</strong> · Videos: <strong>{p.limits.max_videos}</strong></p>
                   <p>Active offers: <strong>{p.limits.offers}</strong> · Social links: <strong>{p.limits.social_links >= 999 ? 'Unlimited' : p.limits.social_links}</strong></p>
@@ -1629,7 +1626,7 @@ export function PlanCard({ business, plans, requests, onReload }: { business: Bu
                 </div>
               </div>
               {p.code !== 'free' && !isDowngrade && (
-                <Button variant="secondary" disabled={Boolean(pendingRequest)} onClick={() => { setSelectedPlan(p.code as 'basic'|'premium'); setSelectedCycle(billingCycle); setPaymentMethod('jazzcash'); }} leftIcon={<Send className="w-3.5 h-3.5"/>}>
+                <Button variant="secondary" disabled={Boolean(pendingRequest)} onClick={() => { setSelectedPlan('premium'); setSelectedCycle(billingCycle); setPaymentMethod('jazzcash'); }} leftIcon={<Send className="w-3.5 h-3.5"/>}>
                   {isCurrent ? 'Renew ' + p.name_en : 'Choose ' + p.name_en}
                 </Button>
               )}

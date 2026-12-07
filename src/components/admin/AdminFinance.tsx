@@ -2,6 +2,10 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Download, RefreshCw } from 'lucide-react';
 import {
   fetchAdminFinanceAssignments,
+  fetchPlans,
+  updatePremiumPlanPrices,
+  fetchPremiumPlanPriceHistory,
+  type PremiumPlanPriceHistoryEntry,
   fetchAdminFinanceBalances,
   fetchAdminFinanceDashboard,
   fetchAdminFinanceLedger,
@@ -67,6 +71,11 @@ export function AdminFinance() {
   const [scheduleCount, setScheduleCount] = useState('3');
   const [scheduleFirstDueDate, setScheduleFirstDueDate] = useState('');
   const [savingSchedule, setSavingSchedule] = useState(false);
+  const [premiumMonthlyPrice, setPremiumMonthlyPrice] = useState('749');
+  const [premiumYearlyPrice, setPremiumYearlyPrice] = useState('7190');
+  const [savingPremiumPrices, setSavingPremiumPrices] = useState(false);
+  const [priceHistory, setPriceHistory] = useState<PremiumPlanPriceHistoryEntry[]>([]);
+  const [loadingPriceHistory, setLoadingPriceHistory] = useState(false);
 
   const reload = useCallback(async () => {
     setLoading(true);
@@ -96,7 +105,16 @@ export function AdminFinance() {
     }
   }, [search, plan, method, source, fromDate, toDate, balanceSearch, assignmentSearch, assignmentPlan, assignmentSource, showToast]);
 
-  useEffect(() => { void reload(); }, []);
+  useEffect(() => {
+    void reload();
+    void fetchPlans().then((plans) => {
+      const premium = plans.find((item) => item.code === 'premium');
+      if (premium) {
+        setPremiumMonthlyPrice(String(premium.monthly_price_pkr ?? 749));
+        setPremiumYearlyPrice(String(premium.yearly_price_pkr ?? 7190));
+      }
+    }).catch(() => undefined);
+  }, []);
 
   const exportCsv = () => {
     const columns = [
@@ -228,13 +246,48 @@ export function AdminFinance() {
     }
   };
 
+  const savePremiumPrices = async () => {
+    const monthly = Number(premiumMonthlyPrice);
+    const yearly = Number(premiumYearlyPrice);
+    if (!Number.isFinite(monthly) || !Number.isFinite(yearly) || monthly <= 0 || yearly <= 0) {
+      showToast('Monthly aur yearly dono prices valid positive amounts honi chahiye.', 'error');
+      return;
+    }
+    setSavingPremiumPrices(true);
+    try {
+      await updatePremiumPlanPrices({ monthlyPricePkr: monthly, yearlyPricePkr: yearly });
+      showToast('Premium prices update ho gayi hain. Nayi requests aur assignments par apply hongi.', 'success');
+      const plans = await fetchPlans();
+      const premium = plans.find((item) => item.code === 'premium');
+      if (premium) {
+        setPremiumMonthlyPrice(String(premium.monthly_price_pkr ?? monthly));
+        setPremiumYearlyPrice(String(premium.yearly_price_pkr ?? yearly));
+      }
+      await loadPriceHistory();
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Premium prices update nahi ho sakin.', 'error');
+    } finally {
+      setSavingPremiumPrices(false);
+    }
+  };
+  const loadPriceHistory = async () => {
+    setLoadingPriceHistory(true);
+    try {
+      const history = await fetchPremiumPlanPriceHistory();
+      setPriceHistory(history.history);
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Price history load nahi ho saki.', 'error');
+    } finally {
+      setLoadingPriceHistory(false);
+    }
+  };
+
   const metricCards: Array<[string, number]> = summary ? [
     ['Received today', summary.received_today_pkr],
     ['Received this month', summary.received_month_pkr],
     ['Received lifetime', summary.received_lifetime_pkr],
     ['Outstanding balance', summary.outstanding_pkr],
     ['Waived / discounted', summary.waived_lifetime_pkr],
-    ['Basic collections', summary.basic_collections_pkr],
     ['Premium collections', summary.premium_collections_pkr],
   ] : [];
 
@@ -247,6 +300,23 @@ export function AdminFinance() {
         </div>
         <Button variant="outline" onClick={() => void reload()} loading={loading} leftIcon={<RefreshCw className="w-4 h-4" />}>Refresh</Button>
       </div>
+
+      <Card className="p-4 space-y-3">
+        <div><h2 className="text-sm font-bold text-on-surface">Premium plan pricing</h2>
+          <p className="text-xs text-on-surface-variant">Yahan save ki hui prices public plan cards, Owner requests aur naye assignments ke liye central prices hongi. Existing subscriptions aur receipts ki prices change nahi hongi.</p></div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <Input label="Premium monthly price (Rs.)" type="number" min="1" step="0.01" value={premiumMonthlyPrice} onChange={(event) => setPremiumMonthlyPrice(event.target.value)} />
+          <Input label="Premium yearly price (Rs.)" type="number" min="1" step="0.01" value={premiumYearlyPrice} onChange={(event) => setPremiumYearlyPrice(event.target.value)} />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => void savePremiumPrices()} loading={savingPremiumPrices}>Save Premium prices</Button>
+          <Button variant="outline" onClick={() => void loadPriceHistory()} loading={loadingPriceHistory}>View price history</Button>
+        </div>
+        {priceHistory.length > 0 && <div className="overflow-x-auto"><table className="w-full text-xs text-left">
+          <thead><tr className="border-b border-outline-variant/40"><th className="p-2">Effective</th><th className="p-2">Monthly</th><th className="p-2">Yearly</th><th className="p-2">Reason</th></tr></thead>
+          <tbody>{priceHistory.map((entry) => <tr key={entry.id} className="border-b border-outline-variant/20"><td className="p-2 whitespace-nowrap">{dateTime(entry.effective_at)}</td><td className="p-2">{money(entry.monthly_price_pkr)}</td><td className="p-2">{money(entry.yearly_price_pkr)}</td><td className="p-2">{entry.change_reason || '—'}</td></tr>)}</tbody>
+        </table></div>}
+      </Card>
 
       {loading && !summary ? (
         <Card className="p-6 text-sm text-on-surface-variant">Loading financial records…</Card>
@@ -298,7 +368,7 @@ export function AdminFinance() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
               <Input label="Search business / owner / reference" value={search} onChange={(event) => setSearch(event.target.value)} />
               <Select label="Plan" value={plan} onChange={(event) => setPlan(event.target.value)}>
-                <option value="">All plans</option><option value="basic">Basic</option><option value="premium">Premium</option>
+                <option value="">All plans</option><option value="premium">Premium</option>
               </Select>
               <Select label="Payment method" value={method} onChange={(event) => setMethod(event.target.value)}>
                 <option value="">All methods</option>
@@ -348,7 +418,7 @@ export function AdminFinance() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <Input label="Search business / owner" value={assignmentSearch} onChange={(event) => setAssignmentSearch(event.target.value)} />
               <Select label="Plan" value={assignmentPlan} onChange={(event) => setAssignmentPlan(event.target.value)}>
-                <option value="">All plans</option><option value="free">Free</option><option value="basic">Basic</option><option value="premium">Premium</option>
+                <option value="">All plans</option><option value="free">Free</option><option value="premium">Premium</option>
               </Select>
               <Select label="Assignment source" value={assignmentSource} onChange={(event) => setAssignmentSource(event.target.value)}>
                 <option value="">All sources</option><option value="admin">Admin</option><option value="owner_request">Owner request</option>

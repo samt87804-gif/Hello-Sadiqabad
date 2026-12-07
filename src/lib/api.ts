@@ -486,6 +486,39 @@ export async function fetchAllAreas(includeInactive = false): Promise<AreaRow[]>
     .sort((a, b) => a.name_en.localeCompare(b.name_en));
 }
 
+export interface PremiumPlanPriceHistoryEntry {
+  id: string;
+  monthly_price_pkr: number;
+  yearly_price_pkr: number;
+  effective_at: string;
+  created_at: string;
+  change_reason: string | null;
+}
+export interface PremiumPlanPriceHistory {
+  current: { monthly_price_pkr: number; yearly_price_pkr: number } | null;
+  history: PremiumPlanPriceHistoryEntry[];
+}
+export async function updatePremiumPlanPrices(input: {
+  monthlyPricePkr: number; yearlyPricePkr: number; changeReason?: string;
+}): Promise<void> {
+  const client = getSupabaseClient();
+  if (!client) throw new Error('Premium pricing update requires the live Super Admin account.');
+  const { error } = await client.rpc('admin_update_premium_plan_prices', {
+    p_monthly_price_pkr: input.monthlyPricePkr,
+    p_yearly_price_pkr: input.yearlyPricePkr,
+    p_change_reason: input.changeReason?.trim() || null,
+  });
+  if (error) throw error;
+}
+export async function fetchPremiumPlanPriceHistory(): Promise<PremiumPlanPriceHistory> {
+  const client = getSupabaseClient();
+  if (!client) throw new Error('Premium price history requires the live Super Admin account.');
+  const { data, error } = await client.rpc('admin_get_premium_plan_price_history');
+  if (error) throw error;
+  if (!data) throw new Error('Premium price history could not be loaded.');
+  return data as PremiumPlanPriceHistory;
+}
+
 export async function fetchPlans(includeInactive = false): Promise<PlanRow[]> {
   const client = getSupabaseClient();
   if (client) {
