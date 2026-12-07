@@ -1,3 +1,15 @@
+## Portal session recovery and re-login — 7 December 2026
+
+- [x] Identified false-positive suspension wording: the route guard receives `isActiveUser=false` both for a genuinely inactive account and when Auth profile/permission hydration fails closed after a temporary verification error.
+- [x] Updated the guard to use neutral “Portal Access Needs Verification” wording, avoiding an unsupported claim that Super Admin suspended the account.
+- [x] Added **Login Again / دوبارہ لاگ اِن کریں** to the unverified/inactive screen and role-mismatch screen. It signs out the stale client session and routes to `/login` with the current protected path in the `next` parameter; successful login can return to that route. Existing sign-in checks still reject genuinely inactive accounts.
+- [x] Added a focused static regression test for the recovery control and route preservation.
+- [ ] TypeScript, complete automated tests, production build, CI and exact Cloudflare Pages deployment.
+- [ ] Owner manual acceptance: simulate/encounter a stale or invalid portal session, confirm the recovery button opens login, sign in with an active account, and confirm the intended Admin/Owner route opens; confirm genuinely inactive account remains denied.
+- No database/Auth settings/RLS/permission policy/user record was changed.
+
+---
+
 # Latest checkpoint — Owner Store Orders Accept/Reject decisions — 7 December 2026
 
 - Added a distinct `rejected` fulfilment status; it is separate from `cancelled` and from payment-proof `rejected`. Existing orders/statuses were not rewritten.

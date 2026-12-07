@@ -1,3 +1,12 @@
+## Portal re-login recovery — 7 December 2026
+
+- Production screenshot review found that `RequireRole` displayed “Account Suspended” whenever `isActiveUser` was false. That state is also set when profile/permission verification times out or temporarily fails, so a transient verification problem could be incorrectly described as an Admin suspension.
+- Approved fix: replace the misleading suspension assertion with a neutral portal-verification message and add **Login Again** to both inactive/unverified and role-mismatch guard screens. The action signs out the stale client session, then opens `/login?next=<current path>` so the user can authenticate again and return to the intended portal route. Actual inactive-account checks at sign-in remain unchanged; no authorization/RLS checks are weakened.
+- Added a focused regression test for the recovery action and route preservation. No database, Auth settings, RLS, user/business data or session lifetime configuration changed.
+- Automated checks, CI, exact Pages deployment and live browser acceptance are pending for this increment. Owner manual acceptance remains pending.
+
+---
+
 ## Browser smoke exception and verification checkpoint — 7 December 2026
 
 - Main CI for commit `7e84d2c1dee50a0eca2f30c6330a1c19a20b213d` passed. Cloudflare Pages deployment `172e1fdc-905f-4f9d-b445-812483ce46ca` succeeded for that exact `main` commit and has the canonical `https://hellosadiqabad.com` alias.

@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import type { PermissionKey, StaffType, UserRole } from '../types/database';
 import { useAuth } from './auth';
 
@@ -106,8 +106,14 @@ export function RequireRole({
   roles: UserRole[];
   children: React.ReactNode;
 }) {
-  const { user, role, isActiveUser, loading } = useAuth();
+  const { user, role, isActiveUser, loading, signOut } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
+  const loginPath = `/login?next=${encodeURIComponent(`${location.pathname}${location.search}`)}`;
+  const handleLoginAgain = async () => {
+    await signOut();
+    navigate(loginPath, { replace: true });
+  };
 
   if (loading) {
     return (
@@ -125,16 +131,16 @@ export function RequireRole({
   if (!isActiveUser) {
     return (
       <div className="max-w-md mx-auto my-12 p-6 rounded-2xl bg-surface-container-lowest border border-outline-variant/40 text-center space-y-3">
-        <h2 className="text-lg font-bold text-error">Account Suspended / اکاؤنٹ معطل ہے</h2>
+        <h2 className="text-lg font-bold text-error">Portal Access Needs Verification / پورٹل کی دوبارہ تصدیق درکار ہے</h2>
         <p className="text-sm text-on-surface-variant">
-          Your portal access has been paused by the Super Admin. Contact Hello Sadiqabad support.
+          Your session or account access could not be verified. Please sign in again. If your account is inactive, the login page will explain the next step.
         </p>
-        <a
-          href="/"
-          className="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold"
-        >
-          Back to Directory
-        </a>
+        <button type="button" onClick={() => { void handleLoginAgain(); }} className="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold">
+          Login Again / دوبارہ لاگ اِن کریں
+        </button>
+        <div>
+          <Link to="/" className="text-xs font-semibold text-on-surface-variant underline underline-offset-2">Back to Directory</Link>
+        </div>
       </div>
     );
   }
@@ -147,7 +153,10 @@ export function RequireRole({
         <p className="text-sm text-on-surface-variant">
           Your account role ({role ?? 'guest'}) does not have permission to open this portal section.
         </p>
-        <div className="flex items-center justify-center gap-2 pt-2">
+        <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+          <button type="button" onClick={() => { void handleLoginAgain(); }} className="px-4 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold">
+            Login Again / دوبارہ لاگ اِن کریں
+          </button>
           <a
             href="/"
             className="px-4 py-2 rounded-xl border border-outline-variant/60 text-xs font-bold text-on-surface"
