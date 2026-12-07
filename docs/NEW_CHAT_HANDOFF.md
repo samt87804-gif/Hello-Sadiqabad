@@ -1,7 +1,7 @@
 ## Owner Premium Free Trial — implementation checkpoint — 8 December 2026
 
 - Owner confirmed lifetime policy: one approved trial per Owner account, for exactly one selected business; rejected applications do not consume the trial.
-- Live Supabase migrations `20261207204026_owner_premium_free_trial` and `20261207204103_guard_premium_trial_submission_workflow` and `20261207204653_premium_trial_pending_owner_unique_guard` applied.
+- Live Supabase migrations `20261207204026_owner_premium_free_trial` and `20261207204103_guard_premium_trial_submission_workflow` and `20261207204653_premium_trial_pending_owner_unique_guard` and `20261207204831_premium_trial_finance_metrics_and_action_guard` applied.
 - Database foundation includes private RLS-protected trial ledger, server-validated Owner request RPC, moderation-authorized Admin review RPC, one-time Owner uniqueness, immutable trial identity/period, submission insert/update guards, notifications/audit events and a 15-minute expiry-status job.
 - Approval activates Premium only for the selected published Free business for one calendar month. Existing effective-plan expiry behavior falls back to Free without deleting saved data.
 - Paid Premium request/payment verification remains separate; verified paid period starts after the trial expiry. Free trial approval creates no Finance receipt. Guest Checkout remains locked.

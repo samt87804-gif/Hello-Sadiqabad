@@ -23,13 +23,13 @@
 - `public.review_premium_trial_request` requires `moderation.review`, rechecks business ownership/eligibility, records one calendar month, updates the existing business plan fields and sends an Owner notification/audit event.
 - Submission guards ensure only the dedicated RPCs can create or change trial submissions; generic moderation cannot mark a trial approved.
 - Existing `private.effective_plan` uses `businesses.plan_expires_at`, so expiry automatically returns the business to Free without a new entitlement path. A pg_cron job updates the trial audit status every 15 minutes.
-- The paid plan workflow and Finance trigger remain separate; trial approval does not create a paid assignment or receipt.
+- The paid plan workflow and Finance trigger remain separate; trial approval does not create a paid assignment or receipt. The Admin Finance dashboard excludes trial-only Premium from active paid-subscription and expiring-paid-subscription counts.
 
 ## Live migration evidence
 
 - `20261207204026_owner_premium_free_trial` applied.
 - `20261207204103_guard_premium_trial_submission_workflow` applied.
-- `20261207204653_premium_trial_pending_owner_unique_guard` applied; a partial unique index prevents concurrent pending requests for one Owner account.
+- `20261207204653_premium_trial_pending_owner_unique_guard` and `20261207204831_premium_trial_finance_metrics_and_action_guard` applied; a partial unique index prevents concurrent pending requests for one Owner account.
 - RLS enabled; direct table SELECT privileges false for anon/authenticated/service_role.
 - RPC grants: anon denied; authenticated EXECUTE allowed (authorization enforced inside each function).
 - Expiry cron job `expire-business-premium-trials` scheduled every 15 minutes.

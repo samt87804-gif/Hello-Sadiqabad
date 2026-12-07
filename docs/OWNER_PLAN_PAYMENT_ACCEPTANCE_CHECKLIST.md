@@ -12,6 +12,7 @@
 - [ ] During trial, submit a normal paid Premium request only after a genuine payment. Admin must independently verify it; confirm the paid period starts after the trial expiry and Finance records only the genuine paid receipt.
 - [ ] Using a rollback-only/synthetic test, verify trial expiry returns effective entitlements to Free while products, orders, customers, expenses and business publication/data remain retained.
 - [ ] Confirm rejection sends an Owner notification, grants no Premium access and creates no Finance receipt. A rejected request does not consume lifetime eligibility.
+- [ ] Confirm the trial does not create a Finance receipt and is excluded from Admin Finance active/expiring paid-subscription counts.
 - [ ] Confirm Guest Checkout remains locked and no customer SMS/WhatsApp/email is sent.
 
 Owner acceptance: [ ] Accepted  [ ] Issues found
