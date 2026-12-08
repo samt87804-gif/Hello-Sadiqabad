@@ -4,8 +4,8 @@
 - [x] Read-only audit of existing profile route, public data contract, products fetch, SEO helpers, review/share components and mobile UX completed.
 - [x] Added in-page navigation for available profile sections and stable section anchors.
 - [x] Desktop Call Now action now requires a valid primary Pakistani phone number.
-- [ ] TypeScript, automated tests and production build for this increment.
-- [ ] Exact-commit GitHub CI and Cloudflare Pages deployment verification.
+- [x] GitHub CI run `48072164898` passed TypeScript, automated tests, production build, dependency advisory gate, SDK Jobs syntax check and Supabase Edge Function type-check.
+- [x] Cloudflare Pages production deployment `1b2b2a79-4a91-4678-947a-05e48a9fc5c4` succeeded for exact main commit `6ec2030a929824fc14e5db49e8ab4177c34a85ff`; canonical alias assigned.
 - [ ] Production browser/device checks and Owner manual acceptance.
 - Active plan: `docs/PUBLIC_BUSINESS_PROFILE_UX_PLAN.md`.
 
