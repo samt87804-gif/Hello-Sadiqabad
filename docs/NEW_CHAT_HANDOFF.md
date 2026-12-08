@@ -1,13 +1,13 @@
-## Current handoff — Public Business Profile Phase 4 increment 1 — 9 December 2026
+## Current handoff — Public Business Profile Phase 4 increment 2 — 9 December 2026
 
-- Owner confirmed all previous pending Phase 3 checks passed: desktop/mobile cover and layout, breadcrumb/Open Now, duplicate data/actions, four-products plus View All, Lightbox open/swipe/zoom/close, deferred video/map loading, video playback and map marker. Phase 3 manual acceptance is recorded.
-- Phase 4 increment 1 improves review-card readability, shows Owner response dates when available, removes the misleading 5.0 aggregate fallback, improves address/landmark/map presentation, and localizes Today/Closed operating-hours labels in Urdu.
-- GitHub CI run #2904 (`48155617801`) passed TypeScript, automated tests, production build, SDK Jobs syntax and Supabase Edge Function type-check for exact commit `1de7df596b3d73e4f35dcd12cacad9c565f73bbc`.
-- Cloudflare Pages production deployment `c8a927eb-8304-45e0-bc23-2423bc81aa60` succeeded for exact commit `1de7df596b3d73e4f35dcd12cacad9c565f73bbc`; canonical alias `https://hellosadiqabad.com` is assigned.
-- Latest application commit: `1de7df596b3d73e4f35dcd12cacad9c565f73bbc` on main.
-- Owner manual acceptance for Phase 4 increment 1 is pending.
-- Next: Owner manually verifies reviews, aggregate/empty rating state, Owner replies, location/map and opening hours in English/Urdu on mobile/desktop.
-- No database/schema/RLS/Auth/review moderation/business/customer/order/image-upload changes.
+- Owner confirmed all eight Phase 4 increment 1 manual checks passed: review author/date/rating/comment, Owner response/date, no false 5.0 aggregate, address/landmark, map marker/directions, English/Urdu hours, mobile and desktop. Increment 1 is manually accepted.
+- Phase 4 increment 2 adds bilingual screen-reader descriptions for the deferred map, left-to-right map rendering in Urdu, a contextual Google Maps directions link under the map, visible keyboard focus outlines across profile links/buttons and decorative verification icon semantics.
+- Automated source-contract tests cover map semantics, directions link, focus visibility and decorative icon handling.
+- GitHub CI run #2911 (`48158195019`) passed TypeScript, automated tests, production build, SDK Jobs syntax and Supabase Edge Function type-check for exact application commit `3343dfcfe6528361dc8be3834ff7eac4ebcb018a`.
+- Cloudflare Pages production deployment `0235fd61-abba-4516-869a-4bcf53c82872` succeeded for exact application commit `3343dfcfe6528361dc8be3834ff7eac4ebcb018a`; canonical alias `https://hellosadiqabad.com` is assigned.
+- Latest application commit: `3343dfcfe6528361dc8be3834ff7eac4ebcb018a` on main.
+- Phase 4 increment 2 Owner manual acceptance is pending. Next: keyboard-only navigation, focus visibility, screen-reader map label, directions link, Urdu RTL map and verified status on mobile/desktop.
+- No database/schema/RLS/Auth, review moderation/rating calculation, business/customer/order records, image upload or entitlement changes.
 
 ---
 
