@@ -1,3 +1,14 @@
+## Public Business Profile — Phase 2 quick facts — 8 December 2026
+
+- [x] Added bilingual first-glance business facts: PKT open status, available category/area, validated primary phone and verified address fields; missing facts are omitted.
+- [x] Consolidated the existing Directions action into the quick-facts area and removed duplicate desktop/mobile Directions controls; same URL builder and event tracking retained.
+- [x] Preserved existing Call/WhatsApp validation, plan entitlements, map, contact details, profile data and SEO behavior.
+- [x] Added automated regression coverage for conditional facts and one Directions action.
+- [ ] TypeScript, automated tests, production build, GitHub CI and exact-commit Pages deployment.
+- [ ] Owner manual acceptance for Phase 2.
+
+---
+
 ## Public Business Profile — mobile navigation visual polish — 8 December 2026
 
 - [x] Updated section navigation to icon-and-label touch chips inside a subtle branded panel.
@@ -5,7 +16,7 @@
 - [x] Preserved conditional section visibility, anchor destinations, Urdu RTL and desktop wrapping.
 - [x] GitHub CI run `48101653536` (run #2879) passed all jobs for commit `bc0e238201a0d0f9d9ee495dbcb95f767d3589c3`.
 - [x] Cloudflare Pages production deployment `731d744c-3a6a-4ec5-84ef-6048173aa225` succeeded for that exact commit and assigned the canonical alias.
-- [ ] Owner manual acceptance.
+- [x] Owner confirmed all mobile navigation visual-polish manual tests passed on 8 December 2026.
 - Active plan: `docs/PUBLIC_BUSINESS_PROFILE_UX_PLAN.md`.
 
 ---
