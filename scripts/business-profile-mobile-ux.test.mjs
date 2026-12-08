@@ -149,7 +149,7 @@ test('business location and opening hours are easier to read in English and Urdu
  const hours=read('../src/components/directory/OpenNowBadge.tsx');
  assert.match(profile,/Business address and location/);
  assert.match(profile,/Map location/);
- assert.match(profile,/<DeferredBusinessMap lat=\{business\.lat\} lng=\{business\.lng\} name=\{business\.name_en\} \/>/);
+ assert.match(profile,/<DeferredBusinessMap lat=\{business\.lat\} lng=\{business\.lng\} name=\{business\.name_en\} lang=\{lang\} \/>/);
  assert.match(hours,/lang === 'ur' \? 'آج' : 'Today'/);
  assert.match(hours,/lang === 'ur' \? 'بند' : 'Closed'/);
 });
