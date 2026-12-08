@@ -3,7 +3,7 @@
 **Owner approval:** 8 December 2026 — Public Business Profile is Phase 1 of the approved Hello Sadiqabad roadmap.  
 **Scope:** Improve how visitors discover verified business information on the existing public profile route.  
 **Repository:** `samt87804-gif/Hello-Sadiqabad` — `main` only.  
-**Status:** Phases 1 and 2 and Phase 3 increment 1 manually accepted; Phase 3 increment 2, gallery/cover fixes and 9 December profile layout refinements are implemented, CI-passed and deployed; Owner manual acceptance for these latest changes remains pending.
+**Status:** Phases 1–3 (including media deferral, gallery/cover fixes and 9 December profile layout refinements) are manually accepted. Phase 4 increment 1 (review readability, honest rating summary, location presentation and bilingual hours labels) is implemented, CI-passed and deployed; Owner manual acceptance is pending.
 
 ## Product direction
 
@@ -73,8 +73,10 @@ Deliver both a simple first-glance experience and access to detailed business in
 - [x] Add regression coverage for responsive cover ratios, breadcrumb/status placement, single phone/address display, no duplicate sticky actions and four-product View All behavior.
 - [x] GitHub CI run #2900 (`48143681653`) passed for exact application commit `7d16634c11bc6b6ffe58a2dd62a261ed23b1b4e3`.
 - [x] Cloudflare Pages production deployment `379948c1-d71c-463c-954e-c5c65f40bbd0` succeeded for that exact commit and assigned canonical alias `https://hellosadiqabad.com`.
-- [ ] Owner manual acceptance: verify cover proportions on mobile/desktop, breadcrumb and Open Now placement, absence of repeated phone/address/category/actions, and four-products-plus-View-All behavior in English and Urdu.
-- [ ] Production browser/device behavior and Owner manual acceptance remain pending until Owner confirms the tests.
+- [x] Owner confirmed all desktop/mobile cover, breadcrumb/Open Now, duplicate-information/actions and four-products-plus-View-All checks passed in English and Urdu.
+- [x] Owner confirmed gallery Lightbox open, swipe, zoom and close checks passed on mobile/desktop.
+- [x] Owner confirmed deferred video/map loading, video playback and map marker checks passed.
+- [x] Owner manual acceptance recorded for all Phase 3 media and profile-layout refinements.
 - Latest application commit: `7d16634c11bc6b6ffe58a2dd62a261ed23b1b4e3` on main.
 - No database/schema/RLS/Auth/business/customer/order/image-upload changes were made.
 ### Owner-reported gallery and cover fixes — 8 December 2026
@@ -85,7 +87,7 @@ Deliver both a simple first-glance experience and access to detailed business in
 - [x] Add regression source-contract tests for portal rendering, eager active-photo loading, default lazy loading and the 16:9 cover frame.
 - [x] GitHub CI run `48138671310` passed automated tests, TypeScript, production build and Edge Function checks for final exact commit `9702cc1c2d361f0ee447d72a71f2266e0e640b36`.
 - [x] Cloudflare Pages deployment `33636654-56c6-4585-a2bf-7243319d8fe9` succeeded for that exact commit and assigned canonical alias `https://hellosadiqabad.com`.
-- [ ] Owner manual acceptance: open several gallery photos on mobile and desktop; verify no freeze, close/next/previous/swipe/zoom; check cover remains 16:9 at mobile/tablet/desktop widths.
+- [x] Owner confirmed gallery Lightbox no-freeze, close/next/previous/swipe/zoom and responsive cover checks passed.
 - [ ] Production browser behavior and Owner manual acceptance remain pending until Owner confirms the tests.
 
 
@@ -120,10 +122,22 @@ Deliver both a simple first-glance experience and access to detailed business in
 
 ## Phase 4 — Reviews, location and trust
 
-- [ ] Improve reviews and Owner reply readability without changing moderation, rating calculations or review submission rules.
-- [ ] Make address, landmark, map and opening hours easier to locate.
-- [ ] Preserve verified status semantics and never fabricate ratings or review summaries.
+### Increment 1 — review, location and hours clarity — 9 December 2026
+
+- [x] Improve review cards with clearer author/date/rating hierarchy and readable review text.
+- [x] Show Owner response as a visually distinct, dated response when the existing `owner_reply_at` value is present; preserve the existing approved-review source and moderation workflow.
+- [x] Remove the misleading 5.0 fallback from the review aggregate. Show the aggregate only when the stored `rating_avg` is a finite number and `rating_count` is positive; do not invent ratings.
+- [x] Improve address/landmark grouping and label the existing deferred map preview without changing map coordinates, provider, marker, or lazy-load behavior.
+- [x] Localize the opening-hours Today/Closed row labels for Urdu while preserving Pakistan-time calculation and existing hours.
+- [x] Add regression coverage for honest rating display, dated owner responses, location presentation and bilingual hours labels.
+- [x] GitHub CI run #2904 (`48155617801`) passed TypeScript, automated tests, production build, SDK Jobs syntax and Supabase Edge Function type-check for exact commit `1de7df596b3d73e4f35dcd12cacad9c565f73bbc`.
+- [x] Cloudflare Pages production deployment `c8a927eb-8304-45e0-bc23-2423bc81aa60` succeeded for exact commit `1de7df596b3d73e4f35dcd12cacad9c565f73bbc`; canonical alias `https://hellosadiqabad.com` is assigned.
+- [ ] Owner manual acceptance: review cards, real rating/empty aggregate behavior, Owner response date, address/landmark/map, operating hours and Urdu RTL on mobile/desktop.
+
+### Remaining Phase 4 checks
+
 - [ ] Test map links, keyboard access, screen readers and RTL layout.
+- [ ] Preserve verified status semantics and review moderation/rating calculations; no review submission or moderation rules changed.
 
 ## Phase 5 — SEO, accessibility and performance verification
 
