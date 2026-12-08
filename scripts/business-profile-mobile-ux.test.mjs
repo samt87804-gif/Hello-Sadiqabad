@@ -45,3 +45,18 @@ test('public business profile section navigation has touch-friendly mobile chips
   assert.match(profile,new RegExp('icon: <' + icon + ' aria-hidden="true"'));
  }
 });
+
+test('public business profile presents verified quick facts once and keeps actions conditional', () => {
+ const profile=read('../src/pages/BusinessProfile.tsx');
+ assert.match(profile,/At a glance/);
+ assert.match(profile,/Business quick facts/);
+ assert.match(profile,/<OpenNowBadge[\\s\\S]*?openingHours=\\{business\\.opening_hours\\}[\\s\\S]*?isOpen24h=\\{business\\.is_open_24h\\}/);
+ assert.match(profile,/business\\.category && \\(\\s*<div[\\s\\S]*?Category/);
+ assert.match(profile,/business\\.area && \\(\\s*<div[\\s\\S]*?Area/);
+ assert.match(profile,/isValidPkPhone\\(business\\.phone_primary\\) && \\(\\s*<div[\\s\\S]*?formatPkPhoneDisplay\\(business\\.phone_primary\\)/);
+ assert.match(profile,/business\\.address_en \\|\\| business\\.address_ur/);
+ assert.match(profile,/href=\\{directionsUrl\\}[\\s\\S]*?trackBusinessEvent\\(business\\.id, 'directions'\\)/);
+ assert.equal((profile.match(/Get Directions/g) || []).length, 1);
+ assert.match(profile,/canWhatsApp && \\(/);
+ assert.match(profile,/isValidPkPhone\\(business\\.phone_primary\\) && \\(/);
+});
