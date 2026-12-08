@@ -14,8 +14,9 @@
 - [x] Desktop Lighthouse baseline for the sampled profile: Performance 90, Accessibility 91, Best Practices 100, SEO 100; LCP 1,454 ms, CLS 0.0036, TTFB 136 ms.
 - [x] Defer Leaflet JS/CSS until the map is mounted; eager-load the above-fold cover; improve profile contact contrast, language/directions accessible names and footer touch target; add a bilingual map-load fallback.
 - [x] Add regression coverage for deferred map assets, cover loading, approved-only reviews, protected verification field source and accessibility fixes.
-- [x] Cloudflare Pages deployment dc7a80d5-1181-4db8-b95f-03f53566b8e9 succeeded for exact main commit b39a47555d84b90b394b69e5abbbd1f69184a24e; canonical alias assigned.
-- [x] GitHub CI #2921 (48161857229) passed TypeScript, automated tests, production build, SDK Jobs syntax and Supabase Edge Function type-check for that exact commit.
+- [x] Cloudflare Pages deployment dc7a80d5-1181-4db8-b95f-03f53566b8e9 succeeded for exact application commit b39a47555d84b90b394b69e5abbbd1f69184a24e; canonical alias assigned.
+- [x] GitHub CI #2921 (48161857229) passed TypeScript, automated tests, production build, SDK Jobs syntax and Supabase Edge Function type-check for that exact application commit.
+- [x] Documentation checkpoint CI #2923 (48162327147) passed for the project-doc update; Cloudflare Pages deployment 5790b229-3904-434a-b44b-11121d8a0279 succeeded and assigned the canonical alias.
 - [ ] Owner manual acceptance for Phase 5 increment 1 is pending.
 
 ### Open SEO/performance issues
