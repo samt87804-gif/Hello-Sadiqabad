@@ -1,3 +1,16 @@
+## Current handoff — Public Business Profile Phase 4 increment 1 — 9 December 2026
+
+- Owner confirmed all previous pending Phase 3 checks passed: desktop/mobile cover and layout, breadcrumb/Open Now, duplicate data/actions, four-products plus View All, Lightbox open/swipe/zoom/close, deferred video/map loading, video playback and map marker. Phase 3 manual acceptance is recorded.
+- Phase 4 increment 1 improves review-card readability, shows Owner response dates when available, removes the misleading 5.0 aggregate fallback, improves address/landmark/map presentation, and localizes Today/Closed operating-hours labels in Urdu.
+- GitHub CI run #2904 (`48155617801`) passed TypeScript, automated tests, production build, SDK Jobs syntax and Supabase Edge Function type-check for exact commit `1de7df596b3d73e4f35dcd12cacad9c565f73bbc`.
+- Cloudflare Pages production deployment `c8a927eb-8304-45e0-bc23-2423bc81aa60` succeeded for exact commit `1de7df596b3d73e4f35dcd12cacad9c565f73bbc`; canonical alias `https://hellosadiqabad.com` is assigned.
+- Latest application commit: `1de7df596b3d73e4f35dcd12cacad9c565f73bbc` on main.
+- Owner manual acceptance for Phase 4 increment 1 is pending.
+- Next: Owner manually verifies reviews, aggregate/empty rating state, Owner replies, location/map and opening hours in English/Urdu on mobile/desktop.
+- No database/schema/RLS/Auth/review moderation/business/customer/order/image-upload changes.
+
+---
+
 ## Public Business Profile — profile layout refinements — 9 December 2026
 
 - [x] Keep the cover image at 16:9 on mobile and use a shorter 16:4 frame from the desktop breakpoint upward.
@@ -9,14 +22,14 @@
 - [x] Add regression coverage for responsive cover ratios, breadcrumb/status placement, single phone/address display, no duplicate sticky actions and four-product View All behavior.
 - [x] GitHub CI run #2900 (`48143681653`) passed for exact application commit `7d16634c11bc6b6ffe58a2dd62a261ed23b1b4e3`.
 - [x] Cloudflare Pages production deployment `379948c1-d71c-463c-954e-c5c65f40bbd0` succeeded for that exact commit and assigned canonical alias `https://hellosadiqabad.com`.
-- [ ] Owner manual acceptance: verify cover proportions on mobile/desktop, breadcrumb and Open Now placement, absence of repeated phone/address/category/actions, and four-products-plus-View-All behavior in English and Urdu.
-- [ ] Production browser/device behavior and Owner manual acceptance remain pending until Owner confirms the tests.
+- [x] Owner confirmed desktop/mobile cover, breadcrumb/Open Now, duplicate-information/actions and four-products-plus-View-All checks passed in English and Urdu.
+- [x] Owner confirmed gallery Lightbox open/swipe/zoom/close and deferred video/map loading/playback/marker checks passed.
 - Latest application commit: `7d16634c11bc6b6ffe58a2dd62a261ed23b1b4e3` on main.
 - No database/schema/RLS/Auth/business/customer/order/image-upload changes were made.
 
 - CI run #2900 (48143681653) passed all jobs for the exact application commit.
 - Exact-commit Cloudflare Pages production deployment 379948c1-d71c-463c-954e-c5c65f40bbd0 succeeded; canonical alias https://hellosadiqabad.com is assigned.
-- Next action: Owner manually verifies the updated profile layout and confirms acceptance. Earlier deferred map/video increment and gallery viewer acceptance remain separate and pending unless explicitly confirmed.
+- Owner confirmed all profile-layout, gallery Lightbox and deferred video/map manual checks passed on 9 December 2026; Phase 3 manual acceptance is recorded. Next active work is Phase 4 increment 1 manual acceptance.
 ---
 
 ## Public Business Profile — Phase 3 increment 2 — current checkpoint — 8 December 2026
@@ -43,7 +56,7 @@
 - [x] Add regression source-contract tests for portal rendering, eager active-photo loading, default lazy loading and the 16:9 cover frame.
 - [x] GitHub CI run `48138671310` passed automated tests, TypeScript, production build and Edge Function checks for final exact commit `9702cc1c2d361f0ee447d72a71f2266e0e640b36`.
 - [x] Cloudflare Pages deployment `33636654-56c6-4585-a2bf-7243319d8fe9` succeeded for that exact commit and assigned canonical alias `https://hellosadiqabad.com`.
-- [ ] Owner manual acceptance: open several gallery photos on mobile and desktop; verify no freeze, close/next/previous/swipe/zoom; check cover remains 16:9 at mobile/tablet/desktop widths.
+- [x] Owner confirmed gallery Lightbox no-freeze, close/next/previous/swipe/zoom and responsive cover checks passed.
 - [ ] Production browser behavior and Owner manual acceptance remain pending until Owner confirms the tests.
 - Active plan: `docs/PUBLIC_BUSINESS_PROFILE_UX_PLAN.md`.
 
