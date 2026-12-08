@@ -174,7 +174,7 @@ export function AppFooter({
               type="button"
               onClick={() => setExpanded((prev) => !prev)}
               aria-expanded={expanded}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-semibold text-[11px] transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex min-h-7 items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-semibold text-[11px] transition-colors cursor-pointer whitespace-nowrap"
             >
               <span>{expanded ? 'Hide Links' : 'All Links'}</span>
               {expanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
