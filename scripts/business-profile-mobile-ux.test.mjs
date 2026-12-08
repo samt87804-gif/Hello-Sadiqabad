@@ -92,7 +92,8 @@ test('business profile defers offscreen media work without changing the gallery 
  assert.match(profile,/new IntersectionObserver\([\s\S]*rootMargin: '240px 0px'/);
  assert.match(profile,/observer\.disconnect\(\)/);
  assert.match(profile,/loading="lazy"\s+referrerPolicy="strict-origin-when-cross-origin"/);
- assert.match(image,/loading="lazy"/);
+ assert.match(image,/loading = 'lazy'/);
+ assert.match(image,/loading=\{loading\}/);
  assert.match(image,/decoding="async"/);
 });
 
