@@ -1,14 +1,15 @@
-## Public Business Profile — mobile navigation visual polish — current checkpoint — 8 December 2026
+## Public Business Profile — Phase 2 quick facts — current checkpoint — 8 December 2026
 
-- Owner confirmed all previous Public Business Profile section-navigation and contact CTA manual tests passed. Initial navigation increment is manually accepted.
-- Current task: improve the navigation's mobile appearance with icon-and-label chips, branded container, swipe hint, horizontal scroll snapping, hidden scrollbar, touch-friendly height, Urdu RTL direction and desktop wrapping.
-- Implemented in `src/pages/BusinessProfile.tsx` with regression coverage in `scripts/business-profile-mobile-ux.test.mjs`.
-- GitHub CI run `48101653536` (run #2879) passed TypeScript, automated tests, production build, dependency advisory gate, Cloudflare SDK syntax and Supabase Edge Function type-check for commit `bc0e238201a0d0f9d9ee495dbcb95f767d3589c3`.
-- Exact-commit Cloudflare Pages production deployment `731d744c-3a6a-4ec5-84ef-6048173aa225` succeeded and assigned `https://hellosadiqabad.com`.
-- Production device appearance and Owner manual acceptance of this visual polish remain pending.
+- Owner confirmed all manual tests for the previous mobile navigation visual polish passed on 8 December 2026; Phase 1 navigation increments are manually accepted.
+- Current Phase 2 implementation adds a bilingual first-glance summary for PKT open status, available category/area, validated primary phone and verified address fields. Missing facts are omitted rather than guessed.
+- The existing Directions action now appears in the quick-facts area; duplicate desktop and mobile Directions controls were removed. The existing safe URL builder and directions event tracking are reused.
+- Existing Call/WhatsApp validation and effective-plan gating, contact information, map, rating, public data contract, SEO and offline behavior are preserved.
+- Regression coverage added in `scripts/business-profile-mobile-ux.test.mjs`.
+- Application commit: `1b3798e80ec168bd23790701e5f26a3f4492ddb8`; regression-test commit: `969375e0576176c7d350d961094aa4e380eb0a67`.
+- Documentation checkpoint commits: feature plan `ef0f5edfcf39fb34732327f6b430094508fc2f39`; roadmap `edf8d5554d70d04149eefea72718dcc038e5d44e`.
+- Phase 2 TypeScript/tests/build, final CI and exact-commit Pages deployment remain to be verified. Owner manual acceptance remains pending.
 - Active plan: `docs/PUBLIC_BUSINESS_PROFILE_UX_PLAN.md`.
-- Baseline main commit before this increment: `b6eb1282af65b73e3f6a3ec131ff1e386ec7de86`.
-- Preserve existing section anchor IDs, conditional section visibility, call/WhatsApp/directions actions, profile content, SEO, offline behavior and all plan/security checks.
+- Next step: run final CI/deployment verification, then provide the Owner with English/Urdu, complete/incomplete listing, long-name and narrow-screen manual checks.
 
 ---
 
