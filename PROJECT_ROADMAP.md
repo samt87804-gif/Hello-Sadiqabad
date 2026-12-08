@@ -4,7 +4,8 @@
 - [x] Consolidated the existing Directions action into the quick-facts area and removed duplicate desktop/mobile Directions controls; same URL builder and event tracking retained.
 - [x] Preserved existing Call/WhatsApp validation, plan entitlements, map, contact details, profile data and SEO behavior.
 - [x] Added automated regression coverage for conditional facts and one Directions action.
-- [ ] TypeScript, automated tests, production build, GitHub CI and exact-commit Pages deployment.
+- [x] TypeScript, automated tests, production build, dependency advisory gate and Supabase Edge Function type-check passed in GitHub CI run `48103239042` (run #2886).
+- [x] Cloudflare Pages deployment `40eb354d-a0ef-4d80-a0f7-253d151a1a2b` succeeded for exact main commit `62f89ede480d5f26d635593caaf3bc01e5df443b`; canonical alias assigned.
 - [ ] Owner manual acceptance for Phase 2.
 
 ---
