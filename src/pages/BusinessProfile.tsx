@@ -163,6 +163,9 @@ export function BusinessProfile() {
   const [usingCachedSnapshot, setUsingCachedSnapshot] = useState(false);
   const [favorites, setFavorites] = useState<string[]>(() => getFavorites());
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [showAllProducts, setShowAllProducts] = useState(false);
+
+  useEffect(() => { setShowAllProducts(false); }, [slug]);
 
   // Action modal states
   const [inquiryOpen, setInquiryOpen] = useState(false);
@@ -328,6 +331,7 @@ export function BusinessProfile() {
         `${business.name_en} ${business.address_en ?? ''}`
       );
   const activeOffers = business.active_offers ?? [];
+  const visibleProducts = showAllProducts ? products : products.slice(0, 4);
   const reviews = business.approved_reviews ?? [];
   const displayedServices =
     lang === 'ur' && business.services_ur.length > 0 ? business.services_ur : business.services_en;
@@ -378,7 +382,7 @@ export function BusinessProfile() {
           </Container>
         )}
         {/* Hero Cover */}
-        <div className="relative w-full aspect-video bg-surface-container-high overflow-hidden">
+        <div className="relative w-full aspect-video md:aspect-[16/5] bg-surface-container-high overflow-hidden">
           <ImageWithFallback
             src={business.cover_url || business.logo_url}
             alt={business.name_en}
@@ -431,23 +435,29 @@ export function BusinessProfile() {
           </Container>
         </div>
 
-        <Container className="relative -mt-10 space-y-6">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 pt-2 text-xs text-on-surface-variant">
-            <Link to="/" className="font-semibold hover:text-primary">
-              {lang === 'ur' ? 'ہوم' : 'Home'}
-            </Link>
-            {business.category?.slug && business.category.name_en && (
-              <>
-                <span aria-hidden="true">/</span>
-                <Link to={`/category/${business.category.slug}`} className="font-semibold hover:text-primary">
-                  {bilingualText(lang, business.category.name_en, business.category.name_ur)}
-                </Link>
-              </>
-            )}
-            <span aria-hidden="true">/</span>
-            <span aria-current="page" className="font-bold text-on-surface truncate">
-              {bilingualText(lang, business.name_en, business.name_ur)}
-            </span>
+        <Container className="relative space-y-6">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center justify-between gap-2 pt-3 pb-1 text-xs text-on-surface-variant">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <Link to="/" className="font-semibold hover:text-primary">
+                {lang === 'ur' ? 'ہوم' : 'Home'}
+              </Link>
+              {business.category?.slug && business.category.name_en && (
+                <>
+                  <span aria-hidden="true">/</span>
+                  <Link to={`/category/${business.category.slug}`} className="font-semibold hover:text-primary">
+                    {bilingualText(lang, business.category.name_en, business.category.name_ur)}
+                  </Link>
+                </>
+              )}
+              <span aria-hidden="true">/</span>
+              <span aria-current="page" className="font-bold text-on-surface truncate">
+                {bilingualText(lang, business.name_en, business.name_ur)}
+              </span>
+            </div>
+            <OpenNowBadge
+              openingHours={business.opening_hours}
+              isOpen24h={business.is_open_24h}
+            />
           </nav>
           {/* Identity Header Row */}
           <div className="flex items-end justify-between gap-4 flex-wrap">
@@ -539,30 +549,10 @@ export function BusinessProfile() {
                   aria-label={lang === 'ur' ? 'کاروبار کا مختصر تعارف' : 'Business quick facts'}
                   className="mt-4 rounded-2xl border border-outline-variant/40 bg-gradient-to-br from-primary/5 via-surface-container-lowest to-secondary/5 p-4 sm:p-5 space-y-3"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-sm font-extrabold text-on-surface">
-                      {lang === 'ur' ? 'ایک نظر میں' : 'At a glance'}
-                    </h2>
-                    <OpenNowBadge
-                      openingHours={business.opening_hours}
-                      isOpen24h={business.is_open_24h}
-                      showDetail
-                    />
-                  </div>
+                  <h2 className="text-sm font-extrabold text-on-surface">
+                    {lang === 'ur' ? 'ایک نظر میں' : 'At a glance'}
+                  </h2>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {business.category && (
-                      <div className="flex min-w-0 items-start gap-2 rounded-xl bg-surface-container-low p-3">
-                        <Tag className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                        <div className="min-w-0">
-                          <span className="block text-[10px] font-bold text-on-surface-variant">
-                            {lang === 'ur' ? 'شعبہ' : 'Category'}
-                          </span>
-                          <Link to={`/category/${business.category.slug}`} className="text-sm font-semibold text-primary hover:underline">
-                            {bilingualText(lang, business.category.name_en, business.category.name_ur)}
-                          </Link>
-                        </div>
-                      </div>
-                    )}
                     {business.area && (
                       <div className="flex min-w-0 items-start gap-2 rounded-xl bg-surface-container-low p-3">
                         <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
@@ -573,32 +563,6 @@ export function BusinessProfile() {
                           <span className="text-sm font-semibold text-on-surface">
                             {bilingualText(lang, business.area.name_en, business.area.name_ur)}
                           </span>
-                        </div>
-                      </div>
-                    )}
-                    {isValidPkPhone(business.phone_primary) && (
-                      <div className="flex min-w-0 items-start gap-2 rounded-xl bg-surface-container-low p-3">
-                        <Phone className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                        <div className="min-w-0">
-                          <span className="block text-[10px] font-bold text-on-surface-variant">
-                            {lang === 'ur' ? 'فون نمبر' : 'Phone'}
-                          </span>
-                          <span className="text-sm font-bold text-on-surface tabular-nums" dir="ltr">
-                            {formatPkPhoneDisplay(business.phone_primary)}
-                          </span>
-                        </div>
-                      </div>
-                    )}
-                    {(business.address_en || business.address_ur) && (
-                      <div className="flex min-w-0 items-start gap-2 rounded-xl bg-surface-container-low p-3 sm:col-span-2">
-                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
-                        <div className="min-w-0">
-                          <span className="block text-[10px] font-bold text-on-surface-variant">
-                            {lang === 'ur' ? 'پتہ' : 'Address'}
-                          </span>
-                          <p className={lang === 'ur' ? 'font-urdu text-sm text-on-surface leading-7' : 'text-sm text-on-surface leading-relaxed'}>
-                            {bilingualText(lang, business.address_en, business.address_ur)}
-                          </p>
                         </div>
                       </div>
                     )}
@@ -748,7 +712,7 @@ export function BusinessProfile() {
                     )}
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {products.map((product) => {
+                    {visibleProducts.map((product) => {
                       const productName = lang === 'ur' ? product.name_ur || product.name_en : product.name_en;
                       const productImage = product.image_url || product.photo_urls?.[0] || null;
                       const extraPhotos = [...new Set(product.photo_urls ?? [])]
@@ -830,6 +794,20 @@ export function BusinessProfile() {
                       );
                     })}
                   </div>
+                  {products.length > 4 && (
+                    <div className="flex justify-center pt-1">
+                      <button
+                        type="button"
+                        aria-expanded={showAllProducts}
+                        onClick={() => setShowAllProducts((current) => !current)}
+                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-5 py-2 text-sm font-bold text-primary transition-colors hover:bg-primary/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                      >
+                        {showAllProducts
+                          ? (lang === 'ur' ? 'کم مصنوعات دکھائیں' : 'Show Less')
+                          : (lang === 'ur' ? `تمام مصنوعات دیکھیں (${products.length})` : `View All (${products.length})`)}
+                      </button>
+                    </div>
+                  )}
                 </Card>
               )}
 
@@ -1074,17 +1052,6 @@ export function BusinessProfile() {
 
                 {/* Primary CTA Buttons */}
                 <div className="grid grid-cols-1 gap-2.5">
-                  {isValidPkPhone(business.phone_primary) && (
-                    <a
-                      href={buildTelUrl(business.phone_primary)}
-                      onClick={() => trackBusinessEvent(business.id, 'call')}
-                      className="min-h-[46px] rounded-xl bg-primary text-on-primary font-bold text-sm flex items-center justify-center gap-2 shadow-sm hover:bg-primary-container transition-colors"
-                    >
-                      <Phone className="w-4 h-4" />
-                      <span>{t('action.callNow', 'Call Now')}</span>
-                    </a>
-                  )}
-
                   {canWhatsApp && (
                     <a
                       href={buildWhatsAppUrl(

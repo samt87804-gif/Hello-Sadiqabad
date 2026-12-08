@@ -52,13 +52,19 @@ test('public business profile presents verified quick facts once and keeps actio
  assert.ok(profile.includes('Business quick facts'));
  assert.ok(profile.includes('<OpenNowBadge'));
  assert.ok(profile.includes('openingHours={business.opening_hours}'));
- assert.ok(profile.includes('business.category && ('));
- assert.ok(profile.includes('Category'));
+ assert.equal(profile.split('<OpenNowBadge').length - 1, 1);
+ const breadcrumb=profile.slice(profile.indexOf('<nav aria-label="Breadcrumb"'),profile.indexOf('/* Identity Header Row */'));
+ assert.match(breadcrumb,/<OpenNowBadge/);
+ assert.ok(profile.includes('business.category?.slug'));
+ assert.doesNotMatch(profile,/lang === 'ur' \? 'شعبہ' : 'Category'/);
  assert.ok(profile.includes('business.area && ('));
  assert.ok(profile.includes('Area'));
  assert.ok(profile.includes('isValidPkPhone(business.phone_primary) && ('));
  assert.ok(profile.includes('formatPkPhoneDisplay(business.phone_primary)'));
+ assert.equal(profile.split('formatPkPhoneDisplay(business.phone_primary)').length - 1, 1);
+ assert.doesNotMatch(profile,/action\.callNow/);
  assert.ok(profile.includes('business.address_en || business.address_ur'));
+ assert.equal(profile.split('business.address_en &&').length - 1, 1);
  assert.ok(profile.includes('href={directionsUrl}'));
  assert.ok(profile.includes("trackBusinessEvent(business.id, 'directions')"));
  assert.equal(profile.split('Get Directions').length - 1, 1);
@@ -108,8 +114,20 @@ test('gallery Lightbox escapes transformed page stacking contexts and eagerly lo
  assert.match(image,/loading=\{loading\}/);
 });
 
-test('business cover image keeps a true 16:9 responsive viewing frame', () => {
+test('business cover image uses 16:9 on mobile and 16:5 on desktop, with facts below the cover', () => {
  const profile=read('../src/pages/BusinessProfile.tsx');
- assert.match(profile,/className="relative w-full aspect-video bg-surface-container-high overflow-hidden"/);
- assert.doesNotMatch(profile,/relative w-full h-52 sm:h-72 bg-surface-container-high/);
+ assert.match(profile,/className="relative w-full aspect-video md:aspect-\\[16\\/5\\] bg-surface-container-high overflow-hidden"/);
+ assert.match(profile,/<Container className="relative space-y-6">/);
+ assert.match(profile,/aria-label="Breadcrumb"[\\s\\S]*<OpenNowBadge/);
+ assert.doesNotMatch(profile,/relative -mt-10 space-y-6/);
+});
+
+test('public product catalogue initially shows four products and expands with View All', () => {
+ const profile=read('../src/pages/BusinessProfile.tsx');
+ assert.match(profile,/const visibleProducts = showAllProducts \\? products : products\\.slice\\(0, 4\\);/);
+ assert.match(profile,/visibleProducts\\.map\\(\\(product\\) =>/);
+ assert.match(profile,/products\\.length > 4/);
+ assert.ok(profile.includes('View All ('));
+ assert.match(profile,/aria-expanded=\\{showAllProducts\\}/);
+ assert.match(profile,/setShowAllProducts\\(\\(current\\) => !current\\)/);
 });
