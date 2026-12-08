@@ -299,6 +299,30 @@ export function BusinessProfile() {
       ].filter((s): s is { label: string; url: string } => Boolean(s.url))
     : [];
 
+  const profileSections: Array<{ id: string; label: string }> = [
+    ...(business.description_en || business.description_ur
+      ? [{ id: 'profile-about', label: lang === 'ur' ? 'تعارف' : 'About' }]
+      : []),
+    ...(activeOffer
+      ? [{ id: 'profile-offers', label: lang === 'ur' ? 'آفرز' : 'Offers' }]
+      : []),
+    ...(displayedServices.length > 0
+      ? [{ id: 'profile-services', label: lang === 'ur' ? 'خدمات' : 'Services' }]
+      : []),
+    ...(products.length > 0
+      ? [{ id: 'profile-products', label: lang === 'ur' ? 'مصنوعات' : 'Products' }]
+      : []),
+    ...(gallery.length > 0
+      ? [{ id: 'profile-gallery', label: lang === 'ur' ? 'تصاویر' : 'Photos' }]
+      : []),
+    ...(canVideos && business.video_urls.length > 0
+      ? [{ id: 'profile-videos', label: lang === 'ur' ? 'ویڈیوز' : 'Videos' }]
+      : []),
+    { id: 'profile-hours', label: lang === 'ur' ? 'اوقات' : 'Hours' },
+    { id: 'profile-reviews', label: lang === 'ur' ? 'تبصرے' : 'Reviews' },
+    { id: 'profile-contact', label: lang === 'ur' ? 'رابطہ اور مقام' : 'Contact & Location' },
+  ];
+
   return (
     <AppShell hideBottomNav>
       <div className="pb-24 md:pb-8">
@@ -421,6 +445,21 @@ export function BusinessProfile() {
             </div>
           </div>
 
+          <nav
+            aria-label={lang === 'ur' ? 'کاروباری پروفائل کے حصے' : 'Business profile sections'}
+            className="flex gap-1 overflow-x-auto border-b border-outline-variant/40 -mb-2 pb-1"
+          >
+            {profileSections.map((section) => (
+              <a
+                key={section.id}
+                href={`#${section.id}`}
+                className="shrink-0 whitespace-nowrap border-b-2 border-transparent px-3 py-2 text-xs font-semibold text-on-surface-variant transition-colors hover:border-primary hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+              >
+                {section.label}
+              </a>
+            ))}
+          </nav>
+
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left / Main Info Column */}
             <div className="lg:col-span-8 space-y-5">
@@ -476,7 +515,7 @@ export function BusinessProfile() {
 
               {/* Active Promotion Banner */}
               {activeOffer && (
-                <div className="rounded-2xl bg-gradient-to-r from-secondary-container to-secondary p-4 text-on-secondary-container shadow-sm flex items-start gap-3">
+                <div id="profile-offers" className="scroll-mt-24 rounded-2xl bg-gradient-to-r from-secondary-container to-secondary p-4 text-on-secondary-container shadow-sm flex items-start gap-3">
                   <div className="w-10 h-10 rounded-xl bg-white/25 flex items-center justify-center shrink-0">
                     <Tag className="w-5 h-5" />
                   </div>
@@ -499,7 +538,7 @@ export function BusinessProfile() {
 
               {/* About Business */}
               {(business.description_en || business.description_ur) && (
-                <Card className="p-5 space-y-2.5">
+                <Card id="profile-about" className="scroll-mt-24 p-5 space-y-2.5">
                   <div className="flex items-center justify-between">
                     <h2 className="text-base font-bold text-on-surface flex items-center gap-2">
                       <Info className="w-4 h-4 text-primary" />{' '}
@@ -529,7 +568,7 @@ export function BusinessProfile() {
 
               {/* Services & Amenities */}
               {displayedServices.length > 0 && (
-                <Card className="p-5 space-y-3">
+                <Card id="profile-services" className="scroll-mt-24 p-5 space-y-3">
                   <div className="flex items-center justify-between">
                     <h2 className="text-base font-bold text-on-surface">
                       {lang === 'ur' ? 'سہولیات اور خدمات' : 'Services & Amenities'}
@@ -556,7 +595,7 @@ export function BusinessProfile() {
 
               {/* Products Catalogue */}
               {products.length > 0 && (
-                <Card className="p-5 space-y-3">
+                <Card id="profile-products" className="scroll-mt-24 p-5 space-y-3">
                   <div className="flex items-center justify-between">
                     <h2 className="text-base font-bold text-on-surface">
                       {lang === 'ur' ? 'مصنوعات' : 'Products'}
@@ -627,7 +666,7 @@ export function BusinessProfile() {
 
               {/* Photo Gallery & Video Showcase */}
               {gallery.length > 0 && (
-                <Card className="p-5 space-y-3">
+                <Card id="profile-gallery" className="scroll-mt-24 p-5 space-y-3">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <h2 className="text-base font-bold text-on-surface">
                       {lang === 'ur' ? `تصاویر کی گیلری (${gallery.length})` : `Photo Gallery (${gallery.length})`}
@@ -665,7 +704,7 @@ export function BusinessProfile() {
 
               {/* Safe Embedded Videos */}
               {canVideos && business.video_urls.length > 0 && (
-                <Card className="p-5 space-y-3">
+                <Card id="profile-videos" className="scroll-mt-24 p-5 space-y-3">
                   <h2 className="text-base font-bold text-on-surface">
                     {lang === 'ur' ? 'ویڈیوز' : 'Videos'}
                   </h2>
@@ -688,7 +727,7 @@ export function BusinessProfile() {
               )}
 
               {/* Operating Hours */}
-              <Card className="p-5 space-y-3">
+              <Card id="profile-hours" className="scroll-mt-24 p-5 space-y-3">
                 <div className="flex items-center justify-between">
                   <h2 className="text-base font-bold text-on-surface">
                     {lang === 'ur' ? 'اوقات کار (پاکستان وقت)' : 'Operating Hours (PKT)'}
@@ -706,7 +745,7 @@ export function BusinessProfile() {
               </Card>
 
               {/* Local Customer Reviews with Histogram */}
-              <Card className="p-5 space-y-4">
+              <Card id="profile-reviews" className="scroll-mt-24 p-5 space-y-4">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div>
                     <h2 className="text-base font-bold text-on-surface">
@@ -808,7 +847,7 @@ export function BusinessProfile() {
 
             {/* Right / Sticky Contact & Action Column */}
             <aside className="lg:col-span-4 space-y-4 lg:sticky lg:top-28">
-              <Card className="p-5 space-y-4">
+              <Card id="profile-contact" className="scroll-mt-24 p-5 space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-outline">
                     {lang === 'ur' ? 'براہ راست رابطہ نمبرز' : 'Direct Contact Lines'}
@@ -864,14 +903,16 @@ export function BusinessProfile() {
 
                 {/* Primary CTA Buttons */}
                 <div className="grid grid-cols-1 gap-2.5">
-                  <a
-                    href={buildTelUrl(business.phone_primary)}
-                    onClick={() => trackBusinessEvent(business.id, 'call')}
-                    className="min-h-[46px] rounded-xl bg-primary text-on-primary font-bold text-sm flex items-center justify-center gap-2 shadow-sm hover:bg-primary-container transition-colors"
-                  >
-                    <Phone className="w-4 h-4" />
-                    <span>{t('action.callNow', 'Call Now')}</span>
-                  </a>
+                  {isValidPkPhone(business.phone_primary) && (
+                    <a
+                      href={buildTelUrl(business.phone_primary)}
+                      onClick={() => trackBusinessEvent(business.id, 'call')}
+                      className="min-h-[46px] rounded-xl bg-primary text-on-primary font-bold text-sm flex items-center justify-center gap-2 shadow-sm hover:bg-primary-container transition-colors"
+                    >
+                      <Phone className="w-4 h-4" />
+                      <span>{t('action.callNow', 'Call Now')}</span>
+                    </a>
+                  )}
 
                   {canWhatsApp && (
                     <a
