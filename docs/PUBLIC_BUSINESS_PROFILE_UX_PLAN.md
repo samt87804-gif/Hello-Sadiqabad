@@ -56,8 +56,8 @@ Deliver both a simple first-glance experience and access to detailed business in
 - [x] Moved the existing Directions action into the quick-facts area and removed duplicate desktop/mobile Directions buttons while preserving the same safe URL builder and event tracking.
 - [x] Preserved existing Call/WhatsApp validation, effective-plan gating, contact details, location map, rating display and business data contracts.
 - [x] Added automated regression coverage for conditional facts and a single Directions action.
-- [ ] TypeScript, automated tests and production build.
-- [ ] Exact-commit GitHub CI and Cloudflare Pages deployment.
+- [x] TypeScript, automated tests, production build, dependency advisory gate and Supabase Edge Function type-check passed in GitHub CI run `48103239042` (run #2886).
+- [x] Cloudflare Pages deployment `40eb354d-a0ef-4d80-a0f7-253d151a1a2b` succeeded for exact main commit `62f89ede480d5f26d635593caaf3bc01e5df443b`; canonical alias `https://hellosadiqabad.com` assigned.
 - [ ] Owner manual acceptance for Phase 2 across English, Urdu/RTL, long names, missing fields/photos and narrow screens.
 
 ## Phase 3 — Products, services, offers and media presentation
