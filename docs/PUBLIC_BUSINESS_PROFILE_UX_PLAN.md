@@ -164,8 +164,8 @@ Deliver both a simple first-glance experience and access to detailed business in
 - [x] Desktop Lighthouse baseline for the tested business profile: Performance 90, Accessibility 91, Best Practices 100, SEO 100; LCP 1,454 ms, CLS 0.0036 and TTFB 136 ms. This is one desktop snapshot, not a trend or guarantee.
 - [x] Apply safe fixes for identified profile issues: defer Leaflet JavaScript and CSS until the map component mounts near the viewport; eagerly load the above-the-fold cover image; improve contact-label/WhatsApp contrast; align language-menu and directions accessible names with visible labels; increase the global footer's All Links target to 28px minimum; show a bilingual map fallback if dynamic loading fails.
 - [x] Add source-contract regression tests for deferred map assets, eager cover loading, approved-review-only hydration, verified-field source, contrast/labels and touch target size.
-- [x] Cloudflare Pages production deployment 260e792f-67ce-4466-b7d2-56635a3b0dc4 succeeded for exact application commit 03e399a590cc2635f3f3f4373a633cb3eeda62d5; canonical alias https://hellosadiqabad.com is assigned.
-- [ ] GitHub CI run #2919 (48160697085) for exact commit 03e399a590cc2635f3f3f4373a633cb3eeda62d5 is still pending; do not mark automated verification passed until it completes.
+- [x] Cloudflare Pages production deployment dc7a80d5-1181-4db8-b95f-03f53566b8e9 succeeded for exact main commit b39a47555d84b90b394b69e5abbbd1f69184a24e; canonical alias https://hellosadiqabad.com is assigned.
+- [ ] GitHub CI run #2921 (48161857229) passed TypeScript, automated tests, production build, SDK Jobs syntax and Supabase Edge Function type-check for exact main commit b39a47555d84b90b394b69e5abbbd1f69184a24e. Earlier #2919/#2920 attempts exposed invalid regex syntax in the new regression test; the test was corrected before #2921 passed.
 - [ ] Owner manual acceptance for the Phase 5 changes is pending.
 
 ### Phase 5 remaining evidence and decisions
