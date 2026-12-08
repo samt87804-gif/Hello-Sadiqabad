@@ -166,7 +166,7 @@ Deliver both a simple first-glance experience and access to detailed business in
 - [x] Add source-contract regression tests for deferred map assets, eager cover loading, approved-review-only hydration, verified-field source, contrast/labels and touch target size.
 - [x] Cloudflare Pages production deployment dc7a80d5-1181-4db8-b95f-03f53566b8e9 succeeded for exact main commit b39a47555d84b90b394b69e5abbbd1f69184a24e; canonical alias https://hellosadiqabad.com is assigned.
 - [x] GitHub CI run #2921 (48161857229) passed TypeScript, automated tests, production build, SDK Jobs syntax and Supabase Edge Function type-check for exact main commit b39a47555d84b90b394b69e5abbbd1f69184a24e. Earlier #2919/#2920 attempts exposed invalid regex syntax in the new regression test; the test was corrected before #2921 passed.
-- [ ] Owner manual acceptance for the Phase 5 changes is pending.
+- [ ] Owner manual acceptance for the Phase 5 profile UI changes remains pending; this is separate from the accepted malformed-slug redirect tests.
 
 ### Phase 5 remaining evidence and decisions
 

@@ -28,7 +28,7 @@
 - [x] Googlebot production checks verified both old URLs return 301 and both canonical pages return HTTP 200 with correct title, self-canonical and LocalBusiness/BreadcrumbList data.
 - [x] Sitemap verified: 715 unique URLs, including all 585 published business URLs; both new slugs included and old malformed slugs excluded.
 - [x] GitHub CI #2925 (`48164402617`) passed; exact-commit Pages deployment `87818fb6-a840-44e1-9163-8f4d5be8476d` succeeded.
-- [ ] Owner normal-browser/device acceptance remains pending. No Google indexing/ranking claim.
+- [x] Owner confirmed all manual tests passed on 9 December 2026: both old URLs open the correct business and change to the canonical address; both new canonical URLs open the matching businesses. Owner manual acceptance complete. No Google indexing/ranking claim.
 
 ### Open SEO/performance issues
 

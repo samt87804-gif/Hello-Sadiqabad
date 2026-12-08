@@ -1,6 +1,6 @@
 # Legacy Business QR URL Compatibility — Active Fix Plan
 
-**Status:** Existing legacy alias support deployed; two malformed published business slugs repaired with verified 301 compatibility redirects — 9 December 2026; Owner normal-browser acceptance pending  
+**Status:** Existing legacy alias support deployed; two malformed published business slugs repaired with verified 301 compatibility redirects — 9 December 2026; Owner manual acceptance confirmed 9 December 2026  
 **Scope:** Preserve existing printed/downloaded Basic and Premium business QR codes when their URLs contain historical business slugs. No business data, plan, QR entitlement, ownership, or security policy changes.
 
 ## Verified root cause
@@ -100,4 +100,4 @@ Owner manual acceptance must remain pending until the Owner confirms the device 
 - Production Googlebot Browser Rendering verified both old URLs return HTTP 301 to their respective canonical URLs; each final page returns HTTP 200 with business-specific title, self-canonical, LocalBusiness and BreadcrumbList structured data.
 - Production sitemap verified HTTP 200 XML, 715 unique URLs including all 585 published business URLs. Both new canonical slugs appear once; both malformed old slugs are absent.
 - Application commit: `6782176d83f373dad4db30a37dd283cbfb7689de`. GitHub CI run #2925 (`48164402617`) passed TypeScript, automated tests, production build, dependency advisory gate, SDK Jobs syntax and Supabase Edge Function type-check. Cloudflare Pages deployment `87818fb6-a840-44e1-9163-8f4d5be8476d` succeeded for that exact commit and assigned the canonical alias.
-- [ ] Owner manually opens both old URLs and both new canonical URLs in a normal browser/phone and confirms the correct business appears and the address bar changes to the canonical URL. No Google indexing/ranking result is claimed.
+- [x] Owner confirmed all manual tests passed on 9 December 2026: both old URLs open the correct business and change to the canonical URL; both new canonical URLs open the matching businesses. No Google indexing/ranking result is claimed.
