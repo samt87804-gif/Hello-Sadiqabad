@@ -3,7 +3,7 @@
 **Owner approval:** 8 December 2026 — Public Business Profile is Phase 1 of the approved Hello Sadiqabad roadmap.  
 **Scope:** Improve how visitors discover verified business information on the existing public profile route.  
 **Repository:** `samt87804-gif/Hello-Sadiqabad` — `main` only.  
-**Status:** Phases 1 and 2 manually accepted by Owner; Phase 3 increment 1 (all active offers and clearer product catalogue cards) implemented and awaiting final CI, deployment and manual acceptance.
+**Status:** Phases 1 and 2 manually accepted by Owner; Phase 3 increment 1 implemented, CI-passed and deployed; Owner manual acceptance pending.
 
 ## Product direction
 
@@ -70,7 +70,8 @@ Deliver both a simple first-glance experience and access to detailed business in
 - [x] Calculate the displayed product price from active variant overrides (or the existing base price) and show a range when variants have different prices; omit unknown/invalid prices.
 - [x] Preserve the existing product/offer fetch paths, bounded query, plan entitlement, publication/moderation rules, image URLs, product/offer canonical links, offline snapshot behavior and all Store/checkout flows.
 - [x] Add unit and source-contract tests for price ranges, inactive/invalid prices, discount validation, all-offer rendering, image fallback and detail links.
-- [ ] Final GitHub CI and exact-commit Cloudflare Pages deployment verification.
+- [x] GitHub CI run `48130130286` (run #2890) passed TypeScript, automated tests, production build, dependency advisory gate, SDK Jobs syntax and Supabase Edge Function type-check for exact commit `88bc8804444fc602a2ec4fbeb0b1bc9d30837e6d`.
+- [x] Cloudflare Pages deployment `c880551c-3cd5-4c70-8eb7-30f99a8a3953` succeeded for that exact commit and assigned canonical alias `https://hellosadiqabad.com`.
 - [ ] Owner manual acceptance in English and Urdu, with multiple offers, missing offer/product images, products with variants and products without prices.
 
 - [ ] Improve discoverability of existing published products/services and active offers without adding checkout or marketplace functionality.

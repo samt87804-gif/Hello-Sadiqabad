@@ -5,7 +5,9 @@
 - Product cards use a consistent image area, fall back to the first existing product photo, de-duplicate additional photos, show active variant chips and calculate the price from active variant overrides/base price. Unknown or invalid prices are omitted.
 - Existing bounded product query, business plan entitlement, active offer source, publication/moderation rules, product/offer canonical URLs, offline snapshot behavior, image upload/compression pipeline, cart/store checkout and Store Orders are preserved. No database, RLS, Auth, business or customer/order data changed.
 - Added `src/lib/businessProfileCatalog.ts` and unit tests for accurate variant price ranges and discount validation; source-contract tests added to `scripts/business-profile-mobile-ux.test.mjs`.
-- Final CI, exact-commit Pages deployment and Owner manual acceptance for Phase 3 remain pending.
+- GitHub CI run `48130130286` (run #2890) passed TypeScript, automated tests, production build, dependency advisory gate, Cloudflare SDK syntax and Supabase Edge Function type-check for exact application commit `88bc8804444fc602a2ec4fbeb0b1bc9d30837e6d`.
+- Exact-commit Cloudflare Pages deployment `c880551c-3cd5-4c70-8eb7-30f99a8a3953` succeeded and assigned canonical alias `https://hellosadiqabad.com`.
+- Owner manual acceptance for Phase 3 remains pending.
 - Active plan: `docs/PUBLIC_BUSINESS_PROFILE_UX_PLAN.md`.
 
 ## Owner decision — Centralized Shopping Marketplace CANCELLED — 8 December 2026

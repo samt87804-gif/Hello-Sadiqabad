@@ -13,7 +13,8 @@
 - [x] Product cards now use consistent image areas, first-photo fallback, de-duplicated extra photos, active variant chips and accurate base/variant price labels; unknown or invalid prices are omitted.
 - [x] Existing product/offer queries, plan entitlements, publication controls, canonical detail links, offline behavior and checkout/store workflows remain unchanged.
 - [x] Added helper tests for price/discount formatting and source-contract tests for offer/product presentation.
-- [ ] Final CI and exact-commit Pages deployment verification.
+- [x] GitHub CI run `48130130286` (run #2890) passed TypeScript, automated tests, production build, dependency advisory gate, SDK Jobs syntax and Supabase Edge Function type-check for exact commit `88bc8804444fc602a2ec4fbeb0b1bc9d30837e6d`.
+- [x] Cloudflare Pages deployment `c880551c-3cd5-4c70-8eb7-30f99a8a3953` succeeded for that exact commit; canonical alias `https://hellosadiqabad.com` assigned.
 - [ ] Owner manual acceptance for this Phase 3 increment.
 
 ---
