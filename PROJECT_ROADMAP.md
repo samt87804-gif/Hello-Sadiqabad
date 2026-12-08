@@ -2942,3 +2942,4 @@ Detailed feature-by-feature checklist and architecture: `docs/OWNER_BUSINESS_MAN
 - [x] Database migration applied; upload Edge Function v11 deployed with JWT verification.
 - [x] GitHub CI passed and Pages production deployment succeeded; canonical production alias verified.
 - [ ] Owner/Admin manual testing remains pending. No real Owner/business/offer/media records were created or changed for implementation testing.
+- Release continuity: latest `main` commit `d8ed88192641388478cf02b42ad30d085da223a0`; CI `47930111977` passed; exact-commit Pages deployment `ba41e0e0-1d82-4eda-9e06-0de84ce421d6` succeeded with `https://hellosadiqabad.com` assigned.

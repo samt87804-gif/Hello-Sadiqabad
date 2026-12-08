@@ -137,6 +137,7 @@ Separate existing production browser smoke run `47347292279`: Add Business mobil
 - [x] Supabase migration `20261207213924_owner_offer_preapproval_poster_upload` applied; `create-business-media-upload` Edge Function deployed as version 11 with JWT verification enabled.
 - [x] GitHub CI and Cloudflare Pages production deployment passed; production alias `https://hellosadiqabad.com` verified.
 - [ ] Owner/Admin manual acceptance is pending.
+- Latest release evidence: commit `d8ed88192641388478cf02b42ad30d085da223a0`; CI run `47930111977` passed; exact-commit Pages deployment `ba41e0e0-1d82-4eda-9e06-0de84ce421d6` succeeded with canonical alias `https://hellosadiqabad.com`. Admin poster previews load in batches of four. Owner/Admin manual acceptance remains pending.
 
 ### Current plan entitlement correction
 The active catalogue is Free + Premium. Basic is inactive/legacy. Offer creation and posters require effective Premium; do not advertise Basic poster entitlement.

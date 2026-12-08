@@ -14,10 +14,11 @@
 ## Current handoff — Owner Premium UI and offer poster fixes (8 December 2026)
 
 - Owner confirmed all previously supplied Premium Free Trial manual tests passed. The lifetime-one-trial-per-Owner rule and paid-upgrade path remain in force.
-- Latest source commit: `c465712eb8e0740898a4339b2b1e9bd7c2cfba16` on `main`.
-- CI passed: Edge Function type-check, TypeScript, automated tests and production build.
-- Pages deployment succeeded: `9ce8ba7b-7e05-4a39-acdd-b58589dab6d1`; canonical alias `https://hellosadiqabad.com` verified.
+- Latest source commit: `d8ed88192641388478cf02b42ad30d085da223a0` on `main` (Admin private poster previews are loaded in batches of four and the review queue has an explicit Refresh action).
+- GitHub CI run `47930111977` passed both jobs: TypeScript, automated tests, production build, dependency advisory gate, SDK Jobs syntax check and Supabase Edge Function type-check.
+- Exact-commit Cloudflare Pages production deployment `ba41e0e0-1d82-4eda-9e06-0de84ce421d6` succeeded and the canonical alias `https://hellosadiqabad.com` is assigned.
 - Supabase migration `20261207213924_owner_offer_preapproval_poster_upload` applied. `create-business-media-upload` deployed as version 11; JWT verification remains enabled.
 - Implemented: Products loads plan limits; Premium Analytics has KPIs/chart/search terms/daily breakdown/CSV; Owner can select a poster during Offer creation; Admin → Moderation Queue → Offer Posters reviews and publishes it after the parent Offer is approved.
 - Next required step: Owner/Admin manual acceptance for Products, Analytics, offer poster upload, parent offer approval/rejection, poster approve/reject and private cleanup.
+- Analytics note: the live `owner_dashboard_stats` RPC currently returns an empty `top_search_terms` array because existing search logs do not attribute a query to an individual business. The UI intentionally shows a truthful empty state; no search terms are fabricated. Per-business search-term attribution remains a separate future increment.
 - Relevant docs: `docs/OWNER_DASHBOARD_ANALYTICS_REPORTS_PLAN.md`, `docs/PHASE_5_ADVANCED_OFFERS_AND_PRODUCT_LINKING_PLAN.md`, `docs/OWNER_PORTAL_AUDIT_AND_IMPROVEMENT_PLAN.md`, `docs/OWNER_PLAN_PAYMENT_ACCEPTANCE_CHECKLIST.md`.

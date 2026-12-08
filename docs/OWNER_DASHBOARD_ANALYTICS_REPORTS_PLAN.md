@@ -206,3 +206,4 @@ The dashboard must use verified existing records and server-authorized data. It 
 - [x] GitHub CI TypeScript check, automated tests and production build passed on `c465712eb8e0740898a4339b2b1e9bd7c2cfba16`.
 - [x] Cloudflare Pages production deployment succeeded: `9ce8ba7b-7e05-4a39-acdd-b58589dab6d1`; canonical domain alias verified.
 - [ ] Owner manual acceptance for Products and Analytics is pending.
+- Data limitation: the current live `owner_dashboard_stats` RPC returns `top_search_terms: []`; the available search-log schema does not associate individual search queries with a business. The dashboard therefore displays an explicit no-attributed-search-data state rather than fabricated terms. Business-specific search-term attribution is not claimed as implemented.
