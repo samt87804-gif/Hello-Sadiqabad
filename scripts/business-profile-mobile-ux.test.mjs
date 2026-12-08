@@ -176,8 +176,8 @@ test('public business profile exposes consistent keyboard focus and decorative v
 test('public profile keeps map code and styles off the initial route bundle', () => {
  const profile=read('../src/pages/BusinessProfile.tsx');
  assert.doesNotMatch(profile,/^import L from 'leaflet'/m);
- assert.doesNotMatch(profile,/^import 'leaflet\\/dist\\/leaflet\\.css'/m);
- assert.match(profile,/Promise\\.all\\(\\[[\\s\\S]*import\\('leaflet'\\)[\\s\\S]*import\\('leaflet\\/dist\\/leaflet\\.css'\\)/);
+ assert.doesNotMatch(profile,/^import 'leaflet\/dist\/leaflet\.css'/m);
+ assert.match(profile,/Promise\.all\(\[[\s\S]*import\('leaflet'\)[\s\S]*import\('leaflet\/dist\/leaflet\.css'\)/);
  assert.match(profile,/loading="eager"/);
  assert.match(profile,/Map preview unavailable/);
 });
@@ -186,19 +186,19 @@ test('public profile accessibility preserves visible labels, contrast and touch 
  const profile=read('../src/pages/BusinessProfile.tsx');
  const language=read('../src/components/layout/LanguageMenu.tsx');
  const footer=read('../src/components/layout/AppFooter.tsx');
- assert.match(profile,/Open directions in Google Maps for \\$\\{business\\.name_en\\}/);
+ assert.match(profile,/Open directions in Google Maps for \$\{business\.name_en\}/);
  assert.match(profile,/text-on-surface-variant block/);
  assert.match(profile,/bg-whatsapp text-slate-950/);
  assert.doesNotMatch(language,/aria-label="Switch Language"/);
- assert.match(language,/<span className="font-urdu[^>]*>اردو<\\/span>/);
- assert.match(footer,/min-h-7 items-center gap-1 px-2\\.5 py-1/);
+ assert.match(language,/<span className="font-urdu[^>]*>اردو<\/span>/);
+ assert.match(footer,/min-h-7 items-center gap-1 px-2\.5 py-1/);
 });
 
 test('public business profile only hydrates approved reviews and keeps verified status sourced from the protected business field', () => {
  const profile=read('../src/pages/BusinessProfile.tsx');
  const api=read('../src/lib/api.ts');
- assert.match(api,/\\.from\\('reviews'\\)\\.select\\('\\*'\\)[\\s\\S]*?\\.eq\\('status', 'approved'\\)/);
- assert.match(profile,/const reviews = business\\.approved_reviews \\?\\? \\[\\]/);
- assert.match(profile,/business\\.is_verified && \\(/);
- assert.doesNotMatch(profile,/business\\.rating_avg \\?\\? 5/);
+ assert.match(api,/\.from\('reviews'\)\.select\('\*'\)[\s\S]*?\.eq\('status', 'approved'\)/);
+ assert.match(profile,/const reviews = business\.approved_reviews \?\? \[\]/);
+ assert.match(profile,/business\.is_verified && \(/);
+ assert.doesNotMatch(profile,/business\.rating_avg \?\? 5/);
 });
