@@ -5,11 +5,13 @@
 - The existing Directions action now appears in the quick-facts area; duplicate desktop and mobile Directions controls were removed. The existing safe URL builder and directions event tracking are reused.
 - Existing Call/WhatsApp validation and effective-plan gating, contact information, map, rating, public data contract, SEO and offline behavior are preserved.
 - Regression coverage added in `scripts/business-profile-mobile-ux.test.mjs`.
-- Application commit: `1b3798e80ec168bd23790701e5f26a3f4492ddb8`; regression-test commit: `969375e0576176c7d350d961094aa4e380eb0a67`.
-- Documentation checkpoint commits: feature plan `ef0f5edfcf39fb34732327f6b430094508fc2f39`; roadmap `edf8d5554d70d04149eefea72718dcc038e5d44e`.
-- Phase 2 TypeScript/tests/build, final CI and exact-commit Pages deployment remain to be verified. Owner manual acceptance remains pending.
+- Application implementation commit: `1b3798e80ec168bd23790701e5f26a3f4492ddb8`; final regression-test commit: `62f89ede480d5f26d635593caaf3bc01e5df443b`.
+- GitHub CI run `48103239042` (run #2886) passed TypeScript, automated tests, production build, dependency advisory gate and Supabase Edge Function type-check for exact final verification commit `62f89ede480d5f26d635593caaf3bc01e5df443b`.
+- Cloudflare Pages deployment `40eb354d-a0ef-4d80-a0f7-253d151a1a2b` succeeded for that exact commit and assigned canonical alias `https://hellosadiqabad.com`.
+- Documentation evidence commits: feature plan `31604befb8d1ee175e9bc7ada36b685a44d66724`; roadmap `781b9546d31c8425248dbdd5ca9c3c06977b5846`.
+- Owner manual acceptance for Phase 2 remains pending.
 - Active plan: `docs/PUBLIC_BUSINESS_PROFILE_UX_PLAN.md`.
-- Next step: run final CI/deployment verification, then provide the Owner with English/Urdu, complete/incomplete listing, long-name and narrow-screen manual checks.
+- Next step: verify the final documentation commit's CI/Pages deployment, then provide the Owner with English/Urdu, complete/incomplete listing, long-name and narrow-screen manual checks.
 
 ---
 
