@@ -1,6 +1,6 @@
 # Hello Sadiqabad — Domain, Security & SEO Master Plan
 
-Last updated: 9 December 2026 — public business profile Phase 5 baseline and bounded accessibility/performance increment  
+Last updated: 9 December 2026 — public business profile Phase 5 increment and approved malformed business URL repair  
 Canonical website: https://hellosadiqabad.com  
 Repository: https://github.com/samt87804-gif/Hello-Sadiqabad  
 Production: Cloudflare Pages project `hello-sadiqabad`, branch `main`  
@@ -394,7 +394,7 @@ Phase 0 technical work is implemented and verified, with leaked-password protect
 
 - Googlebot Browser Rendering of a published business profile returned HTTP 200 with business-specific title/description, self-canonical URL, Open Graph title, exactly one hs-json-ld graph containing LocalBusiness and BreadcrumbList, and the rendered business H1. Custom owner metadata precedence and generated fallback metadata remain covered by src/lib/businessSeo.test.ts.
 - Production robots.txt returned HTTP 200, permits public crawling and references https://hellosadiqabad.com/sitemap.xml. Production sitemap returned HTTP 200 XML with 713 unique URLs, including 583 business URLs.
-- Live Supabase read-only audit found 585 published business rows. Two records, پرویز موبائل (-fja) and فیصل موبائل (-rvi), have invalid leading-hyphen slugs, are omitted from the sitemap, and return HTTP 404/noindex to Googlebot. No database record or URL was changed. Slug correction and 301 compatibility redirects require explicit Owner approval because they change established URLs.
+- Live Supabase read-only audit found 585 published business rows. Two records, پرویز موبائل (-fja) and فیصل موبائل (-rvi), have invalid leading-hyphen slugs, are omitted from the sitemap, and return HTTP 404/noindex to Googlebot. At this audit checkpoint, no database record or URL had yet been changed; slug correction and 301 compatibility redirects were awaiting explicit Owner approval.
 - Review/verification trust audit: anonymous review access and public profile hydration are approved-only; rating trigger aggregates approved reviews only; zero published-business aggregate mismatches; guard_business_columns protects verified/rating fields from owner edits.
 - Desktop Lighthouse baseline for one profile: Performance 90, Accessibility 91, Best Practices 100, SEO 100; LCP 1,454 ms, CLS 0.0036, TTFB 136 ms. These are a single desktop snapshot, not a trend.
 - Initial Lighthouse findings included 134 KiB estimated unused JS (Leaflet among the initial route bytes), render-blocking resources, a BroadcastChannel back/forward-cache blocker, contrast issues, one touch target, accessible-name mismatches and potential image savings. Bounded fixes deferred Leaflet JS/CSS until map mount, eagerly load the cover, improved profile contact contrast, aligned visible/accessibility labels and increased the footer touch target. Post-fix Lighthouse recheck remains pending.
@@ -402,3 +402,16 @@ Phase 0 technical work is implemented and verified, with leaked-password protect
 - Latest application commit b39a47555d84b90b394b69e5abbbd1f69184a24e is deployed to Cloudflare Pages deployment dc7a80d5-1181-4db8-b95f-03f53566b8e9 with canonical alias assigned. GitHub CI run #2921 (48161857229) passed TypeScript, automated tests, production build, SDK Jobs syntax and Supabase Edge Function type-check. Project documentation CI #2923 (48162327147) and Pages deployment 5790b229-3904-434a-b44b-11121d8a0279 also succeeded.
 - Owner manual acceptance for the Phase 5 changes remains pending. Preserve all current business URLs and data until explicit approval is given for the two malformed slug repairs.
 
+## Approved repair of two malformed published business URLs — 9 December 2026
+
+- Owner approval was received before changing either established URL.
+- Corrected only the `slug` field on the two existing published rows:
+  - پرویز موبائل: `-fja` → `parvez-mobile-shop-sadiqabad-main-fja`
+  - فیصل موبائل: `-rvi` → `faisal-mobile-shop-khalid-bazar-rvi`
+- The previous values remain in `src/lib/businessSlugAliases.ts` as exact stable-ID aliases. The browser resolves only the matching published business and replaces the URL with its current slug. Google/social crawler requests receive HTTP 301 to the same canonical page. Unpublished and unknown malformed slugs remain 404.
+- Read-only live database verification: 585 published businesses; all 585 now have URL-safe slugs; zero leading-hyphen slugs.
+- Production Googlebot Browser Rendering verified both legacy redirects and final HTTP 200 pages with business-specific title, self-canonical and LocalBusiness/BreadcrumbList JSON-LD.
+- Production sitemap verified 715 unique URLs, including 585 business URLs; both new canonical URLs appear and the old malformed slugs do not.
+- No database migration, schema, RLS, Auth, owner, plan, rating, review, media or unrelated business fields changed. Only the two approved slug values were updated.
+- Commit `6782176d83f373dad4db30a37dd283cbfb7689de`; GitHub CI #2925 (`48164402617`) passed all configured jobs. Exact-commit Cloudflare Pages deployment `87818fb6-a840-44e1-9163-8f4d5be8476d` succeeded with the canonical domain assigned.
+- Owner normal-browser/device acceptance remains pending. Google indexing and ranking are not claimed.

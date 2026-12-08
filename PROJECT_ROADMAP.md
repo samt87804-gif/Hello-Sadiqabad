@@ -19,11 +19,22 @@
 - [x] Documentation checkpoint CI #2923 (48162327147) passed for the project-doc update; Cloudflare Pages deployment 5790b229-3904-434a-b44b-11121d8a0279 succeeded and assigned the canonical alias.
 - [ ] Owner manual acceptance for Phase 5 increment 1 is pending.
 
+
+### Approved malformed business URL repair — 9 December 2026
+
+- [x] Owner approval received; only the two verified published business slug values were updated. Existing business IDs and all other fields were preserved.
+- [x] Added exact old-slug/stable-ID aliases and guarded crawler 301 redirects; browser routing replaces the URL with the current canonical slug.
+- [x] Regression tests cover both aliases, published/unpublished behavior and unknown malformed paths.
+- [x] Googlebot production checks verified both old URLs return 301 and both canonical pages return HTTP 200 with correct title, self-canonical and LocalBusiness/BreadcrumbList data.
+- [x] Sitemap verified: 715 unique URLs, including all 585 published business URLs; both new slugs included and old malformed slugs excluded.
+- [x] GitHub CI #2925 (`48164402617`) passed; exact-commit Pages deployment `87818fb6-a840-44e1-9163-8f4d5be8476d` succeeded.
+- [ ] Owner normal-browser/device acceptance remains pending. No Google indexing/ranking claim.
+
 ### Open SEO/performance issues
 
 - [ ] Lighthouse post-fix and mobile results remain pending. Mobile profile Lighthouse did not run because the OpenSEO account lacked sufficient credits. Initial desktop audit also identified unused JS, render-blocking requests, a BroadcastChannel BFCache blocker, additional contrast nodes and image-delivery savings; remeasure before claiming resolution or speed gains.
 - [ ] Plain non-JS crawl flagged SPA-shell rendering/canonical warnings; direct Googlebot Browser Rendering verified business-specific metadata. JavaScript-rendered crawl could not run due insufficient OpenSEO credits. Do not treat the plain crawl warning as proof of Google exclusion.
-- [ ] Two published businesses are omitted from the sitemap and return crawler 404/noindex: پرویز موبائل (-fja) and فیصل موبائل (-rvi). The database has 585 published businesses; sitemap has 583 business URLs. Correcting slugs and adding 301 redirects changes established URLs and requires explicit Owner approval. No URL or record was changed.
+- [x] Owner approved and both malformed published slugs were corrected in place: پرویز موبائل `-fja` → `parvez-mobile-shop-sadiqabad-main-fja`; فیصل موبائل `-rvi` → `faisal-mobile-shop-khalid-bazar-rvi`. Old values remain as exact stable-ID aliases; Googlebot requests return HTTP 301 to the canonical pages. Live DB audit: 585/585 published rows have valid slugs, zero leading-hyphen values. Production sitemap: 715 unique URLs, 585 business URLs; both canonical URLs included, old slugs excluded. CI #2925 passed and exact-commit Pages deployment succeeded. Owner normal-browser acceptance remains pending.
 - [ ] Google indexing/ranking is not established by these checks; Search Console URL Inspection remains separate.
 
 ### Owner-reported profile layout refinements — 9 December 2026

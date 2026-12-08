@@ -1,6 +1,14 @@
-## Current handoff — Public Business Profile Phase 5 increment 1 — 9 December 2026
+## Current handoff — Phase 5 increment 1 and approved malformed business URL repair — 9 December 2026
 
 - Owner confirmed Phase 4 increment 2 manual acceptance: keyboard-only focus, screen-reader map description, direct Google Maps directions, Urdu RTL map, verified/unverified status and mobile/desktop. Phase 4 increments 1 and 2 are manually accepted.
+- Owner approved the two malformed published business URL repairs. Live records were updated in place: پرویز موبائل `-fja` → `parvez-mobile-shop-sadiqabad-main-fja`; فیصل موبائل `-rvi` → `faisal-mobile-shop-khalid-bazar-rvi`. No row was inserted/deleted and no migration/RLS/Auth change was made.
+- Verified legacy aliases retain both old slugs and resolve only to the matching currently published stable business ID. Browser routing replaces the old path with the current canonical slug; Googlebot/social crawler requests receive HTTP 301.
+- Post-update DB audit: 585 published businesses, 585 valid slugs, zero leading-hyphen slugs.
+- Production Googlebot checks: both old URLs returned HTTP 301 to their new canonical URLs; final responses were HTTP 200 with correct business title, self-canonical and LocalBusiness/BreadcrumbList JSON-LD.
+- Production sitemap: HTTP 200 XML, 715 unique URLs and 585 business URLs; both canonical slugs included, old malformed slugs excluded.
+- Latest URL-repair application commit: `6782176d83f373dad4db30a37dd283cbfb7689de`; GitHub CI #2925 (`48164402617`) passed TypeScript, tests, production build, dependency advisory gate, SDK Jobs syntax and Edge Function type-check. Exact-commit Pages deployment `87818fb6-a840-44e1-9163-8f4d5be8476d` succeeded and canonical alias is assigned.
+- Owner normal-browser/device acceptance for these two redirects remains pending. Google indexing/ranking is not claimed.
+
 - Phase 4 final trust audit passed read-only: public review query/RLS exposes approved reviews only; recalculate_business_rating recalculates from approved rows; 585 published business aggregates had zero mismatches; guard_business_columns protects verified/rating fields. No database, RLS, Auth or business data changed.
 - Phase 5 increment 1 changes on main: Leaflet JS/CSS dynamically load only when the deferred map component mounts; profile cover image loads eagerly; map dynamic-load failure has a bilingual fallback; profile contact label/WhatsApp contrast improved; LanguageMenu and directions accessible names align with visible text; footer All Links button minimum height increased to 28px.
 - Regression tests added for map asset deferral, cover loading, approved-review-only hydration, protected verified field source, contrast, accessible labels and footer target size.

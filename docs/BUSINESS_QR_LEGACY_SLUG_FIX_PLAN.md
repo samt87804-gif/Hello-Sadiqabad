@@ -1,6 +1,6 @@
 # Legacy Business QR URL Compatibility — Active Fix Plan
 
-**Status:** Existing snapshot-alias fix deployed; explicit THE INSPIRE BUSINESS ACADEMY legacy URL compatibility implemented in this change; new manual acceptance pending — 28 November 2026  
+**Status:** Existing legacy alias support deployed; two malformed published business slugs repaired with verified 301 compatibility redirects — 9 December 2026; Owner normal-browser acceptance pending  
 **Scope:** Preserve existing printed/downloaded Basic and Premium business QR codes when their URLs contain historical business slugs. No business data, plan, QR entitlement, ownership, or security policy changes.
 
 ## Verified root cause
@@ -87,3 +87,17 @@ Owner manual acceptance must remain pending until the Owner confirms the device 
 - The registry stores no business listing content, address, phone, images, ratings or SEO profile. Browser and crawler aliases only resolve when the exact ID is still currently published in Supabase; ambiguous and unpublished mappings remain unavailable.
 - Crawler redirect code no longer requests `/data/businesses/index.json` or chunk files.
 - Automated and production checks for this update are pending. The old QR/slug behavior must be re-tested after deployment.
+
+## Owner-approved malformed current-slug repair — 9 December 2026
+
+- Owner explicitly approved correcting the two malformed published URLs and preserving their previous URLs with permanent redirects.
+- Live records were verified by stable business ID and updated in place:
+  - پرویز موبائل: `-fja` → `parvez-mobile-shop-sadiqabad-main-fja`
+  - فیصل موبائل: `-rvi` → `faisal-mobile-shop-khalid-bazar-rvi`
+- The verified legacy registry now maps each old slug only to its exact stable business ID. Browser resolution still requires the current published row and changes the address bar to its canonical slug; crawler requests return HTTP 301. Unknown malformed slugs and unpublished targets remain unavailable.
+- No row was inserted/deleted; no migration, RLS, Auth, ownership, plan, review or other business field was changed. The existing database audit triggers captured the slug updates.
+- Post-update read-only database check: 585 published businesses, 585 valid URL-safe slugs, zero leading-hyphen slugs.
+- Production Googlebot Browser Rendering verified both old URLs return HTTP 301 to their respective canonical URLs; each final page returns HTTP 200 with business-specific title, self-canonical, LocalBusiness and BreadcrumbList structured data.
+- Production sitemap verified HTTP 200 XML, 715 unique URLs including all 585 published business URLs. Both new canonical slugs appear once; both malformed old slugs are absent.
+- Application commit: `6782176d83f373dad4db30a37dd283cbfb7689de`. GitHub CI run #2925 (`48164402617`) passed TypeScript, automated tests, production build, dependency advisory gate, SDK Jobs syntax and Supabase Edge Function type-check. Cloudflare Pages deployment `87818fb6-a840-44e1-9163-8f4d5be8476d` succeeded for that exact commit and assigned the canonical alias.
+- [ ] Owner manually opens both old URLs and both new canonical URLs in a normal browser/phone and confirms the correct business appears and the address bar changes to the canonical URL. No Google indexing/ranking result is claimed.
