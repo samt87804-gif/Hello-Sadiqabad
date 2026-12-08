@@ -95,3 +95,20 @@ test('business profile defers offscreen media work without changing the gallery 
  assert.match(image,/loading="lazy"/);
  assert.match(image,/decoding="async"/);
 });
+
+
+test('gallery Lightbox escapes transformed page stacking contexts and eagerly loads its active photo', () => {
+ const display=read('../src/components/ui/DataDisplay.tsx');
+ const image=read('../src/components/ui/ImageWithFallback.tsx');
+ assert.match(display,/return createPortal\([\s\S]*document\.body/);
+ assert.match(display,/fit="contain" loading="eager"/);
+ assert.match(image,/loading\?: 'eager' \| 'lazy'/);
+ assert.match(image,/loading = 'lazy'/);
+ assert.match(image,/loading=\{loading\}/);
+});
+
+test('business cover image keeps a true 16:9 responsive viewing frame', () => {
+ const profile=read('../src/pages/BusinessProfile.tsx');
+ assert.match(profile,/className="relative w-full aspect-video bg-surface-container-high overflow-hidden"/);
+ assert.doesNotMatch(profile,/relative w-full h-52 sm:h-72 bg-surface-container-high/);
+});

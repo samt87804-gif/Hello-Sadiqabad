@@ -9,6 +9,7 @@ interface ImageWithFallbackProps {
   fallbackIcon?: React.ReactNode;
   fallbackLabel?: string;
   onReportBroken?: () => void;
+  loading?: 'eager' | 'lazy';
 }
 
 function imageCandidates(source: string): string[] {
@@ -44,6 +45,7 @@ export function ImageWithFallback({
   fallbackIcon,
   fallbackLabel,
   onReportBroken,
+  loading = 'lazy',
 }: ImageWithFallbackProps) {
   const candidates = useMemo(() => (src ? imageCandidates(src) : []), [src]);
   const [attempt, setAttempt] = useState(0);
@@ -86,7 +88,7 @@ export function ImageWithFallback({
       key={candidates[attempt]}
       src={candidates[attempt]}
       alt={alt}
-      loading="lazy"
+      loading={loading}
       decoding="async"
       referrerPolicy="strict-origin-when-cross-origin"
       onError={() => setAttempt((current) => current + 1)}

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   BadgeCheck,
   ChevronLeft,
@@ -182,7 +183,7 @@ export function Lightbox({
     if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
     onIndexChange(dx < 0 ? (index + 1) % images.length : (index - 1 + images.length) % images.length);
   };
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[70] h-[100dvh] bg-black/95 flex flex-col gap-3 px-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:px-5 text-white" role="dialog" aria-modal="true" aria-label="Photo gallery viewer" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="shrink-0 space-y-2">
         <div className="flex items-start justify-between gap-2">
@@ -200,7 +201,7 @@ export function Lightbox({
       <div className="relative flex-1 min-h-0 flex items-center justify-center overflow-hidden touch-pan-y" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} onTouchCancel={() => { touchStartRef.current = null; }}>
         {images.length > 1 && <button type="button" aria-label="Previous photo" onClick={() => onIndexChange((index - 1 + images.length) % images.length)} className="absolute start-1 sm:start-2 z-10 min-h-10 min-w-10 sm:min-h-11 sm:min-w-11 rounded-full bg-white/20 text-white flex items-center justify-center hover:bg-white/30 shadow-lg"><ChevronLeft className="w-6 h-6 rtl:rotate-180" /></button>}
         <button type="button" aria-label={zoomed ? 'Reset photo zoom' : 'Zoom photo'} onClick={() => setZoomed((v) => !v)} className="h-full max-h-full max-w-[calc(100%-5.5rem)] sm:max-w-[calc(100%-7rem)] flex items-center justify-center cursor-zoom-in">
-          <ImageWithFallback src={images[index]} alt={'Gallery photo ' + (index + 1) + ' of ' + (title || 'business')} className={'max-h-full max-w-full w-auto h-auto object-contain rounded-xl shadow-2xl transition-transform duration-200 ' + (zoomed ? 'scale-150 cursor-zoom-out' : 'scale-100')} fit="contain" fallbackLabel="Photo unavailable" />
+          <ImageWithFallback src={images[index]} alt={'Gallery photo ' + (index + 1) + ' of ' + (title || 'business')} className={'max-h-full max-w-full w-auto h-auto object-contain rounded-xl shadow-2xl transition-transform duration-200 ' + (zoomed ? 'scale-150 cursor-zoom-out' : 'scale-100')} fit="contain" loading="eager" fallbackLabel="Photo unavailable" />
         </button>
         <span className="pointer-events-none absolute bottom-2 sm:bottom-3 max-w-[85%] px-3 py-1 rounded-full bg-black/65 backdrop-blur-xs text-[10px] sm:text-[11px] text-center text-white/90">{zoomed ? 'Tap photo to reset zoom' : 'Swipe left or right to change photo · Tap photo to zoom'}</span>
         {images.length > 1 && <button type="button" aria-label="Next photo" onClick={() => onIndexChange((index + 1) % images.length)} className="absolute end-1 sm:end-2 z-10 min-h-10 min-w-10 sm:min-h-11 sm:min-w-11 rounded-full bg-white/20 text-white flex items-center justify-center hover:bg-white/30 shadow-lg"><ChevronRight className="w-6 h-6 rtl:rotate-180" /></button>}
@@ -209,7 +210,8 @@ export function Lightbox({
         {images.length > 1 && <div className="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto overscroll-x-contain no-scrollbar snap-x snap-mandatory py-1 px-1">{images.map((url, idx) => <button key={url + '-' + idx} type="button" aria-label={'View photo ' + (idx + 1)} aria-current={idx === index ? 'true' : undefined} onClick={() => onIndexChange(idx)} className={'w-12 h-12 sm:w-14 sm:h-14 rounded-lg overflow-hidden shrink-0 snap-center border-2 transition-all ' + (idx === index ? 'border-emerald-300 ring-2 ring-emerald-300/40' : 'border-white/20 opacity-70 hover:opacity-100')}><ImageWithFallback src={url} alt={'Gallery thumbnail ' + (idx + 1)} className="w-full h-full" /></button>)}</div>}
         {phone && <div className={'grid gap-2 pt-1 ' + (whatsapp ? 'grid-cols-2' : 'grid-cols-1')}><a href={buildTelUrl(phone)} className="min-h-11 px-3 rounded-xl bg-primary text-on-primary text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5"><Phone className="w-4 h-4" /> Call Store</a>{whatsapp && <a href={buildWhatsAppUrl(whatsapp, title ? 'Assalam o Alaikum! Regarding ' + title : undefined)} target="_blank" rel="noopener noreferrer" className="min-h-11 px-3 rounded-xl bg-whatsapp text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5"><MessageCircle className="w-4 h-4" /> WhatsApp</a>}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

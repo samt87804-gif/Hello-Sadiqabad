@@ -378,7 +378,7 @@ export function BusinessProfile() {
           </Container>
         )}
         {/* Hero Cover */}
-        <div className="relative w-full h-52 sm:h-72 bg-surface-container-high overflow-hidden">
+        <div className="relative w-full aspect-video bg-surface-container-high overflow-hidden">
           <ImageWithFallback
             src={business.cover_url || business.logo_url}
             alt={business.name_en}
