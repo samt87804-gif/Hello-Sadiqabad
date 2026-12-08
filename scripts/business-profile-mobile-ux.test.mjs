@@ -83,3 +83,15 @@ test('public product catalogue uses fallback photos, accurate variant prices and
  assert.ok(profile.includes('extraPhotos.map((url, photoIndex) => ('));
  assert.ok(profile.includes('to={`/product/${product.slug}`}'));
 });
+
+
+test('business profile defers offscreen media work without changing the gallery viewer', () => {
+ const profile=read('../src/pages/BusinessProfile.tsx');
+ const image=read('../src/components/ui/ImageWithFallback.tsx');
+ assert.match(profile,/<DeferredBusinessMap lat=\{business\.lat\} lng=\{business\.lng\} name=\{business\.name_en\} \/>/);
+ assert.match(profile,/new IntersectionObserver\([\s\S]*rootMargin: '240px 0px'/);
+ assert.match(profile,/observer\.disconnect\(\)/);
+ assert.match(profile,/loading="lazy"\s+referrerPolicy="strict-origin-when-cross-origin"/);
+ assert.match(image,/loading="lazy"/);
+ assert.match(image,/decoding="async"/);
+});

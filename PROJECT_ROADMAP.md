@@ -1,3 +1,16 @@
+## Public Business Profile — Phase 3 increment 2 — 8 December 2026
+
+- [x] Owner confirmed all Phase 3 increment 1 manual tests passed: multiple active offers and offer links, product images/cards, variant price ranges, missing images/prices, Urdu/English on mobile/desktop, product detail and existing Cart.
+- [x] Owner manual acceptance for Phase 3 increment 1 recorded.
+- [x] Existing gallery images already use native lazy loading and asynchronous decoding; shared component behavior and Lightbox are preserved.
+- [x] Embedded video iframes now use native lazy loading and a restrictive referrer policy.
+- [x] Leaflet map initialization and OpenStreetMap tile requests are deferred until the map preview approaches the viewport, with a 240px observer margin and a safe fallback when IntersectionObserver is unavailable.
+- [x] Existing map provider, coordinates, marker, layout, offline public snapshot and Free/Premium visibility are preserved.
+- [ ] CI, exact-commit production deployment and Owner manual acceptance for increment 2.
+- **CANCELLED — Centralized Shopping Marketplace:** do not resume or schedule without fresh explicit Owner approval. Existing individual product pages, existing Cart/store checkout and approved Owner Store Orders remain in scope only as existing workflows; no centralized cross-business marketplace.
+
+---
+
 ## Owner decision — Centralized Shopping Marketplace CANCELLED — 8 December 2026
 
 - [x] The separate Centralized Shopping Marketplace plan is cancelled. Do not resume, implement, or schedule that plan unless the Owner explicitly approves it again.

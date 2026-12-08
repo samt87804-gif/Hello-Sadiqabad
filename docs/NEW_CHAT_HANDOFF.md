@@ -1,4 +1,4 @@
-## Public Business Profile — Phase 3 increment 1 — current checkpoint — 8 December 2026
+## Public Business Profile — Phase 3 increment 2 — current checkpoint — 8 December 2026
 
 - Owner confirmed all Phase 2 quick-facts manual tests passed on 8 December 2026. Phase 1 navigation and Phase 2 quick facts are manually accepted.
 - Phase 3 increment 1 now renders every active offer returned by the existing published-business query, with its available image, valid discount label, validity end date and canonical offer-detail link when a slug exists.
@@ -7,7 +7,9 @@
 - Added `src/lib/businessProfileCatalog.ts` and unit tests for accurate variant price ranges and discount validation; source-contract tests added to `scripts/business-profile-mobile-ux.test.mjs`.
 - GitHub CI run `48130130286` (run #2890) passed TypeScript, automated tests, production build, dependency advisory gate, Cloudflare SDK syntax and Supabase Edge Function type-check for exact application commit `88bc8804444fc602a2ec4fbeb0b1bc9d30837e6d`.
 - Exact-commit Cloudflare Pages deployment `c880551c-3cd5-4c70-8eb7-30f99a8a3953` succeeded and assigned canonical alias `https://hellosadiqabad.com`.
-- Owner manual acceptance for Phase 3 remains pending.
+- Owner confirmed all eight manual acceptance checks for Phase 3 increment 1 passed on 8 December 2026, including offers, product cards, variants, missing image/price states, Urdu/English on mobile/desktop, product details and existing Cart. Increment 1 is manually accepted.
+- Phase 3 increment 2 now defers video iframe loading using native lazy loading and defers Leaflet map creation/tile requests until the map approaches the viewport. Gallery images already had native lazy loading and async decoding; Lightbox remains unchanged.
+- Increment 2 preserves the existing OpenStreetMap provider, coordinates/marker, map dimensions, section anchors, public offline snapshot and Free/Premium gates. CI/deployment and Owner manual acceptance for increment 2 remain pending.
 - Active plan: `docs/PUBLIC_BUSINESS_PROFILE_UX_PLAN.md`.
 
 ## Owner decision — Centralized Shopping Marketplace CANCELLED — 8 December 2026

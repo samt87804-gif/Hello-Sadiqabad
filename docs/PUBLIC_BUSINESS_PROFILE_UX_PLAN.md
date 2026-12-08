@@ -3,7 +3,7 @@
 **Owner approval:** 8 December 2026 — Public Business Profile is Phase 1 of the approved Hello Sadiqabad roadmap.  
 **Scope:** Improve how visitors discover verified business information on the existing public profile route.  
 **Repository:** `samt87804-gif/Hello-Sadiqabad` — `main` only.  
-**Status:** Phases 1 and 2 manually accepted by Owner; Phase 3 increment 1 implemented, CI-passed and deployed; Owner manual acceptance pending.
+**Status:** Phases 1 and 2 manually accepted; Phase 3 increment 1 manually accepted on 8 December 2026; Phase 3 increment 2 (deferred video/map loading) implemented and awaiting CI, deployment and Owner manual acceptance.
 
 ## Product direction
 
@@ -72,12 +72,22 @@ Deliver both a simple first-glance experience and access to detailed business in
 - [x] Add unit and source-contract tests for price ranges, inactive/invalid prices, discount validation, all-offer rendering, image fallback and detail links.
 - [x] GitHub CI run `48130130286` (run #2890) passed TypeScript, automated tests, production build, dependency advisory gate, SDK Jobs syntax and Supabase Edge Function type-check for exact commit `88bc8804444fc602a2ec4fbeb0b1bc9d30837e6d`.
 - [x] Cloudflare Pages deployment `c880551c-3cd5-4c70-8eb7-30f99a8a3953` succeeded for that exact commit and assigned canonical alias `https://hellosadiqabad.com`.
-- [ ] Owner manual acceptance in English and Urdu, with multiple offers, missing offer/product images, products with variants and products without prices.
+- [x] Owner confirmed all eight manual tests passed on 8 December 2026: published profile, multiple active offers, offer detail links, product images/cards, variant price ranges, products missing images/prices, Urdu/English mobile and desktop, and product detail plus existing Cart.
+- [x] Owner manual acceptance recorded; existing product detail and Cart workflows explicitly rechecked.
 
 - [ ] Improve discoverability of existing published products/services and active offers without adding checkout or marketplace functionality.
 - [ ] Review current product query bounds and plan entitlements before changing display counts or introducing pagination.
 - [ ] Preserve product detail canonical links, image compression provenance and publication/moderation rules.
-- [ ] Lazy-load below-the-fold gallery/video/map content where compatible with the existing offline route and Lightbox behavior.
+### Increment 2 — defer offscreen media loading
+
+- [x] Confirmed gallery images already use native lazy loading and asynchronous image decoding through the shared `ImageWithFallback` component; preserved this shared behavior and the Lightbox.
+- [x] Defer embedded video iframe loading with native `loading="lazy"` and a restrictive referrer policy.
+- [x] Defer Leaflet map creation and OpenStreetMap tile requests until the map preview approaches the viewport; use a 240px observer margin and immediate fallback when IntersectionObserver is unavailable.
+- [x] Preserve the existing map coordinates, marker, tile provider, dimensions, section anchors, public-only offline snapshot, and Free/Premium visibility rules.
+- [ ] GitHub CI and exact-commit Cloudflare Pages deployment verification.
+- [ ] Owner manual acceptance: scroll to the map and video sections, verify they load on approach, verify map marker and video playback, and retest offline profile/Lightbox.
+
+- [ ] Review current product query bounds and plan entitlements before changing display counts or introducing pagination.
 - [ ] Test slow network, missing images, no content and Free/Premium visibility.
 
 ## Phase 4 — Reviews, location and trust

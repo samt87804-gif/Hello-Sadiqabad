@@ -111,6 +111,42 @@ function MiniBusinessMap({ lat, lng, name }: { lat: number; lng: number; name: s
   );
 }
 
+function DeferredBusinessMap({ lat, lng, name }: { lat: number; lng: number; name: string }) {
+  const [isVisible, setIsVisible] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const element = containerRef.current;
+    if (!element) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setIsVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setIsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '240px 0px' },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={containerRef}
+      className="w-full h-36 rounded-xl overflow-hidden border border-outline-variant/40 bg-surface-container z-0"
+      aria-busy={!isVisible}
+      aria-label={isVisible ? undefined : 'Map preview loads when visible'}
+    >
+      {isVisible && <MiniBusinessMap lat={lat} lng={lng} name={name} />}
+    </div>
+  );
+}
+
 export function BusinessProfile() {
   const realtimeRefreshKey = useRealtimeRefreshKey(["businesses","business_products","offers","reviews","owner_public_profiles","owner_public_profile_businesses","plans"]);
   const { slug = '' } = useParams();
@@ -850,6 +886,8 @@ export function BusinessProfile() {
                           key={idx}
                           src={safe}
                           title={`${business.name_en} video ${idx + 1}`}
+                          loading="lazy"
+                          referrerPolicy="strict-origin-when-cross-origin"
                           className="w-full aspect-video rounded-xl border border-outline-variant/40"
                           allowFullScreen
                         />
@@ -1100,7 +1138,7 @@ export function BusinessProfile() {
                       </p>
                     )}
                     {typeof business.lat === 'number' && typeof business.lng === 'number' && (
-                      <MiniBusinessMap lat={business.lat} lng={business.lng} name={business.name_en} />
+                      <DeferredBusinessMap lat={business.lat} lng={business.lng} name={business.name_en} />
                     )}
                   </div>
                 )}
