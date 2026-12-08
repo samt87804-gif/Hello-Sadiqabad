@@ -1,3 +1,17 @@
+### Owner-reported profile layout refinements — 9 December 2026
+
+- [x] Keep the cover image at 16:9 on mobile and use a shorter 16:5 responsive frame from the desktop breakpoint upward.
+- [x] Remove the negative overlap between the cover and profile content. Move the full Home / Category / Business breadcrumb and the PKT Open Now status into one clean row immediately below the cover.
+- [x] Remove repeated Category, primary phone and address facts from the quick-facts panel; retain the category in the breadcrumb, the area in quick facts, and the address/contact details in the dedicated contact section.
+- [x] Remove the duplicate Call Now CTA because the displayed primary phone number itself remains a validated, clickable tel link in Direct Contact Lines. Preserve WhatsApp and Inquiry actions.
+- [x] Show only the first four existing published products initially. Add an accessible View All / Show Less control that expands or collapses the already-fetched catalogue; reset the expanded state when navigating to another business.
+- [x] Preserve existing product query bounds, entitlement checks, product detail links, variants, prices, image fallbacks, cart/store checkout, business data, SEO and offline behavior. No database, RLS, Auth or image-upload changes.
+- [x] Add regression coverage for responsive cover ratios, breadcrumb/status placement, single phone/address display, removal of duplicate call CTA and four-product View All behavior.
+- [x] GitHub CI run #2898 (48142622057) passed TypeScript, automated tests, production build, dependency advisory gate, SDK Jobs syntax and Supabase Edge Function type-check for exact commit c5b1f8216ae048de0b8c5959eec03dbff1a65e7d.
+- [x] Cloudflare Pages production deployment 230c9968-0680-4b83-aea2-674e9bde650d succeeded for that exact commit and assigned canonical alias https://hellosadiqabad.com.
+- [ ] Owner manual acceptance: verify cover proportions on mobile/desktop, breadcrumb and Open Now placement, absence of repeated phone/address/category/call actions, and four-products-plus-View-All behavior in English and Urdu.
+- [ ] Production browser/device behavior and Owner manual acceptance remain pending until Owner confirms the tests.
+
 ### Owner-reported gallery and cover fixes — 8 December 2026
 
 - [x] Fix gallery viewer placement by rendering the Lightbox through a portal directly under `document.body`; this prevents transformed page-entry ancestors from trapping the fixed overlay and interfering with page scroll.
