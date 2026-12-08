@@ -3,7 +3,7 @@
 **Owner approval:** 8 December 2026 — Public Business Profile is Phase 1 of the approved Hello Sadiqabad roadmap.  
 **Scope:** Improve how visitors discover verified business information on the existing public profile route.  
 **Repository:** `samt87804-gif/Hello-Sadiqabad` — `main` only.  
-**Status:** Phases 1–3 (including media deferral, gallery/cover fixes and 9 December profile layout refinements) are manually accepted. Phase 4 increment 1 (review readability, honest rating summary, location presentation and bilingual hours labels) is implemented, CI-passed and deployed; Owner manual acceptance is pending.
+**Status:** Phases 1–3 and Phase 4 increment 1 (reviews, honest rating summary, location presentation and bilingual hours labels) are manually accepted. Phase 4 increment 2 (accessible map, direct directions link, keyboard focus and screen-reader labels) is implemented, CI-passed and deployed; Owner manual acceptance is pending.
 
 ## Product direction
 
@@ -132,11 +132,22 @@ Deliver both a simple first-glance experience and access to detailed business in
 - [x] Add regression coverage for honest rating display, dated owner responses, location presentation and bilingual hours labels.
 - [x] GitHub CI run #2904 (`48155617801`) passed TypeScript, automated tests, production build, SDK Jobs syntax and Supabase Edge Function type-check for exact commit `1de7df596b3d73e4f35dcd12cacad9c565f73bbc`.
 - [x] Cloudflare Pages production deployment `c8a927eb-8304-45e0-bc23-2423bc81aa60` succeeded for exact commit `1de7df596b3d73e4f35dcd12cacad9c565f73bbc`; canonical alias `https://hellosadiqabad.com` is assigned.
-- [ ] Owner manual acceptance: review cards, real rating/empty aggregate behavior, Owner response date, address/landmark/map, operating hours and Urdu RTL on mobile/desktop.
+- [x] Owner confirmed all eight manual checks passed on 9 December 2026: review author/date/rating/comment, Owner response/date, no false 5.0 aggregate, address/landmark, map marker/directions, English/Urdu hours, and mobile/desktop. Phase 4 increment 1 is manually accepted.
+
+### Increment 2 — map directions and accessibility — 9 December 2026
+
+- [x] Give the deferred map region and rendered map meaningful, bilingual screen-reader descriptions while preserving lazy map initialization and OpenStreetMap tiles.
+- [x] Keep map coordinate rendering left-to-right in Urdu RTL layouts.
+- [x] Add a contextual, bilingual Google Maps directions link directly below the map; reuse the existing safe directions URL builder and existing directions analytics event.
+- [x] Add visible keyboard focus outlines to all profile links and buttons without changing their actions or order.
+- [x] Mark decorative verification/map icons as hidden from assistive technology while preserving the visible verified label.
+- [x] Add source-contract regression coverage for map semantics, directions link, focus visibility and decorative icon semantics.
+- [x] GitHub CI run #2911 (`48158195019`) passed TypeScript, automated tests, production build, SDK Jobs syntax and Supabase Edge Function type-check for exact application commit `3343dfcfe6528361dc8be3834ff7eac4ebcb018a`.
+- [x] Cloudflare Pages production deployment `0235fd61-abba-4516-869a-4bcf53c82872` succeeded for exact application commit `3343dfcfe6528361dc8be3834ff7eac4ebcb018a`; canonical alias `https://hellosadiqabad.com` is assigned.
+- [ ] Owner manual acceptance: test keyboard-only navigation/focus, screen-reader map description, direct directions link, Urdu RTL map layout and verified status on mobile/desktop.
 
 ### Remaining Phase 4 checks
 
-- [ ] Test map links, keyboard access, screen readers and RTL layout.
 - [ ] Preserve verified status semantics and review moderation/rating calculations; no review submission or moderation rules changed.
 
 ## Phase 5 — SEO, accessibility and performance verification
