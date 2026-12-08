@@ -20,3 +20,13 @@ test('business sharing opens an adaptive mobile sheet and closes the viewer firs
  assert.match(a,/wa\.me/); assert.match(a,/facebook\.com\/sharer/); assert.match(a,/navigator\.share/);
  assert.match(p,/onShare=\{\(\) => \{ setLightboxIdx\(null\); setShareOpen\(true\); \}\}/);
 });
+
+test('public business profile has section navigation and safe contact actions', () => {
+ const profile=read('../src/pages/BusinessProfile.tsx');
+ assert.match(profile,/aria-label=\{lang === 'ur' \? 'کاروباری پروفائل کے حصے' : 'Business profile sections'\}/);
+ for (const id of ['profile-about','profile-offers','profile-services','profile-products','profile-gallery','profile-videos','profile-hours','profile-reviews','profile-contact']) {
+  assert.match(profile,new RegExp('id="' + id + '"'));
+  assert.match(profile,new RegExp("id: '" + id + "'"));
+ }
+ assert.match(profile,/\{isValidPkPhone\(business\.phone_primary\) && \(\s*<a\s+href=\{buildTelUrl\(business\.phone_primary\)\}/);
+});
