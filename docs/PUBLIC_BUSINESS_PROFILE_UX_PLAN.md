@@ -46,8 +46,8 @@ Deliver both a simple first-glance experience and access to detailed business in
 - [x] Add horizontal scroll snapping, hidden scrollbar and comfortable minimum touch height.
 - [x] Keep section links conditional and preserve their existing anchor destinations.
 - [x] Respect Urdu RTL direction and retain desktop wrapping.
-- [ ] Run TypeScript, automated tests and production build.
-- [ ] Verify exact-commit GitHub CI and Cloudflare Pages production deployment.
+- [x] GitHub CI run `48101653536` (run #2879) passed TypeScript, automated tests, production build, dependency advisory gate, Cloudflare SDK syntax and Supabase Edge Function type-check for commit `bc0e238201a0d0f9d9ee495dbcb95f767d3589c3`.
+- [x] Cloudflare Pages production deployment `731d744c-3a6a-4ec5-84ef-6048173aa225` succeeded for that exact commit and assigned canonical alias `https://hellosadiqabad.com`.
 - [ ] Owner manual acceptance of the visual polish.
 
 ## Phase 2 — Profile information hierarchy and quick facts

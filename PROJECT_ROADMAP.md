@@ -3,8 +3,8 @@
 - [x] Updated section navigation to icon-and-label touch chips inside a subtle branded panel.
 - [x] Added swipe hint, horizontal scroll snapping, hidden scrollbar and improved touch target size.
 - [x] Preserved conditional section visibility, anchor destinations, Urdu RTL and desktop wrapping.
-- [ ] TypeScript, automated tests and production build.
-- [ ] Exact-commit GitHub CI and Cloudflare Pages deployment.
+- [x] GitHub CI run `48101653536` (run #2879) passed all jobs for commit `bc0e238201a0d0f9d9ee495dbcb95f767d3589c3`.
+- [x] Cloudflare Pages production deployment `731d744c-3a6a-4ec5-84ef-6048173aa225` succeeded for that exact commit and assigned the canonical alias.
 - [ ] Owner manual acceptance.
 - Active plan: `docs/PUBLIC_BUSINESS_PROFILE_UX_PLAN.md`.
 

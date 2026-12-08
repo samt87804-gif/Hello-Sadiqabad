@@ -2,7 +2,10 @@
 
 - Owner confirmed all previous Public Business Profile section-navigation and contact CTA manual tests passed. Initial navigation increment is manually accepted.
 - Current task: improve the navigation's mobile appearance with icon-and-label chips, branded container, swipe hint, horizontal scroll snapping, hidden scrollbar, touch-friendly height, Urdu RTL direction and desktop wrapping.
-- Implementation/test changes prepared in `src/pages/BusinessProfile.tsx` and `scripts/business-profile-mobile-ux.test.mjs`; this new visual increment still needs CI, Pages deployment and Owner manual acceptance.
+- Implemented in `src/pages/BusinessProfile.tsx` with regression coverage in `scripts/business-profile-mobile-ux.test.mjs`.
+- GitHub CI run `48101653536` (run #2879) passed TypeScript, automated tests, production build, dependency advisory gate, Cloudflare SDK syntax and Supabase Edge Function type-check for commit `bc0e238201a0d0f9d9ee495dbcb95f767d3589c3`.
+- Exact-commit Cloudflare Pages production deployment `731d744c-3a6a-4ec5-84ef-6048173aa225` succeeded and assigned `https://hellosadiqabad.com`.
+- Production device appearance and Owner manual acceptance of this visual polish remain pending.
 - Active plan: `docs/PUBLIC_BUSINESS_PROFILE_UX_PLAN.md`.
 - Baseline main commit before this increment: `b6eb1282af65b73e3f6a3ec131ff1e386ec7de86`.
 - Preserve existing section anchor IDs, conditional section visibility, call/WhatsApp/directions actions, profile content, SEO, offline behavior and all plan/security checks.
