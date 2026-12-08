@@ -1,3 +1,15 @@
+## Public Business Profile UI/UX — initial release checkpoint — 8 December 2026
+
+- Owner approved the roadmap and directed work to start with Phase 1 Public Business Profile.
+- Read-only audit completed against latest main. Existing profile already supports bilingual identity, verification, hours, products, active offers, services, gallery/videos, reviews, contact actions, map/location, sharing/favourites, public Owner profile, offline snapshot and SEO metadata/schema.
+- Initial UI increment adds top-level in-page navigation to available profile sections and anchor targets; it also gates the desktop Call Now action on existing Pakistani phone validation. No database/RLS/Auth/plan/business-record/media changes.
+- Store payment methods are not displayed: the public BusinessRow contract does not include a business payment-method field, and Store checkout configuration's public visibility has not been approved/verified for this profile use.
+- Active plan: `docs/PUBLIC_BUSINESS_PROFILE_UX_PLAN.md`. Remaining profile hierarchy, device testing, performance and Owner manual acceptance are tracked there.
+- Baseline before this work: main commit `56cd4d29e631d33ea1e40345d551198bc446b908`; GitHub CI run `48025513214` passed; exact-commit Cloudflare Pages production deployment `4338afd9-3390-4b11-8087-1f3e2980ac84` succeeded and canonical alias was assigned.
+- Local repository clone was unavailable because the runtime could not resolve github.com; do not claim local typecheck/test/build. Use exact-commit CI and Pages build as release evidence after push. Owner/device manual acceptance remains pending.
+
+---
+
 ## Owner Premium Free Trial — implementation checkpoint — 8 December 2026
 
 - Owner confirmed lifetime policy: one approved trial per Owner account, for exactly one selected business; rejected applications do not consume the trial.
