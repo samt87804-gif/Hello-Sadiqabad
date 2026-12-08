@@ -1,3 +1,16 @@
+## Public Business Profile UI/UX — 8 December 2026
+
+- [x] Owner approved Phase 1 as the first priority in the new roadmap.
+- [x] Read-only audit of existing profile route, public data contract, products fetch, SEO helpers, review/share components and mobile UX completed.
+- [x] Added in-page navigation for available profile sections and stable section anchors.
+- [x] Desktop Call Now action now requires a valid primary Pakistani phone number.
+- [ ] TypeScript, automated tests and production build for this increment.
+- [ ] Exact-commit GitHub CI and Cloudflare Pages deployment verification.
+- [ ] Production browser/device checks and Owner manual acceptance.
+- Active plan: `docs/PUBLIC_BUSINESS_PROFILE_UX_PLAN.md`.
+
+---
+
 ## Owner Customer Book — Repeat order-history indicators — Owner acceptance PASS — 8 December 2026
 
 - [x] Owner confirmed all six manual tests passed: first recorded order for one linked order, repeat customer for two linked orders, correct count, cross-business isolation and mobile labels.
