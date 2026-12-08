@@ -157,7 +157,7 @@ test('business location and opening hours are easier to read in English and Urdu
 
 test('public business profile map has an accessible description and direct directions link', () => {
  const profile=read('../src/pages/BusinessProfile.tsx');
- assert.match(profile,/role="img"[\s\S]*aria-label=\{lang === 'ur' \? \`\$\{name\} کا نقشہ\` : \`Map showing \$\{name\}\`\}/);
+ assert.match(profile,/role="img"[\s\S]*aria-label=\{loadError[\s\S]*Map showing \$\{name\}[\s\S]*کا نقشہ/);
  assert.match(profile,/role="region"[\s\S]*aria-busy=\{!isVisible\}[\s\S]*aria-label=\{lang === 'ur'/);
  assert.match(profile,/dir="ltr"/);
  assert.match(profile,/<DeferredBusinessMap lat=\{business\.lat\} lng=\{business\.lng\} name=\{business\.name_en\} lang=\{lang\} \/>/);
