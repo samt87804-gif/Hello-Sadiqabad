@@ -414,4 +414,11 @@ Phase 0 technical work is implemented and verified, with leaked-password protect
 - Production sitemap verified 715 unique URLs, including 585 business URLs; both new canonical URLs appear and the old malformed slugs do not.
 - No database migration, schema, RLS, Auth, owner, plan, rating, review, media or unrelated business fields changed. Only the two approved slug values were updated.
 - Commit `6782176d83f373dad4db30a37dd283cbfb7689de`; GitHub CI #2925 (`48164402617`) passed all configured jobs. Exact-commit Cloudflare Pages deployment `87818fb6-a840-44e1-9163-8f4d5be8476d` succeeded with the canonical domain assigned.
-- Owner normal-browser/device acceptance remains pending. Google indexing and ranking are not claimed.
+- Owner confirmed all manual tests passed on 9 December 2026: both old URLs open the correct business and change to canonical URLs, and both new canonical URLs open the matching businesses. Google indexing and ranking are not claimed.
+## Phase 5 follow-up Search Console and crawl check — 9 December 2026
+
+- First-party Search Console data for 8 Nov–5 Dec 2026: homepage 353 clicks/556 impressions (average position 2.8); `/map` 28/1,613 (CTR 1.74%, average position 7.8); Main Street area 6/256 (CTR 2.34%, average position 6.2). The `/add-business` route is excluded by its intended noindex directive (last Google crawl 5 Dec).
+- URL Inspection currently says the two newly repaired canonical URLs are unknown to Google. The Inspire and Bakhtawar canonical URLs still show 404 based on Google's last crawl on 8 Dec, before the 9 Dec redirects were deployed; recheck after recrawl. No indexing claim.
+- Plain OpenSEO audit `2f0e3843-4212-4b17-8d5b-098616921cd7` crawled 50 pages; 0 critical issues, 50 JavaScript-rendering warnings, 48 canonical-to-home info rows, 665 URLs outside sample. The tool read the SPA shell only (0 words/H1/links), so these are non-JS crawl limitations and not proof of Google exclusion.
+- All 20 attempted Lighthouse samples (mobile and desktop) failed with `INSUFFICIENT_CREDITS`; JavaScript-rendered crawl was refused for insufficient credits. No post-fix Lighthouse score or speed improvement is claimed.
+- OpenSEO research log updated. Next action: rerun mobile/desktop Lighthouse and a JS-rendered representative crawl after sufficient credits or an approved equivalent measurement source are available.

@@ -170,11 +170,20 @@ Deliver both a simple first-glance experience and access to detailed business in
 
 ### Phase 5 remaining evidence and decisions
 
-- [ ] Re-run Lighthouse after the fixes. The first audit reported 134 KiB estimated unused JavaScript, render-blocking resources (about 480 ms estimated savings), a BroadcastChannel back/forward-cache blocker, seven color-contrast nodes, one footer touch-target issue, two accessible-name mismatches and about 30 KiB possible image-delivery savings. The targeted changes above address the identified profile items; the remaining items and post-fix state need a fresh measurement.
-- [ ] Mobile Lighthouse result for the business profile was not obtained because the OpenSEO audit ran out of credits; no mobile score or post-change speed improvement is claimed.
-- [ ] The plain non-JavaScript OpenSEO crawl returned JavaScript-rendering/canonical warnings for the SPA shell. Direct Googlebot Browser Rendering verified the profile metadata; a JavaScript-rendered crawl could not be started because the account lacked the required credits. Treat the plain crawl warnings as an audit-tool limitation, not proof of Google exclusion.
-- [ ] Repair the two published invalid slugs only after explicit Owner approval. Live DB has 585 published businesses, while the sitemap contains 583 business URLs. پرویز موبائل (-fja) and فیصل موبائل (-rvi) are omitted because their slugs start with a hyphen; Googlebot requests to these routes return HTTP 404/noindex. Any safe-slug update and 301 compatibility redirect changes established URLs and is not authorized yet.
+- [ ] Re-run Lighthouse after the fixes. Audit `2f0e3843-4212-4b17-8d5b-098616921cd7` attempted 20 mobile/desktop samples but all failed with `INSUFFICIENT_CREDITS`; no post-fix score or speed improvement is claimed. Initial one-profile desktop baseline and findings remain historical until a fresh measurement is available.
+- [ ] Mobile Lighthouse result remains unavailable because the OpenSEO audit returned `INSUFFICIENT_CREDITS`; no mobile score or post-change speed improvement is claimed.
+- [ ] Plain non-JS audit `2f0e3843-4212-4b17-8d5b-098616921cd7` crawled 50 pages and read only SPA shell (0 words/H1/links), reporting 50 JS-rendering warnings, 48 canonical-to-home informational rows, 0 critical and 665 unvisited URLs. This is not proof of Google exclusion or actual canonical defects. JavaScript-rendered crawl was refused for insufficient credits. Direct Googlebot Browser Rendering still verified business-specific profile metadata.
+- [x] Two malformed published slugs were corrected in place after Owner approval: پرویز موبائل `-fja` → `parvez-mobile-shop-sadiqabad-main-fja`; فیصل موبائل `-rvi` → `faisal-mobile-shop-khalid-bazar-rvi`. Exact stable-ID aliases preserve old URLs with verified 301 redirects. DB audit: 585/585 published businesses have valid slugs; sitemap contains all 585.
 - [ ] Do not claim Google indexing or ranking from metadata, sitemap or Lighthouse checks. Search Console URL Inspection and indexing evidence remain separate.
+
+
+### Phase 5 follow-up evidence — 9 December 2026
+
+- Search Console property `sc-domain:hellosadiqabad.com`, 8 Nov–5 Dec 2026: homepage 353 clicks/556 impressions (avg position 2.8); `/map` 28/1,613 (CTR 1.74%, avg position 7.8); Main Street area page 6/256 (CTR 2.34%, avg position 6.2). `/add-business` was excluded by the intended noindex directive at its last crawl on 5 Dec.
+- URL Inspection: new Parvez/Faisal canonical URLs are currently unknown to Google. Inspire and Bakhtawar canonical URLs still show 404 from Google's last crawl on 8 Dec, before their 9 Dec redirects were deployed. Re-inspect after Google recrawls; do not claim indexing.
+- Plain OpenSEO audit `2f0e3843-4212-4b17-8d5b-098616921cd7`: 50-page sample, 0 critical issues, 50 JS-rendering warnings, 48 canonical-to-home info rows and 665 URLs not crawled. It read only SPA shell (0 words/H1/links), so this is a non-JS crawler limitation, not evidence of Google exclusion.
+- All 20 attempted desktop/mobile Lighthouse samples failed with `INSUFFICIENT_CREDITS`; JS-rendered crawl attempt was also refused for insufficient credits. No post-fix score or speed gain is claimed.
+- OpenSEO research log updated. Next safe action: obtain sufficient credits or another approved equivalent measurement source, then rerun mobile/desktop Lighthouse and a JS-rendered representative crawl.
 
 ## Explicit exclusions
 
