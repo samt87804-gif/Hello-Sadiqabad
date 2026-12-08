@@ -54,7 +54,7 @@ test('public business profile presents verified quick facts once and keeps actio
  assert.ok(profile.includes('openingHours={business.opening_hours}'));
  assert.equal(profile.split('<OpenNowBadge').length - 1, 1);
  const breadcrumb=profile.slice(profile.indexOf('<nav aria-label="Breadcrumb"'),profile.indexOf('/* Identity Header Row */'));
- assert.match(breadcrumb,/<OpenNowBadge/);
+ assert.ok(breadcrumb.includes('<OpenNowBadge'));
  assert.ok(profile.includes('business.category?.slug'));
  assert.doesNotMatch(profile,/lang === 'ur' \? 'شعبہ' : 'Category'/);
  assert.ok(profile.includes('business.area && ('));
@@ -116,18 +116,19 @@ test('gallery Lightbox escapes transformed page stacking contexts and eagerly lo
 
 test('business cover image uses 16:9 on mobile and 16:5 on desktop, with facts below the cover', () => {
  const profile=read('../src/pages/BusinessProfile.tsx');
- assert.match(profile,/className="relative w-full aspect-video md:aspect-\\[16\\/5\\] bg-surface-container-high overflow-hidden"/);
- assert.match(profile,/<Container className="relative space-y-6">/);
- assert.match(profile,/aria-label="Breadcrumb"[\\s\\S]*<OpenNowBadge/);
+ assert.ok(profile.includes('className="relative w-full aspect-video md:aspect-[16/5] bg-surface-container-high overflow-hidden"'));
+ assert.ok(profile.includes('<Container className="relative space-y-6">'));
+ const breadcrumb=profile.slice(profile.indexOf('<nav aria-label="Breadcrumb"'),profile.indexOf('/* Identity Header Row */'));
+ assert.ok(breadcrumb.includes('<OpenNowBadge'));
  assert.doesNotMatch(profile,/relative -mt-10 space-y-6/);
 });
 
 test('public product catalogue initially shows four products and expands with View All', () => {
  const profile=read('../src/pages/BusinessProfile.tsx');
- assert.match(profile,/const visibleProducts = showAllProducts \\? products : products\\.slice\\(0, 4\\);/);
- assert.match(profile,/visibleProducts\\.map\\(\\(product\\) =>/);
- assert.match(profile,/products\\.length > 4/);
+ assert.ok(profile.includes('const visibleProducts = showAllProducts ? products : products.slice(0, 4);'));
+ assert.ok(profile.includes('visibleProducts.map((product) => {'));
+ assert.ok(profile.includes('products.length > 4'));
  assert.ok(profile.includes('View All ('));
- assert.match(profile,/aria-expanded=\\{showAllProducts\\}/);
- assert.match(profile,/setShowAllProducts\\(\\(current\\) => !current\\)/);
+ assert.ok(profile.includes('aria-expanded={showAllProducts}'));
+ assert.ok(profile.includes('setShowAllProducts((current) => !current)'));
 });
