@@ -94,7 +94,7 @@ test('public product catalogue uses fallback photos, accurate variant prices and
 test('business profile defers offscreen media work without changing the gallery viewer', () => {
  const profile=read('../src/pages/BusinessProfile.tsx');
  const image=read('../src/components/ui/ImageWithFallback.tsx');
- assert.match(profile,/<DeferredBusinessMap lat=\{business\.lat\} lng=\{business\.lng\} name=\{business\.name_en\} \/>/);
+ assert.match(profile,/<DeferredBusinessMap lat=\{business\.lat\} lng=\{business\.lng\} name=\{business\.name_en\} lang=\{lang\} \/>/);
  assert.match(profile,/new IntersectionObserver\([\s\S]*rootMargin: '240px 0px'/);
  assert.match(profile,/observer\.disconnect\(\)/);
  assert.match(profile,/loading="lazy"\s+referrerPolicy="strict-origin-when-cross-origin"/);
@@ -167,7 +167,7 @@ test('public business profile map has an accessible description and direct direc
 
 test('public business profile exposes consistent keyboard focus and decorative verification icons', () => {
  const profile=read('../src/pages/BusinessProfile.tsx');
- assert.match(profile,/\[_a:focus-visible\]:outline-2/);
- assert.match(profile,/\[_button:focus-visible\]:outline-2/);
+ assert.match(profile,/\[&_a:focus-visible\]:outline-2/);
+ assert.match(profile,/\[&_button:focus-visible\]:outline-2/);
  assert.match(profile,/<BadgeCheck aria-hidden="true"/);
 });
