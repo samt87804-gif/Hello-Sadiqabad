@@ -1,7 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRealtimeRefreshKey } from '../hooks/useRealtimeRefreshKey';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -76,29 +74,46 @@ import { Badge, Card, Container } from '../components/ui/Surface';
 
 function MiniBusinessMap({ lat, lng, name, lang }: { lat: number; lng: number; name: string; lang: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
-    if (!ref.current) return;
-    const map = L.map(ref.current, {
-      center: [lat, lng],
-      zoom: 15,
-      zoomControl: false,
-      attributionControl: false,
-      dragging: false,
-      scrollWheelZoom: false,
-    });
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
-    L.circleMarker([lat, lng], {
-      radius: 8,
-      color: '#ffffff',
-      weight: 2.5,
-      fillColor: '#006948',
-      fillOpacity: 1,
-    })
-      .bindTooltip(name)
-      .addTo(map);
+    let cancelled = false;
+    let map: import('leaflet').Map | null = null;
+
+    setLoadError(false);
+    void Promise.all([
+      import('leaflet'),
+      import('leaflet/dist/leaflet.css'),
+    ])
+      .then(([leafletModule]) => {
+        if (cancelled || !ref.current) return;
+        const Leaflet = leafletModule.default;
+        map = Leaflet.map(ref.current, {
+          center: [lat, lng],
+          zoom: 15,
+          zoomControl: false,
+          attributionControl: false,
+          dragging: false,
+          scrollWheelZoom: false,
+        });
+        Leaflet.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+        Leaflet.circleMarker([lat, lng], {
+          radius: 8,
+          color: '#ffffff',
+          weight: 2.5,
+          fillColor: '#006948',
+          fillOpacity: 1,
+        })
+          .bindTooltip(name)
+          .addTo(map);
+      })
+      .catch(() => {
+        if (!cancelled) setLoadError(true);
+      });
+
     return () => {
-      map.remove();
+      cancelled = true;
+      map?.remove();
     };
   }, [lat, lng, name]);
 
@@ -106,10 +121,18 @@ function MiniBusinessMap({ lat, lng, name, lang }: { lat: number; lng: number; n
     <div
       ref={ref}
       role="img"
-      aria-label={lang === 'ur' ? `${name} کا نقشہ` : `Map showing ${name}`}
+      aria-label={loadError
+        ? (lang === 'ur' ? `${name} کا نقشہ دستیاب نہیں` : `Map preview unavailable for ${name}`)
+        : (lang === 'ur' ? `${name} کا نقشہ` : `Map showing ${name}`)}
       dir="ltr"
-      className="w-full h-36 rounded-xl overflow-hidden border border-outline-variant/40 z-0"
-    />
+      className="relative w-full h-36 rounded-xl overflow-hidden border border-outline-variant/40 z-0"
+    >
+      {loadError && (
+        <span className="absolute inset-0 flex items-center justify-center bg-surface-container text-sm font-semibold text-on-surface-variant">
+          {lang === 'ur' ? 'نقشہ دستیاب نہیں' : 'Map preview unavailable'}
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -390,6 +413,7 @@ export function BusinessProfile() {
           <ImageWithFallback
             src={business.cover_url || business.logo_url}
             alt={business.name_en}
+            loading="eager"
             className="w-full h-full"
             onReportBroken={() => openCorrectionWith('Broken image / photo')}
           />
@@ -1019,7 +1043,7 @@ export function BusinessProfile() {
             <aside className="lg:col-span-4 space-y-4 lg:sticky lg:top-28">
               <Card id="profile-contact" className="scroll-mt-24 p-5 space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-outline">
+                  <span className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">
                     {lang === 'ur' ? 'براہ راست رابطہ نمبرز' : 'Direct Contact Lines'}
                   </span>
                   {lang === 'en' && urduHints && (
@@ -1040,7 +1064,7 @@ export function BusinessProfile() {
                       <Smartphone className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <span className="text-[11px] text-outline block">
+                      <span className="text-[11px] text-on-surface-variant block">
                         {lang === 'ur' ? 'مرکزی موبائل / ہاٹ لائن' : 'Primary Mobile / Hotline'}
                       </span>
                       <span className="text-sm font-extrabold text-on-surface tabular-nums" dir="ltr">
@@ -1082,7 +1106,7 @@ export function BusinessProfile() {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => trackBusinessEvent(business.id, 'whatsapp')}
-                      className="min-h-[46px] rounded-xl bg-whatsapp text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm hover:brightness-95"
+                      className="min-h-[46px] rounded-xl bg-whatsapp text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-sm hover:brightness-95"
                     >
                       <MessageCircle className="w-4 h-4" />
                       <span>{lang === 'ur' ? 'واٹس ایپ پر بات کریں' : 'Chat on WhatsApp'}</span>
@@ -1143,8 +1167,8 @@ export function BusinessProfile() {
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={lang === 'ur'
-                            ? `${business.name_ur || business.name_en} کے لیے نقشے میں راستہ کھولیں`
-                            : `Open directions to ${business.name_en} in Google Maps`}
+                            ? `${business.name_ur || business.name_en}: نقشے میں راستہ کھولیں`
+                            : `Open directions in Google Maps for ${business.name_en}`}
                           onClick={() => trackBusinessEvent(business.id, 'directions')}
                           className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3.5 py-2 text-xs font-bold text-primary transition-colors hover:bg-primary/10"
                         >
