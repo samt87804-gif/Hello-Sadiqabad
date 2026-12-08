@@ -20,7 +20,6 @@ export function LanguageMenu() {
     <div className="relative" ref={ref}>
       <button
         type="button"
-        aria-label="Switch Language"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className="h-9 sm:h-10 px-2 sm:px-3 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface flex items-center gap-1 sm:gap-1.5 border border-outline-variant/40 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
