@@ -6,6 +6,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   BadgeCheck,
+  Camera,
+  Clock3,
   Bookmark,
   CheckCircle2,
   Crown,
@@ -16,14 +18,17 @@ import {
   MapPin,
   MessageCircle,
   Navigation,
+  Package,
   Phone,
   QrCode,
   Send,
   Share2,
   ShieldCheck,
   Smartphone,
+  Sparkles,
   Star,
   Tag,
+  Wrench,
 } from 'lucide-react';
 import {
   fetchBusinessProfileBySlug,
@@ -299,28 +304,28 @@ export function BusinessProfile() {
       ].filter((s): s is { label: string; url: string } => Boolean(s.url))
     : [];
 
-  const profileSections: Array<{ id: string; label: string }> = [
+  const profileSections: Array<{ id: string; label: string; icon: React.ReactNode }> = [
     ...(business.description_en || business.description_ur
-      ? [{ id: 'profile-about', label: lang === 'ur' ? 'تعارف' : 'About' }]
+      ? [{ id: 'profile-about', label: lang === 'ur' ? 'تعارف' : 'About', icon: <Info aria-hidden="true" className="h-4 w-4" /> }]
       : []),
     ...(activeOffer
-      ? [{ id: 'profile-offers', label: lang === 'ur' ? 'آفرز' : 'Offers' }]
+      ? [{ id: 'profile-offers', label: lang === 'ur' ? 'آفرز' : 'Offers', icon: <Tag aria-hidden="true" className="h-4 w-4" /> }]
       : []),
     ...(displayedServices.length > 0
-      ? [{ id: 'profile-services', label: lang === 'ur' ? 'خدمات' : 'Services' }]
+      ? [{ id: 'profile-services', label: lang === 'ur' ? 'خدمات' : 'Services', icon: <Wrench aria-hidden="true" className="h-4 w-4" /> }]
       : []),
     ...(products.length > 0
-      ? [{ id: 'profile-products', label: lang === 'ur' ? 'مصنوعات' : 'Products' }]
+      ? [{ id: 'profile-products', label: lang === 'ur' ? 'مصنوعات' : 'Products', icon: <Package aria-hidden="true" className="h-4 w-4" /> }]
       : []),
     ...(gallery.length > 0
-      ? [{ id: 'profile-gallery', label: lang === 'ur' ? 'تصاویر' : 'Photos' }]
+      ? [{ id: 'profile-gallery', label: lang === 'ur' ? 'تصاویر' : 'Photos', icon: <Camera aria-hidden="true" className="h-4 w-4" /> }]
       : []),
     ...(canVideos && business.video_urls.length > 0
-      ? [{ id: 'profile-videos', label: lang === 'ur' ? 'ویڈیوز' : 'Videos' }]
+      ? [{ id: 'profile-videos', label: lang === 'ur' ? 'ویڈیوز' : 'Videos', icon: <Smartphone aria-hidden="true" className="h-4 w-4" /> }]
       : []),
-    { id: 'profile-hours', label: lang === 'ur' ? 'اوقات' : 'Hours' },
-    { id: 'profile-reviews', label: lang === 'ur' ? 'تبصرے' : 'Reviews' },
-    { id: 'profile-contact', label: lang === 'ur' ? 'رابطہ اور مقام' : 'Contact & Location' },
+    { id: 'profile-hours', label: lang === 'ur' ? 'اوقات' : 'Hours', icon: <Clock3 aria-hidden="true" className="h-4 w-4" /> },
+    { id: 'profile-reviews', label: lang === 'ur' ? 'تبصرے' : 'Reviews', icon: <Star aria-hidden="true" className="h-4 w-4" /> },
+    { id: 'profile-contact', label: lang === 'ur' ? 'رابطہ اور مقام' : 'Contact & Location', icon: <MapPin aria-hidden="true" className="h-4 w-4" /> },
   ];
 
   return (
@@ -447,17 +452,36 @@ export function BusinessProfile() {
 
           <nav
             aria-label={lang === 'ur' ? 'کاروباری پروفائل کے حصے' : 'Business profile sections'}
-            className="flex gap-1 overflow-x-auto border-b border-outline-variant/40 -mb-2 pb-1"
+            className="relative -mx-4 -mb-2 rounded-2xl border border-outline-variant/40 bg-gradient-to-r from-primary/5 via-surface-container-lowest to-secondary/10 p-2.5 shadow-sm sm:mx-0 sm:p-3"
           >
-            {profileSections.map((section) => (
-              <a
-                key={section.id}
-                href={`#${section.id}`}
-                className="shrink-0 whitespace-nowrap border-b-2 border-transparent px-3 py-2 text-xs font-semibold text-on-surface-variant transition-colors hover:border-primary hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-              >
-                {section.label}
-              </a>
-            ))}
+            <div className="mb-2 flex items-center justify-between gap-3 px-1">
+              <div className="flex min-w-0 items-center gap-2 text-xs font-extrabold text-on-surface">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <Sparkles aria-hidden="true" className="h-4 w-4" />
+                </span>
+                <span>{lang === 'ur' ? 'کاروبار کی معلومات دیکھیں' : 'Explore this business'}</span>
+              </div>
+              <span className="shrink-0 text-[10px] font-semibold text-on-surface-variant sm:hidden">
+                {lang === 'ur' ? 'مزید کے لیے سوائپ کریں' : 'Swipe to explore'}
+              </span>
+            </div>
+            <div
+              dir={lang === 'ur' ? 'rtl' : 'ltr'}
+              className="flex snap-x snap-mandatory gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2.5 md:flex-wrap md:overflow-visible md:pb-0"
+            >
+              {profileSections.map((section) => (
+                <a
+                  key={section.id}
+                  href={`#${section.id}`}
+                  className="group inline-flex min-h-14 shrink-0 snap-start items-center gap-2.5 rounded-xl border border-outline-variant/40 bg-surface-container-lowest px-3 py-2 text-xs font-bold text-on-surface shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-primary/5 hover:shadow-md active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-on-primary">
+                    {section.icon}
+                  </span>
+                  <span className="whitespace-nowrap">{section.label}</span>
+                </a>
+              ))}
+            </div>
           </nav>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

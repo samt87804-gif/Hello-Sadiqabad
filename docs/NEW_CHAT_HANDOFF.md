@@ -1,3 +1,14 @@
+## Public Business Profile — mobile navigation visual polish — current checkpoint — 8 December 2026
+
+- Owner confirmed all previous Public Business Profile section-navigation and contact CTA manual tests passed. Initial navigation increment is manually accepted.
+- Current task: improve the navigation's mobile appearance with icon-and-label chips, branded container, swipe hint, horizontal scroll snapping, hidden scrollbar, touch-friendly height, Urdu RTL direction and desktop wrapping.
+- Implementation/test changes prepared in `src/pages/BusinessProfile.tsx` and `scripts/business-profile-mobile-ux.test.mjs`; this new visual increment still needs CI, Pages deployment and Owner manual acceptance.
+- Active plan: `docs/PUBLIC_BUSINESS_PROFILE_UX_PLAN.md`.
+- Baseline main commit before this increment: `b6eb1282af65b73e3f6a3ec131ff1e386ec7de86`.
+- Preserve existing section anchor IDs, conditional section visibility, call/WhatsApp/directions actions, profile content, SEO, offline behavior and all plan/security checks.
+
+---
+
 ## Public Business Profile UI/UX — initial release checkpoint — 8 December 2026
 
 - Owner approved the roadmap and directed work to start with Phase 1 Public Business Profile.

@@ -30,3 +30,18 @@ test('public business profile has section navigation and safe contact actions', 
  }
  assert.match(profile,/\{isValidPkPhone\(business\.phone_primary\) && \(\s*<a\s+href=\{buildTelUrl\(business\.phone_primary\)\}/);
 });
+
+test('public business profile section navigation has touch-friendly mobile chips', () => {
+ const profile=read('../src/pages/BusinessProfile.tsx');
+ assert.match(profile,/Explore this business/);
+ assert.match(profile,/Swipe to explore/);
+ assert.match(profile,/snap-x snap-mandatory/);
+ assert.match(profile,/overflow-x-auto pb-1 \[scrollbar-width:none\]/);
+ assert.match(profile,/min-h-14 shrink-0 snap-start/);
+ assert.match(profile,/bg-gradient-to-r from-primary\/5/);
+ assert.match(profile,/group-hover:bg-primary group-hover:text-on-primary/);
+ assert.match(profile,/dir=\{lang === 'ur' \? 'rtl' : 'ltr'\}/);
+ for (const icon of ['Info','Tag','Wrench','Package','Camera','Smartphone','Clock3','Star','MapPin']) {
+  assert.match(profile,new RegExp('icon: <' + icon + ' aria-hidden="true"'));
+ }
+});

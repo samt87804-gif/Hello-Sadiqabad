@@ -1,3 +1,15 @@
+## Public Business Profile — mobile navigation visual polish — 8 December 2026
+
+- [x] Updated section navigation to icon-and-label touch chips inside a subtle branded panel.
+- [x] Added swipe hint, horizontal scroll snapping, hidden scrollbar and improved touch target size.
+- [x] Preserved conditional section visibility, anchor destinations, Urdu RTL and desktop wrapping.
+- [ ] TypeScript, automated tests and production build.
+- [ ] Exact-commit GitHub CI and Cloudflare Pages deployment.
+- [ ] Owner manual acceptance.
+- Active plan: `docs/PUBLIC_BUSINESS_PROFILE_UX_PLAN.md`.
+
+---
+
 ## Public Business Profile UI/UX — 8 December 2026
 
 - [x] Owner approved Phase 1 as the first priority in the new roadmap.
@@ -6,7 +18,8 @@
 - [x] Desktop Call Now action now requires a valid primary Pakistani phone number.
 - [x] GitHub CI run `48072164898` passed TypeScript, automated tests, production build, dependency advisory gate, SDK Jobs syntax check and Supabase Edge Function type-check.
 - [x] Cloudflare Pages production deployment `1b2b2a79-4a91-4678-947a-05e48a9fc5c4` succeeded for exact main commit `6ec2030a929824fc14e5db49e8ab4177c34a85ff`; canonical alias assigned.
-- [ ] Production browser/device checks and Owner manual acceptance.
+- [x] Owner confirmed all manual tests for the initial section-navigation/contact increment passed.
+- [ ] Manual acceptance of the subsequent mobile navigation visual polish.
 - Active plan: `docs/PUBLIC_BUSINESS_PROFILE_UX_PLAN.md`.
 
 ---
