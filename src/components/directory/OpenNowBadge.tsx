@@ -103,13 +103,13 @@ export function OpeningHoursTable({
               <span>{lang === 'ur' ? day.ur : day.en}</span>
               {isToday && (
                 <span className="px-1.5 py-0.5 rounded bg-primary text-on-primary text-[10px] font-bold">
-                  Today
+                  {lang === 'ur' ? 'آج' : 'Today'}
                 </span>
               )}
             </div>
             <div className="tabular-nums text-end" dir="ltr">
               {ranges.length === 0
-                ? 'Closed'
+                ? (lang === 'ur' ? 'بند' : 'Closed')
                 : ranges
                     .map((r) => `${formatTime12h(r.open)} – ${formatTime12h(r.close)}`)
                     .join(' , ')}
