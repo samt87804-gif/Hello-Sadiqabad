@@ -919,14 +919,14 @@ export function BusinessProfile() {
                   )}
                 </div>
 
-                {reviews.length > 0 && (
+                {reviews.length > 0 && typeof business.rating_avg === 'number' && Number.isFinite(business.rating_avg) && business.rating_count > 0 && (
                   <div className="p-3.5 rounded-2xl bg-surface-container-low grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
                     <div className="sm:col-span-4 text-center sm:border-e border-outline-variant/30 sm:pe-3">
                       <p className="text-3xl font-extrabold text-on-surface tabular-nums">
-                        {(business.rating_avg ?? 5).toFixed(1)}
+                        {business.rating_avg.toFixed(1)}
                       </p>
                       <div className="flex justify-center my-1">
-                        <StarRating rating={business.rating_avg ?? 5} size="sm" />
+                        <StarRating rating={business.rating_avg} size="sm" />
                       </div>
                       <p className="text-[11px] text-on-surface-variant">
                         {lang === 'ur'
@@ -966,28 +966,45 @@ export function BusinessProfile() {
                 ) : (
                   <div className="space-y-3">
                     {reviews.map((rev) => (
-                      <div
+                      <article
                         key={rev.id}
-                        className="p-3.5 rounded-xl bg-surface-container-low space-y-1.5"
+                        className="rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-4 space-y-3"
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-sm font-bold text-on-surface">
-                            {rev.author_name}
-                          </span>
-                          <span className="inline-flex items-center gap-1 text-xs font-bold text-secondary">
-                            <Star className="w-3.5 h-3.5 fill-current" /> {rev.rating}
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <h3 className="text-sm font-bold text-on-surface">{rev.author_name}</h3>
+                            <time dateTime={rev.created_at} className="mt-0.5 block text-[11px] text-on-surface-variant">
+                              {formatDateShort(rev.created_at, lang)}
+                            </time>
+                          </div>
+                          <span
+                            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-secondary-container px-2.5 py-1 text-xs font-bold text-on-secondary-container"
+                            aria-label={lang === 'ur' ? `درجہ بندی ${rev.rating} از 5` : `Rating ${rev.rating} out of 5`}
+                          >
+                            <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" /> {rev.rating}/5
                           </span>
                         </div>
-                        <p className="text-sm text-on-surface-variant">{rev.comment}</p>
+                        <p className={lang === 'ur' ? 'font-urdu text-sm leading-7 text-on-surface-variant' : 'text-sm leading-relaxed text-on-surface-variant'}>
+                          {rev.comment}
+                        </p>
                         {rev.owner_reply && (
-                          <div className="mt-2 p-2.5 rounded-lg bg-primary-fixed/40 text-xs text-on-surface">
-                            <strong className="text-primary">
-                              {lang === 'ur' ? 'مالک کا جواب:' : 'Owner Reply:'}
-                            </strong>{' '}
-                            {rev.owner_reply}
+                          <div className="rounded-xl border-s-4 border-primary bg-primary-fixed/40 p-3 space-y-1.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <strong className="text-xs font-bold text-primary">
+                                {lang === 'ur' ? 'مالک کا جواب' : 'Owner response'}
+                              </strong>
+                              {rev.owner_reply_at && (
+                                <time dateTime={rev.owner_reply_at} className="text-[11px] text-on-surface-variant">
+                                  {formatDateShort(rev.owner_reply_at, lang)}
+                                </time>
+                              )}
+                            </div>
+                            <p className={lang === 'ur' ? 'font-urdu text-sm leading-7 text-on-surface' : 'text-sm leading-relaxed text-on-surface'}>
+                              {rev.owner_reply}
+                            </p>
                           </div>
                         )}
-                      </div>
+                      </article>
                     ))}
                   </div>
                 )}
@@ -1082,32 +1099,44 @@ export function BusinessProfile() {
 
                 {/* Address, Landmark & Embedded Mini-Map */}
                 {(business.address_en || business.address_ur || business.landmark_en || business.landmark_ur || business.map_url || (business.lat && business.lng)) && (
-                  <div className="pt-3 border-t border-outline-variant/25 space-y-2 text-xs">
-                    <span className="font-bold text-on-surface uppercase tracking-wider block">
+                  <section aria-label={lang === 'ur' ? 'کاروبار کا پتہ اور مقام' : 'Business address and location'} className="pt-3 border-t border-outline-variant/25 space-y-3">
+                    <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-on-surface">
+                      <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
                       {t('profile.locationAddress', 'Location & Address')}
-                    </span>
-                    {business.address_en && (
-                      <p className="text-on-surface-variant">{business.address_en}</p>
-                    )}
-                    {business.address_ur && (
-                      <p className="font-urdu text-on-surface-variant leading-[2.0]" dir="rtl">
-                        {business.address_ur}
-                      </p>
-                    )}
-                    {business.landmark_en && (
-                      <p className="text-primary font-semibold">
-                        {lang === 'ur' ? 'قریبی نشانی:' : 'Landmark:'} {business.landmark_en}
-                      </p>
-                    )}
-                    {business.landmark_ur && (
-                      <p className="font-urdu text-primary font-semibold leading-[2.0]" dir="rtl">
-                        {business.landmark_ur}
-                      </p>
-                    )}
+                    </h3>
+                    <div className="rounded-xl bg-surface-container-low p-3 space-y-2.5">
+                      {business.address_en && (
+                        <p className="text-sm leading-relaxed text-on-surface-variant">{business.address_en}</p>
+                      )}
+                      {business.address_ur && (
+                        <p className="font-urdu text-sm leading-[2.0] text-on-surface-variant" dir="rtl">
+                          {business.address_ur}
+                        </p>
+                      )}
+                      {(business.landmark_en || business.landmark_ur) && (
+                        <div className="border-t border-outline-variant/30 pt-2 space-y-1.5">
+                          {business.landmark_en && (
+                            <p className="text-xs font-semibold text-primary">
+                              {lang === 'ur' ? 'قریبی نشانی:' : 'Landmark:'} {business.landmark_en}
+                            </p>
+                          )}
+                          {business.landmark_ur && (
+                            <p className="font-urdu text-xs font-semibold leading-[2.0] text-primary" dir="rtl">
+                              {business.landmark_ur}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
                     {typeof business.lat === 'number' && typeof business.lng === 'number' && (
-                      <DeferredBusinessMap lat={business.lat} lng={business.lng} name={business.name_en} />
+                      <div className="space-y-2">
+                        <p className="text-xs font-semibold text-on-surface">
+                          {lang === 'ur' ? 'نقشے پر مقام' : 'Map location'}
+                        </p>
+                        <DeferredBusinessMap lat={business.lat} lng={business.lng} name={business.name_en} />
+                      </div>
                     )}
-                  </div>
+                  </section>
                 )}
 
                 {canWebsite && business.website_url && (
