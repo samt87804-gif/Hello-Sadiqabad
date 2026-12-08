@@ -9,8 +9,9 @@
 - [x] Add regression coverage for responsive cover ratios, breadcrumb/status placement, single phone/address display, no duplicate sticky actions and four-product View All behavior.
 - [x] GitHub CI run #2900 (`48143681653`) passed for exact application commit `7d16634c11bc6b6ffe58a2dd62a261ed23b1b4e3`.
 - [x] Cloudflare Pages production deployment `379948c1-d71c-463c-954e-c5c65f40bbd0` succeeded for that exact commit and assigned canonical alias `https://hellosadiqabad.com`.
-- [ ] Owner manual acceptance: verify cover proportions on mobile/desktop, breadcrumb and Open Now placement, absence of repeated phone/address/category/actions, and four-products-plus-View-All behavior in English and Urdu.
-- [ ] Production browser/device behavior and Owner manual acceptance remain pending until Owner confirms the tests.
+- [x] Owner confirmed desktop/mobile cover, breadcrumb/Open Now, duplicate-information/actions and four-products-plus-View-All checks passed in English and Urdu.
+- [x] Owner confirmed gallery Lightbox open, swipe, zoom and close checks passed.
+- [x] Owner confirmed deferred video/map loading, video playback and map marker checks passed.
 - Latest application commit: `7d16634c11bc6b6ffe58a2dd62a261ed23b1b4e3` on main.
 - No database/schema/RLS/Auth/business/customer/order/image-upload changes were made.
 ### Owner-reported gallery and cover fixes — 8 December 2026
@@ -21,7 +22,7 @@
 - [x] Add regression source-contract tests for portal rendering, eager active-photo loading, default lazy loading and the 16:9 cover frame.
 - [x] GitHub CI run `48138671310` passed automated tests, TypeScript, production build and Edge Function checks for final exact commit `9702cc1c2d361f0ee447d72a71f2266e0e640b36`.
 - [x] Cloudflare Pages deployment `33636654-56c6-4585-a2bf-7243319d8fe9` succeeded for that exact commit and assigned canonical alias `https://hellosadiqabad.com`.
-- [ ] Owner manual acceptance: open several gallery photos on mobile and desktop; verify no freeze, close/next/previous/swipe/zoom; check cover remains 16:9 at mobile/tablet/desktop widths.
+- [x] Owner confirmed gallery Lightbox no-freeze, close/next/previous/swipe/zoom and responsive cover checks passed.
 - [ ] Production browser behavior and Owner manual acceptance remain pending until Owner confirms the tests.
 
 ## Public Business Profile — Phase 3 increment 2 — 8 December 2026
@@ -34,7 +35,7 @@
 - [x] Existing map provider, coordinates, marker, layout, offline public snapshot and Free/Premium visibility are preserved.
 - [x] GitHub CI run `48132096844` (run #2892) passed build and Edge Function jobs for exact commit `7e676939f3a6d9c02fbcfa299610b4233c923efc`.
 - [x] Cloudflare Pages deployment `ce2c1c2a-56d5-4968-a1f8-441ae6969be5` succeeded for that exact commit and assigned canonical alias `https://hellosadiqabad.com`.
-- [ ] Owner manual acceptance for increment 2.
+- [x] Owner confirmed deferred video/map loading, video playback and map marker checks passed; increment 2 manually accepted.
 - **CANCELLED — Centralized Shopping Marketplace:** do not resume or schedule without fresh explicit Owner approval. Existing individual product pages, existing Cart/store checkout and approved Owner Store Orders remain in scope only as existing workflows; no centralized cross-business marketplace.
 
 ---
@@ -46,6 +47,19 @@
 - Public Business Profile Phase 3 is limited to presenting each business's existing published products, services and active offers. It does not authorize a new marketplace, checkout or delivery network.
 
 ---
+
+## Public Business Profile — Phase 4 increment 1 — 9 December 2026
+
+- [x] Improve approved review cards with author/date/rating hierarchy and readable comment presentation.
+- [x] Show dated Owner responses when the existing reply timestamp is present.
+- [x] Remove the false 5.0 rating fallback; aggregate appears only when the stored rating is finite and the stored count is positive.
+- [x] Improve address/landmark grouping and label the existing deferred map preview.
+- [x] Localize Today/Closed operating-hours labels in Urdu; preserve PKT time logic.
+- [x] Add source-contract regression tests for rating honesty, dated responses, location and bilingual hours.
+- [x] GitHub CI run #2904 (`48155617801`) passed TypeScript, automated tests, production build, SDK Jobs syntax and Supabase Edge Function type-check for exact commit `1de7df596b3d73e4f35dcd12cacad9c565f73bbc`.
+- [x] Cloudflare Pages production deployment `c8a927eb-8304-45e0-bc23-2423bc81aa60` succeeded for exact commit `1de7df596b3d73e4f35dcd12cacad9c565f73bbc`; canonical alias `https://hellosadiqabad.com` is assigned.
+- [ ] Owner manual acceptance for reviews, owner responses, rating aggregate/empty state, location/map and hours in English/Urdu on mobile/desktop.
+- No database, RLS, Auth, review records, moderation workflow, rating calculation, image upload, map provider or entitlement changes.
 
 ## Public Business Profile — Phase 3 increment 1 — 8 December 2026
 
