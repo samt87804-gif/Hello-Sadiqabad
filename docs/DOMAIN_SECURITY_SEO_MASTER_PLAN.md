@@ -1,6 +1,6 @@
 # Hello Sadiqabad — Domain, Security & SEO Master Plan
 
-Last updated: 19 November 2026 — Phase 0 security verification, Phase 1 technical SEO, and public News/Authority social sharing deployed  
+Last updated: 9 December 2026 — public business profile Phase 5 baseline and bounded accessibility/performance increment  
 Canonical website: https://hellosadiqabad.com  
 Repository: https://github.com/samt87804-gif/Hello-Sadiqabad  
 Production: Cloudflare Pages project `hello-sadiqabad`, branch `main`  
@@ -388,3 +388,17 @@ Phase 0 technical work is implemented and verified, with leaked-password protect
 - Product inquiry/share actions use the canonical product URL. WhatsApp appears only when existing business settings and effective plan entitlements permit it. No checkout or inventory claims are introduced in Phase 5.
 - Product detail page analytics route type `product` is allowlisted in frontend/server path classifiers and the database page/entity constraints and Admin report filter.
 - Implementation plan: `docs/PHASE_5_PRODUCT_DETAIL_PAGES_PLAN.md`. CI/deployment and manual acceptance remain pending until this source change is verified; manual acceptance stays deferred until all planned Owner/Public features are ready.
+
+
+## Public Business Profile SEO and performance checkpoint — 9 December 2026
+
+- Googlebot Browser Rendering of a published business profile returned HTTP 200 with business-specific title/description, self-canonical URL, Open Graph title, exactly one hs-json-ld graph containing LocalBusiness and BreadcrumbList, and the rendered business H1. Custom owner metadata precedence and generated fallback metadata remain covered by src/lib/businessSeo.test.ts.
+- Production robots.txt returned HTTP 200, permits public crawling and references https://hellosadiqabad.com/sitemap.xml. Production sitemap returned HTTP 200 XML with 713 unique URLs, including 583 business URLs.
+- Live Supabase read-only audit found 585 published business rows. Two records, پرویز موبائل (-fja) and فیصل موبائل (-rvi), have invalid leading-hyphen slugs, are omitted from the sitemap, and return HTTP 404/noindex to Googlebot. No database record or URL was changed. Slug correction and 301 compatibility redirects require explicit Owner approval because they change established URLs.
+- Review/verification trust audit: anonymous review access and public profile hydration are approved-only; rating trigger aggregates approved reviews only; zero published-business aggregate mismatches; guard_business_columns protects verified/rating fields from owner edits.
+- Desktop Lighthouse baseline for one profile: Performance 90, Accessibility 91, Best Practices 100, SEO 100; LCP 1,454 ms, CLS 0.0036, TTFB 136 ms. These are a single desktop snapshot, not a trend.
+- Initial Lighthouse findings included 134 KiB estimated unused JS (Leaflet among the initial route bytes), render-blocking resources, a BroadcastChannel back/forward-cache blocker, contrast issues, one touch target, accessible-name mismatches and potential image savings. Bounded fixes deferred Leaflet JS/CSS until map mount, eagerly load the cover, improved profile contact contrast, aligned visible/accessibility labels and increased the footer touch target. Post-fix Lighthouse recheck remains pending.
+- Mobile profile Lighthouse and a JavaScript-rendered OpenSEO crawl could not run because the connected OpenSEO organization lacked the required credits. A plain non-JS crawl's SPA-shell/canonical warnings are not proof of Google exclusion; direct Googlebot Browser Rendering verified the profile's business-specific metadata. No Google indexing/ranking claim.
+- Latest app commit 03e399a590cc2635f3f3f4373a633cb3eeda62d5 is deployed to Cloudflare Pages deployment 260e792f-67ce-4466-b7d2-56635a3b0dc4 with canonical alias assigned. GitHub CI run #2919 (48160697085) remains pending; no CI pass is claimed.
+- Owner manual acceptance for the Phase 5 changes remains pending. Preserve all current business URLs and data until explicit approval is given for the two malformed slug repairs.
+

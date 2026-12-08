@@ -3,7 +3,7 @@
 **Owner approval:** 8 December 2026 — Public Business Profile is Phase 1 of the approved Hello Sadiqabad roadmap.  
 **Scope:** Improve how visitors discover verified business information on the existing public profile route.  
 **Repository:** `samt87804-gif/Hello-Sadiqabad` — `main` only.  
-**Status:** Phases 1–3 and Phase 4 increment 1 (reviews, honest rating summary, location presentation and bilingual hours labels) are manually accepted. Phase 4 increment 2 (accessible map, direct directions link, keyboard focus and screen-reader labels) is implemented, CI-passed and deployed; Owner manual acceptance is pending.
+**Status:** Phases 1–3 and Phase 4 increments 1–2 are manually accepted. Phase 4 trust audit passed. Phase 5 increment 1 accessibility/performance changes are implemented and deployed on main; exact-commit CI is pending and Owner manual acceptance is pending. Two malformed published business slugs remain excluded from the sitemap and require explicit Owner approval before canonical URL repair/301 redirects.
 
 ## Product direction
 
@@ -144,19 +144,37 @@ Deliver both a simple first-glance experience and access to detailed business in
 - [x] Add source-contract regression coverage for map semantics, directions link, focus visibility and decorative icon semantics.
 - [x] GitHub CI run #2911 (`48158195019`) passed TypeScript, automated tests, production build, SDK Jobs syntax and Supabase Edge Function type-check for exact application commit `3343dfcfe6528361dc8be3834ff7eac4ebcb018a`.
 - [x] Cloudflare Pages production deployment `0235fd61-abba-4516-869a-4bcf53c82872` succeeded for exact application commit `3343dfcfe6528361dc8be3834ff7eac4ebcb018a`; canonical alias `https://hellosadiqabad.com` is assigned.
-- [ ] Owner manual acceptance: test keyboard-only navigation/focus, screen-reader map description, direct directions link, Urdu RTL map layout and verified status on mobile/desktop.
+- [x] Owner confirmed all seven manual checks passed on 9 December 2026: keyboard-only navigation/focus, screen-reader map description, direct directions link, Urdu RTL map layout, verified/unverified status, and mobile/desktop. Phase 4 increment 2 is manually accepted.
 
-### Remaining Phase 4 checks
+### Phase 4 final trust audit — 9 December 2026
 
-- [ ] Preserve verified status semantics and review moderation/rating calculations; no review submission or moderation rules changed.
+- [x] Live Supabase read-only audit confirmed public review queries and anonymous RLS expose approved reviews only; pending/rejected reviews remain excluded.
+- [x] recalculate_business_rating trigger remains active and calculates aggregates from approved reviews only.
+- [x] Live aggregate comparison across 585 published businesses found zero rating_avg / rating_count mismatches against approved review rows.
+- [x] guard_business_columns protects is_verified, rating_avg and rating_count from non-staff owner edits. No database, RLS, review, rating or verification data was changed.
 
 ## Phase 5 — SEO, accessibility and performance verification
 
-- [ ] Preserve custom owner metadata precedence and generated fallback metadata.
-- [ ] Verify canonical URL, crawler OG/Twitter tags, LocalBusiness/BreadcrumbList JSON-LD, robots and sitemap.
-- [ ] Measure mobile and desktop performance before/after; do not claim speed improvements without measurements.
-- [ ] Verify headings, focus visibility, touch target size, reduced-motion compatibility and image alternatives.
-- [ ] Run full relevant CI and production checks; record owner acceptance separately.
+### Increment 1 — production baseline and safe profile fixes — 9 December 2026
+
+- [x] Existing business SEO helpers preserve custom Owner metadata precedence, generate fallbacks and avoid fabricated aggregate ratings/coordinates; existing businessSeo tests cover these contracts.
+- [x] Googlebot Browser Rendering against a published profile returned HTTP 200, business-specific title/description, self-canonical URL, Open Graph title, exactly one hs-json-ld graph containing LocalBusiness and BreadcrumbList, and a rendered business H1.
+- [x] Production robots.txt returned HTTP 200, allows public crawling and references the canonical sitemap.
+- [x] Production sitemap.xml returned HTTP 200 XML with 713 unique URLs, including 583 business URLs.
+- [x] Desktop Lighthouse baseline for the tested business profile: Performance 90, Accessibility 91, Best Practices 100, SEO 100; LCP 1,454 ms, CLS 0.0036 and TTFB 136 ms. This is one desktop snapshot, not a trend or guarantee.
+- [x] Apply safe fixes for identified profile issues: defer Leaflet JavaScript and CSS until the map component mounts near the viewport; eagerly load the above-the-fold cover image; improve contact-label/WhatsApp contrast; align language-menu and directions accessible names with visible labels; increase the global footer's All Links target to 28px minimum; show a bilingual map fallback if dynamic loading fails.
+- [x] Add source-contract regression tests for deferred map assets, eager cover loading, approved-review-only hydration, verified-field source, contrast/labels and touch target size.
+- [x] Cloudflare Pages production deployment 260e792f-67ce-4466-b7d2-56635a3b0dc4 succeeded for exact application commit 03e399a590cc2635f3f3f4373a633cb3eeda62d5; canonical alias https://hellosadiqabad.com is assigned.
+- [ ] GitHub CI run #2919 (48160697085) for exact commit 03e399a590cc2635f3f3f4373a633cb3eeda62d5 is still pending; do not mark automated verification passed until it completes.
+- [ ] Owner manual acceptance for the Phase 5 changes is pending.
+
+### Phase 5 remaining evidence and decisions
+
+- [ ] Re-run Lighthouse after the fixes. The first audit reported 134 KiB estimated unused JavaScript, render-blocking resources (about 480 ms estimated savings), a BroadcastChannel back/forward-cache blocker, seven color-contrast nodes, one footer touch-target issue, two accessible-name mismatches and about 30 KiB possible image-delivery savings. The targeted changes above address the identified profile items; the remaining items and post-fix state need a fresh measurement.
+- [ ] Mobile Lighthouse result for the business profile was not obtained because the OpenSEO audit ran out of credits; no mobile score or post-change speed improvement is claimed.
+- [ ] The plain non-JavaScript OpenSEO crawl returned JavaScript-rendering/canonical warnings for the SPA shell. Direct Googlebot Browser Rendering verified the profile metadata; a JavaScript-rendered crawl could not be started because the account lacked the required credits. Treat the plain crawl warnings as an audit-tool limitation, not proof of Google exclusion.
+- [ ] Repair the two published invalid slugs only after explicit Owner approval. Live DB has 585 published businesses, while the sitemap contains 583 business URLs. پرویز موبائل (-fja) and فیصل موبائل (-rvi) are omitted because their slugs start with a hyphen; Googlebot requests to these routes return HTTP 404/noindex. Any safe-slug update and 301 compatibility redirect changes established URLs and is not authorized yet.
+- [ ] Do not claim Google indexing or ranking from metadata, sitemap or Lighthouse checks. Search Console URL Inspection and indexing evidence remain separate.
 
 ## Explicit exclusions
 

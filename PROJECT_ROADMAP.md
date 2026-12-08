@@ -1,3 +1,30 @@
+## Public Business Profile — Phase 4 acceptance and Phase 5 increment 1 — 9 December 2026
+
+### Phase 4 acceptance and final trust audit
+
+- [x] Owner confirmed Phase 4 increment 2 manual tests passed: keyboard-only focus, screen-reader map description, direct directions, Urdu RTL map, verified/unverified status and mobile/desktop. Phase 4 increments 1 and 2 are manually accepted.
+- [x] Live Supabase audit: approved-only public review RLS/query, approved-only rating recalculation trigger, zero aggregate mismatches across 585 published businesses, and is_verified protected by guard_business_columns.
+- [x] No database, RLS, Auth, review, rating, verification, business or customer data changed.
+
+### Phase 5 increment 1 — SEO baseline and safe performance/accessibility fixes
+
+- [x] Googlebot live profile response: HTTP 200, business title/description, self-canonical, Open Graph title, one LocalBusiness/BreadcrumbList JSON-LD graph and rendered H1.
+- [x] robots.txt live response HTTP 200, public crawl allowed, canonical sitemap referenced.
+- [x] sitemap.xml live response HTTP 200 with 713 unique URLs and 583 business URLs.
+- [x] Desktop Lighthouse baseline for the sampled profile: Performance 90, Accessibility 91, Best Practices 100, SEO 100; LCP 1,454 ms, CLS 0.0036, TTFB 136 ms.
+- [x] Defer Leaflet JS/CSS until the map is mounted; eager-load the above-fold cover; improve profile contact contrast, language/directions accessible names and footer touch target; add a bilingual map-load fallback.
+- [x] Add regression coverage for deferred map assets, cover loading, approved-only reviews, protected verification field source and accessibility fixes.
+- [x] Cloudflare Pages deployment 260e792f-67ce-4466-b7d2-56635a3b0dc4 succeeded for exact application commit 03e399a590cc2635f3f3f4373a633cb3eeda62d5; canonical alias assigned.
+- [ ] GitHub CI #2919 (48160697085) for that exact commit is pending; no CI pass claimed.
+- [ ] Owner manual acceptance for Phase 5 increment 1 is pending.
+
+### Open SEO/performance issues
+
+- [ ] Lighthouse post-fix and mobile results remain pending. Mobile profile Lighthouse did not run because the OpenSEO account lacked sufficient credits. Initial desktop audit also identified unused JS, render-blocking requests, a BroadcastChannel BFCache blocker, additional contrast nodes and image-delivery savings; remeasure before claiming resolution or speed gains.
+- [ ] Plain non-JS crawl flagged SPA-shell rendering/canonical warnings; direct Googlebot Browser Rendering verified business-specific metadata. JavaScript-rendered crawl could not run due insufficient OpenSEO credits. Do not treat the plain crawl warning as proof of Google exclusion.
+- [ ] Two published businesses are omitted from the sitemap and return crawler 404/noindex: پرویز موبائل (-fja) and فیصل موبائل (-rvi). The database has 585 published businesses; sitemap has 583 business URLs. Correcting slugs and adding 301 redirects changes established URLs and requires explicit Owner approval. No URL or record was changed.
+- [ ] Google indexing/ranking is not established by these checks; Search Console URL Inspection remains separate.
+
 ### Owner-reported profile layout refinements — 9 December 2026
 
 - [x] Keep the cover image at 16:9 on mobile and use a shorter 16:4 frame from the desktop breakpoint upward.
