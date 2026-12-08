@@ -134,3 +134,22 @@ test('public product catalogue initially shows four products and expands with Vi
  assert.ok(profile.includes('aria-expanded={showAllProducts}'));
  assert.ok(profile.includes('setShowAllProducts((current) => !current)'));
 });
+
+test('reviews display honest aggregate ratings and readable dated owner responses', () => {
+ const profile=read('../src/pages/BusinessProfile.tsx');
+ assert.match(profile,/business\.rating_avg === 'number'[\s\S]*business\.rating_count > 0/);
+ assert.doesNotMatch(profile,/business\.rating_avg \?\? 5/);
+ assert.match(profile,/<time dateTime=\{rev\.created_at\}/);
+ assert.match(profile,/<time dateTime=\{rev\.owner_reply_at\}/);
+ assert.match(profile,/Owner response/);
+});
+
+test('business location and opening hours are easier to read in English and Urdu', () => {
+ const profile=read('../src/pages/BusinessProfile.tsx');
+ const hours=read('../src/components/directory/OpenNowBadge.tsx');
+ assert.match(profile,/Business address and location/);
+ assert.match(profile,/Map location/);
+ assert.match(profile,/<DeferredBusinessMap lat=\{business\.lat\} lng=\{business\.lng\} name=\{business\.name_en\} \/>/);
+ assert.match(hours,/lang === 'ur' \? 'آج' : 'Today'/);
+ assert.match(hours,/lang === 'ur' \? 'بند' : 'Closed'/);
+});
