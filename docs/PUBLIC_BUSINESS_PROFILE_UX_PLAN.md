@@ -1,0 +1,87 @@
+# Public Business Profile — UI/UX Improvement Plan
+
+**Owner approval:** 8 December 2026 — Public Business Profile is Phase 1 of the approved Hello Sadiqabad roadmap.  
+**Scope:** Improve how visitors discover verified business information on the existing public profile route.  
+**Repository:** `samt87804-gif/Hello-Sadiqabad` — `main` only.  
+**Status:** Read-only audit complete; first UI increment implemented in source. CI/deployment and Owner/device acceptance remain pending.
+
+## Product direction
+
+Deliver both a simple first-glance experience and access to detailed business information without creating a separate marketplace or replacing the existing profile route. Keep the page bilingual, mobile-first, lightweight and compatible with the current public/offline data model.
+
+## Existing capabilities to preserve
+
+- Existing `/business/:slug` canonical route and legacy slug compatibility.
+- Cover/logo, verified status, category/area, PKT opening status and hours.
+- Existing Call, WhatsApp, Directions, Share, Favourite, QR and inquiry entitlements.
+- Products and product detail links, active offers, services, gallery/lightbox, videos, reviews and owner replies.
+- Address, landmarks, map, social links, website and public Owner profile visibility rules.
+- Current public-only offline snapshot behavior and stale-data warning.
+- Current generated/custom SEO metadata, LocalBusiness/BreadcrumbList JSON-LD, crawler responses and sitemap behavior.
+- Existing Free/Premium feature flags and all server-side visibility checks.
+
+## Phase 0 — Read-only audit
+
+- [x] Read master instructions, canonical repository rules, latest handoff, roadmap and relevant profile/mobile/SEO plans.
+- [x] Inspect current `BusinessProfile.tsx`, public business types, product fetch path, SEO helpers, share/review modals and opening-hours UI.
+- [x] Verify latest `main` commit, GitHub CI and exact-commit Cloudflare Pages production deployment.
+- [x] Confirm no new payment-method field exists on the public `BusinessRow` contract; do not display Store payment methods until their public visibility and business-specific semantics are verified.
+- [x] Identify a desktop contact CTA that renders even when the primary phone is invalid; gate it on validated phone data.
+- [x] Identify that the profile already contains most advanced content, but important sections are not directly navigable from the top on long mobile pages.
+
+## Phase 1 — First-glance navigation and contact reliability
+
+- [x] Add a bilingual, horizontally scrollable section-navigation row linking only to sections available on the current business profile.
+- [x] Add stable section anchors for About, Offers, Services, Products, Photos, Videos, Hours, Reviews and Contact/Location.
+- [x] Add scroll offset to anchored sections so headings remain visible beneath the app header.
+- [x] Hide the desktop Call Now action when the primary number fails existing Pakistani phone validation.
+- [ ] Run TypeScript, automated tests and production build.
+- [ ] Verify GitHub CI for the exact release commit.
+- [ ] Verify Cloudflare Pages deployment for the exact release commit and canonical alias.
+- [ ] Verify production profile rendering and mobile/desktop interactions.
+- [ ] Owner manual acceptance.
+
+## Phase 2 — Profile information hierarchy and quick facts
+
+- [ ] Review mobile and desktop rendering with representative published profiles (complete and incomplete records).
+- [ ] Place the most useful verified facts (open status, category/area, phone, address and available directions) in a concise first-glance summary without duplicating confusing CTAs.
+- [ ] Ensure empty/missing fields are omitted or clearly identified; never invent contact details, hours, facilities or claims.
+- [ ] Keep Call/WhatsApp/Directions actions conditional on valid data and existing entitlements.
+- [ ] Test English, Urdu/RTL, long business names, missing photos and narrow screens.
+
+## Phase 3 — Products, services, offers and media presentation
+
+- [ ] Improve discoverability of existing published products/services and active offers without adding checkout or marketplace functionality.
+- [ ] Review current product query bounds and plan entitlements before changing display counts or introducing pagination.
+- [ ] Preserve product detail canonical links, image compression provenance and publication/moderation rules.
+- [ ] Lazy-load below-the-fold gallery/video/map content where compatible with the existing offline route and Lightbox behavior.
+- [ ] Test slow network, missing images, no content and Free/Premium visibility.
+
+## Phase 4 — Reviews, location and trust
+
+- [ ] Improve reviews and Owner reply readability without changing moderation, rating calculations or review submission rules.
+- [ ] Make address, landmark, map and opening hours easier to locate.
+- [ ] Preserve verified status semantics and never fabricate ratings or review summaries.
+- [ ] Test map links, keyboard access, screen readers and RTL layout.
+
+## Phase 5 — SEO, accessibility and performance verification
+
+- [ ] Preserve custom owner metadata precedence and generated fallback metadata.
+- [ ] Verify canonical URL, crawler OG/Twitter tags, LocalBusiness/BreadcrumbList JSON-LD, robots and sitemap.
+- [ ] Measure mobile and desktop performance before/after; do not claim speed improvements without measurements.
+- [ ] Verify headings, focus visibility, touch target size, reduced-motion compatibility and image alternatives.
+- [ ] Run full relevant CI and production checks; record owner acceptance separately.
+
+## Explicit exclusions
+
+- No centralized Shopping Marketplace, cart, checkout or delivery network.
+- No new payment-method display until a public, business-scoped source and safe RLS exposure are confirmed.
+- No database schema, RLS, Auth, business record, plan entitlement, pricing or URL changes as part of the initial UI increment.
+- No replacement of existing Products, Offers, Store Orders, Reviews or offline systems.
+- No fabricated or bulk-generated business content.
+
+## Risks and rollback
+
+- The first increment is additive UI navigation plus a conditional display guard; no business data or database state changes.
+- If a regression appears, revert only the profile UI commit. Existing profile records, routes, media and server-side policies remain untouched.
+- Any future shared SEO template, URL, database, RLS or entitlement change requires its own impact review and approval.
