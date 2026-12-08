@@ -3,7 +3,7 @@
 **Owner approval:** 8 December 2026 — Public Business Profile is Phase 1 of the approved Hello Sadiqabad roadmap.  
 **Scope:** Improve how visitors discover verified business information on the existing public profile route.  
 **Repository:** `samt87804-gif/Hello-Sadiqabad` — `main` only.  
-**Status:** Initial navigation increment manually accepted by Owner; mobile navigation polish implemented and awaiting CI, deployment and fresh manual acceptance.
+**Status:** Phase 1 navigation and mobile visual polish manually accepted by Owner; Phase 2 quick-facts implementation committed and awaiting CI, deployment and fresh manual acceptance.
 
 ## Product direction
 
@@ -48,15 +48,17 @@ Deliver both a simple first-glance experience and access to detailed business in
 - [x] Respect Urdu RTL direction and retain desktop wrapping.
 - [x] GitHub CI run `48101653536` (run #2879) passed TypeScript, automated tests, production build, dependency advisory gate, Cloudflare SDK syntax and Supabase Edge Function type-check for commit `bc0e238201a0d0f9d9ee495dbcb95f767d3589c3`.
 - [x] Cloudflare Pages production deployment `731d744c-3a6a-4ec5-84ef-6048173aa225` succeeded for that exact commit and assigned canonical alias `https://hellosadiqabad.com`.
-- [ ] Owner manual acceptance of the visual polish.
+- [x] Owner confirmed all mobile navigation visual-polish manual tests passed on 8 December 2026.
 
 ## Phase 2 — Profile information hierarchy and quick facts
 
-- [ ] Review mobile and desktop rendering with representative published profiles (complete and incomplete records).
-- [ ] Place the most useful verified facts (open status, category/area, phone, address and available directions) in a concise first-glance summary without duplicating confusing CTAs.
-- [ ] Ensure empty/missing fields are omitted or clearly identified; never invent contact details, hours, facilities or claims.
-- [ ] Keep Call/WhatsApp/Directions actions conditional on valid data and existing entitlements.
-- [ ] Test English, Urdu/RTL, long business names, missing photos and narrow screens.
+- [x] Added a bilingual first-glance summary with PKT open status, available category/area, validated primary phone and verified address fields; missing fields are omitted.
+- [x] Moved the existing Directions action into the quick-facts area and removed duplicate desktop/mobile Directions buttons while preserving the same safe URL builder and event tracking.
+- [x] Preserved existing Call/WhatsApp validation, effective-plan gating, contact details, location map, rating display and business data contracts.
+- [x] Added automated regression coverage for conditional facts and a single Directions action.
+- [ ] TypeScript, automated tests and production build.
+- [ ] Exact-commit GitHub CI and Cloudflare Pages deployment.
+- [ ] Owner manual acceptance for Phase 2 across English, Urdu/RTL, long names, missing fields/photos and narrow screens.
 
 ## Phase 3 — Products, services, offers and media presentation
 
