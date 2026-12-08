@@ -6,7 +6,8 @@
 - Store payment methods are not displayed: the public BusinessRow contract does not include a business payment-method field, and Store checkout configuration's public visibility has not been approved/verified for this profile use.
 - Active plan: `docs/PUBLIC_BUSINESS_PROFILE_UX_PLAN.md`. Remaining profile hierarchy, device testing, performance and Owner manual acceptance are tracked there.
 - Baseline before this work: main commit `56cd4d29e631d33ea1e40345d551198bc446b908`; GitHub CI run `48025513214` passed; exact-commit Cloudflare Pages production deployment `4338afd9-3390-4b11-8087-1f3e2980ac84` succeeded and canonical alias was assigned.
-- Local repository clone was unavailable because the runtime could not resolve github.com; do not claim local typecheck/test/build. Use exact-commit CI and Pages build as release evidence after push. Owner/device manual acceptance remains pending.
+- Final verification: GitHub CI run `48072164898` passed all jobs for main commit `6ec2030a929824fc14e5db49e8ab4177c34a85ff`; exact-commit Cloudflare Pages deployment `1b2b2a79-4a91-4678-947a-05e48a9fc5c4` succeeded with canonical alias `https://hellosadiqabad.com`. Automated checks are passed; production UI and Owner manual acceptance are still pending.
+- Runtime could not resolve github.com for a local clone, so no separate local command run is claimed. Exact-commit GitHub CI passed all required jobs and Pages production deployment succeeded. Production browser/device and Owner manual acceptance remain pending.
 
 ---
 
