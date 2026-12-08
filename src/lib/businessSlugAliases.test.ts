@@ -71,3 +71,19 @@ test('does not resolve an ambiguous or unknown legacy slug to a database ID', ()
   assert.equal(findLegacyBusinessDatabaseId(records, 'missing-id'), null);
   assert.equal(findLegacyBusinessDatabaseId(records, 'not-found'), null);
 });
+
+test('maps the two malformed published business slugs only to their verified stable IDs', () => {
+  const liveBusinesses = [
+    { id: '481327d9-8077-41a7-ba78-53b83eccf0d0', slug: 'parvez-mobile-shop-sadiqabad-main-fja' },
+    { id: '7b05dec9-21ad-462c-a000-11d37791f8a4', slug: 'faisal-mobile-shop-khalid-bazar-rvi' },
+    { id: '229e8440-2ec0-480f-a9a8-c5809ca147a7', slug: 'faisal-mobile-ywt' },
+  ];
+  const aliases = buildBusinessSlugAliasMap(VERIFIED_LEGACY_BUSINESS_SLUGS, liveBusinesses);
+  assert.equal(findLegacyBusinessDatabaseId(VERIFIED_LEGACY_BUSINESS_SLUGS, '-fja'), '481327d9-8077-41a7-ba78-53b83eccf0d0');
+  assert.equal(findLegacyBusinessDatabaseId(VERIFIED_LEGACY_BUSINESS_SLUGS, '-rvi'), '7b05dec9-21ad-462c-a000-11d37791f8a4');
+  assert.equal(aliases.get('-fja'), 'parvez-mobile-shop-sadiqabad-main-fja');
+  assert.equal(aliases.get('-rvi'), 'faisal-mobile-shop-khalid-bazar-rvi');
+  assert.equal(resolveBusinessBySlug(liveBusinesses, '-fja', aliases)?.id, '481327d9-8077-41a7-ba78-53b83eccf0d0');
+  assert.equal(resolveBusinessBySlug(liveBusinesses, '-rvi', aliases)?.id, '7b05dec9-21ad-462c-a000-11d37791f8a4');
+  assert.equal(aliases.get('faisal-mobile-ywt'), undefined);
+});

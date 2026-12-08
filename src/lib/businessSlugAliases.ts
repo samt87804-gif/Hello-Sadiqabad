@@ -506,6 +506,14 @@ export const VERIFIED_LEGACY_BUSINESS_SLUGS: readonly LegacyBusinessSlugRecord[]
   {
     "slug": "bakhtawar-memorial-hospital-hkl",
     "databaseId": "b880b4ec-8196-4c96-81a0-ddd9f61efd9d"
+  },
+  {
+    "slug": "-fja",
+    "databaseId": "481327d9-8077-41a7-ba78-53b83eccf0d0"
+  },
+  {
+    "slug": "-rvi",
+    "databaseId": "7b05dec9-21ad-462c-a000-11d37791f8a4"
   }
 ];
 

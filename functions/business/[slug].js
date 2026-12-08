@@ -1,5 +1,5 @@
 import { fetchWithTimeout } from '../_shared/fetchWithTimeout.js';
-import { VERIFIED_LEGACY_BUSINESS_SLUGS } from '../../src/lib/businessSlugAliases.ts';
+import { findLegacyBusinessDatabaseId, VERIFIED_LEGACY_BUSINESS_SLUGS } from '../../src/lib/businessSlugAliases.ts';
 import {
   buildBusinessJsonLd,
   buildBusinessSeoMetadata,
@@ -106,12 +106,9 @@ async function fetchPublishedBusiness(env, slug) {
 }
 
 async function fetchLegacyPublishedBusiness(env, legacySlug) {
-  const matches = VERIFIED_LEGACY_BUSINESS_SLUGS
-    .filter((record) => record.slug === legacySlug && record.databaseId)
-    .map((record) => record.databaseId);
-  const ids = [...new Set(matches)];
-  if (ids.length !== 1) return null;
-  return fetchPublishedBusinessByColumn(env, 'id', ids[0]);
+  const databaseId = findLegacyBusinessDatabaseId(VERIFIED_LEGACY_BUSINESS_SLUGS, legacySlug);
+  if (!databaseId) return null;
+  return fetchPublishedBusinessByColumn(env, 'id', databaseId);
 }
 
 export async function onRequest(context) {
@@ -119,7 +116,7 @@ export async function onRequest(context) {
   if (request.method !== 'GET' || !isCrawler(request.headers.get('user-agent'))) return context.next();
 
   const slug = String(params.slug || '');
-  if (!SAFE_SLUG.test(slug)) return notFoundResponse();
+  if (!SAFE_SLUG.test(slug) && !findLegacyBusinessDatabaseId(VERIFIED_LEGACY_BUSINESS_SLUGS, slug)) return notFoundResponse();
 
   let business;
   try {
