@@ -74,7 +74,7 @@ import { Lightbox, StarRating } from '../components/ui/DataDisplay';
 import { ErrorState, Skeleton } from '../components/ui/Feedback';
 import { Badge, Card, Container } from '../components/ui/Surface';
 
-function MiniBusinessMap({ lat, lng, name }: { lat: number; lng: number; name: string }) {
+function MiniBusinessMap({ lat, lng, name, lang }: { lat: number; lng: number; name: string; lang: string }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -105,13 +105,15 @@ function MiniBusinessMap({ lat, lng, name }: { lat: number; lng: number; name: s
   return (
     <div
       ref={ref}
-      aria-label={`Map showing ${name}`}
+      role="img"
+      aria-label={lang === 'ur' ? `${name} کا نقشہ` : `Map showing ${name}`}
+      dir="ltr"
       className="w-full h-36 rounded-xl overflow-hidden border border-outline-variant/40 z-0"
     />
   );
 }
 
-function DeferredBusinessMap({ lat, lng, name }: { lat: number; lng: number; name: string }) {
+function DeferredBusinessMap({ lat, lng, name, lang }: { lat: number; lng: number; name: string; lang: string }) {
   const [isVisible, setIsVisible] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -139,10 +141,12 @@ function DeferredBusinessMap({ lat, lng, name }: { lat: number; lng: number; nam
     <div
       ref={containerRef}
       className="w-full h-36 rounded-xl overflow-hidden border border-outline-variant/40 bg-surface-container z-0"
+      role="region"
       aria-busy={!isVisible}
-      aria-label={isVisible ? undefined : 'Map preview loads when visible'}
+      aria-label={lang === 'ur' ? `${name} کا نقشہ لوڈ ہو رہا ہے` : `Map preview for ${name}`}
+      dir="ltr"
     >
-      {isVisible && <MiniBusinessMap lat={lat} lng={lng} name={name} />}
+      {isVisible && <MiniBusinessMap lat={lat} lng={lng} name={name} lang={lang} />}
     </div>
   );
 }
@@ -371,7 +375,7 @@ export function BusinessProfile() {
 
   return (
     <AppShell hideBottomNav>
-      <div className="pb-24 md:pb-8">
+      <div className="pb-24 md:pb-8 [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-primary [&_button:focus-visible]:outline [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-primary">
         {usingCachedSnapshot && (
           <Container className="pt-4">
             <div role="status" className="rounded-xl border border-amber-300/70 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-950 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-100">
@@ -469,7 +473,7 @@ export function BusinessProfile() {
               />
               {business.is_verified && (
                 <span className="absolute -bottom-1.5 -end-1.5 w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md">
-                  <BadgeCheck className="w-4 h-4" />
+                  <BadgeCheck aria-hidden="true" className="w-4 h-4" />
                 </span>
               )}
             </div>
@@ -477,7 +481,7 @@ export function BusinessProfile() {
             <div className="flex items-center gap-2 flex-wrap">
               {business.is_verified && (
                 <Badge variant="primary">
-                  <BadgeCheck className="w-3.5 h-3.5" />{' '}
+                  <BadgeCheck aria-hidden="true" className="w-3.5 h-3.5" />{' '}
                   {lang === 'ur' ? 'تصدیق شدہ' : 'Verified تصدیق شدہ'}
                 </Badge>
               )}
@@ -1133,7 +1137,21 @@ export function BusinessProfile() {
                         <p className="text-xs font-semibold text-on-surface">
                           {lang === 'ur' ? 'نقشے پر مقام' : 'Map location'}
                         </p>
-                        <DeferredBusinessMap lat={business.lat} lng={business.lng} name={business.name_en} />
+                        <DeferredBusinessMap lat={business.lat} lng={business.lng} name={business.name_en} lang={lang} />
+                        <a
+                          href={directionsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={lang === 'ur'
+                            ? `${business.name_ur || business.name_en} کے لیے نقشے میں راستہ کھولیں`
+                            : `Open directions to ${business.name_en} in Google Maps`}
+                          onClick={() => trackBusinessEvent(business.id, 'directions')}
+                          className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3.5 py-2 text-xs font-bold text-primary transition-colors hover:bg-primary/10"
+                        >
+                          <Navigation aria-hidden="true" className="h-4 w-4" />
+                          <span>{lang === 'ur' ? 'نقشے میں راستہ کھولیں' : 'Open directions in Google Maps'}</span>
+                          <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
+                        </a>
                       </div>
                     )}
                   </section>
