@@ -114,13 +114,15 @@ test('gallery Lightbox escapes transformed page stacking contexts and eagerly lo
  assert.match(image,/loading=\{loading\}/);
 });
 
-test('business cover image uses 16:9 on mobile and 16:5 on desktop, with facts below the cover', () => {
+test('business cover image uses 16:9 on mobile and 16:4 on desktop, with facts below the cover and no duplicate sticky actions', () => {
  const profile=read('../src/pages/BusinessProfile.tsx');
- assert.ok(profile.includes('className="relative w-full aspect-video md:aspect-[16/5] bg-surface-container-high overflow-hidden"'));
+ assert.ok(profile.includes('className="relative w-full aspect-video md:aspect-[16/4] bg-surface-container-high overflow-hidden"'));
  assert.ok(profile.includes('<Container className="relative space-y-6">'));
  const breadcrumb=profile.slice(profile.indexOf('<nav aria-label="Breadcrumb"'),profile.indexOf('/* Identity Header Row */'));
  assert.ok(breadcrumb.includes('<OpenNowBadge'));
  assert.doesNotMatch(profile,/relative -mt-10 space-y-6/);
+ assert.doesNotMatch(profile,/Stitch 06 Sticky Mobile Action Bar/);
+ assert.doesNotMatch(profile,/fixed bottom-9 inset-x-0 z-30 md:hidden/);
 });
 
 test('public product catalogue initially shows four products and expands with View All', () => {

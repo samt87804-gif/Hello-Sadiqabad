@@ -382,7 +382,7 @@ export function BusinessProfile() {
           </Container>
         )}
         {/* Hero Cover */}
-        <div className="relative w-full aspect-video md:aspect-[16/5] bg-surface-container-high overflow-hidden">
+        <div className="relative w-full aspect-video md:aspect-[16/4] bg-surface-container-high overflow-hidden">
           <ImageWithFallback
             src={business.cover_url || business.logo_url}
             alt={business.name_en}
@@ -1202,43 +1202,6 @@ export function BusinessProfile() {
             </section>
           )}
         </Container>
-      </div>
-
-      {/* Stitch 06 Sticky Mobile Action Bar (above frozen mobile footer) */}
-      <div className="fixed bottom-9 inset-x-0 z-30 md:hidden bg-surface-container-lowest/95 backdrop-blur-md border-t border-outline-variant/40 px-3 py-2 shadow-lg">
-        <div className="flex items-center gap-2 max-w-md mx-auto">
-          {isValidPkPhone(business.phone_primary) && (
-          <a
-            href={buildTelUrl(business.phone_primary)}
-            onClick={() => trackBusinessEvent(business.id, 'call')}
-            className="flex-1 h-10 rounded-xl bg-primary text-on-primary text-xs font-bold flex items-center justify-center gap-1.5"
-          >
-            <Phone className="w-4 h-4" /> {t('action.call', 'Call')}
-          </a>
-          )}
-          {canWhatsApp && (
-            <a
-              href={buildWhatsAppUrl(
-                business.whatsapp,
-                `Assalam o Alaikum! I found ${business.name_en} on HelloSadiqabad.com`
-              )}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackBusinessEvent(business.id, 'whatsapp')}
-              className="flex-1 h-10 rounded-xl bg-whatsapp text-white text-xs font-bold flex items-center justify-center gap-1.5"
-            >
-              <MessageCircle className="w-4 h-4" /> {t('action.whatsapp', 'WhatsApp')}
-            </a>
-          )}
-          <button
-            type="button"
-            aria-label={isSaved ? 'Remove bookmark' : 'Save business'}
-            onClick={() => setFavorites(toggleFavoriteId(business.id))}
-            className="w-10 h-10 rounded-xl bg-surface-container text-secondary flex items-center justify-center shrink-0 cursor-pointer"
-          >
-            <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
-          </button>
-        </div>
       </div>
 
       {/* Overlays & Lightbox */}
