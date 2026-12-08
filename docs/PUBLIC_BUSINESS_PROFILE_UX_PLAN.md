@@ -3,7 +3,7 @@
 **Owner approval:** 8 December 2026 — Public Business Profile is Phase 1 of the approved Hello Sadiqabad roadmap.  
 **Scope:** Improve how visitors discover verified business information on the existing public profile route.  
 **Repository:** `samt87804-gif/Hello-Sadiqabad` — `main` only.  
-**Status:** Read-only audit complete; first UI increment implemented in source. CI/deployment and Owner/device acceptance remain pending.
+**Status:** First UI increment implemented, automated checks passed and production deployed; production browser/device and Owner manual acceptance remain pending.
 
 ## Product direction
 
@@ -35,10 +35,9 @@ Deliver both a simple first-glance experience and access to detailed business in
 - [x] Add stable section anchors for About, Offers, Services, Products, Photos, Videos, Hours, Reviews and Contact/Location.
 - [x] Add scroll offset to anchored sections so headings remain visible beneath the app header.
 - [x] Hide the desktop Call Now action when the primary number fails existing Pakistani phone validation.
-- [ ] Run TypeScript, automated tests and production build.
-- [ ] Verify GitHub CI for the exact release commit.
-- [ ] Verify Cloudflare Pages deployment for the exact release commit and canonical alias.
-- [ ] Verify production profile rendering and mobile/desktop interactions.
+- [x] GitHub CI run `48072164898` passed TypeScript, automated tests, production build, dependency advisory gate, SDK Jobs syntax check and Supabase Edge Function type-check for final main commit `6ec2030a929824fc14e5db49e8ab4177c34a85ff`.
+- [x] Cloudflare Pages production deployment `1b2b2a79-4a91-4678-947a-05e48a9fc5c4` succeeded for that exact commit and assigned canonical alias `https://hellosadiqabad.com`.
+- [ ] Production profile rendering and mobile/desktop interactions.
 - [ ] Owner manual acceptance.
 
 ## Phase 2 — Profile information hierarchy and quick facts
