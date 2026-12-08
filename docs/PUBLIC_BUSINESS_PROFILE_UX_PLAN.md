@@ -3,7 +3,7 @@
 **Owner approval:** 8 December 2026 — Public Business Profile is Phase 1 of the approved Hello Sadiqabad roadmap.  
 **Scope:** Improve how visitors discover verified business information on the existing public profile route.  
 **Repository:** `samt87804-gif/Hello-Sadiqabad` — `main` only.  
-**Status:** Phase 1 navigation and mobile visual polish manually accepted by Owner; Phase 2 quick-facts implementation committed and awaiting CI, deployment and fresh manual acceptance.
+**Status:** Phases 1 and 2 manually accepted by Owner; Phase 3 increment 1 (all active offers and clearer product catalogue cards) implemented and awaiting final CI, deployment and manual acceptance.
 
 ## Product direction
 
@@ -58,9 +58,20 @@ Deliver both a simple first-glance experience and access to detailed business in
 - [x] Added automated regression coverage for conditional facts and a single Directions action.
 - [x] TypeScript, automated tests, production build, dependency advisory gate and Supabase Edge Function type-check passed in GitHub CI run `48103239042` (run #2886).
 - [x] Cloudflare Pages deployment `40eb354d-a0ef-4d80-a0f7-253d151a1a2b` succeeded for exact main commit `62f89ede480d5f26d635593caaf3bc01e5df443b`; canonical alias `https://hellosadiqabad.com` assigned.
-- [ ] Owner manual acceptance for Phase 2 across English, Urdu/RTL, long names, missing fields/photos and narrow screens.
+- [x] Owner confirmed all Phase 2 manual tests passed on 8 December 2026 (English, Urdu/RTL, long names, missing fields and narrow screens).
 
 ## Phase 3 — Products, services, offers and media presentation
+
+### Increment 1 — active offer and product catalogue presentation
+
+- [x] Render every currently active offer returned by the existing published-business query instead of displaying only the first offer.
+- [x] Show existing offer image, verified discount fields when valid, current validity end date and canonical offer-detail link when a slug exists.
+- [x] Improve product cards with a consistent image area, fallback to the first existing product photo, a clear no-photo state, de-duplicated additional photos and active-option chips.
+- [x] Calculate the displayed product price from active variant overrides (or the existing base price) and show a range when variants have different prices; omit unknown/invalid prices.
+- [x] Preserve the existing product/offer fetch paths, bounded query, plan entitlement, publication/moderation rules, image URLs, product/offer canonical links, offline snapshot behavior and all Store/checkout flows.
+- [x] Add unit and source-contract tests for price ranges, inactive/invalid prices, discount validation, all-offer rendering, image fallback and detail links.
+- [ ] Final GitHub CI and exact-commit Cloudflare Pages deployment verification.
+- [ ] Owner manual acceptance in English and Urdu, with multiple offers, missing offer/product images, products with variants and products without prices.
 
 - [ ] Improve discoverability of existing published products/services and active offers without adding checkout or marketplace functionality.
 - [ ] Review current product query bounds and plan entitlements before changing display counts or introducing pagination.
@@ -85,7 +96,8 @@ Deliver both a simple first-glance experience and access to detailed business in
 
 ## Explicit exclusions
 
-- No centralized Shopping Marketplace, cart, checkout or delivery network.
+- **CANCELLED — Centralized Shopping Marketplace:** do not resume, implement, or schedule work for this separate centralized marketplace plan unless the Owner gives fresh explicit approval. This cancellation does not cancel existing individual product detail pages, existing cart/store checkout code, or approved Owner Store Orders; preserve those existing workflows as they currently operate.
+- Public Business Profile improvements must not add centralized marketplace functionality, a cross-business catalogue/cart, new checkout, or a delivery network.
 - No new payment-method display until a public, business-scoped source and safe RLS exposure are confirmed.
 - No database schema, RLS, Auth, business record, plan entitlement, pricing or URL changes as part of the initial UI increment.
 - No replacement of existing Products, Offers, Store Orders, Reviews or offline systems.

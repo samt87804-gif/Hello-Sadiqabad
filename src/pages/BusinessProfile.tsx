@@ -56,6 +56,7 @@ import {
 } from '../lib/offlineStorage';
 import type { BusinessPublicView, OwnerPublicProfileView } from '../types/directory';
 import type { ProductRow } from '../types/database';
+import { formatBusinessProductPrice, formatOfferDiscountLabel } from '../lib/businessProfileCatalog';
 import { AppShell } from '../components/layout/AppShell';
 import { OpenNowBadge, OpeningHoursTable } from '../components/directory/OpenNowBadge';
 import { BusinessCard } from '../components/directory/BusinessCard';
@@ -290,7 +291,7 @@ export function BusinessProfile() {
         business.lng,
         `${business.name_en} ${business.address_en ?? ''}`
       );
-  const activeOffer = business.active_offers?.[0];
+  const activeOffers = business.active_offers ?? [];
   const reviews = business.approved_reviews ?? [];
   const displayedServices =
     lang === 'ur' && business.services_ur.length > 0 ? business.services_ur : business.services_en;
@@ -308,7 +309,7 @@ export function BusinessProfile() {
     ...(business.description_en || business.description_ur
       ? [{ id: 'profile-about', label: lang === 'ur' ? 'تعارف' : 'About', icon: <Info aria-hidden="true" className="h-4 w-4" /> }]
       : []),
-    ...(activeOffer
+    ...(activeOffers.length > 0
       ? [{ id: 'profile-offers', label: lang === 'ur' ? 'آفرز' : 'Offers', icon: <Tag aria-hidden="true" className="h-4 w-4" /> }]
       : []),
     ...(displayedServices.length > 0
@@ -588,27 +589,58 @@ export function BusinessProfile() {
                 </div>
               </div>
 
-              {/* Active Promotion Banner */}
-              {activeOffer && (
-                <div id="profile-offers" className="scroll-mt-24 rounded-2xl bg-gradient-to-r from-secondary-container to-secondary p-4 text-on-secondary-container shadow-sm flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-white/25 flex items-center justify-center shrink-0">
-                    <Tag className="w-5 h-5" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-extrabold uppercase tracking-wider">
-                        {lang === 'ur' ? 'خصوصی آفر' : 'Special Offer'}
-                      </span>
-                      <span className="px-2 py-0.5 rounded bg-white/30 text-[11px] font-bold">
-                        {lang === 'ur' ? 'میعاد' : 'Till'} {formatDateShort(activeOffer.valid_to, lang)}
-                      </span>
-                    </div>
-                    <h2 className="text-base font-bold mt-0.5">{activeOffer.title}</h2>
-                    {activeOffer.description && (
-                      <p className="text-xs opacity-90 mt-0.5">{activeOffer.description}</p>
+              {/* All currently valid public offers */}
+              {activeOffers.length > 0 && (
+                <section id="profile-offers" className="scroll-mt-24 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="text-base font-bold text-on-surface">
+                      {lang === 'ur' ? `خصوصی آفرز (${activeOffers.length})` : `Special Offers (${activeOffers.length})`}
+                    </h2>
+                    {lang === 'en' && urduHints && (
+                      <span className="font-urdu text-xs text-on-surface-variant" dir="rtl">خصوصی آفرز</span>
                     )}
                   </div>
-                </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {activeOffers.map((offer) => {
+                      const discountLabel = formatOfferDiscountLabel(offer, lang);
+                      return (
+                        <article key={offer.id} className="overflow-hidden rounded-2xl border border-outline-variant/40 bg-surface-container-lowest shadow-sm">
+                          {offer.image_url ? (
+                            <div className="h-40 overflow-hidden bg-surface-container-low">
+                              <ImageWithFallback src={offer.image_url} alt={`${business.name_en} — ${offer.title}`} className="h-full w-full object-cover" />
+                            </div>
+                          ) : (
+                            <div className="flex h-24 items-center justify-center bg-gradient-to-r from-secondary-container to-secondary text-on-secondary-container">
+                              <Tag className="h-8 w-8" aria-hidden="true" />
+                            </div>
+                          )}
+                          <div className="space-y-2.5 p-4">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="rounded-full bg-secondary-container px-2.5 py-1 text-[11px] font-extrabold text-on-secondary-container">
+                                {discountLabel || (lang === 'ur' ? 'خصوصی آفر' : 'Special offer')}
+                              </span>
+                              <span className="text-[11px] font-semibold text-on-surface-variant">
+                                {lang === 'ur' ? 'میعاد:' : 'Valid until:'} {formatDateShort(offer.valid_to, lang)}
+                              </span>
+                            </div>
+                            <h3 className="text-sm font-extrabold text-on-surface">{offer.title}</h3>
+                            {offer.description && (
+                              <p className={lang === 'ur' ? 'font-urdu text-xs leading-6 text-on-surface-variant' : 'text-xs leading-relaxed text-on-surface-variant'}>
+                                {offer.description}
+                              </p>
+                            )}
+                            {offer.slug && (
+                              <Link to={`/offer/${offer.slug}`} className="inline-flex min-h-10 items-center gap-1.5 text-xs font-bold text-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                                {lang === 'ur' ? 'آفر کی مکمل تفصیل' : 'View offer details'}
+                                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                              </Link>
+                            )}
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </section>
               )}
 
               {/* About Business */}
@@ -668,73 +700,99 @@ export function BusinessProfile() {
                 </Card>
               )}
 
-              {/* Products Catalogue */}
+              {/* Public product catalogue */}
               {products.length > 0 && (
-                <Card id="profile-products" className="scroll-mt-24 p-5 space-y-3">
-                  <div className="flex items-center justify-between">
+                <Card id="profile-products" className="scroll-mt-24 p-5 space-y-4">
+                  <div className="flex items-center justify-between gap-2">
                     <h2 className="text-base font-bold text-on-surface">
-                      {lang === 'ur' ? 'مصنوعات' : 'Products'}
+                      {lang === 'ur' ? `مصنوعات (${products.length})` : `Products (${products.length})`}
                     </h2>
                     {lang === 'en' && urduHints && (
                       <span className="font-urdu text-xs text-on-surface-variant" dir="rtl">مصنوعات</span>
                     )}
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {products.map((product) => (
-                      <div key={product.id} className="rounded-xl border border-outline-variant/40 overflow-hidden bg-surface-container-lowest">
-                        {product.image_url && (
-                          <ImageWithFallback
-                            src={product.image_url}
-                            alt={lang === 'ur' ? product.name_ur || product.name_en : product.name_en}
-                            className="w-full h-36"
-                          />
-                        )}
-                        <div className="p-3 space-y-1.5">
-                          <h3 className="text-sm font-bold text-on-surface">
-                            {product.slug ? (
-                              <Link to={`/product/${product.slug}`} className="hover:text-primary hover:underline">
-                                {lang === 'ur' ? product.name_ur || product.name_en : product.name_en}
-                              </Link>
-                            ) : (lang === 'ur' ? product.name_ur || product.name_en : product.name_en)}
-                          </h3>
-                          {(lang === 'ur' ? product.description_ur || product.description_en : product.description_en) && (
-                            <p className={lang === 'ur' ? 'font-urdu text-xs text-on-surface-variant leading-6' : 'text-xs text-on-surface-variant'}>
-                              {lang === 'ur' ? product.description_ur || product.description_en : product.description_en}
-                            </p>
-                          )}
-                          {(product.photo_urls?.length ?? 0) > 0 && (
-                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                              {product.photo_urls!.slice(0, 5).map((url, photoIndex) => (
-                                <ImageWithFallback key={url + photoIndex} src={url}
-                                  alt={product.name_en + ' product photo ' + (photoIndex + 1)}
-                                  className="w-full aspect-square rounded-lg object-cover bg-surface-container-low" />
-                              ))}
+                    {products.map((product) => {
+                      const productName = lang === 'ur' ? product.name_ur || product.name_en : product.name_en;
+                      const productImage = product.image_url || product.photo_urls?.[0] || null;
+                      const extraPhotos = [...new Set(product.photo_urls ?? [])]
+                        .filter((url) => Boolean(url) && url !== productImage)
+                        .slice(0, 4);
+                      const activeVariants = (product.variants ?? []).filter((variant) => variant.is_active !== false);
+                      const priceLabel = formatBusinessProductPrice(product, lang);
+                      return (
+                        <article key={product.id} className="overflow-hidden rounded-2xl border border-outline-variant/40 bg-surface-container-lowest shadow-sm">
+                          <div className="flex aspect-[4/3] items-center justify-center overflow-hidden bg-surface-container-low">
+                            {productImage ? (
+                              <ImageWithFallback src={productImage} alt={productName} className="h-full w-full object-cover" />
+                            ) : (
+                              <div className="flex flex-col items-center gap-2 text-on-surface-variant">
+                                <Package className="h-9 w-9 opacity-60" aria-hidden="true" />
+                                <span className="text-xs">{lang === 'ur' ? 'تصویر دستیاب نہیں' : 'No photo available'}</span>
+                              </div>
+                            )}
+                          </div>
+                          <div className="space-y-2.5 p-3.5">
+                            <div className="flex items-start justify-between gap-2">
+                              <h3 className="min-w-0 text-sm font-extrabold text-on-surface">
+                                {product.slug ? (
+                                  <Link to={`/product/${product.slug}`} className="hover:text-primary hover:underline">
+                                    {productName}
+                                  </Link>
+                                ) : productName}
+                              </h3>
+                              {activeVariants.length > 0 && (
+                                <span className="shrink-0 rounded-full bg-primary/10 px-2 py-1 text-[10px] font-bold text-primary">
+                                  {lang === 'ur' ? `${activeVariants.length} اقسام` : `${activeVariants.length} options`}
+                                </span>
+                              )}
                             </div>
-                          )}
-                          {product.price !== null && (
-                            <p className="text-sm font-bold text-primary">
-                              {new Intl.NumberFormat('en-PK', { style: 'currency', currency: 'PKR', maximumFractionDigits: 2 }).format(product.price)}
-                            </p>
-                          )}
-                          {product.variants?.some((variant) => variant.is_active) && (
-                            <p className={lang === 'ur' ? 'font-urdu text-xs text-on-surface-variant leading-6' : 'text-xs text-on-surface-variant'}>
-                              {lang === 'ur' ? 'دستیاب اقسام: ' : 'Options: '}
-                              {product.variants.filter((variant) => variant.is_active).map((variant) => {
-                                const label = lang === 'ur' ? variant.name_ur || variant.name_en : variant.name_en;
-                                return variant.price_override !== null && variant.price_override !== undefined
-                                  ? `${label} — Rs. ${variant.price_override.toLocaleString('en-PK')}`
-                                  : label;
-                              }).join(' · ')}
-                            </p>
-                          )}
-                          {product.slug && (
-                            <Link to={`/product/${product.slug}`} className="inline-flex items-center gap-1 pt-1 text-xs font-bold text-primary hover:underline">
-                              {lang === 'ur' ? 'مکمل تفصیل دیکھیں' : 'View product details'}
-                            </Link>
-                          )}
-                        </div>
-                      </div>
-                    ))}
+                            {(lang === 'ur' ? product.description_ur || product.description_en : product.description_en || product.description_ur) && (
+                              <p className={lang === 'ur' ? 'font-urdu text-xs leading-6 text-on-surface-variant' : 'text-xs leading-relaxed text-on-surface-variant'}>
+                                {lang === 'ur' ? product.description_ur || product.description_en : product.description_en || product.description_ur}
+                              </p>
+                            )}
+                            {priceLabel && <p className="text-sm font-extrabold text-primary">{priceLabel}</p>}
+                            {activeVariants.length > 0 && (
+                              <div className="space-y-1.5">
+                                <p className="text-[10px] font-bold text-on-surface-variant">
+                                  {lang === 'ur' ? 'دستیاب اقسام' : 'Available options'}
+                                </p>
+                                <div className="flex flex-wrap gap-1.5">
+                                  {activeVariants.map((variant) => {
+                                    const label = lang === 'ur' ? variant.name_ur || variant.name_en : variant.name_en;
+                                    const variantPrice = variant.price_override ?? product.price;
+                                    return (
+                                      <span key={variant.id || variant.name_en} className="rounded-lg bg-surface-container-low px-2 py-1 text-[10px] font-semibold text-on-surface">
+                                        {label}
+                                        {variantPrice !== null && variantPrice !== undefined && (
+                                          <span className="ms-1 text-primary">
+                                            {new Intl.NumberFormat('en-PK', { style: 'currency', currency: 'PKR', maximumFractionDigits: 2 }).format(variantPrice)}
+                                          </span>
+                                        )}
+                                      </span>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            )}
+                            {extraPhotos.length > 0 && (
+                              <div className="grid grid-cols-4 gap-1.5">
+                                {extraPhotos.map((url, photoIndex) => (
+                                  <ImageWithFallback key={url} src={url} alt={`${productName} — photo ${photoIndex + 2}`} className="aspect-square w-full rounded-lg object-cover bg-surface-container-low" />
+                                ))}
+                              </div>
+                            )}
+                            {product.slug && (
+                              <Link to={`/product/${product.slug}`} className="inline-flex min-h-10 items-center gap-1.5 text-xs font-bold text-primary hover:underline">
+                                {lang === 'ur' ? 'مکمل تفصیل دیکھیں' : 'View product details'}
+                                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                              </Link>
+                            )}
+                          </div>
+                        </article>
+                      );
+                    })}
                   </div>
                 </Card>
               )}

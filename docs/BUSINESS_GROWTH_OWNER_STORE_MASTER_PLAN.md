@@ -1,3 +1,11 @@
+## Owner decision — Centralized Shopping Marketplace CANCELLED — 8 December 2026
+
+- The separate Centralized Shopping Marketplace plan is cancelled. No further planning, implementation, rollout or roadmap work may be performed for that plan unless the Owner provides fresh explicit approval.
+- This cancellation is limited to the centralized marketplace concept. Existing individual business product detail pages, already implemented cart/store checkout code and approved Owner Store Orders remain separate existing workflows and must be preserved.
+- Do not interpret this cancellation as approval to build cross-business catalogues, cross-business carts, a centralized delivery network or a replacement checkout.
+
+---
+
 ## Owner-requested Premium Free Trial — implementation checkpoint — 8 December 2026
 
 - Final policy confirmed: one approved trial per Owner account lifetime, for one selected published Free business. Rejected requests do not consume eligibility.

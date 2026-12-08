@@ -64,3 +64,22 @@ test('public business profile presents verified quick facts once and keeps actio
  assert.equal(profile.split('Get Directions').length - 1, 1);
  assert.ok(profile.includes('canWhatsApp && ('));
 });
+
+test('public business profile displays every active offer and preserves canonical offer links', () => {
+ const profile=read('../src/pages/BusinessProfile.tsx');
+ assert.ok(profile.includes('const activeOffers = business.active_offers ?? [];'));
+ assert.ok(profile.includes('activeOffers.map((offer) => {'));
+ assert.ok(profile.includes('to={`/offer/${offer.slug}`}'));
+ assert.ok(profile.includes('formatOfferDiscountLabel(offer, lang)'));
+ assert.ok(profile.includes('offer.valid_to'));
+ assert.ok(profile.includes('offer.image_url'));
+});
+
+test('public product catalogue uses fallback photos, accurate variant prices and existing detail links', () => {
+ const profile=read('../src/pages/BusinessProfile.tsx');
+ assert.ok(profile.includes('product.image_url || product.photo_urls?.[0] || null'));
+ assert.ok(profile.includes('formatBusinessProductPrice(product, lang)'));
+ assert.ok(profile.includes('activeVariants.map((variant) => {'));
+ assert.ok(profile.includes('extraPhotos.map((url, photoIndex) => ('));
+ assert.ok(profile.includes('to={`/product/${product.slug}`}'));
+});

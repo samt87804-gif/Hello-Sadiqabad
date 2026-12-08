@@ -1,17 +1,18 @@
-## Public Business Profile — Phase 2 quick facts — current checkpoint — 8 December 2026
+## Public Business Profile — Phase 3 increment 1 — current checkpoint — 8 December 2026
 
-- Owner confirmed all manual tests for the previous mobile navigation visual polish passed on 8 December 2026; Phase 1 navigation increments are manually accepted.
-- Current Phase 2 implementation adds a bilingual first-glance summary for PKT open status, available category/area, validated primary phone and verified address fields. Missing facts are omitted rather than guessed.
-- The existing Directions action now appears in the quick-facts area; duplicate desktop and mobile Directions controls were removed. The existing safe URL builder and directions event tracking are reused.
-- Existing Call/WhatsApp validation and effective-plan gating, contact information, map, rating, public data contract, SEO and offline behavior are preserved.
-- Regression coverage added in `scripts/business-profile-mobile-ux.test.mjs`.
-- Application implementation commit: `1b3798e80ec168bd23790701e5f26a3f4492ddb8`; final regression-test commit: `62f89ede480d5f26d635593caaf3bc01e5df443b`.
-- GitHub CI run `48103239042` (run #2886) passed TypeScript, automated tests, production build, dependency advisory gate and Supabase Edge Function type-check for exact final verification commit `62f89ede480d5f26d635593caaf3bc01e5df443b`.
-- Cloudflare Pages deployment `40eb354d-a0ef-4d80-a0f7-253d151a1a2b` succeeded for that exact commit and assigned canonical alias `https://hellosadiqabad.com`.
-- Documentation evidence commits: feature plan `31604befb8d1ee175e9bc7ada36b685a44d66724`; roadmap `781b9546d31c8425248dbdd5ca9c3c06977b5846`.
-- Owner manual acceptance for Phase 2 remains pending.
+- Owner confirmed all Phase 2 quick-facts manual tests passed on 8 December 2026. Phase 1 navigation and Phase 2 quick facts are manually accepted.
+- Phase 3 increment 1 now renders every active offer returned by the existing published-business query, with its available image, valid discount label, validity end date and canonical offer-detail link when a slug exists.
+- Product cards use a consistent image area, fall back to the first existing product photo, de-duplicate additional photos, show active variant chips and calculate the price from active variant overrides/base price. Unknown or invalid prices are omitted.
+- Existing bounded product query, business plan entitlement, active offer source, publication/moderation rules, product/offer canonical URLs, offline snapshot behavior, image upload/compression pipeline, cart/store checkout and Store Orders are preserved. No database, RLS, Auth, business or customer/order data changed.
+- Added `src/lib/businessProfileCatalog.ts` and unit tests for accurate variant price ranges and discount validation; source-contract tests added to `scripts/business-profile-mobile-ux.test.mjs`.
+- Final CI, exact-commit Pages deployment and Owner manual acceptance for Phase 3 remain pending.
 - Active plan: `docs/PUBLIC_BUSINESS_PROFILE_UX_PLAN.md`.
-- Next step: verify the final documentation commit's CI/Pages deployment, then provide the Owner with English/Urdu, complete/incomplete listing, long-name and narrow-screen manual checks.
+
+## Owner decision — Centralized Shopping Marketplace CANCELLED — 8 December 2026
+
+- The separate Centralized Shopping Marketplace plan is cancelled. Do not resume, implement, or schedule work for it unless the Owner explicitly gives fresh approval.
+- This cancellation does not cancel existing individual product detail pages, existing cart/store checkout code or approved Owner Store Orders. Preserve those workflows; do not expand them into a centralized cross-business marketplace.
+- Public Business Profile Phase 3 is a presentation improvement to existing business-owned products/services/offers only. It does not authorize a new marketplace, checkout or delivery network.
 
 ---
 

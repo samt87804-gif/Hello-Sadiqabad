@@ -1,3 +1,23 @@
+## Owner decision — Centralized Shopping Marketplace CANCELLED — 8 December 2026
+
+- [x] The separate Centralized Shopping Marketplace plan is cancelled. Do not resume, implement, or schedule that plan unless the Owner explicitly approves it again.
+- This cancellation does not cancel existing individual product detail pages, existing cart/store checkout code, or approved Owner Store Orders. Preserve those existing workflows; do not expand them into a centralized cross-business marketplace.
+- Public Business Profile Phase 3 is limited to presenting each business's existing published products, services and active offers. It does not authorize a new marketplace, checkout or delivery network.
+
+---
+
+## Public Business Profile — Phase 3 increment 1 — 8 December 2026
+
+- [x] Owner confirmed Phase 2 manual acceptance.
+- [x] Public profile now presents every active offer returned by the existing published-business query, including existing image, valid discount label, validity end date and canonical offer detail link where available.
+- [x] Product cards now use consistent image areas, first-photo fallback, de-duplicated extra photos, active variant chips and accurate base/variant price labels; unknown or invalid prices are omitted.
+- [x] Existing product/offer queries, plan entitlements, publication controls, canonical detail links, offline behavior and checkout/store workflows remain unchanged.
+- [x] Added helper tests for price/discount formatting and source-contract tests for offer/product presentation.
+- [ ] Final CI and exact-commit Pages deployment verification.
+- [ ] Owner manual acceptance for this Phase 3 increment.
+
+---
+
 ## Public Business Profile — Phase 2 quick facts — 8 December 2026
 
 - [x] Added bilingual first-glance business facts: PKT open status, available category/area, validated primary phone and verified address fields; missing facts are omitted.
@@ -6,7 +26,7 @@
 - [x] Added automated regression coverage for conditional facts and one Directions action.
 - [x] TypeScript, automated tests, production build, dependency advisory gate and Supabase Edge Function type-check passed in GitHub CI run `48103239042` (run #2886).
 - [x] Cloudflare Pages deployment `40eb354d-a0ef-4d80-a0f7-253d151a1a2b` succeeded for exact main commit `62f89ede480d5f26d635593caaf3bc01e5df443b`; canonical alias assigned.
-- [ ] Owner manual acceptance for Phase 2.
+- [x] Owner confirmed all Phase 2 manual tests passed on 8 December 2026.
 
 ---
 
