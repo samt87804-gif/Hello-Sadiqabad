@@ -48,18 +48,32 @@
 
 ---
 
-## Public Business Profile — Phase 4 increment 1 — 9 December 2026
+## Public Business Profile — Phase 4 — reviews, location and trust — 9 December 2026
 
-- [x] Improve approved review cards with author/date/rating hierarchy and readable comment presentation.
-- [x] Show dated Owner responses when the existing reply timestamp is present.
+### Increment 1 — review, location and hours clarity
+
+- [x] Improve approved review cards with author/date/rating hierarchy and readable comment presentation; show dated Owner responses when timestamps exist.
 - [x] Remove the false 5.0 rating fallback; aggregate appears only when the stored rating is finite and the stored count is positive.
 - [x] Improve address/landmark grouping and label the existing deferred map preview.
 - [x] Localize Today/Closed operating-hours labels in Urdu; preserve PKT time logic.
 - [x] Add source-contract regression tests for rating honesty, dated responses, location and bilingual hours.
-- [x] GitHub CI run #2904 (`48155617801`) passed TypeScript, automated tests, production build, SDK Jobs syntax and Supabase Edge Function type-check for exact commit `1de7df596b3d73e4f35dcd12cacad9c565f73bbc`.
-- [x] Cloudflare Pages production deployment `c8a927eb-8304-45e0-bc23-2423bc81aa60` succeeded for exact commit `1de7df596b3d73e4f35dcd12cacad9c565f73bbc`; canonical alias `https://hellosadiqabad.com` is assigned.
-- [ ] Owner manual acceptance for reviews, owner responses, rating aggregate/empty state, location/map and hours in English/Urdu on mobile/desktop.
-- No database, RLS, Auth, review records, moderation workflow, rating calculation, image upload, map provider or entitlement changes.
+- [x] GitHub CI run #2904 (`48155617801`) passed all required checks for exact application commit `1de7df596b3d73e4f35dcd12cacad9c565f73bbc`.
+- [x] Cloudflare Pages production deployment `c8a927eb-8304-45e0-bc23-2423bc81aa60` succeeded for that exact commit.
+- [x] Owner confirmed all eight manual checks passed on 9 December 2026, including reviews, rating aggregate, Owner response, address/landmark, map/directions, bilingual hours and mobile/desktop.
+
+### Increment 2 — map directions and accessibility
+
+- [x] Add bilingual screen-reader descriptions to the deferred map region and rendered map; keep Leaflet tiles left-to-right in Urdu RTL.
+- [x] Add a contextual Google Maps directions link below the map using the existing safe directions URL and directions analytics event.
+- [x] Add visible keyboard focus outlines to all profile links and buttons.
+- [x] Hide decorative verification/map icons from assistive technology while preserving visible verified text.
+- [x] Add source-contract regression tests for accessible map semantics, direct directions, keyboard focus and decorative icons.
+- [x] GitHub CI run #2911 (`48158195019`) passed TypeScript, automated tests, production build, SDK Jobs syntax and Supabase Edge Function type-check for exact application commit `3343dfcfe6528361dc8be3834ff7eac4ebcb018a`.
+- [x] Cloudflare Pages production deployment `0235fd61-abba-4516-869a-4bcf53c82872` succeeded for exact commit `3343dfcfe6528361dc8be3834ff7eac4ebcb018a`; canonical alias is assigned.
+- [ ] Owner manual acceptance: keyboard-only navigation/focus, screen-reader map description, directions link, Urdu RTL map layout and verified status on mobile/desktop.
+
+- No database, RLS, Auth, review records, moderation workflow, rating calculation, image upload, map provider, business/customer/order data or plan entitlement changes.
+- Preserve verified status semantics and review moderation/rating calculations; no review submission or moderation rules changed.
 
 ## Public Business Profile — Phase 3 increment 1 — 8 December 2026
 
