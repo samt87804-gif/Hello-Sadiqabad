@@ -13,6 +13,17 @@
 - GitHub CI run `48132096844` (run #2892) passed build and Edge Function jobs for exact commit `7e676939f3a6d9c02fbcfa299610b4233c923efc`.
 - Exact-commit Cloudflare Pages deployment `ce2c1c2a-56d5-4968-a1f8-441ae6969be5` succeeded and assigned canonical alias `https://hellosadiqabad.com`.
 - Owner manual acceptance for increment 2 remains pending.
+
+### Owner-reported gallery and cover fixes — 8 December 2026
+
+- [x] Fix gallery viewer placement by rendering the Lightbox through a portal directly under `document.body`; this prevents transformed page-entry ancestors from trapping the fixed overlay and interfering with page scroll.
+- [x] Add an explicit image-loading option to the shared image component. The active full-size Lightbox image now loads eagerly while normal profile/gallery thumbnails retain lazy loading and async decoding.
+- [x] Change the public business cover viewing frame from fixed heights to a responsive 16:9 aspect ratio; existing source image and cover fallback behavior remain unchanged.
+- [x] Add regression source-contract tests for portal rendering, eager active-photo loading, default lazy loading and the 16:9 cover frame.
+- [x] GitHub CI run `48138671310` passed automated tests, TypeScript, production build and Edge Function checks for final exact commit `9702cc1c2d361f0ee447d72a71f2266e0e640b36`.
+- [x] Cloudflare Pages deployment `33636654-56c6-4585-a2bf-7243319d8fe9` succeeded for that exact commit and assigned canonical alias `https://hellosadiqabad.com`.
+- [ ] Owner manual acceptance: open several gallery photos on mobile and desktop; verify no freeze, close/next/previous/swipe/zoom; check cover remains 16:9 at mobile/tablet/desktop widths.
+- [ ] Production browser behavior and Owner manual acceptance remain pending until Owner confirms the tests.
 - Active plan: `docs/PUBLIC_BUSINESS_PROFILE_UX_PLAN.md`.
 
 ## Owner decision — Centralized Shopping Marketplace CANCELLED — 8 December 2026

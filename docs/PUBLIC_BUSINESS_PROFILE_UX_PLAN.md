@@ -3,7 +3,7 @@
 **Owner approval:** 8 December 2026 — Public Business Profile is Phase 1 of the approved Hello Sadiqabad roadmap.  
 **Scope:** Improve how visitors discover verified business information on the existing public profile route.  
 **Repository:** `samt87804-gif/Hello-Sadiqabad` — `main` only.  
-**Status:** Phases 1 and 2 manually accepted; Phase 3 increment 1 manually accepted on 8 December 2026; Phase 3 increment 2 (deferred video/map loading) implemented and awaiting CI, deployment and Owner manual acceptance.
+**Status:** Phases 1 and 2 and Phase 3 increment 1 manually accepted; Phase 3 increment 2 and the gallery/cover bug fixes are implemented, CI-passed and deployed; Owner manual acceptance for these latest changes remains pending.
 
 ## Product direction
 
@@ -61,6 +61,18 @@ Deliver both a simple first-glance experience and access to detailed business in
 - [x] Owner confirmed all Phase 2 manual tests passed on 8 December 2026 (English, Urdu/RTL, long names, missing fields and narrow screens).
 
 ## Phase 3 — Products, services, offers and media presentation
+
+### Owner-reported gallery and cover fixes — 8 December 2026
+
+- [x] Fix gallery viewer placement by rendering the Lightbox through a portal directly under `document.body`; this prevents transformed page-entry ancestors from trapping the fixed overlay and interfering with page scroll.
+- [x] Add an explicit image-loading option to the shared image component. The active full-size Lightbox image now loads eagerly while normal profile/gallery thumbnails retain lazy loading and async decoding.
+- [x] Change the public business cover viewing frame from fixed heights to a responsive 16:9 aspect ratio; existing source image and cover fallback behavior remain unchanged.
+- [x] Add regression source-contract tests for portal rendering, eager active-photo loading, default lazy loading and the 16:9 cover frame.
+- [x] GitHub CI run `48138671310` passed automated tests, TypeScript, production build and Edge Function checks for final exact commit `9702cc1c2d361f0ee447d72a71f2266e0e640b36`.
+- [x] Cloudflare Pages deployment `33636654-56c6-4585-a2bf-7243319d8fe9` succeeded for that exact commit and assigned canonical alias `https://hellosadiqabad.com`.
+- [ ] Owner manual acceptance: open several gallery photos on mobile and desktop; verify no freeze, close/next/previous/swipe/zoom; check cover remains 16:9 at mobile/tablet/desktop widths.
+- [ ] Production browser behavior and Owner manual acceptance remain pending until Owner confirms the tests.
+
 
 ### Increment 1 — active offer and product catalogue presentation
 
