@@ -153,3 +153,21 @@ test('business location and opening hours are easier to read in English and Urdu
  assert.match(hours,/lang === 'ur' \? 'آج' : 'Today'/);
  assert.match(hours,/lang === 'ur' \? 'بند' : 'Closed'/);
 });
+
+
+test('public business profile map has an accessible description and direct directions link', () => {
+ const profile=read('../src/pages/BusinessProfile.tsx');
+ assert.match(profile,/role="img"[\s\S]*aria-label=\{lang === 'ur' \? \`\$\{name\} کا نقشہ\` : \`Map showing \$\{name\}\`\}/);
+ assert.match(profile,/role="region"[\s\S]*aria-busy=\{!isVisible\}[\s\S]*aria-label=\{lang === 'ur'/);
+ assert.match(profile,/dir="ltr"/);
+ assert.match(profile,/<DeferredBusinessMap lat=\{business\.lat\} lng=\{business\.lng\} name=\{business\.name_en\} lang=\{lang\} \/>/);
+ assert.match(profile,/href=\{directionsUrl\}[\s\S]*target="_blank"[\s\S]*rel="noopener noreferrer"[\s\S]*Open directions in Google Maps/);
+ assert.match(profile,/نقشے میں راستہ کھولیں/);
+});
+
+test('public business profile exposes consistent keyboard focus and decorative verification icons', () => {
+ const profile=read('../src/pages/BusinessProfile.tsx');
+ assert.match(profile,/\[_a:focus-visible\]:outline-2/);
+ assert.match(profile,/\[_button:focus-visible\]:outline-2/);
+ assert.match(profile,/<BadgeCheck aria-hidden="true"/);
+});
