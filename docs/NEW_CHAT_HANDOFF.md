@@ -9,7 +9,10 @@
 - Exact-commit Cloudflare Pages deployment `c880551c-3cd5-4c70-8eb7-30f99a8a3953` succeeded and assigned canonical alias `https://hellosadiqabad.com`.
 - Owner confirmed all eight manual acceptance checks for Phase 3 increment 1 passed on 8 December 2026, including offers, product cards, variants, missing image/price states, Urdu/English on mobile/desktop, product details and existing Cart. Increment 1 is manually accepted.
 - Phase 3 increment 2 now defers video iframe loading using native lazy loading and defers Leaflet map creation/tile requests until the map approaches the viewport. Gallery images already had native lazy loading and async decoding; Lightbox remains unchanged.
-- Increment 2 preserves the existing OpenStreetMap provider, coordinates/marker, map dimensions, section anchors, public offline snapshot and Free/Premium gates. CI/deployment and Owner manual acceptance for increment 2 remain pending.
+- Increment 2 preserves the existing OpenStreetMap provider, coordinates/marker, map dimensions, section anchors, public offline snapshot and Free/Premium gates.
+- GitHub CI run `48132096844` (run #2892) passed build and Edge Function jobs for exact commit `7e676939f3a6d9c02fbcfa299610b4233c923efc`.
+- Exact-commit Cloudflare Pages deployment `ce2c1c2a-56d5-4968-a1f8-441ae6969be5` succeeded and assigned canonical alias `https://hellosadiqabad.com`.
+- Owner manual acceptance for increment 2 remains pending.
 - Active plan: `docs/PUBLIC_BUSINESS_PROFILE_UX_PLAN.md`.
 
 ## Owner decision — Centralized Shopping Marketplace CANCELLED — 8 December 2026

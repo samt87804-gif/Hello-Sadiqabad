@@ -6,7 +6,9 @@
 - [x] Embedded video iframes now use native lazy loading and a restrictive referrer policy.
 - [x] Leaflet map initialization and OpenStreetMap tile requests are deferred until the map preview approaches the viewport, with a 240px observer margin and a safe fallback when IntersectionObserver is unavailable.
 - [x] Existing map provider, coordinates, marker, layout, offline public snapshot and Free/Premium visibility are preserved.
-- [ ] CI, exact-commit production deployment and Owner manual acceptance for increment 2.
+- [x] GitHub CI run `48132096844` (run #2892) passed build and Edge Function jobs for exact commit `7e676939f3a6d9c02fbcfa299610b4233c923efc`.
+- [x] Cloudflare Pages deployment `ce2c1c2a-56d5-4968-a1f8-441ae6969be5` succeeded for that exact commit and assigned canonical alias `https://hellosadiqabad.com`.
+- [ ] Owner manual acceptance for increment 2.
 - **CANCELLED — Centralized Shopping Marketplace:** do not resume or schedule without fresh explicit Owner approval. Existing individual product pages, existing Cart/store checkout and approved Owner Store Orders remain in scope only as existing workflows; no centralized cross-business marketplace.
 
 ---

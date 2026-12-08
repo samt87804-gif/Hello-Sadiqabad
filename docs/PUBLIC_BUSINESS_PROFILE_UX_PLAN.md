@@ -84,7 +84,8 @@ Deliver both a simple first-glance experience and access to detailed business in
 - [x] Defer embedded video iframe loading with native `loading="lazy"` and a restrictive referrer policy.
 - [x] Defer Leaflet map creation and OpenStreetMap tile requests until the map preview approaches the viewport; use a 240px observer margin and immediate fallback when IntersectionObserver is unavailable.
 - [x] Preserve the existing map coordinates, marker, tile provider, dimensions, section anchors, public-only offline snapshot, and Free/Premium visibility rules.
-- [ ] GitHub CI and exact-commit Cloudflare Pages deployment verification.
+- [x] GitHub CI run `48132096844` (run #2892) passed TypeScript/build and Edge Function jobs for exact commit `7e676939f3a6d9c02fbcfa299610b4233c923efc`.
+- [x] Cloudflare Pages deployment `ce2c1c2a-56d5-4968-a1f8-441ae6969be5` succeeded for that exact commit and assigned canonical alias `https://hellosadiqabad.com`.
 - [ ] Owner manual acceptance: scroll to the map and video sections, verify they load on approach, verify map marker and video playback, and retest offline profile/Lightbox.
 
 - [ ] Review current product query bounds and plan entitlements before changing display counts or introducing pagination.
