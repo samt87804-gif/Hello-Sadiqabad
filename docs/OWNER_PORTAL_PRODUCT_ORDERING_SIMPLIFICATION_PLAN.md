@@ -190,9 +190,13 @@ Phases may be split into narrow increments. Before each implementation phase, re
 - [x] Owner approved the umbrella plan and authorized Phase 0 read-only audit on 9 December 2026.
 - [x] Phase 0 read-only source, live schema, RLS, migration, moderation, media, ordering and Owner navigation audit completed on 9 December 2026; findings recorded below.
 - [x] Owner explicitly approved Phase 1 implementation on 9 December 2026. Approval is limited to the Phase 1 product form + bundled primary image + one-decision Admin product review + multiple pending products with server-enforced plan capacity.
-- [ ] Phase 1 implementation, automated verification, CI, deployment and Owner manual acceptance are in progress / not yet verified.
+- [x] Phase 1 Owner product form, compressed private primary-image upload, submission-scoped media association, single Admin product+image decision, rejection/rollback cleanup, and server-side pending-product capacity reservation implemented in main and live migrations (9 December 2026).
+- [x] Static source and live migration-ledger review confirms migrations `20261209145731_owner_product_pending_capacity` and `20261209151149_owner_product_submission_primary_image` are applied; implementation commit `9ba556576b8f0f2f864d0c14cb4f4df44db1cbf5`.
+- [ ] CI run `48337219726` failed one automated test: its regex expected the old R2 cleanup ternary formatting and omitted the leading `:` before `productSubmissionPhoto`. TypeScript, dependency gate, production build and Edge Function type-check passed in that run. A test-only assertion correction was committed as `aab4dafe16a0f9df60a63a72dcaff003a297eda5`; rerun CI before marking automated verification passed.
+- [x] Cloudflare Pages deployment `1a7279b9-37e0-46ec-ba02-7b4055379f6a` completed successfully for exact implementation commit `9ba556576b8f0f2f864d0c14cb4f4df44db1cbf5` and assigned `https://hellosadiqabad.com`.
+- [ ] Production product submission/approval/rejection journey and Owner/Admin manual acceptance remain pending.
 
-**No application implementation, live database modification, customer/order fixture creation or production behavior change is included in this plan update.**
+**Phase 1 implementation is present in main and its two migrations are present in the live Supabase ledger. Automated verification is not yet accepted because the recorded CI run failed on one stale source-contract assertion; a narrow test-only correction is committed and CI rerun is pending. No real Owner/business/customer/order test data was created. Production browser behavior and Owner/Admin manual acceptance remain pending.**
 
 
 ## Phase 0 — Read-only audit findings (9 December 2026)
