@@ -43,7 +43,7 @@ Simplify the Public Business Profile and Owner Portal without removing useful ca
 - Product photo upload is currently a separate Owner Product Photos manager. It uses compressed WebP, private R2 upload capability, a separate media request and separate Admin moderation.
 - This separation is the main workflow complexity reported by the Owner: product details and the primary image can become separate approval tasks.
 - Product limits are already plan-based and server-enforced. The Owner UI counts active products and pending new-product requests when calculating available capacity.
-- The editor already supports multiple pending new-product requests when the remaining plan capacity permits; the new design must retain this behavior and verify that no server-side blanket one-pending-request guard blocks it. Do not remove plan capacity reservations or duplicate protection.
+- The Owner UI calculates capacity using active products plus pending new-product requests, but the live `private.submit_owner_content_request` duplicate guard rejects every second pending new product because all new requests have an empty product ID. The active-product trigger enforces active count only and does not reserve pending capacity. Phase 1 must correct the server-side guard and add concurrency-safe reservations; do not rely on the React counter.
 
 ### 3.3 Admin Moderation Queue
 
@@ -189,7 +189,8 @@ Phases may be split into narrow increments. Before each implementation phase, re
 - [x] Create this cross-workstream plan and link it from continuity documents.
 - [x] Owner approved the umbrella plan and authorized Phase 0 read-only audit on 9 December 2026.
 - [x] Phase 0 read-only source, live schema, RLS, migration, moderation, media, ordering and Owner navigation audit completed on 9 December 2026; findings recorded below.
-- [ ] Phase 1 implementation approval — pending. All implementation, automated verification, CI, deployment and Owner manual acceptance remain not started.
+- [x] Owner explicitly approved Phase 1 implementation on 9 December 2026. Approval is limited to the Phase 1 product form + bundled primary image + one-decision Admin product review + multiple pending products with server-enforced plan capacity.
+- [ ] Phase 1 implementation, automated verification, CI, deployment and Owner manual acceptance are in progress / not yet verified.
 
 **No application implementation, live database modification, customer/order fixture creation or production behavior change is included in this plan update.**
 
@@ -259,5 +260,30 @@ Phases may be split into narrow increments. Before each implementation phase, re
 2. Phase 1 must solve two linked product issues together: submission-scoped primary image + one-click Admin approval, and multiple pending new products with server-enforced plan-capacity reservations.
 3. Phase 1 should be split into narrow implementation increments: (a) DB/media contract and secure approval design; (b) Owner form/upload integration; (c) Admin complete product card and atomic approval/rejection/cleanup. Do not publish an incomplete increment.
 4. Phase 2 can then aggregate request sources into one inbox; Phase 3 can add Buy Now using the already existing order infrastructure.
-5. **Phase 1 implementation is not authorized by the Phase 0 approval. Obtain separate Owner approval before making code, migration, RLS, storage or production changes.**
+5. **Phase 1 approval status:** Owner gave separate explicit approval on 9 December 2026. This authorizes only Phase 1 (product form + bundled primary image + one-decision product approval/rejection/cleanup + multiple pending products with server-enforced plan reservations). Phases 2–5 remain unapproved and out of scope.
 
+
+
+## Phase 1 — approved implementation (9 December 2026)
+
+**Authorization:** Owner approved Phase 1 in the conversation on 9 December 2026. This is a separate approval after the Phase 0 read-only audit.
+
+**Active scope only**
+1. Add primary product image selection, local preview, replace/remove, progress and clear validation feedback inside the Owner Add/Edit Product form.
+2. Keep the image private in R2 until Admin approval. Reuse mandatory WebP compression (maximum 1600px / 5 MB) and block upload unless compressed bytes are strictly smaller than the original.
+3. Attach the image to the same product submission. Admin's product Approve/Reject action must cover product fields, variants and primary image together; no second media approval task for that primary image.
+4. Correct the server-side duplicate guard so independent new product requests may remain pending concurrently.
+5. Enforce product capacity under the business-row lock using active products plus all pending new-product reservations; keep one pending edit per existing product and preserve plan entitlements.
+6. Preserve existing product photo gallery management, all other submission types, business/product URLs, RLS, Owner/Admin authorization, audit history and existing media cleanup behavior.
+
+**Explicitly not authorized in this phase:** Unified Admin All Requests inbox (Phase 2), Buy Now/WhatsApp order handoff (Phase 3), Owner Portal navigation redesign (Phase 4), Public Business Profile redesign (Phase 5), marketplace, unrelated SEO/template/URL changes.
+
+**Implementation checkpoints**
+- [ ] Checkpoint 1: additive DB/media contract, pending-capacity guard and approval/failure recovery design reviewed.
+- [ ] Checkpoint 2: Owner inline image picker and private upload wired to one product submission.
+- [ ] Checkpoint 3: Admin complete product card and one-decision approval/rejection with atomic DB finalization and safe R2 rollback/cleanup.
+- [ ] Automated tests, TypeScript, build, Edge Function checks and CI verified for exact commits.
+- [ ] Cloudflare deployment verified for exact application commit.
+- [ ] Owner manual acceptance pending until the Owner confirms the listed tests pass.
+
+**Status at authorization:** implementation has not yet been applied to production. Live schema/migration baseline was rechecked immediately before starting Phase 1; last live migration remains `20261207213924 owner_offer_preapproval_poster_upload`.
