@@ -85,15 +85,17 @@ Deno.serve(async (req: Request) => {
     }
 
     const { data: asset, error: assetError } = await db.from("business_media_assets")
-      .select("id,submission_id,business_id,product_id,offer_id,media_field,bucket_id,storage_path,mime_type,status")
+      .select("id,submission_id,business_id,product_id,offer_id,media_field,bucket_id,storage_path,mime_type,file_size_bytes,uploader_id,status")
       .eq("id", assetId).maybeSingle();
     if (assetError || !asset) return response(req, { ok: false, error: "Business media asset not found" }, 404);
     if (!asset.bucket_id || !asset.storage_path) {
       return response(req, { ok: false, error: "This legacy media object was permanently purged and must be uploaded again." }, 410);
     }
     const isR2 = asset.bucket_id === "sadiqabad-media-private";
+    const isSubmissionPrimaryProduct = asset.media_field === "product" && Boolean(asset.submission_id) &&
+      typeof asset.storage_path === "string" && asset.storage_path.includes("/product-submissions/");
     if ((!isR2 && asset.bucket_id !== pendingBucket) || !["logo", "cover", "gallery", "product", "offer"].includes(asset.media_field) ||
-        (asset.media_field === "product" && !asset.product_id && asset.status !== "unpublished") ||
+        (asset.media_field === "product" && !asset.product_id && !isSubmissionPrimaryProduct && asset.status !== "unpublished") ||
         (asset.media_field === "offer" && !asset.offer_id && !["unpublished", "rejected"].includes(asset.status))) {
       return response(req, { ok: false, error: "Invalid private media asset" }, 400);
     }
@@ -103,7 +105,213 @@ Deno.serve(async (req: Request) => {
         operation: "read_private", bucketScope: "private", objectKey: asset.storage_path,
         createdBy: auth.user.id, metadata: { workflow: "business_media_admin_preview", asset_id: asset.id },
       });
-      return response(req, { ok: true, preview_url: `${MEDIA_API_BASE}/private`, capability: capability.token });
+      return response(req, { ok: true, preview_url: MEDIA_API_BASE + "/private", capability: capability.token });
+    }
+
+    if (isSubmissionPrimaryProduct) {
+      const { data: submission, error: submissionError } = await db.from("submissions")
+        .select("id,business_id,submitted_by,type,status,payload,admin_note")
+        .eq("id", asset.submission_id).maybeSingle();
+      if (submissionError || !submission || submission.type !== "owner_product" ||
+          submission.business_id !== asset.business_id || !submission.submitted_by ||
+          submission.payload?.primary_image_required !== true ||
+          submission.payload?.new_product_id !== submission.payload?.request_key) {
+        return response(req, { ok: false, error: "The linked product request is invalid or unavailable" }, 409);
+      }
+      const businessId = String(submission.business_id);
+      const productId = String(submission.payload.new_product_id ?? "");
+      const requestKey = String(submission.payload.request_key ?? "");
+      if (!/^[0-9a-f-]{36}$/i.test(productId) || productId !== requestKey ||
+          asset.uploader_id !== submission.submitted_by || asset.business_id !== businessId ||
+          asset.mime_type !== "image/webp" || Number(asset.file_size_bytes) <= 0 ||
+          Number(asset.file_size_bytes) > 5 * 1024 * 1024) {
+        return response(req, { ok: false, error: "Primary product image metadata is invalid" }, 409);
+      }
+      const privatePrefix = "r2-business/owners/" + submission.submitted_by + "/" + businessId +
+        "/product-submissions/" + submission.id + "/";
+      const privateFilename = String(asset.storage_path).startsWith(privatePrefix)
+        ? String(asset.storage_path).slice(privatePrefix.length) : "";
+      if (!/^[0-9a-f-]{36}[.]webp$/i.test(privateFilename)) {
+        return response(req, { ok: false, error: "Primary product image private path is invalid" }, 409);
+      }
+
+      const userDb = createClient(url, serviceRoleKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+        global: { headers: { Authorization: "Bearer " + token } },
+      });
+
+      const queueCleanup = async (privatePath: boolean, publicPath: string | null, message: string) => {
+        const { error } = await db.from("business_media_cleanup_jobs").upsert({
+          asset_id: asset.id,
+          business_id: businessId,
+          media_field: "product",
+          private_bucket_id: privatePath ? asset.bucket_id : null,
+          private_storage_path: privatePath ? asset.storage_path : null,
+          public_storage_backend: publicPath ? "r2" : null,
+          public_object_key: publicPath,
+          status: "pending",
+          attempt_count: 0,
+          next_attempt_at: new Date().toISOString(),
+          last_error: message.slice(0, 1000),
+          updated_at: new Date().toISOString(),
+        }, { onConflict: "asset_id" });
+        if (error) throw error;
+      };
+
+      const cleanupPrivate = async () => {
+        try {
+          await deleteR2("delete_private", "private", asset.storage_path, auth.user.id, {
+            workflow: "owner_product_submission_private_cleanup",
+            asset_id: asset.id,
+            submission_id: submission.id,
+          });
+          return false;
+        } catch (error) {
+          try {
+            await queueCleanup(true, null, error instanceof Error ? error.message : "Private image cleanup failed");
+          } catch {
+            // Cleanup remains pending if the retry queue is unavailable.
+          }
+          return true;
+        }
+      };
+
+      if (action === "rejected") {
+        if (submission.status !== "rejected") {
+          if (!["new", "in_review"].includes(submission.status)) {
+            return response(req, { ok: false, error: "This product request has already been reviewed" }, 409);
+          }
+          const { error: rejectError } = await userDb.from("submissions")
+            .update({ status: "rejected", admin_note: note, updated_at: new Date().toISOString() })
+            .eq("id", submission.id).in("status", ["new", "in_review"]);
+          if (rejectError) return response(req, { ok: false, error: rejectError.message }, 400);
+        }
+        const { data: rejectedSubmission, error: rejectedSubmissionError } = await db.from("submissions")
+          .select("status").eq("id", submission.id).maybeSingle();
+        const { data: rejectedAsset, error: rejectedAssetError } = await db.from("business_media_assets")
+          .select("status").eq("id", asset.id).maybeSingle();
+        if (rejectedSubmissionError || rejectedAssetError || rejectedSubmission?.status !== "rejected" ||
+            rejectedAsset?.status !== "rejected") {
+          return response(req, { ok: false, error: "Product rejection could not be confirmed" }, 503);
+        }
+        const privateCleanupPending = await cleanupPrivate();
+        return response(req, { ok: true, status: "rejected", changed: true, private_cleanup_pending: privateCleanupPending });
+      }
+
+      if (action !== "approved_published") {
+        return response(req, { ok: false, error: "Submission-scoped product images can only be approved or rejected" }, 409);
+      }
+      if (submission.status === "done" && asset.status === "approved_published" && asset.product_id === productId) {
+        const privateCleanupPending = await cleanupPrivate();
+        return response(req, { ok: true, status: "approved_published", changed: false, private_cleanup_pending: privateCleanupPending });
+      }
+      if (!["new", "in_review"].includes(submission.status) || asset.status !== "pending_review" || asset.product_id) {
+        return response(req, { ok: false, error: "This product request or image is no longer awaiting review" }, 409);
+      }
+
+      const { data: business, error: businessError } = await db.from("businesses")
+        .select("id,owner_id,status,plan_code,plan_expires_at")
+        .eq("id", businessId).maybeSingle();
+      if (businessError || !business || business.owner_id !== submission.submitted_by || business.status !== "published") {
+        return response(req, { ok: false, error: "The business must remain published and linked to this Owner before product approval" }, 409);
+      }
+      const effectivePlan = business.plan_expires_at && new Date(business.plan_expires_at).getTime() < Date.now()
+        ? "free" : business.plan_code;
+      const { data: plan, error: planError } = await db.from("plans")
+        .select("limits").eq("code", effectivePlan).eq("is_active", true).maybeSingle();
+      if (planError || !plan || Number(plan.limits?.products ?? 0) <= 0) {
+        return response(req, { ok: false, error: "The current business plan does not include product catalogue access" }, 409);
+      }
+
+      const privateResponse = await r2Operation("read_private", "private", asset.storage_path, auth.user.id, {
+        workflow: "owner_product_submission_approval_validation",
+        asset_id: asset.id,
+        submission_id: submission.id,
+        business_id: businessId,
+      });
+      const bytes = new Uint8Array(await privateResponse.arrayBuffer());
+      const actualMime = (privateResponse.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+      if (bytes.length !== Number(asset.file_size_bytes) || bytes.length > 5 * 1024 * 1024 ||
+          actualMime !== "image/webp" || !imageSignatureMatches(bytes, "image/webp")) {
+        return response(req, { ok: false, error: "Primary product image bytes or WebP signature failed verification" }, 422);
+      }
+
+      const publicPath = "businesses/" + businessId + "/products/" + productId + "/" + asset.id + ".webp";
+      const publicUrl = "https://media.hellosadiqabad.com/" + publicPath;
+      let copiedPublic = false;
+      try {
+        const copyResponse = await r2Operation("copy_private_public", "private", asset.storage_path, auth.user.id, {
+          workflow: "owner_product_submission_primary_publish",
+          asset_id: asset.id,
+          submission_id: submission.id,
+          business_id: businessId,
+          destination_key: publicPath,
+        });
+        const copyResult = await copyResponse.json().catch(() => null);
+        if (!copyResponse.ok || copyResult?.ok !== true || copyResult?.data?.object_key !== publicPath ||
+            copyResult?.data?.public_url !== publicUrl) {
+          throw new Error(copyResult?.error || "Primary product image could not be promoted to public media");
+        }
+        copiedPublic = true;
+      } catch (copyError) {
+        try {
+          await deleteR2("delete_public", "public", publicPath, auth.user.id, {
+            workflow: "owner_product_submission_public_rollback", asset_id: asset.id,
+          });
+        } catch (cleanupError) {
+          try { await queueCleanup(false, publicPath, cleanupError instanceof Error ? cleanupError.message : "Public rollback cleanup failed"); } catch { /* retry queue unavailable */ }
+        }
+        return response(req, { ok: false, error: copyError instanceof Error ? copyError.message : "Primary image publication failed" }, 503);
+      }
+
+      const originalPayload = submission.payload as Record<string, unknown>;
+      const approvedPayload = {
+        ...originalPayload,
+        id: productId,
+        image_url: publicUrl,
+        primary_image_asset_id: asset.id,
+        primary_image_public_path: publicPath,
+      };
+      const { error: payloadUpdateError } = await db.from("submissions")
+        .update({ payload: approvedPayload, admin_note: note, updated_at: new Date().toISOString() })
+        .eq("id", submission.id).in("status", ["new", "in_review"]);
+      if (payloadUpdateError) {
+        try { await deleteR2("delete_public", "public", publicPath, auth.user.id, { workflow: "owner_product_submission_public_rollback", asset_id: asset.id }); }
+        catch (cleanupError) {
+          try { await queueCleanup(false, publicPath, cleanupError instanceof Error ? cleanupError.message : "Public rollback cleanup failed"); } catch { /* retry queue unavailable */ }
+        }
+        return response(req, { ok: false, error: payloadUpdateError.message }, 503);
+      }
+
+      const { error: approvalError } = await userDb.rpc("approve_submission", {
+        p_submission_id: submission.id,
+        p_action: "approve",
+      });
+      const { data: finalSubmission, error: finalSubmissionError } = await db.from("submissions")
+        .select("status").eq("id", submission.id).maybeSingle();
+      const { data: finalAsset, error: finalAssetError } = await db.from("business_media_assets")
+        .select("status,product_id").eq("id", asset.id).maybeSingle();
+      if (finalSubmissionError || finalAssetError) {
+        return response(req, { ok: false, error: "Approval result is uncertain. Refresh the moderation queue before retrying." }, 503);
+      }
+      const approved = finalSubmission?.status === "done" &&
+        finalAsset?.status === "approved_published" && finalAsset?.product_id === productId;
+      if (!approved) {
+        if (["new", "in_review"].includes(finalSubmission?.status ?? "")) {
+          await db.from("submissions").update({ payload: originalPayload })
+            .eq("id", submission.id).in("status", ["new", "in_review"]);
+        }
+        if (copiedPublic) {
+          try { await deleteR2("delete_public", "public", publicPath, auth.user.id, { workflow: "owner_product_submission_public_rollback", asset_id: asset.id }); }
+          catch (cleanupError) {
+            try { await queueCleanup(false, publicPath, cleanupError instanceof Error ? cleanupError.message : "Public rollback cleanup failed"); } catch { /* retry queue unavailable */ }
+          }
+        }
+        return response(req, { ok: false, error: approvalError?.message || "Product request could not be approved; its image publication was rolled back." }, 409);
+      }
+
+      const privateCleanupPending = await cleanupPrivate();
+      return response(req, { ok: true, status: "approved_published", changed: true, private_cleanup_pending: privateCleanupPending });
     }
 
     if (asset.status === "rejected" && action === "approved_published") {
