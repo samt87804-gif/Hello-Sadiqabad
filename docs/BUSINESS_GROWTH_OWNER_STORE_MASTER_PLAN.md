@@ -1,3 +1,11 @@
+
+## Phase 0 integration audit — direct product ordering — 9 December 2026
+
+- Existing guest checkout is implemented through `create-guest-store-order`, rate limiting, request hashing/idempotency and server-authoritative product/variant/price/payment/delivery validation.
+- Guest order records and item snapshots are stored in private schema tables. An after-insert trigger syncs the customer into the business-scoped Customer Book and another creates the Owner notification. Owner Store Orders uses the same records.
+- New Buy Now must reuse this path and must not add a second order/customer table. WhatsApp is a post-save prefilled handoff only; the customer presses Send. Guest access tokens remain private and are never included in WhatsApp text.
+- Detailed audit and phased requirements: `docs/OWNER_PORTAL_PRODUCT_ORDERING_SIMPLIFICATION_PLAN.md`. No implementation or data/schema change was made in this audit.
+
 ## Owner decision — Centralized Shopping Marketplace CANCELLED — 8 December 2026
 
 - The separate Centralized Shopping Marketplace plan is cancelled. No further planning, implementation, rollout or roadmap work may be performed for that plan unless the Owner provides fresh explicit approval.
