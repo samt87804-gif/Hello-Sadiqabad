@@ -1,0 +1,194 @@
+# Owner Portal, Moderation & Product Ordering Simplification Plan
+
+**Owner request:** 9 December 2026  
+**Repository:** `samt87804-gif/Hello-Sadiqabad`  
+**Branch:** `main` only  
+**Status:** Planning and read-only source audit recorded. No application code, database, customer/order data, Auth, RLS, storage or production behavior changed by this planning update.
+
+## 1. Goal
+
+Make the existing Hello Sadiqabad business workflow feel like one simple, connected system:
+
+**Owner creates a complete product → Admin reviews one complete request → approved product appears publicly → customer places an order → order is saved privately for the Owner → customer can open the Owner's WhatsApp with a prepared order message.**
+
+Simplify the Public Business Profile and Owner Portal without removing useful capabilities. Keep advanced functionality available through clear grouping and progressive disclosure rather than exposing every control at once.
+
+## 2. Non-negotiable safeguards
+
+- Preserve the existing per-business product catalogue, product detail URLs, product variants, approved product photos, offers, cart/store checkout, Guest Store Orders, Owner Store Orders, Customer Book and existing notification/finance workflows. Reuse their APIs, RPCs and data where suitable; do not create duplicate systems.
+- The Centralized Shopping Marketplace was explicitly cancelled on 8 December 2026. This plan is for buying directly from one business's own product page only. It does not authorize a cross-business catalogue, cart, marketplace or delivery network.
+- Never bypass Admin approval for Owner-submitted product, image, offer or correction changes. Public reads must continue to expose approved/published data only.
+- Every image path must resize, re-encode and compress before upload; block upload unless the processed image is strictly smaller than the original. Validate actual bytes/MIME/signature server-side.
+- Keep pending media private. Reuse the existing single-use upload capability, private R2 storage, moderation/finalization and cleanup lifecycle. Never accept a client-supplied public image URL as proof of approval.
+- Preserve Auth, business ownership, server-side authorization, RLS, RPC grants, plan entitlements, rate limits, audit history and privacy. No service-role credentials in the browser.
+- Customer/order/payment/evidence data remains private and business-scoped. Do not cache it offline or queue submissions offline.
+- Order creation must be server-authoritative, idempotent and online-only. The server rechecks published business, product/variant ownership and current prices/eligibility; never trust client totals.
+- WhatsApp redirection happens only after the server confirms the order was saved. Opening WhatsApp only prefills a message; it does not send it. The customer must press Send.
+- Payment verification remains separate from order creation and fulfilment. Manual customer payments require both transaction reference and screenshot; submission alone is not verification.
+- No destructive data changes, broad refactors, schema changes or entitlement changes without a reviewed phase plan and required explicit approval.
+
+## 3. Current source audit — verified on GitHub main
+
+### 3.1 Public Business Profile and product pages
+
+- The public business profile already contains business identity, verification, hours, contact/actions, location/map, products, offers, services, photos/gallery, videos, reviews, sharing/favourites and other existing capabilities.
+- The profile already limits the initial product list and provides View All / Show Less. Product cards link to individual canonical `/product/{slug}` pages.
+- The product detail page already displays product photos, bilingual details, variants/prices, business return link, share/copy and a WhatsApp inquiry action when the business's WhatsApp settings and entitlement allow it.
+- The current product detail page's purchase interaction is Add to Cart. It does not yet provide the requested single-product Buy Now form and post-order WhatsApp handoff.
+- Existing profile navigation and repeated actions have already received several UX refinements. Do not assume the whole profile needs a redesign; first identify any remaining confusing, duplicate or hard-to-find steps.
+
+### 3.2 Owner product editor and photos
+
+- The current product editor submits product details and variants through the existing Owner content request workflow. It has an image URL field.
+- Product photo upload is currently a separate Owner Product Photos manager. It uses compressed WebP, private R2 upload capability, a separate media request and separate Admin moderation.
+- This separation is the main workflow complexity reported by the Owner: product details and the primary image can become separate approval tasks.
+- Product limits are already plan-based and server-enforced. The Owner UI counts active products and pending new-product requests when calculating available capacity.
+- The editor already supports multiple pending new-product requests when the remaining plan capacity permits; the new design must retain this behavior and verify that no server-side blanket one-pending-request guard blocks it. Do not remove plan capacity reservations or duplicate protection.
+
+### 3.3 Admin Moderation Queue
+
+- The current Moderation Queue has separate tabs/filters for submissions, reviews and offer posters.
+- Owner products/services/offers share a filter group; corrections, claims, plan upgrades, free trials, reports and broken-image reports have other filters.
+- Product photo approvals are handled through a separate media review flow; offer posters also have a separate tab.
+- New business registration is currently routed to the dedicated Business Field Review flow.
+- Existing card actions call different secure review functions/RPCs. Some decisions (payment verification, trial eligibility, business field review, reviews and media promotion) have special validation and must not be replaced by a generic unrestricted approve action.
+
+### 3.4 Existing order infrastructure
+
+- Product detail already supports Add to Cart; a cart is limited to one business and up to 30 different product/variant lines.
+- Phase 6 Guest Store Order creation already stores private order and item records, snapshots product/variant names and prices, validates business/area/payment method and uses an idempotency key.
+- Owner Store Orders already has business-scoped listing/detail and order operations. Existing order insertion also feeds the private Customer Book synchronization.
+- Existing checkout supports customer name, Pakistani phone, delivery address, area, payment method and optional delivery instructions. Existing payment/evidence verification and fulfilment safeguards remain authoritative.
+- Therefore Buy Now should reuse the existing single-business order backend and Owner order views, not create a new orders table or parallel WhatsApp-only order store.
+
+## 4. Target workflows
+
+### Workstream A — Public Business Profile: simplify without removing useful information
+
+1. Keep the existing canonical business route, bilingual content, SEO, structured data, map, contact actions, offers, product catalogue, services, gallery, videos and reviews.
+2. Review the page as a real visitor journey on mobile and desktop: first glance → find a product/service → understand details → contact or order.
+3. Keep primary actions obvious and avoid duplicate Call/WhatsApp/Directions/Share controls. Secondary information remains available through clear section navigation and progressive disclosure.
+4. Ensure product cards clearly open the product detail page; product detail clearly distinguishes Buy Now from Add to Cart and inquiry.
+5. Do not hide important verified business facts or make unsupported availability, delivery, price, stock or service claims.
+6. Record each discovered confusing step with the actual page/control and a proposed before/after. Do not redesign based only on assumption.
+
+**Acceptance:** a visitor can find the relevant section, open a product, understand its price/variant and reach the correct action without duplicate or ambiguous CTAs; English/Urdu RTL and mobile/desktop remain usable.
+
+### Workstream B — One complete Owner Product submission, including its image
+
+1. Put the primary product image picker directly inside the Add/Edit Product form. Owner chooses the image while entering product details; no separate detour to another screen is needed for the primary image.
+2. Show an immediate local preview, replace/remove controls, clear upload progress and a simple compression/validation error.
+3. Process the selected image before upload: allow only supported raster formats; resize/re-encode to the established WebP limits; enforce size/dimension limits; block if output is not strictly smaller.
+4. Upload the processed bytes to private R2 through the existing single-use capability. The resulting private media reference is attached to the same product submission; it is not publicly readable yet.
+5. Submit one complete `owner_product` request containing the product fields, variants, price/SEO fields and primary-image reference. Do not create a second Admin approval task for that primary image.
+6. Owner sees one product request card/status: Pending, Approved or Rejected, with the product name and image thumbnail. If rejected, show the Admin note and a simple Edit & Resubmit action.
+7. Admin approval validates the complete request and private image bytes, then atomically creates/updates the product and promotes its primary image. Public product/profile/sitemap reads see it only after the full approval succeeds.
+8. Rejection, abandoned uploads and failed finalization must safely clean up private media or enter a retryable cleanup queue. Never leave a publicly accessible orphan image.
+9. Existing additional-photo limits and moderation remain compatible. The first increment should bundle the primary image only; any additional gallery-photo bundling must be explicitly scoped and must not silently remove plan limits.
+
+**Multiple pending products:** allow Owners to submit more than one independent new product request without waiting for the previous request to be approved, as long as plan capacity allows. Reserve capacity server-side across active products and all pending new-product requests to prevent oversubscription. A pending edit to an existing product should be serialized per product (or detect conflicts) so two edits cannot overwrite each other. Use idempotency for retries; do not block the entire catalogue because one request is pending.
+
+**Acceptance:** create two separate product requests with distinct images before either is approved; both appear independently in Owner status and Admin inbox; approving one publishes only that product and its image; rejecting the other leaves no public image; plan limits and duplicate protection still hold.
+
+### Workstream C — Unified Admin Request Inbox with complete cards
+
+1. Introduce one clear **All Requests** inbox/count so Admin can see every pending work item in one place.
+2. Aggregate existing request sources in the UI rather than merging unrelated tables or weakening their RLS. Include, where applicable: new business applications, Owner product/service/offer requests, product images, offer posters, business corrections/phone suggestions, claims, reports/broken images, review moderation, plan/payment requests and Premium trial requests.
+3. Each card must identify request type, business, Owner/reporter where authorized, submitted date, current status, full submitted details and current-versus-proposed values where relevant.
+4. Product cards show the entire product payload plus primary image preview, variants and price. The Admin should be able to approve/reject the complete product in one decision; the image is included in that same decision.
+5. Offer cards show title, dates, terms, discount, linked products and available poster context. Correction cards show current → proposed values. Reports show the report and relevant public record. Private data is shown only to authorized Admins.
+6. Use simple filters/search (All, Products, Offers, Corrections, Media, Reports, Reviews, Accounts/Payments) and clear counts. Filters must not hide pending work from the All view.
+7. Use one card layout and consistent action placement, but route decisions to each existing type-specific secure RPC/Edge Function. Do not create a generic client-side status update.
+8. A single Approve/Reject action is appropriate for a complete product, offer or ordinary correction request. Preserve extra confirmation/evidence steps where required: payment must be verified against actual receiving account and required evidence; new business review must retain its required field/security checks; free trial eligibility must be checked; product media must be validated and promoted server-side; review decisions remain their own moderation action.
+9. Show a success result only after the server action succeeds. Refresh the inbox and keep an auditable decision note/actor/timestamp.
+10. Dedicated detail screens may remain for complex reviews, but the inbox card must expose the full summary and a direct action/open-review route; no request should become undiscoverable because it lives in a separate tab.
+
+**Acceptance:** Admin can see every pending request in All Requests; each type has a complete, understandable card; product + primary image approve/reject together; filters/counts work; all existing specialized permission and validation checks remain intact.
+
+### Workstream D — Product page Buy Now → saved order → WhatsApp handoff
+
+1. Add a clear **BUY NOW** action on the existing canonical product detail page. Keep Add to Cart as a separate optional action; do not replace the existing cart.
+2. Buy Now opens a focused, bilingual checkout form for one selected product/variant and quantity. Collect the existing checkout-required customer details: name, Pakistani mobile, delivery address, delivery area, available payment method and optional delivery instructions. Clearly explain any required field.
+3. Show a server-verifiable order summary: product/variant, quantity, current price, delivery fee if applicable and total. The server recalculates and validates all amounts; client values are display-only.
+4. Include a concise privacy notice and explicit confirmation that the customer's submitted order/contact details will be stored for this business and placed into a prefilled WhatsApp message. Do not silently send messages or expose order data publicly.
+5. Submit to the existing secure Guest Store Order creation path with a fresh idempotency key. Persist the order and item snapshot first. If the server fails or the browser is offline, do not open WhatsApp and do not claim an order was placed.
+6. After confirmed creation, show the order number and open the business's verified, enabled WhatsApp number with a URL-encoded prefilled message containing: order number, business/product link, product/variant, quantity, unit price, subtotal, delivery fee/total, customer name/phone, delivery area/address, selected payment method/status and delivery instructions where supplied.
+7. The WhatsApp page must open with the message in its text composer only. The customer reviews it and manually presses Send. Never claim that WhatsApp sent/delivered the message.
+8. If WhatsApp is disabled, invalid or not entitled, do not fabricate a number or silently drop the order. Show the saved order number and a clear fallback state; decide whether Buy Now is available in this case during the read-only implementation audit.
+9. If WhatsApp cannot open (popup/navigation blocked), retain the successful order confirmation and provide a safe manual **Open WhatsApp / Copy message** retry without creating a duplicate order.
+10. Keep manual payment proof upload and review separate. Never treat a WhatsApp message, order submission or customer screenshot as payment verification. Existing transaction reference + screenshot requirement remains.
+11. Reuse Owner Store Orders and existing private Customer Book synchronization. Do not add a parallel customer/order table. New order and customer data must remain private, business-scoped and excluded from public offline snapshots.
+12. Preserve one-business cart rules, current plan entitlement checks, rate limits, order idempotency, status transitions, cancellation, payment verification, audit and retention behavior.
+
+**Acceptance:** a public customer can select a product/variant, submit valid details once, receive an order number, see the order in the correct Owner's Store Orders/Customer Book, and open WhatsApp with the exact saved order summary prefilled; no duplicate order is created by retrying the WhatsApp step.
+
+### Workstream E — Owner Portal: simple surface, advanced capability underneath
+
+Use a focused workspace with a small number of top-level destinations and progressive disclosure. Proposed information architecture (labels can be refined after a read-only navigation audit):
+
+- **Home:** pending requests, new orders, today's activity and a small set of useful next actions.
+- **Business:** business profile, hours, location and public information.
+- **Products & Offers:** products, product images, variants and offers in one grouped area.
+- **Orders & Customers:** Store Orders and Customer Book, with plan-gated tools clearly explained.
+- **Growth:** analytics, reports, QR/share and other promotional tools.
+- **Account & Plan:** Owner profile, plan/payment, notifications and account settings.
+
+Design rules:
+1. Keep a visible business selector when an Owner manages multiple businesses; every count, list, action and draft must remain scoped to the selected business.
+2. Put the most common tasks first. Use one obvious Add Product flow and one obvious View Orders action.
+3. Hide advanced fields behind optional sections (e.g. SEO, variants, advanced offer terms), without removing their capability.
+4. Show plan limits before the Owner starts a task, explain why a locked feature is unavailable, and never make a locked control look broken.
+5. Show one concise status for every submission/order and a clear next step. Avoid duplicate status panels or repeated navigation entries.
+6. Use consistent page titles, save/submit buttons, confirmations, empty states, loading states and bilingual labels.
+7. Keep private unsaved form data in the existing in-memory/session behavior; do not add offline persistence or browser storage for private Owner/customer/payment data without separate approval.
+8. Preserve global search and advanced tools where useful, but do not make every advanced control a permanent top-level navigation item.
+9. Do not remove Owner capabilities simply to make the menu shorter. Group them, use contextual actions and progressive disclosure.
+10. Keep mobile navigation, keyboard access, screen-reader labels and Urdu RTL as first-class acceptance criteria.
+
+**Acceptance:** an Owner can identify the selected business, add a product with an image, check its approval status, open orders and reach core business tasks without navigating through unrelated modules; advanced tools remain discoverable.
+
+## 5. Delivery phases and order
+
+| Phase | Scope | Exit condition |
+|---|---|---|
+| 0 — Read-only workflow audit | Trace current product submission RPCs, image upload/finalization, pending-request guards, Moderation sources, checkout form, WhatsApp business field, Owner nav and plan gates. Confirm current live schema/migration ledger and RLS before any DB proposal. | A verified before/after design, data-flow diagram and risk list; no code/data change. |
+| 1 — Product form + bundled primary image | Inline picker/preview/compression, one private media reference in one product submission, atomic approval/rejection/cleanup, multiple pending products with server capacity guard. | Automated tests, secure media verification, Owner/Admin test plan. |
+| 2 — Unified Admin inbox | All request sources visible in one inbox; complete type-aware cards; product+image single decision; existing specialized secure handlers retained. | Every request type mapped to a card/action and permission test. |
+| 3 — Buy Now order handoff | Product detail form, existing order RPC reuse, idempotent confirmation, private Owner order visibility, WhatsApp prefill after save. | End-to-end tests including failed/offline order, retry, WhatsApp unavailable and duplicate prevention. |
+| 4 — Owner Portal simplification | Navigation grouping, home/action center, product/order shortcuts, progressive disclosure and responsive bilingual polish. | Core Owner tasks tested on mobile/desktop; no capability or permission regression. |
+| 5 — Public profile complexity pass | Evidence-based review of remaining clutter/duplicate actions and customer journey; implement only specific approved fixes. | Clear visitor path and unchanged verified profile/SEO behavior. |
+
+Phases may be split into narrow increments. Before each implementation phase, reread the latest project rules, handoff, roadmap, this plan and relevant source/migrations/RLS. The user must explicitly approve each new implementation task unless the current request clearly authorizes that specific phase.
+
+## 6. Required technical review before implementation
+
+- Map every current request type to its source table/view, read policy, server decision function, audit event and UI. Identify sources not currently loaded by the ModerationManager.
+- Trace `submit_owner_content_request`, product approval persistence, product photo request/finalizer, offer poster queue and cleanup jobs. Decide how one product submission safely references one pending primary image without exposing private media.
+- Verify whether any database constraint/RPC blocks multiple pending new products. Preserve per-plan capacity and add concurrency-safe reservations if needed.
+- Verify live Supabase migration ledger and actual production schema; repository migration history is not sufficient by itself.
+- Trace the exact public WhatsApp number source, entitlement and validation. Confirm whether existing Guest Store Order creation can be reused for single-product Buy Now and how its guest access token is handled without leaking it into WhatsApp or public logs.
+- Verify Owner Store Orders list/detail, Customer Book insert synchronization, payment-evidence flow and notification behavior.
+- Review all Owner routes/navigation and plan gates before changing information architecture.
+- Define rollback/recovery for any additive schema/storage changes. No migration is approved by this planning document.
+
+## 7. Explicitly out of scope
+
+- Centralized/multi-business marketplace, cross-business cart, shared delivery network or marketplace commission.
+- Replacing existing Cart, Guest Store Orders, Owner Store Orders, Customer Book, Finance or subscription systems.
+- Automatic WhatsApp sending, WhatsApp API integration, customer marketing/broadcast messages or background messaging.
+- Unverified inventory/stock, delivery promises, payment verification or automatic payment capture.
+- Removing Admin moderation, publishing pending content, weakening RLS/Auth or exposing private order/customer data.
+- Changing existing business/product canonical URLs, SEO schema, public business facts or plan prices without separate review and approval.
+
+## 8. Planning status and manual acceptance
+
+- [x] Read current master instructions and canonical `docs/PROJECT_WORKING_RULES.md`.
+- [x] Read current `docs/NEW_CHAT_HANDOFF.md`, `PROJECT_ROADMAP.md`, Owner Portal audit, Business Growth master plan and related Public Profile/Product plans.
+- [x] Read current Owner product editor, product-photo manager, Moderation Queue, Product Detail page, Guest Store Order function and relevant migration source.
+- [x] Record existing systems to reuse and key workflow complexity.
+- [x] Create this cross-workstream plan and link it from continuity documents.
+- [ ] Owner review of this plan.
+- [ ] Phase 0 read-only audit sign-off.
+- [ ] Implementation phases, automated verification, CI, deployment and Owner manual acceptance — not started.
+
+**No application implementation, live database modification, customer/order fixture creation or production behavior change is included in this plan update.**
