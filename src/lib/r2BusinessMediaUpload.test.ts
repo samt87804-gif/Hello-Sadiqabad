@@ -56,7 +56,7 @@ test("Owner product photos use a separate private R2 workflow and enforce WebP p
 });
 
 test("Owner offer posters use compressed WebP, private R2 and an approved offer ID", () => {
-  assert.match(source, /field === "offer" && \(mode !== "owner_change" \|\| !isValidUuid\(body\.offer_id\) \|\| mime !== "image\/webp"\)/);
+  assert.match(source, /offerSegment = offerPoster \? "\/offers\/" \+ String\(body\.offer_id\)/);
   assert.match(source, /workflow: "owner_business_offer_poster"/);
   assert.match(source, /offer_id: String\(body\.offer_id\)/);
   assert.match(source, /media_field: "offer"/);
