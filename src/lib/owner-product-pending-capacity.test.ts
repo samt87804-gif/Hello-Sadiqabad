@@ -15,10 +15,13 @@ const imageMigration = readFileSync(
 
 test('new product submissions reuse a stable idempotency key', () => {
   assert.match(api, /upsertBusinessProduct\([\s\S]*requestKey\?: string/);
-  assert.match(api, /request_key: requestKey \?\? crypto\.randomUUID\(\)/);
+  assert.match(api, /request_key: activeRequestKey/);
+  assert.match(api, /primary_image_required: true/);
+  assert.match(api, /compressImageFile\(primaryImageFile/);
+  assert.match(api, /request_business_product_submission_photo/);
   assert.match(ownerUi, /setRequestKey\(crypto\.randomUUID\(\)\)/);
   assert.match(ownerUi, /const activeRequestKey = editing \? undefined : requestKey \?\? crypto\.randomUUID\(\)/);
-  assert.match(ownerUi, /\}, activeRequestKey\)/);
+  assert.match(ownerUi, /\}, activeRequestKey, editing \? null : primaryImageFile\)/);
 });
 
 test('new pending products reserve capacity under the business row lock', () => {
