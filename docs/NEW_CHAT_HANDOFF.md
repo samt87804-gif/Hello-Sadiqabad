@@ -1,3 +1,18 @@
+## Phase 0 audit — Owner Portal, Moderation & Product Ordering Simplification — 9 December 2026
+
+- Owner approved Phase 0 read-only audit. Umbrella plan: `docs/OWNER_PORTAL_PRODUCT_ORDERING_SIMPLIFICATION_PLAN.md`.
+- Phase 0 completed by inspecting current main source, relevant migrations, live Supabase schema/migration ledger/RLS, media Edge Functions, Guest Store Order path, Owner Store Orders, Admin queues, Owner navigation and public profile.
+- Confirmed server-side blocker: `private.submit_owner_content_request` locks the business and rejects a duplicate pending request using `coalesce(payload.id,'')`; all new products have no ID, so a second pending new product for the same business is rejected. Owner UI counts pending capacity, but backend does not yet reserve multiple pending new-product slots. Active product trigger only counts active products.
+- Product form has no file picker. It rejects owner-set `image_url`; product photos are separate compressed WebP → private R2 → media request → Admin media review and require an existing product ID. Live `business_media_assets_product_link_check` also requires a product ID for pending product media. A submission-scoped media link and coordinated approval/finalization are needed.
+- Admin Moderation Queue's All filter does not aggregate new-business field review, reviews, business/product media or offer posters. Those are separate tabs/routes. Product payload cards are generic; correction cards show current → proposed values. Offer poster preapproval storage linking exists, but poster review remains separate after the parent offer is approved.
+- Product Detail has Add to Cart and WhatsApp inquiry, not Buy Now. Existing Guest Store Order backend already rate-limits, idempotently creates orders, validates products/prices/payment/delivery, stores private order snapshots, and triggers Customer Book sync + Owner notification. Owner Store Orders reuses these records. WhatsApp must be prefilled only after save and manually sent; never expose guest access token in the message.
+- Owner navigation has 5 groups/20 destinations; dashboard and Store Orders expose many KPIs, filters and advanced actions. Simplify top-level destinations and use progressive disclosure without removing capabilities.
+- Public profile already has conditional section navigation and four-product initial display with View All. No single critical reason for wholesale redesign was found in code audit; remaining UX review should be evidence-based and Phase 5 manual acceptance is still pending.
+- Live Supabase project is healthy; live migration ledger last version `20261207213924`. Reviewed tables have RLS enabled; private order/customer tables have no direct anon/authenticated grants/policies. No live schema/data/security changes made.
+- No application code, database, Auth, RLS, storage, customer/order data or production behavior changed during Phase 0. Phase 1 implementation requires separate explicit Owner approval.
+
+---
+
 ## New Owner request — Owner Portal, Moderation & Product Ordering Simplification — 9 December 2026
 
 - Owner requested a connected workflow review covering Public Business Profile complexity, product creation with image in the same submission, multiple concurrent pending product requests within plan limits, one complete Admin request card/decision, public Buy Now → saved Owner order → prefilled WhatsApp message, and a simpler but capable Owner Portal.
