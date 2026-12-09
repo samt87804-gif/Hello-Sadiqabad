@@ -864,8 +864,8 @@ export function OwnerProducts() {
           initialSearch={initialSearch}
           requests={data.submissions}
           plan={productPlan}
-          onSave={async (product) => {
-            await upsertBusinessProduct(product);
+          onSave={async (product, requestKey) => {
+            await upsertBusinessProduct(product, requestKey);
             await data.reload();
           }}
           onDelete={async (id) => {
