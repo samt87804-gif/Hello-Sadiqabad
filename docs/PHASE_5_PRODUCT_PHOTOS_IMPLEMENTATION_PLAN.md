@@ -1,3 +1,12 @@
+
+## Primary product image bundled with product request — Phase 0 audit, 9 December 2026
+
+- Existing product photo manager compresses to WebP, enforces the strict-smaller-than-original rule and uploads through a single-use private R2 capability. It currently requires an existing product ID and creates a separate media moderation row.
+- Live `business_media_assets_product_link_check` requires `product_id` for pending product assets; unlike the offer poster constraint, it does not currently allow a pending product asset linked only to `submission_id`. Owner product submission also rejects changing `image_url`.
+- A bundled new-product image therefore requires a narrow submission-scoped media contract, upload authorization tied to the pending product submission, and an Admin approval orchestrator that validates/promotes media and applies product + variants in one decision. Keep private media private until the complete approval succeeds; rollback public R2 copy if DB finalization fails.
+- Preserve existing product photo plan limits, media audit/cleanup, server-only `photo_urls` writes and strict compression. No code/schema/storage change was made during Phase 0.
+- Detailed implementation phases and safeguards: `docs/OWNER_PORTAL_PRODUCT_ORDERING_SIMPLIFICATION_PLAN.md`.
+
 # Phase 5 — Product Photos Implementation Plan
 
 Date: 4 December 2026  
