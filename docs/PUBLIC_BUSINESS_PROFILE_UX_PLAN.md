@@ -199,3 +199,12 @@ Deliver both a simple first-glance experience and access to detailed business in
 - The first increment is additive UI navigation plus a conditional display guard; no business data or database state changes.
 - If a regression appears, revert only the profile UI commit. Existing profile records, routes, media and server-side policies remain untouched.
 - Any future shared SEO template, URL, database, RLS or entitlement change requires its own impact review and approval.
+
+
+## Owner-requested Public Profile simplicity and product purchase journey — 9 December 2026
+
+- The Owner wants any remaining Public Business Profile complexity identified and reported before material redesign. Existing accepted navigation, product/offer presentation, contact, map, gallery, SEO and accessibility behavior must be preserved unless a specific improvement is reviewed.
+- Review the visitor journey from profile → product card → canonical product detail → Buy Now / Add to Cart / WhatsApp inquiry. Avoid duplicate or ambiguous CTAs and keep the first-glance experience simple.
+- Direct product purchase requirements and acceptance criteria are in `docs/OWNER_PORTAL_PRODUCT_ORDERING_SIMPLIFICATION_PLAN.md`. This is business-specific ordering, not the cancelled centralized marketplace.
+- No public profile code, URLs, schema, business facts or production behavior changed in this planning update.
+
