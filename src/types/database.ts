@@ -510,6 +510,18 @@ export interface SubmissionRow {
   admin_note: string | null;
   created_at: string;
   updated_at: string;
+  primary_image_asset?: {
+    id: string;
+    submission_id: string | null;
+    business_id: string | null;
+    product_id: string | null;
+    media_field: string;
+    bucket_id: string | null;
+    storage_path: string | null;
+    mime_type: string | null;
+    status: string;
+    created_at: string;
+  } | null;
 }
 
 export interface BusinessEventRow {
