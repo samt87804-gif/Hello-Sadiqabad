@@ -1,3 +1,15 @@
+## Phase 0 audit completed — Owner Portal, Moderation & Product Ordering Simplification — 9 December 2026
+
+- [x] Owner approved and Phase 0 read-only source/live-schema/RLS audit completed.
+- [x] Confirmed product image picker is absent from the product form; product photos are separate media requests requiring an existing product ID.
+- [x] Confirmed backend duplicate guard blocks multiple pending new products because all new requests share an empty payload product ID; server-side pending capacity reservations are not implemented.
+- [x] Confirmed Moderation Queue All does not aggregate Business Field Review, product/business media, reviews and offer posters; specialized review sources remain separate.
+- [x] Confirmed Product Detail lacks Buy Now while secure Guest Store Orders, private Owner Store Orders and Customer Book synchronization already exist.
+- [x] Audited Owner navigation (5 groups/20 destinations) and dashboard/Store Orders complexity; progressive disclosure is preferred over removing features.
+- [x] Audited Public Business Profile section navigation and product View All; no wholesale redesign justified by source audit alone.
+- [x] Verified live Supabase project healthy, migration ledger last version `20261207213924`, and RLS/private-order access boundaries for relevant tables.
+- [ ] Phase 1 implementation approval — pending. No application/database changes were made in Phase 0.
+
 ## Owner-requested workflow simplification — 9 December 2026
 
 - [x] Read-only audit recorded existing Public Business Profile, Product Detail, product photo upload/moderation, Admin Moderation Queue, Guest Store Orders, Owner Store Orders and Customer Book systems.
