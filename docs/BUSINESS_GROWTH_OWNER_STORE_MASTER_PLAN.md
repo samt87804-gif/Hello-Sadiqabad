@@ -33,6 +33,8 @@
 - This is direct ordering from an individual business's own canonical product page, reusing existing Guest Store Orders and Owner Store Orders. It is **not** the cancelled Centralized Shopping Marketplace.
 - Preserve the existing private order/customer/payment data model, business-scoped authorization, plan entitlements, manual payment verification (transaction reference and screenshot), idempotency and fulfilment safeguards.
 - The proposed Buy Now flow saves the order server-side first, then opens the verified business WhatsApp number with a prefilled message. WhatsApp never auto-sends and is not the order database.
-- Product primary image approval is planned to be bundled into the same complete product request; existing compressed WebP/private R2 security and server-side media promotion remain mandatory.
-- Planning only: no implementation, migration, entitlement, financial or production data changes.
+- Product primary image bundling is implemented on main: Owner selects an optional image with the new product request; the app re-encodes to WebP, blocks output that is not smaller than the original, uploads privately through a single-use R2 capability, and keeps it unpublished until the Admin's single product decision.
+- Multiple pending new-product requests use stable request keys and server-side active + pending capacity reservations under the business-row lock. Existing product edit guards and additional product-photo workflow remain in place.
+- Live migrations applied: `20261209145731_owner_product_pending_capacity` and `20261209151149_owner_product_submission_primary_image`. See `docs/OWNER_PORTAL_PRODUCT_ORDERING_SIMPLIFICATION_PLAN.md` for the detailed checkpoint.
+- Implementation deployed for commit `9ba556576b8f0f2f864d0c14cb4f4df44db1cbf5`; Pages deployment `1a7279b9-37e0-46ec-ba02-7b4055379f6a` succeeded. CI run `48337219726` currently records one failing stale R2 cleanup test assertion; test-only correction `aab4dafe16a0f9df60a63a72dcaff003a297eda5` is committed and CI rerun is pending. Production browser behavior and Owner/Admin manual acceptance remain pending.
 
