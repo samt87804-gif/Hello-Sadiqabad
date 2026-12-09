@@ -47,7 +47,7 @@ test("Owner product photos use a separate private R2 workflow and enforce WebP p
   assert.match(source, /productSubmissionPhoto = field === "product" && mode === "owner_product_submission"/);
   assert.match(source, /product-submissions/);
   assert.match(source, /workflow: "owner_business_product_submission"/);
-  assert.match(source, /workflow: productSubmissionPhoto \? "owner_business_product_submission_cleanup"/);
+  assert.match(source, /: productSubmissionPhoto \? "owner_business_product_submission_cleanup"/);
   assert.match(source, /workflow: "owner_business_product_photo"/);
   assert.match(source, /product_id: String\(body\.product_id\)/);
   assert.match(source, /limits\?\.product_photos/);
