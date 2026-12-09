@@ -74,3 +74,13 @@ Give each approved public product a stable, indexable URL with its own detail pa
 - Offer discounts, product relationships and dedicated offer detail URLs are tracked in `docs/PHASE_5_ADVANCED_OFFERS_AND_PRODUCT_LINKING_PLAN.md`.
 - Cart, checkout, order creation, payment verification and stock/inventory.
 - Product reviews/ratings and availability schema.
+
+
+## Owner-requested Buy Now and WhatsApp order handoff — planning update, 9 December 2026
+
+- The existing Product Detail page currently supports product/variant details, WhatsApp inquiry, sharing and Add to Cart. Phase 6 Guest Store Order creation and Owner Store Orders already exist.
+- The requested single-product Buy Now flow is tracked in `docs/OWNER_PORTAL_PRODUCT_ORDERING_SIMPLIFICATION_PLAN.md`. It must reuse the existing secure Guest Store Order backend and Owner order views; it must not create a second order system.
+- Order creation must succeed server-side before WhatsApp opens. The WhatsApp message is prefilled and customer-sent; it is not automatically sent. The saved order remains the source of truth.
+- Existing canonical product URL, SEO metadata, public approved photos, variants, cart and checkout behavior must be preserved. This plan update does not authorize a centralized marketplace.
+- [ ] Buy Now form, idempotent order save, WhatsApp handoff and end-to-end tests are planned, not implemented by this document update.
+
