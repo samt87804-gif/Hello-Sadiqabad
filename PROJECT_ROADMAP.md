@@ -5,8 +5,8 @@
 - [x] Admin product card shows product details, variants and private primary-image preview; one approve/reject action coordinates product fields and image. Existing additional product-photo workflow remains separate and unchanged.
 - [x] Multiple pending new-product requests use stable request keys and server-side active + pending capacity reservations under a business-row lock; existing product-edit duplicate protection remains.
 - [x] Live Supabase ledger contains applied migrations `20261209145731_owner_product_pending_capacity` and `20261209151149_owner_product_submission_primary_image`.
-- [x] Cloudflare Pages production deployment `1a7279b9-37e0-46ec-ba02-7b4055379f6a` succeeded for exact implementation commit `9ba556576b8f0f2f864d0c14cb4f4df44db1cbf5` and canonical alias is assigned.
-- [ ] CI run `48337219726` failed one automated test due to a stale regex expecting the previous R2 cleanup ternary formatting; TypeScript, Edge Function type-check, dependency advisory gate and production build passed. Test-only assertion correction is committed as `aab4dafe16a0f9df60a63a72dcaff003a297eda5`; rerun CI.
+- [x] Cloudflare Pages production deployment `10935743-ce76-412a-912f-18500ab02c7b` succeeded for exact verified main commit `ddfeacbc1110b1f3622f530e298c4297b2220c4d` and canonical alias `https://hellosadiqabad.com` is assigned.
+- [x] Initial CI run `48337219726` exposed two stale source-contract assertions (R2 cleanup ternary and offer-path interpolation); both were corrected in test-only commits. Final CI run #2985 (`48388470564`) passed TypeScript, automated tests, dependency advisory gate, SDK Jobs syntax, Edge Function type-check and production build for exact commit `ddfeacbc1110b1f3622f530e298c4297b2220c4d`.
 - [ ] Production end-to-end behavior and Owner/Admin manual acceptance pending.
 - Phase 2 Unified Admin inbox, Phase 3 Buy Now/WhatsApp, Phase 4 Owner Portal simplification and Phase 5 public-profile UX are not approved by the current Phase 1 approval and must remain untouched.
 
