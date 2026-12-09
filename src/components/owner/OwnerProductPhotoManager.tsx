@@ -18,6 +18,7 @@ interface ProductPhotoAsset {
   product_id: string;
   status: string;
   created_at: string;
+  storage_path: string | null;
 }
 
 const RESERVED_STATUSES = ['pending_review', 'approved_pending_promotion', 'approved_published', 'removal_requested'];
@@ -56,7 +57,7 @@ export function OwnerProductPhotoManager({
     try {
       const [assetResult, productResult] = await Promise.all([
         client.from('business_media_assets')
-          .select('id,product_id,status,created_at')
+          .select('id,product_id,status,created_at,storage_path')
           .eq('business_id', business.id)
           .eq('product_id', product.id)
           .eq('media_field', 'product')
@@ -67,7 +68,7 @@ export function OwnerProductPhotoManager({
       ]);
       if (assetResult.error) throw assetResult.error;
       if (productResult.error) throw productResult.error;
-      setAssets((assetResult.data ?? []) as ProductPhotoAsset[]);
+      setAssets((assetResult.data ?? []).filter((asset) => !asset.storage_path?.includes('/product-submissions/')) as ProductPhotoAsset[]);
       setPhotoUrls(productResult.data.photo_urls ?? []);
     } catch (error) {
       showToast(error instanceof Error ? error.message : 'Product photo history could not be loaded.', 'error');
