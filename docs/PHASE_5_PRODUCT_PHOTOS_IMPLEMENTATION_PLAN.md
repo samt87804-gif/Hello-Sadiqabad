@@ -7,6 +7,16 @@
 - Preserve existing product photo plan limits, media audit/cleanup, server-only `photo_urls` writes and strict compression. No code/schema/storage change was made during Phase 0.
 - Detailed implementation phases and safeguards: `docs/OWNER_PORTAL_PRODUCT_ORDERING_SIMPLIFICATION_PLAN.md`.
 
+## Separate primary-image submission workflow — Phase 1, 10 December 2026
+
+The optional **primary image for a brand-new product** is handled by the approved Phase 1 workflow in `docs/OWNER_PORTAL_PRODUCT_ORDERING_SIMPLIFICATION_PLAN.md`. It is submitted with product fields and variants, held privately in submission-scoped R2, and published or rejected as part of the same Admin product decision. It does not use the existing-product additional-photo quota/manager described below.
+
+The multiple-photo workflow in this document remains the separate **additional photos for an already-approved product** workflow. Its existing plan limits, moderation, removal and cleanup behavior must remain unchanged.
+
+Current CI run `48337219726` has one failing stale test assertion; a test-only correction is committed and CI rerun is pending. Production browser verification and Owner/Admin manual acceptance are pending.
+
+---
+
 # Phase 5 — Product Photos Implementation Plan
 
 Date: 4 December 2026  
