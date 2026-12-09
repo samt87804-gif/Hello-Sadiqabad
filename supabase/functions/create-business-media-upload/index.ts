@@ -117,11 +117,11 @@ Deno.serve(async (req: Request) => {
     const field = body.media_field;
     const mime = body.mime_type;
     const size = Number(body.file_size_bytes);
-    const mode = body.mode === "owner_change" ? "owner_change" : "submission";
+    const mode = body.mode === "owner_change" ? "owner_change" : body.mode === "owner_product_submission" ? "owner_product_submission" : "submission";
     const sessionId = body.session_id;
 
     if (!["logo", "cover", "gallery", "product", "offer"].includes(String(field)) ||
-        (field === "product" && (mode !== "owner_change" || !isValidUuid(body.product_id) || mime !== "image/webp")) ||
+        (field === "product" && ((mode !== "owner_change" && mode !== "owner_product_submission") || (mode === "owner_change" ? !isValidUuid(body.product_id) : !isValidUuid(body.submission_id)) || mime !== "image/webp")) ||
         (field === "offer" && (mode !== "owner_change" || !isValidUuid(body.offer_id) || mime !== "image/webp")) ||
         !["image/jpeg", "image/png", "image/webp"].includes(String(mime)) ||
         !Number.isInteger(size) || size <= 0 || size > 5 * 1024 * 1024) {
@@ -141,7 +141,7 @@ Deno.serve(async (req: Request) => {
     let submissionSessionHash = "";
     let ownerUserId = "";
 
-    if (mode === "owner_change") {
+    if (mode === "owner_change" || mode === "owner_product_submission") {
       if (!isValidUuid(body.business_id)) {
         return response(req, { ok: false, error: "A valid business is required for an owner image change" }, 400);
       }
@@ -171,7 +171,7 @@ Deno.serve(async (req: Request) => {
           return response(req, { ok: false, error: "A Basic or Premium plan is required to request a cover image" }, 403);
         }
       }
-      if (field === "product") {
+      if (field === "product" && mode === "owner_change") {
         const productId = String(body.product_id);
         const { data: product, error: productError } = await db.from("business_products")
           .select("id,is_active").eq("id", productId).eq("business_id", business.id).maybeSingle();
@@ -191,6 +191,25 @@ Deno.serve(async (req: Request) => {
           .in("status", ["pending_review", "approved_pending_promotion", "approved_published", "removal_requested"]);
         if (photoCountError) return response(req, { ok: false, error: "Product photo usage could not be checked" }, 503);
         if ((count ?? 0) >= maxPhotos) return response(req, { ok: false, error: "This product has reached its photo limit" }, 403);
+      } else if (field === "product" && mode === "owner_product_submission") {
+        const { data: pendingSubmission, error: submissionError } = await db.from("submissions")
+          .select("id,payload,status,submitted_by")
+          .eq("id", body.submission_id).eq("business_id", business.id)
+          .eq("type", "owner_product").eq("submitted_by", auth.user.id)
+          .in("status", ["new", "in_review"]).maybeSingle();
+        if (submissionError || !pendingSubmission ||
+            pendingSubmission.payload?.primary_image_required !== true ||
+            pendingSubmission.payload?.new_product_id !== pendingSubmission.payload?.request_key) {
+          return response(req, { ok: false, error: "A matching pending product request with a primary image is required" }, 403);
+        }
+        const effectivePlan = business.plan_expires_at && new Date(business.plan_expires_at).getTime() < Date.now()
+          ? "free" : business.plan_code;
+        const { data: plan, error: planError } = await db.from("plans")
+          .select("limits").eq("code", effectivePlan).eq("is_active", true).maybeSingle();
+        if (planError || !plan) return response(req, { ok: false, error: "Product catalogue plan allowance could not be checked" }, 503);
+        if (Number(plan.limits?.products ?? 0) <= 0) {
+          return response(req, { ok: false, error: "Product catalogue is not included in your current plan" }, 403);
+        }
       } else if (field === "offer") {
         const offerId = String(body.offer_id);
         const { data: offer, error: offerError } = await db.from("offers")
@@ -290,12 +309,15 @@ Deno.serve(async (req: Request) => {
         return response(req, { ok: false, error: "Secure R2 image authorization is temporarily unavailable. Please retry." }, 503);
       }
     } else if (mode === "owner_change") {
-      const productPhoto = field === "product";
+      const productPhoto = field === "product" && mode === "owner_change";
+      const productSubmissionPhoto = field === "product" && mode === "owner_product_submission";
       const offerPoster = field === "offer";
-      const productSegment = productPhoto ? `/products/${String(body.product_id)}` : "";
-      const offerSegment = offerPoster ? `/offers/${String(body.offer_id)}` : "";
-      const productFilename = productPhoto || offerPoster ? `${crypto.randomUUID()}.webp` : `${crypto.randomUUID()}.${extension}`;
-      const r2Path = `r2-business/owners/${ownerUserId}/${String(body.business_id)}${productSegment}${offerSegment}/${productFilename}`;
+      const productSegment = productPhoto ? "/products/" + String(body.product_id)
+        : productSubmissionPhoto ? "/product-submissions/" + String(body.submission_id) : "";
+      const offerSegment = offerPoster ? "/offers/" + String(body.offer_id) : "";
+      const productFilename = productPhoto || productSubmissionPhoto || offerPoster
+        ? crypto.randomUUID() + ".webp" : crypto.randomUUID() + "." + extension;
+      const r2Path = "r2-business/owners/" + ownerUserId + "/" + String(body.business_id) + productSegment + offerSegment + "/" + productFilename;
       try {
         const upload = await issueR2MediaCapability(db, {
           operation: "upload", bucketScope: "private", objectKey: r2Path,
@@ -306,23 +328,32 @@ Deno.serve(async (req: Request) => {
                 business_id: String(body.business_id), media_field: "product",
                 product_id: String(body.product_id),
               }
-            : offerPoster
+            : productSubmissionPhoto
               ? {
-                  workflow: "owner_business_offer_poster",
-                  business_id: String(body.business_id), media_field: "offer",
-                  offer_id: String(body.offer_id),
+                  workflow: "owner_business_product_submission",
+                  business_id: String(body.business_id), media_field: "product",
+                  submission_id: String(body.submission_id),
                 }
-              : {
-                  workflow: "owner_business_image_change",
-                  business_id: String(body.business_id), media_field: String(field),
-                },
+              : offerPoster
+                ? {
+                    workflow: "owner_business_offer_poster",
+                    business_id: String(body.business_id), media_field: "offer",
+                    offer_id: String(body.offer_id),
+                  }
+                : {
+                    workflow: "owner_business_image_change",
+                    business_id: String(body.business_id), media_field: String(field),
+                  },
         });
         const cleanup = await issueR2MediaCapability(db, {
           operation: "delete_private", bucketScope: "private", objectKey: r2Path, createdBy: ownerUserId,
           metadata: {
-            workflow: productPhoto ? "owner_business_product_photo_cleanup" : offerPoster ? "owner_business_offer_poster_cleanup" : "owner_business_image_change_cleanup",
+            workflow: productPhoto ? "owner_business_product_photo_cleanup"
+              : productSubmissionPhoto ? "owner_business_product_submission_cleanup"
+              : offerPoster ? "owner_business_offer_poster_cleanup" : "owner_business_image_change_cleanup",
             business_id: String(body.business_id), media_field: String(field),
             ...(productPhoto ? { product_id: String(body.product_id) } : {}),
+            ...(productSubmissionPhoto ? { submission_id: String(body.submission_id) } : {}),
             ...(offerPoster ? { offer_id: String(body.offer_id) } : {}),
           },
         });
