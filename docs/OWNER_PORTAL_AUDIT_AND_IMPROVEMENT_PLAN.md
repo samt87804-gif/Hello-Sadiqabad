@@ -4,7 +4,8 @@
 - [x] `OwnerShell` now supports keeping the existing page content mounted during background refresh. Only Owner Edit Listing opts into this behavior; its initial loading state still shows a skeleton until the business is available.
 - [x] Existing `ListingEditor` state remains in memory during tab switching/background refresh. It still resets when the selected business ID changes, preventing one business draft from carrying into another. No local/offline storage is used for private Owner form data.
 - [x] Added source-contract regression coverage for mounted editor behavior and business-scoped reset behavior.
-- [ ] TypeScript, full automated tests, production build, GitHub CI and exact-commit Pages deployment verification pending.
+- [x] GitHub CI run #2933 (`48262937870`) passed TypeScript, automated tests, production build, dependency advisory gate, SDK Jobs syntax and Supabase Edge Function type-check for current `main` commit `3740a1f52f7fd53fd0c9b65a1fb723c52c76c844`.
+- [x] Cloudflare Pages deployment `808d237a-6517-4710-9e6e-723b83ad9392` succeeded for that exact commit; canonical alias `https://hellosadiqabad.com` is assigned.
 - [ ] Owner browser manual acceptance pending.
 - No database, migration, RLS, Auth, business record, image-upload or SEO changes.
 
