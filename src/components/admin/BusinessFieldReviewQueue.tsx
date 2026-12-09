@@ -289,7 +289,7 @@ export function BusinessFieldReviewQueue({
       if (readResult.error) optionalWarnings.push('Saved Read/Unread status could not be loaded; try Refresh to retry.');
 
       const mediaAssets = (mediaResult.error ? [] : (mediaResult.data ?? []) as BusinessMedia[])
-        .filter((asset) => !(asset.media_field === 'product' && !asset.product_id && Boolean(asset.submission_id)));
+        .filter((asset) => !(asset.media_field === 'product' && asset.storage_path?.includes('/product-submissions/')));
       const privateNoteBySubmission = new Map(
         ((privateNotesResult.error ? [] : privateNotesResult.data ?? []) as Array<{ submission_id: string; admin_note: string | null }>)
           .map((item) => [item.submission_id, item.admin_note] as const)
