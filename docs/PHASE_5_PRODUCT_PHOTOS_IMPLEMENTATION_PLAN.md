@@ -13,7 +13,7 @@ The optional **primary image for a brand-new product** is handled by the approve
 
 The multiple-photo workflow in this document remains the separate **additional photos for an already-approved product** workflow. Its existing plan limits, moderation, removal and cleanup behavior must remain unchanged.
 
-Current CI run `48337219726` has one failing stale test assertion; a test-only correction is committed and CI rerun is pending. Production browser verification and Owner/Admin manual acceptance are pending.
+Initial CI run `48337219726` exposed two stale source-contract assertions; both were corrected in test-only commits. Final CI run #2985 (`48388470564`) passed all automated checks for exact commit `ddfeacbc1110b1f3622f530e298c4297b2220c4d`. Production browser verification and Owner/Admin manual acceptance for the new primary-image workflow remain pending.
 
 ---
 
