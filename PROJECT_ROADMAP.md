@@ -1,3 +1,19 @@
+## Owner-requested workflow simplification — 9 December 2026
+
+- [x] Read-only audit recorded existing Public Business Profile, Product Detail, product photo upload/moderation, Admin Moderation Queue, Guest Store Orders, Owner Store Orders and Customer Book systems.
+- [x] Created the cross-workstream plan: `docs/OWNER_PORTAL_PRODUCT_ORDERING_SIMPLIFICATION_PLAN.md`.
+- [x] Recorded the proposed one-request product + primary image flow, multiple pending product requests within server-enforced plan capacity, unified Admin All Requests inbox, Buy Now → saved order → prefilled WhatsApp handoff, and simplified Owner Portal information architecture.
+- [x] Confirmed the cancelled Centralized Shopping Marketplace remains out of scope; direct purchase is only from one business's own product detail page.
+- [ ] Owner plan review and Phase 0 read-only audit sign-off.
+- [ ] Product form/image bundle implementation.
+- [ ] Unified Admin request inbox implementation.
+- [ ] Product Buy Now/order/WhatsApp handoff implementation.
+- [ ] Owner Portal navigation/workspace simplification.
+- [ ] Evidence-based Public Business Profile complexity fixes.
+- No application code, database/schema/RLS/Auth/storage, business/customer/order data or production behavior changed in this planning update.
+
+---
+
 ## Owner Edit Listing — preserve unsaved form data on tab return — 9 December 2026
 
 - [x] Fixed the background-refresh lifecycle so Owner Edit Listing remains mounted while its business data refreshes after returning to a Chrome tab.
