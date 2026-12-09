@@ -1,12 +1,16 @@
-## Active task — Phase 1 implementation approved — 9 December 2026
+## Active task — Phase 1 implementation checkpoint — 10 December 2026
 
-- Owner explicitly approved Phase 1 after the Phase 0 read-only audit.
-- Active umbrella plan: `docs/OWNER_PORTAL_PRODUCT_ORDERING_SIMPLIFICATION_PLAN.md`.
-- Authorized scope: inline Owner product image picker + strict WebP compression/private R2 upload; one product submission containing fields, variants and primary-image reference; one Admin approve/reject decision for the complete product; safe rejection/abandoned-upload/finalization cleanup; multiple independent pending new products with server-enforced active + pending capacity reservations.
-- Preserve existing product URLs, additional-photo manager, plan entitlements, product edits, RLS, ownership, Admin permissions, audit history and all other request types.
+- Owner approved Phase 1 only. Active umbrella plan: `docs/OWNER_PORTAL_PRODUCT_ORDERING_SIMPLIFICATION_PLAN.md`.
+- Phase 1 code is present on main: Owner product form optional primary-image picker/preview, strict WebP compression, submission-scoped private R2 upload, one Admin product+image decision, rejection/rollback cleanup, and server-enforced concurrent pending-product capacity.
+- Applied live Supabase migrations: `20261209145731_owner_product_pending_capacity` and `20261209151149_owner_product_submission_primary_image`.
+- Implementation commit deployed to Cloudflare Pages: `9ba556576b8f0f2f864d0c14cb4f4df44db1cbf5`; deployment `1a7279b9-37e0-46ec-ba02-7b4055379f6a` succeeded and canonical alias is assigned.
+- CI run `48337219726` failed one stale source-contract test in `src/lib/r2BusinessMediaUpload.test.ts`; TypeScript, production build, dependency advisory gate and Edge Function type-check passed. Test-only regex correction is committed as `aab4dafe16a0f9df60a63a72dcaff003a297eda5`; rerun CI.
+- Production end-to-end verification and Owner/Admin manual acceptance are pending. Do not mark Phase 1 complete until the new CI run and live product submission/approval/rejection flow are verified and the Owner confirms manual tests.
+- Preserve existing product URLs, additional-photo manager, plan entitlements, product edits, RLS, ownership, Admin permissions and audit history.
 - Phase 2 All Requests inbox, Phase 3 Buy Now/WhatsApp, Phase 4 Owner Portal redesign and Phase 5 Public Profile changes are **not approved** and must not be started.
-- Live Supabase migration baseline rechecked before implementation: `20261207213924 owner_offer_preapproval_poster_upload`. No live schema/data change had been made at the start of Phase 1.
-- Documentation rule: update the active umbrella plan, roadmap and this handoff at every meaningful implementation checkpoint; tick only verified items. Keep CI, deployment and Owner manual acceptance separate.
+- Documentation rule: update this handoff, active umbrella plan and roadmap at every meaningful checkpoint; keep implementation, CI, deployment, production behavior and manual acceptance statuses separate.
+
+---
 
 ---
 
