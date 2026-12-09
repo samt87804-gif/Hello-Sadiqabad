@@ -2488,9 +2488,9 @@ export async function fetchPublicOfferBySlug(slug: string): Promise<PublicOfferD
   return { offer: offerData as OfferRow, business, products };
 }
 
-export async function upsertBusinessProduct(product: Partial<ProductRow> & { business_id: string; name_en: string }): Promise<void> {
+export async function upsertBusinessProduct(product: Partial<ProductRow> & { business_id: string; name_en: string }, requestKey?: string): Promise<void> {
   const client = getSupabaseClient(); if (!client) throw new Error('Product catalogue is unavailable while the app is offline.');
-  const payload = { ...(product.id ? { id: product.id } : {}), name_en: product.name_en.trim(), name_ur: product.name_ur?.trim() || null,
+  const payload = { ...(product.id ? { id: product.id } : { request_key: requestKey ?? crypto.randomUUID() }), name_en: product.name_en.trim(), name_ur: product.name_ur?.trim() || null,
     description_en: product.description_en?.trim() || null, description_ur: product.description_ur?.trim() || null,
     price: product.price ?? null, image_url: product.image_url?.trim() || null, is_active: product.is_active ?? true,
     meta_title_en: product.meta_title_en?.trim() || null,
