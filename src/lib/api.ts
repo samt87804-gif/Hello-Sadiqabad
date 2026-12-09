@@ -3371,9 +3371,67 @@ export async function fetchAllSubmissionsAdmin(): Promise<SubmissionRow[]> {
   if (client) {
     const { data, error } = await client.rpc('admin_moderation_submissions');
     if (error) throw error;
-    return (data ?? []) as SubmissionRow[];
+    const rows = (data ?? []) as SubmissionRow[];
+    const imageSubmissionIds = rows
+      .filter((row) => row.type === 'owner_product' && row.payload.primary_image_required === true)
+      .map((row) => row.id);
+    if (!imageSubmissionIds.length) return rows;
+    const { data: assets, error: assetsError } = await client.from('business_media_assets')
+      .select('id,submission_id,business_id,product_id,media_field,bucket_id,storage_path,mime_type,status,created_at')
+      .eq('media_field', 'product')
+      .in('submission_id', imageSubmissionIds)
+      .order('created_at', { ascending: false });
+    if (assetsError) throw assetsError;
+    const assetBySubmission = new Map<string, NonNullable<SubmissionRow['primary_image_asset']>>();
+    for (const asset of assets ?? []) {
+      if (asset.submission_id && !assetBySubmission.has(asset.submission_id)) {
+        assetBySubmission.set(asset.submission_id, asset as NonNullable<SubmissionRow['primary_image_asset']>);
+      }
+    }
+    return rows.map((row) => ({
+      ...row,
+      ...(row.type === 'owner_product' && row.payload.primary_image_required === true
+        ? { primary_image_asset: assetBySubmission.get(row.id) ?? null }
+        : {}),
+    }));
   }
   return loadDemoDb().submissions;
+}
+
+export async function fetchPrivateBusinessMediaPreview(assetId: string): Promise<string> {
+  const client = getSupabaseClient();
+  if (!client) throw new Error('Private media preview is unavailable while offline.');
+  const { data: preview, error } = await client.functions.invoke('review-business-media', {
+    body: { asset_id: assetId, action: 'preview' },
+  });
+  if (error || !preview?.ok || typeof preview.capability !== 'string' || typeof preview.preview_url !== 'string') {
+    throw new Error(preview?.error || error?.message || 'Private image preview permission could not be issued.');
+  }
+  const response = await fetch(preview.preview_url, {
+    method: 'POST',
+    headers: { 'X-Media-Capability': preview.capability },
+  });
+  if (!response.ok) throw new Error('Private image preview could not be loaded.');
+  return URL.createObjectURL(await response.blob());
+}
+
+export async function reviewOwnerProductSubmissionWithImage(
+  assetId: string,
+  action: 'approve' | 'reject',
+  adminNote: string,
+): Promise<void> {
+  const client = getSupabaseClient();
+  if (!client) throw new Error('Admin moderation is unavailable while offline.');
+  const { data, error } = await client.functions.invoke('review-business-media', {
+    body: {
+      asset_id: assetId,
+      action: action === 'approve' ? 'approved_published' : 'rejected',
+      admin_note: adminNote || null,
+    },
+  });
+  if (error || !data?.ok) {
+    throw new Error(data?.error || error?.message || 'Product and primary image review failed.');
+  }
 }
 
 export async function reviewSubmission(
