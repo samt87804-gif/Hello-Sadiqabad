@@ -6,6 +6,7 @@
 - Implementation commit deployed to Cloudflare Pages: `9ba556576b8f0f2f864d0c14cb4f4df44db1cbf5`; deployment `1a7279b9-37e0-46ec-ba02-7b4055379f6a` succeeded and canonical alias is assigned.
 - Initial CI run `48337219726` exposed two stale source-contract assertions (R2 cleanup ternary and offer-path interpolation); both were corrected in test-only commits. Final CI run #2985 (`48388470564`) passed TypeScript, automated tests, dependency advisory gate, SDK Jobs syntax, Edge Function type-check and production build for exact commit `ddfeacbc1110b1f3622f530e298c4297b2220c4d`.
 - Cloudflare Pages deployment `10935743-ce76-412a-912f-18500ab02c7b` succeeded for that exact commit and serves canonical `https://hellosadiqabad.com`.
+- Supabase Edge Functions deployed from current main source and verified: `create-business-media-upload` v13 and `review-business-media` v15; both are ACTIVE with `verify_jwt=true` and contain the new submission-scoped product-image workflow.
 - Production end-to-end verification and Owner/Admin manual acceptance are pending. Do not mark Phase 1 complete until the new CI run and live product submission/approval/rejection flow are verified and the Owner confirms manual tests.
 - Preserve existing product URLs, additional-photo manager, plan entitlements, product edits, RLS, ownership, Admin permissions and audit history.
 - Phase 2 All Requests inbox, Phase 3 Buy Now/WhatsApp, Phase 4 Owner Portal redesign and Phase 5 Public Profile changes are **not approved** and must not be started.
