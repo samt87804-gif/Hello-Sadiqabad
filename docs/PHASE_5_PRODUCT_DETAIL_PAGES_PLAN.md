@@ -1,3 +1,11 @@
+
+## Owner-requested Buy Now integration — Phase 0 audit, 9 December 2026
+
+- Current Product Detail includes photos, bilingual details, variants, price display, quantity, Add to Cart, WhatsApp inquiry, Call and Share. A dedicated Buy Now form is not present.
+- The existing guest order backend already supports server-verified, idempotent order creation and private Owner Store Orders/Customer Book integration. The new Buy Now path should reuse it, save first and open WhatsApp with a prefilled order summary only after confirmed success.
+- WhatsApp must never auto-send; customer presses Send. Guest access tokens must not be exposed in the message. Existing cart, product canonical URL/SEO, plan entitlements and payment verification remain unchanged.
+- See `docs/OWNER_PORTAL_PRODUCT_ORDERING_SIMPLIFICATION_PLAN.md`. Phase 0 audit only; no application changes.
+
 # Phase 5 — Product Detail Pages, Canonical SEO and Sharing Plan
 
 Date: 4 December 2026  
