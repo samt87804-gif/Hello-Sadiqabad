@@ -41,10 +41,12 @@ import {
   deleteBusinessPermanently,
   fetchAdminBusinessById,
   fetchBusinessAuditMetadata,
+  fetchPrivateBusinessMediaPreview,
   fetchBusinessNotes,
   findDuplicateBusinesses,
   moderateReview,
   reviewSubmission,
+  reviewOwnerProductSubmissionWithImage,
   reviewPlanUpgradeRequest,
   reviewPremiumTrialRequest,
   updateInquiryStatus,
@@ -1597,7 +1599,30 @@ export function ModerationManager({
   const paymentSetting = settings.find((setting) => setting.key === 'plan_payment_methods');
   const paymentSettings = paymentSetting?.value && typeof paymentSetting.value === 'object' ? paymentSetting.value as PlanPaymentSettings : DEFAULT_PLAN_PAYMENT_SETTINGS;
   const paymentMethods = { ...DEFAULT_PLAN_PAYMENT_SETTINGS.methods, ...(paymentSettings.methods ?? {}) };
-
+  const [primaryImagePreviewUrls, setPrimaryImagePreviewUrls] = useState<Record<string, string>>({});
+  const previewableProductSubmissions = useMemo(() => submissions.filter((submission) =>
+    submission.type === 'owner_product' && submission.payload.primary_image_required === true &&
+    submission.primary_image_asset?.status === 'pending_review' &&
+    submission.primary_image_asset.bucket_id === 'sadiqabad-media-private' &&
+    Boolean(submission.primary_image_asset.storage_path)
+  ), [submissions]);
+  useEffect(() => {
+    let cancelled = false;
+    const createdUrls: string[] = [];
+    void Promise.all(previewableProductSubmissions.map(async (submission) => {
+      try {
+        const url = await fetchPrivateBusinessMediaPreview(submission.primary_image_asset!.id);
+        createdUrls.push(url);
+        return [submission.id, url] as const;
+      } catch {
+        return [submission.id, null] as const;
+      }
+    })).then((entries) => {
+      if (cancelled) { createdUrls.forEach((url) => URL.revokeObjectURL(url)); return; }
+      setPrimaryImagePreviewUrls(Object.fromEntries(entries.filter((entry): entry is readonly [string, string] => Boolean(entry[1]))));
+    });
+    return () => { cancelled = true; createdUrls.forEach((url) => URL.revokeObjectURL(url)); };
+  }, [previewableProductSubmissions]);
 
   const pendingReviews = reviews.filter((r) => r.status === 'pending');
   const newBusinessSubs = submissions.filter((s) => (s.status === 'new' || s.status === 'in_review') && s.type === 'new_business');
@@ -1621,9 +1646,24 @@ export function ModerationManager({
   };
 
   const handleSubDecision = async (id: string, action: 'approve' | 'reject') => {
-    await reviewSubmission(id, action, noteDrafts[id] ?? '', actorId);
-    showToast(`Submission ${action === 'approve' ? 'approved & applied' : 'rejected'}.`, 'success');
-    await onReload();
+    const submission = submissions.find((item) => item.id === id);
+    const note = noteDrafts[id] ?? '';
+    try {
+      if (submission?.type === 'owner_product' && submission.payload.primary_image_required === true) {
+        const asset = submission.primary_image_asset;
+        if (action === 'approve' && (!asset || asset.status !== 'pending_review' || !primaryImagePreviewUrls[id])) {
+          throw new Error('Primary product image is not ready for review. Refresh the queue after the Owner upload completes.');
+        }
+        if (asset) await reviewOwnerProductSubmissionWithImage(asset.id, action, note);
+        else if (action === 'reject') await reviewSubmission(id, action, note, actorId);
+      } else {
+        await reviewSubmission(id, action, note, actorId);
+      }
+      showToast('Submission ' + (action === 'approve' ? 'approved & applied' : 'rejected') + '.', 'success');
+      await onReload();
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Submission review failed.', 'error');
+    }
   };
 
   const handlePlanPaymentDecision = async (id: string, action: 'approve' | 'reject') => {
@@ -1748,8 +1788,7 @@ export function ModerationManager({
                     <div className="flex items-center gap-2 flex-wrap">
                       <Badge variant="warning">{sub.type}</Badge>
                       <span className="font-bold text-sm text-on-surface">
-                        {targetBiz?.name_en ??
-                          String(payload.name_en ?? payload.title ?? (sub.type === 'owner_service' ? 'Service changes' : 'Owner content request'))}
+                        {sub.type === 'owner_product' ? String(payload.name_en ?? 'Product request') : targetBiz?.name_en ?? String(payload.name_en ?? payload.title ?? (sub.type === 'owner_service' ? 'Service changes' : 'Owner content request'))}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
@@ -1768,7 +1807,47 @@ export function ModerationManager({
                   </div>
 
                   {/* Diff Viewer when editing/correcting an existing listing */}
-                  {sub.type === 'premium_trial_request' ? (
+                  {sub.type === 'owner_product' ? (
+                    <div className="p-3 rounded-xl bg-surface-container-low text-xs space-y-3">
+                      <div className="flex flex-col sm:flex-row gap-3">
+                        {payload.primary_image_required === true && (
+                          <div className="w-full sm:w-40 shrink-0 space-y-1">
+                            {primaryImagePreviewUrls[sub.id]
+                              ? <ImageWithFallback src={primaryImagePreviewUrls[sub.id]} alt={String(payload.name_en ?? 'Product primary image')} className="w-full h-32 rounded-lg object-cover border border-outline-variant/30"/>
+                              : <div className="w-full h-32 rounded-lg border border-outline-variant/40 bg-surface-container flex items-center justify-center text-center p-2 text-[11px] text-on-surface-variant">
+                                  {sub.primary_image_asset ? 'Private image preview loading or unavailable' : 'Owner image upload is not complete'}
+                                </div>}
+                            <p className="text-[10px] text-on-surface-variant">
+                              {sub.primary_image_asset?.status === 'pending_review' ? 'Private primary image · awaiting this decision' : 'Primary image pending'}
+                            </p>
+                          </div>
+                        )}
+                        <div className="min-w-0 flex-1 space-y-1.5">
+                          <p><strong>Business:</strong> {targetBiz?.name_en ?? 'Business record unavailable'}</p>
+                          <p><strong>Product:</strong> {String(payload.name_en ?? '—')}{typeof payload.name_ur === 'string' && payload.name_ur ? ' · ' + payload.name_ur : ''}</p>
+                          <p><strong>Price:</strong> {payload.price === null || payload.price === undefined || payload.price === '' ? 'Not set' : 'Rs. ' + Number(payload.price).toLocaleString('en-PK')}</p>
+                          {typeof payload.description_en === 'string' && payload.description_en && <p><strong>Description:</strong> {payload.description_en}</p>}
+                          {typeof payload.description_ur === 'string' && payload.description_ur && <p><strong>Urdu description:</strong> {payload.description_ur}</p>}
+                          <p><strong>Visibility:</strong> {payload.is_active === false ? 'Hidden' : 'Active after approval'}</p>
+                        </div>
+                      </div>
+                      {Array.isArray(payload.variants) && payload.variants.length > 0 && (
+                        <div className="border-t border-outline-variant/30 pt-2 space-y-1">
+                          <p className="font-bold">Variants</p>
+                          {payload.variants.map((item, index) => {
+                            const variant = item && typeof item === 'object' ? item as Record<string, unknown> : {};
+                            return <p key={String(variant.id ?? index)}>{String(variant.name_en ?? 'Variant')}{typeof variant.name_ur === 'string' && variant.name_ur ? ' / ' + variant.name_ur : ''} · {variant.price_override === null || variant.price_override === undefined ? 'Base price' : 'Rs. ' + Number(variant.price_override).toLocaleString('en-PK')}</p>;
+                          })}
+                        </div>
+                      )}
+                      {payload.primary_image_required === true && !sub.primary_image_asset && (
+                        <p className="font-semibold text-warning">Image upload is incomplete. Admin approval is blocked until the Owner finishes uploading the primary image.</p>
+                      )}
+                      {payload.primary_image_required === true && sub.primary_image_asset && !primaryImagePreviewUrls[sub.id] && (
+                        <p className="font-semibold text-warning">Private image preview is unavailable. Refresh the queue before approving.</p>
+                      )}
+                    </div>
+                  ) : sub.type === 'premium_trial_request' ? (
                     <div className="p-3 rounded-xl bg-surface-container-low text-xs space-y-2">
                       <p className="font-bold text-sm text-primary">One-month Premium free-trial application</p>
                       <p><strong>Selected business:</strong> {targetBiz?.name_en ?? 'Business record unavailable'}</p>
@@ -1859,7 +1938,7 @@ export function ModerationManager({
                         <Button size="sm" disabled={payload.owner_confirmed_paid !== true || !String(payload.transaction_reference ?? '').trim()} onClick={() => handlePlanPaymentDecision(sub.id, 'approve')} leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}>Verify Payment &amp; Activate {payload.billing_cycle === 'yearly' ? '1 Year' : '1 Month'}</Button>
                         <Button size="sm" variant="danger" onClick={() => handlePlanPaymentDecision(sub.id, 'reject')} leftIcon={<XCircle className="w-3.5 h-3.5" />}>Reject Payment</Button>
                       </> : <>
-                        <Button size="sm" onClick={() => handleSubDecision(sub.id, 'approve')} leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}>Approve</Button>
+                        <Button size="sm" disabled={sub.type === 'owner_product' && payload.primary_image_required === true && (!sub.primary_image_asset || sub.primary_image_asset.status !== 'pending_review' || !primaryImagePreviewUrls[sub.id])} onClick={() => handleSubDecision(sub.id, 'approve')} leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}>Approve</Button>
                         <Button size="sm" variant="danger" onClick={() => handleSubDecision(sub.id, 'reject')} leftIcon={<XCircle className="w-3.5 h-3.5" />}>Reject</Button>
                       </>}
                     </div>
