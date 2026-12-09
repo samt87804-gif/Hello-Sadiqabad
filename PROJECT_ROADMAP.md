@@ -1,3 +1,17 @@
+## Phase 1 implementation checkpoint — Owner product submission + primary image — 10 December 2026
+
+- [x] Owner product form supports optional primary-image selection and preview; JPG/PNG/WebP/AVIF inputs are re-encoded to WebP and upload is blocked unless output is smaller than original and within 5 MB.
+- [x] Product fields, variants, stable request key and optional submission-scoped primary-image reference are handled as one Owner request; private R2 media remains unpublished until Admin approval.
+- [x] Admin product card shows product details, variants and private primary-image preview; one approve/reject action coordinates product fields and image. Existing additional product-photo workflow remains separate and unchanged.
+- [x] Multiple pending new-product requests use stable request keys and server-side active + pending capacity reservations under a business-row lock; existing product-edit duplicate protection remains.
+- [x] Live Supabase ledger contains applied migrations `20261209145731_owner_product_pending_capacity` and `20261209151149_owner_product_submission_primary_image`.
+- [x] Cloudflare Pages production deployment `1a7279b9-37e0-46ec-ba02-7b4055379f6a` succeeded for exact implementation commit `9ba556576b8f0f2f864d0c14cb4f4df44db1cbf5` and canonical alias is assigned.
+- [ ] CI run `48337219726` failed one automated test due to a stale regex expecting the previous R2 cleanup ternary formatting; TypeScript, Edge Function type-check, dependency advisory gate and production build passed. Test-only assertion correction is committed as `aab4dafe16a0f9df60a63a72dcaff003a297eda5`; rerun CI.
+- [ ] Production end-to-end behavior and Owner/Admin manual acceptance pending.
+- Phase 2 Unified Admin inbox, Phase 3 Buy Now/WhatsApp, Phase 4 Owner Portal simplification and Phase 5 public-profile UX are not approved by the current Phase 1 approval and must remain untouched.
+
+---
+
 ## Phase 0 audit completed — Owner Portal, Moderation & Product Ordering Simplification — 9 December 2026
 
 - [x] Owner approved and Phase 0 read-only source/live-schema/RLS audit completed.
