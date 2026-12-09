@@ -1,3 +1,15 @@
+## Owner Edit Listing — unsaved draft preservation — 9 December 2026
+
+- [x] Root cause identified: the Owner Portal lifecycle resync emits a wildcard data-change event when a tab becomes visible; `OwnerListing` responds by reloading data, and `OwnerShell` replaced the entire editor subtree with a loading skeleton. This unmounted `ListingEditor` and discarded React-held unsaved values.
+- [x] `OwnerShell` now supports keeping the existing page content mounted during background refresh. Only Owner Edit Listing opts into this behavior; its initial loading state still shows a skeleton until the business is available.
+- [x] Existing `ListingEditor` state remains in memory during tab switching/background refresh. It still resets when the selected business ID changes, preventing one business draft from carrying into another. No local/offline storage is used for private Owner form data.
+- [x] Added source-contract regression coverage for mounted editor behavior and business-scoped reset behavior.
+- [ ] TypeScript, full automated tests, production build, GitHub CI and exact-commit Pages deployment verification pending.
+- [ ] Owner browser manual acceptance pending.
+- No database, migration, RLS, Auth, business record, image-upload or SEO changes.
+
+---
+
 ## Owner Store Notifications & Reminders — manual acceptance — 8 December 2026
 
 - [x] Owner confirmed the supplied nine-step manual checklist passed: legacy notifications remain visible, all five business-specific defaults are ON, saved preference persistence works after refresh, a second business retains independent settings, English/Urdu controls display, existing Read/Unread/Mark All Read work, and mobile layout passes.
