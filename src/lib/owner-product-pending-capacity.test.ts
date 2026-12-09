@@ -8,6 +8,10 @@ const migration = readFileSync(
   new URL('../../supabase/migrations/20261209145731_owner_product_pending_capacity.sql', import.meta.url),
   'utf8',
 );
+const imageMigration = readFileSync(
+  new URL('../../supabase/migrations/20261209151149_owner_product_submission_primary_image.sql', import.meta.url),
+  'utf8',
+);
 
 test('new product submissions reuse a stable idempotency key', () => {
   assert.match(api, /upsertBusinessProduct\([\s\S]*requestKey\?: string/);
@@ -28,4 +32,15 @@ test('new pending products reserve capacity under the business row lock', () => 
 test('legacy duplicate protection and per-product edit protection remain', () => {
   assert.match(migration, /nullif\(p_payload->>'request_key',''\) is null and coalesce\(s\.payload->>'id',''\)=''/i);
   assert.match(migration, /\(v_id is not null or v_action='delete'\)[\s\S]*?coalesce\(s\.payload->>'id',''\)=coalesce\(p_payload->>'id',''\)/i);
+});
+
+
+test('primary product image is tied to the pending product submission', () => {
+  assert.match(imageMigration, /request_business_product_submission_photo/);
+  assert.match(imageMigration, /owner_business_product_submission/);
+  assert.match(imageMigration, /submission_id=p_submission_id/);
+  assert.match(imageMigration, /status='pending_review'/);
+  assert.match(imageMigration, /Primary product image must be attached before approval/);
+  assert.match(imageMigration, /primary_product_image_approved/);
+  assert.match(imageMigration, /primary_product_image_rejected/);
 });
