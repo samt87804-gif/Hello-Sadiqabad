@@ -617,3 +617,16 @@
 - [x] Added a dedicated Admin Offer Posters review queue with private preview and explicit approve/reject actions.
 - [x] CI passed; production Pages deployment succeeded; Supabase upload issuer deployed at Edge Function version 11.
 - [ ] Owner/Admin manual acceptance for these three fixes remains pending.
+
+
+## Owner-requested Product, Moderation & Portal Simplification — 9 December 2026
+
+- Cross-workstream requirements and phased acceptance criteria are now tracked in `docs/OWNER_PORTAL_PRODUCT_ORDERING_SIMPLIFICATION_PLAN.md`.
+- Read-only source audit identified the split between the Owner product editor's image URL field and the separate Product Photos manager/moderation flow; target design bundles the primary image with the complete product request using the existing compressed private-R2 capability lifecycle.
+- Multiple pending new-product requests should remain possible within server-enforced plan capacity. Preserve capacity reservations and idempotency; serialize conflicting edits to the same existing product.
+- The Admin Moderation Queue should become one All Requests inbox with full type-aware cards, but must keep existing type-specific secure RPC/Edge Function decisions and extra payment/business/media checks.
+- Buy Now should reuse existing Guest Store Order creation, private Owner Store Orders and Customer Book synchronization. WhatsApp is opened only after server-confirmed order creation and remains unsent until the customer presses Send.
+- Owner Portal simplification is an information-architecture/progressive-disclosure effort, not a removal of advanced features or a replacement of existing modules.
+- [ ] Implementation has not started; Owner plan review and Phase 0 read-only audit sign-off remain pending.
+- No code, migration, RLS, Auth, storage or production data changed in this plan update.
+
