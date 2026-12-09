@@ -8,7 +8,8 @@
 - [x] Audited Owner navigation (5 groups/20 destinations) and dashboard/Store Orders complexity; progressive disclosure is preferred over removing features.
 - [x] Audited Public Business Profile section navigation and product View All; no wholesale redesign justified by source audit alone.
 - [x] Verified live Supabase project healthy, migration ledger last version `20261207213924`, and RLS/private-order access boundaries for relevant tables.
-- [ ] Phase 1 implementation approval — pending. No application/database changes were made in Phase 0.
+- [x] Owner separately approved Phase 1 implementation on 9 December 2026 (product form + bundled primary image + one-decision product moderation + concurrent pending products with server-enforced capacity).
+- [ ] Phase 1 implementation and verification in progress; no completion/manual-acceptance claim yet.
 
 ## Owner-requested workflow simplification — 9 December 2026
 
@@ -16,8 +17,9 @@
 - [x] Created the cross-workstream plan: `docs/OWNER_PORTAL_PRODUCT_ORDERING_SIMPLIFICATION_PLAN.md`.
 - [x] Recorded the proposed one-request product + primary image flow, multiple pending product requests within server-enforced plan capacity, unified Admin All Requests inbox, Buy Now → saved order → prefilled WhatsApp handoff, and simplified Owner Portal information architecture.
 - [x] Confirmed the cancelled Centralized Shopping Marketplace remains out of scope; direct purchase is only from one business's own product detail page.
-- [ ] Owner plan review and Phase 0 read-only audit sign-off.
-- [ ] Product form/image bundle implementation.
+- [x] Owner plan review and Phase 0 read-only audit sign-off.
+- [x] Owner separately approved Phase 1 implementation on 9 December 2026; Phase 1 is now the only active implementation scope.
+- [ ] Phase 1: product form/image bundle + multiple pending product requests with server-side plan reservations (in progress).
 - [ ] Unified Admin request inbox implementation.
 - [ ] Product Buy Now/order/WhatsApp handoff implementation.
 - [ ] Owner Portal navigation/workspace simplification.
@@ -3152,3 +3154,16 @@ Detailed feature-by-feature checklist and architecture: `docs/OWNER_BUSINESS_MAN
 - [x] GitHub CI passed and Pages production deployment succeeded; canonical production alias verified.
 - [ ] Owner/Admin manual testing remains pending. No real Owner/business/offer/media records were created or changed for implementation testing.
 - Release continuity: latest `main` commit `d8ed88192641388478cf02b42ad30d085da223a0`; CI `47930111977` passed; exact-commit Pages deployment `ba41e0e0-1d82-4eda-9e06-0de84ce421d6` succeeded with `https://hellosadiqabad.com` assigned.
+
+
+## Phase 1 — Product form, primary image and pending-product capacity — 9 December 2026
+
+- [x] Owner approval received for Phase 1 only.
+- [x] Re-read master instructions, canonical working rules, active umbrella plan, handoff, roadmap, product photo plan and current main source.
+- [x] Rechecked live Supabase migration ledger: latest remains `20261207213924 owner_offer_preapproval_poster_upload`; no schema/data change made during this checkpoint.
+- [ ] Add secure submission-scoped private primary-image upload and one-decision Admin approval/rejection.
+- [ ] Permit multiple independent pending new products while reserving plan capacity server-side under the business lock.
+- [ ] Add regression tests for ownership, plan limits, concurrency, upload compression/validation, failure cleanup and existing product-photo workflow.
+- [ ] Verify GitHub CI and exact Cloudflare Pages deployment.
+- [ ] Owner manual acceptance pending.
+- **Not in this phase:** unified Admin inbox, Buy Now/WhatsApp checkout, Owner Portal redesign, Public Profile redesign. Those remain later phases and require their own approval.
