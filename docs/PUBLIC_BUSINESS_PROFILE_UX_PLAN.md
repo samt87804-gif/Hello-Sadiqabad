@@ -1,3 +1,11 @@
+
+## Owner-requested Public Profile simplicity — Phase 0 audit, 9 December 2026
+
+- Current profile has conditional section navigation for About, Offers, Services, Products, Photos, Videos, Hours, Reviews and Contact/Location. It initially shows four products and provides View All / Show Less.
+- Product cards lead to canonical Product Detail pages. Product Detail currently exposes Add to Cart and WhatsApp inquiry; Buy Now is a planned extension using existing Guest Store Orders.
+- Source review did not establish a critical issue requiring a wholesale profile redesign. Review any remaining clutter against real mobile/desktop user journeys and the pending Phase 5 manual acceptance; make targeted, evidence-based improvements only.
+- No profile code, URLs, SEO metadata, business facts or production behavior changed in Phase 0.
+
 # Public Business Profile — UI/UX Improvement Plan
 
 **Owner approval:** 8 December 2026 — Public Business Profile is Phase 1 of the approved Hello Sadiqabad roadmap.  
