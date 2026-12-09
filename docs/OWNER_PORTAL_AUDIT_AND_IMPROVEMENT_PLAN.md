@@ -1,3 +1,12 @@
+
+## Cross-workstream audit — Owner Portal simplification — 9 December 2026
+
+- Current OwnerNav contains five headings and 20 destinations. On mobile, opening the menu expands all five groups and all destinations into a multi-column menu; desktop shows the full grouped sidebar.
+- Dashboard combines KPIs, business finances, engagement, recent orders, payment activity, customer insights and repeated quick actions. Store Orders includes KPI panels, advanced filters, bulk fulfilment and exports. The capability is valuable, but common tasks compete with advanced controls.
+- Recommended direction: keep all current capabilities and plan gates, reduce first-level navigation to a small number of task-oriented areas, surface common actions first, and progressively reveal advanced analytics, filters, exports and operational tools.
+- Product ordering, unified moderation and the full phased workflow are tracked in `docs/OWNER_PORTAL_PRODUCT_ORDERING_SIMPLIFICATION_PLAN.md`.
+- Phase 0 audit only; no Owner UI, routes, data or entitlements changed. Phase 1 implementation needs separate Owner approval.
+
 ## Owner Edit Listing — unsaved draft preservation — 9 December 2026
 
 - [x] Root cause identified: the Owner Portal lifecycle resync emits a wildcard data-change event when a tab becomes visible; `OwnerListing` responds by reloading data, and `OwnerShell` replaced the entire editor subtree with a loading skeleton. This unmounted `ListingEditor` and discarded React-held unsaved values.
