@@ -311,6 +311,7 @@ function OwnerShell({
   onSelect,
   loading,
   showSwitcher = true,
+  keepChildrenMountedWhileRefreshing = false,
   children,
 }: {
   unreadCount: number;
@@ -319,6 +320,7 @@ function OwnerShell({
   onSelect: (id: string) => void;
   loading: boolean;
   showSwitcher?: boolean;
+  keepChildrenMountedWhileRefreshing?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -329,12 +331,12 @@ function OwnerShell({
       </div>
       <div className="flex-1 flex flex-col lg:flex-row pb-20">
         <OwnerNav unreadCount={unreadCount} />
-        <main className="flex-1 p-4 sm:p-6 pb-10 max-w-5xl w-full mx-auto space-y-5">
+        <main aria-busy={loading} className="flex-1 p-4 sm:p-6 pb-10 max-w-5xl w-full mx-auto space-y-5">
           {showSwitcher && listings.length > 0 && (
             <OwnerBusinessContext businesses={listings} selectedBusinessId={selectedId} onSelect={onSelect} />
           )}
           {!loading && selectedId && <OwnerGlobalSearch businessId={selectedId} />}
-          {loading ? <Skeleton className="h-64 rounded-2xl" /> : children}
+          {loading && !keepChildrenMountedWhileRefreshing ? <Skeleton className="h-64 rounded-2xl" /> : children}
         </main>
       </div>
       <AppFooter variant="portal" withBottomNavOffset={false} />
@@ -790,8 +792,9 @@ export function OwnerListing() {
       selectedId={data.selectedId}
       onSelect={handleSelect}
       loading={data.loading}
+      keepChildrenMountedWhileRefreshing
     >
-      {biz && user ? (
+      {data.loading && !biz ? <Skeleton className="h-64 rounded-2xl" /> : biz && user ? (
         <>
           {data.submissions.filter((request) => request.type === 'owner_service' && request.business_id === biz.id && (request.status === 'new' || request.status === 'in_review')).map((request) => <Card key={request.id} className="p-3 border border-secondary/40 bg-secondary-container/20 text-sm"><p className="font-bold text-on-surface">Service changes awaiting Admin approval</p><p className="text-xs text-on-surface-variant mt-1">Your submitted services will appear publicly after approval.</p></Card>)}
           <ListingEditor
