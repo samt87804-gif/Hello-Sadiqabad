@@ -416,7 +416,6 @@ export function ProductCatalogueManager({
                       event.currentTarget.value = '';
                       if (file && (!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type) || file.size <= 0 || file.size > 15 * 1024 * 1024)) {
                         showToast('Choose a JPG, PNG, WebP or AVIF image no larger than 15 MB.', 'error');
-                        setPrimaryImageFile(null);
                         return;
                       }
                       setPrimaryImageFile(file);
@@ -425,7 +424,6 @@ export function ProductCatalogueManager({
                 </label>
                 {primaryImagePreviewUrl && <ImageWithFallback src={primaryImagePreviewUrl} alt={nameEn || 'Selected primary product image'} className="w-full max-h-40 rounded-lg object-cover" fallbackLabel="Image preview unavailable"/>}
                 <p className="text-[11px] text-on-surface-variant">Image private rahegi. System WebP mein compress karega; product aur image Admin ke ek hi approval se publish honge. Image optional hai.</p>
-                {primaryImageFile && <button type="button" className="text-xs font-semibold text-error" onClick={() => setPrimaryImageFile(null)}>Remove selected image</button>}
               </div>
             )}
           </div>
