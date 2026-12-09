@@ -1,3 +1,17 @@
+## New Owner request — Owner Portal, Moderation & Product Ordering Simplification — 9 December 2026
+
+- Owner requested a connected workflow review covering Public Business Profile complexity, product creation with image in the same submission, multiple concurrent pending product requests within plan limits, one complete Admin request card/decision, public Buy Now → saved Owner order → prefilled WhatsApp message, and a simpler but capable Owner Portal.
+- Active umbrella plan: `docs/OWNER_PORTAL_PRODUCT_ORDERING_SIMPLIFICATION_PLAN.md`.
+- Read-only source audit confirmed the existing public product detail pages, Add to Cart, single-business Guest Store Order backend, private Owner Store Orders and Customer Book synchronization. Reuse these; do not create a second order/customer system.
+- Current Owner product form has an image URL field while primary/additional product photos are handled through a separate product-photo manager and separate media moderation. Plan proposes bundling the primary image into the complete product request using the existing compressed private-R2 pipeline.
+- Current Moderation Queue uses tabs/filters; product photos, offer posters and new business field review have separate workflows. Plan proposes one All Requests inbox with type-aware complete cards while preserving secure type-specific decision handlers.
+- Product detail currently offers Add to Cart and WhatsApp inquiry, not the requested Buy Now checkout + order-save + WhatsApp handoff. Plan proposes reuse of Guest Store Order creation and redirect only after server-confirmed save; WhatsApp is prefilled, never auto-sent.
+- Centralized Shopping Marketplace remains cancelled. Direct buying from one business's own product page is a separate narrow workflow and does not revive that project.
+- No code, migration, RLS, Auth, storage, customer/order data or production behavior changed in this planning commit.
+- Next step: Owner review/approval of the plan, then Phase 0 read-only audit and one implementation increment at a time. Owner manual acceptance is not applicable to this docs-only plan and remains pending for future implementation.
+
+---
+
 ## Current handoff — Owner Edit Listing unsaved draft preservation — 9 December 2026
 
 - Latest implementation commits: `1985c3891e38bf36ccd2503964afb09e161d9519` (OwnerShell keeps Edit Listing mounted during background refresh) and `71ff657a55a9d07ccc524d192f487817577defce` (regression test).
