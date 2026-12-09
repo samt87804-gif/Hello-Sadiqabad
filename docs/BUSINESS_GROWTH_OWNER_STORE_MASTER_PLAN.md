@@ -17,3 +17,14 @@
 
 ---
 
+
+
+## Owner-requested direct product ordering and workflow simplification — 9 December 2026
+
+- See `docs/OWNER_PORTAL_PRODUCT_ORDERING_SIMPLIFICATION_PLAN.md` for the approved planning scope and phased requirements.
+- This is direct ordering from an individual business's own canonical product page, reusing existing Guest Store Orders and Owner Store Orders. It is **not** the cancelled Centralized Shopping Marketplace.
+- Preserve the existing private order/customer/payment data model, business-scoped authorization, plan entitlements, manual payment verification (transaction reference and screenshot), idempotency and fulfilment safeguards.
+- The proposed Buy Now flow saves the order server-side first, then opens the verified business WhatsApp number with a prefilled message. WhatsApp never auto-sends and is not the order database.
+- Product primary image approval is planned to be bundled into the same complete product request; existing compressed WebP/private R2 security and server-side media promotion remain mandatory.
+- Planning only: no implementation, migration, entitlement, financial or production data changes.
+
