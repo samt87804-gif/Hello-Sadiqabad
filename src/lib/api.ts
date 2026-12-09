@@ -2488,11 +2488,40 @@ export async function fetchPublicOfferBySlug(slug: string): Promise<PublicOfferD
   return { offer: offerData as OfferRow, business, products };
 }
 
-export async function upsertBusinessProduct(product: Partial<ProductRow> & { business_id: string; name_en: string }, requestKey?: string): Promise<void> {
-  const client = getSupabaseClient(); if (!client) throw new Error('Product catalogue is unavailable while the app is offline.');
-  const payload = { ...(product.id ? { id: product.id } : { request_key: requestKey ?? crypto.randomUUID() }), name_en: product.name_en.trim(), name_ur: product.name_ur?.trim() || null,
-    description_en: product.description_en?.trim() || null, description_ur: product.description_ur?.trim() || null,
-    price: product.price ?? null, image_url: product.image_url?.trim() || null, is_active: product.is_active ?? true,
+export async function upsertBusinessProduct(
+  product: Partial<ProductRow> & { business_id: string; name_en: string },
+  requestKey?: string,
+  primaryImageFile?: File | null,
+): Promise<void> {
+  const client = getSupabaseClient();
+  if (!client) throw new Error('Product catalogue is unavailable while the app is offline.');
+  const activeRequestKey = product.id ? undefined : requestKey ?? crypto.randomUUID();
+  let compressedImage: File | null = null;
+  if (primaryImageFile && !product.id) {
+    const compressed = await compressImageFile(primaryImageFile, {
+      maxDimension: 1600,
+      quality: 0.80,
+      maxInputBytes: 15 * 1024 * 1024,
+      maxOutputBytes: 5 * 1024 * 1024,
+    });
+    if (compressed.compressedBytes >= compressed.originalBytes ||
+        compressed.file.type !== 'image/webp' || compressed.file.size > 5 * 1024 * 1024) {
+      throw new Error('Image must convert to a WebP file smaller than the original and no larger than 5 MB.');
+    }
+    compressedImage = compressed.file;
+  }
+  const payload = {
+    ...(product.id ? { id: product.id } : {
+      request_key: activeRequestKey,
+      ...(compressedImage ? { new_product_id: activeRequestKey, primary_image_required: true } : {}),
+    }),
+    name_en: product.name_en.trim(),
+    name_ur: product.name_ur?.trim() || null,
+    description_en: product.description_en?.trim() || null,
+    description_ur: product.description_ur?.trim() || null,
+    price: product.price ?? null,
+    image_url: product.image_url?.trim() || null,
+    is_active: product.is_active ?? true,
     meta_title_en: product.meta_title_en?.trim() || null,
     meta_description_en: product.meta_description_en?.trim() || null,
     sort_order: product.sort_order ?? 0,
@@ -2504,9 +2533,79 @@ export async function upsertBusinessProduct(product: Partial<ProductRow> & { bus
       is_active: variant.is_active ?? true,
       sort_order: variant.sort_order ?? index,
     })) } : {}),
-    action: 'upsert' };
-  const { error } = await client.rpc('submit_owner_content_request', { p_business_id: product.business_id, p_type: 'owner_product', p_payload: payload });
+    action: 'upsert',
+  };
+  const { data: submissionId, error } = await client.rpc('submit_owner_content_request', {
+    p_business_id: product.business_id, p_type: 'owner_product', p_payload: payload,
+  });
   if (error) throw error;
+  if (!compressedImage) return;
+  if (typeof submissionId !== 'string') throw new Error('Product request ID could not be confirmed.');
+
+  const { data: existingAsset, error: existingAssetError } = await client.from('business_media_assets')
+    .select('id,status')
+    .eq('submission_id', submissionId)
+    .eq('media_field', 'product')
+    .in('status', ['pending_review', 'approved_pending_promotion', 'approved_published'])
+    .maybeSingle();
+  if (existingAssetError) throw existingAssetError;
+  if (existingAsset) return;
+
+  let cleanupCapability: string | null = null;
+  try {
+    const { data: authorization, error: authorizationError } = await client.functions.invoke('create-business-media-upload', {
+      body: {
+        mode: 'owner_product_submission',
+        business_id: product.business_id,
+        submission_id: submissionId,
+        media_field: 'product',
+        mime_type: compressedImage.type,
+        file_size_bytes: compressedImage.size,
+      },
+    });
+    const r2 = authorization?.data?.r2;
+    cleanupCapability = typeof r2?.cleanup_capability === 'string' ? r2.cleanup_capability : null;
+    if (authorizationError || !authorization?.ok ||
+        typeof r2?.path !== 'string' || typeof r2?.capability !== 'string' ||
+        !cleanupCapability || r2.upload_url !== '/api/media/upload') {
+      throw new Error(authorization?.error || authorizationError?.message || 'Secure primary product image upload could not be prepared.');
+    }
+    const uploadResponse = await fetch(r2.upload_url, {
+      method: 'POST',
+      headers: { 'Content-Type': compressedImage.type, 'X-Media-Capability': r2.capability },
+      body: compressedImage,
+    });
+    const uploadResult = await uploadResponse.json().catch(() => null);
+    if (!uploadResponse.ok || uploadResult?.ok !== true || uploadResult?.data?.object_key !== r2.path) {
+      throw new Error(uploadResult?.error || 'Primary product image could not be uploaded to private R2 storage.');
+    }
+    const { data: assetId, error: assetError } = await client.rpc('request_business_product_submission_photo', {
+      p_business_id: product.business_id,
+      p_submission_id: submissionId,
+      p_storage_path: r2.path,
+      p_mime_type: compressedImage.type,
+      p_file_size_bytes: compressedImage.size,
+    });
+    if (assetError || !assetId) throw assetError ?? new Error('Primary product image could not be attached to the product request.');
+    cleanupCapability = null;
+  } catch (uploadError) {
+    let cleanupFailed = false;
+    if (cleanupCapability) {
+      try {
+        const cleanupResponse = await fetch('/api/media/ops', {
+          method: 'POST',
+          headers: { 'X-Media-Capability': cleanupCapability },
+        });
+        cleanupFailed = !cleanupResponse.ok;
+      } catch {
+        cleanupFailed = true;
+      }
+    }
+    const message = uploadError instanceof Error ? uploadError.message : 'Primary product image upload failed.';
+    throw new Error(cleanupFailed
+      ? message + ' Temporary image cleanup could not be confirmed; Admin support se rabta karein.'
+      : message);
+  }
 }
 export async function retryOwnerBusinessMediaCleanup(businessId: string): Promise<boolean> {
   const client = getSupabaseClient();
