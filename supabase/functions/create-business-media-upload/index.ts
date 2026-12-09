@@ -308,7 +308,7 @@ Deno.serve(async (req: Request) => {
       } catch {
         return response(req, { ok: false, error: "Secure R2 image authorization is temporarily unavailable. Please retry." }, 503);
       }
-    } else if (mode === "owner_change") {
+    } else if (mode === "owner_change" || mode === "owner_product_submission") {
       const productPhoto = field === "product" && mode === "owner_change";
       const productSubmissionPhoto = field === "product" && mode === "owner_product_submission";
       const offerPoster = field === "offer";
