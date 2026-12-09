@@ -1,3 +1,15 @@
+## Owner Edit Listing — preserve unsaved form data on tab return — 9 December 2026
+
+- [x] Fixed the background-refresh lifecycle so Owner Edit Listing remains mounted while its business data refreshes after returning to a Chrome tab.
+- [x] Initial loading still shows the existing skeleton; background refresh keeps the current editor and unsaved values visible.
+- [x] Switching to another business continues to reset the form using that business's saved values; no private Owner draft is persisted to browser storage.
+- [x] Added automated source-contract regression coverage.
+- [ ] TypeScript, automated test suite, production build, CI, exact-commit Pages deployment and production behavior verification pending.
+- [ ] Owner manual acceptance pending.
+- No database/schema/RLS/Auth or business data changes.
+
+---
+
 ## Public Business Profile — Phase 4 acceptance and Phase 5 increment 1 — 9 December 2026
 
 ### Phase 4 acceptance and final trust audit
