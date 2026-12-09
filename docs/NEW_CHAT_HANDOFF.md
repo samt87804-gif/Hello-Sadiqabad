@@ -5,8 +5,9 @@
 - Fix: OwnerShell has an opt-in `keepChildrenMountedWhileRefreshing` behavior; OwnerListing opts in. Initial loading still shows a skeleton until a business is available. During background refresh, the existing editor remains mounted. ListingEditor still resets when business ID changes, isolating drafts between businesses.
 - No localStorage/sessionStorage/IndexedDB persistence was added for private Owner data. No database, migration, RLS, Auth, business record, media upload or SEO change.
 - Regression source-contract test added to `scripts/owner-business-management-nav.test.mjs`.
-- [ ] TypeScript, automated tests, production build, GitHub CI, exact-commit Pages deployment and production behavior verification pending.
-- [ ] Owner manual acceptance pending. Test by typing in multiple Edit Listing fields without saving, switching to another Chrome tab, returning after a few seconds, and confirming every value remains; then switch businesses and confirm the other business does not inherit the unsaved values. Finally save and verify normal save behavior.
+- [x] GitHub CI run #2933 (`48262937870`) passed TypeScript, automated tests, production build, dependency advisory gate, SDK Jobs syntax and Supabase Edge Function type-check for exact `main` commit `3740a1f52f7fd53fd0c9b65a1fb723c52c76c844`.
+- [x] Cloudflare Pages deployment `808d237a-6517-4710-9e6e-723b83ad9392` succeeded for that exact commit; canonical alias `https://hellosadiqabad.com` assigned.
+- [ ] Owner manual acceptance and real authenticated browser behavior confirmation pending. Test by typing in multiple Edit Listing fields without saving, switching to another Chrome tab, returning after a few seconds, and confirming every value remains; then switch businesses and confirm the other business does not inherit the unsaved values. Finally save and verify normal save behavior.
 
 ---
 
