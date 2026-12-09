@@ -78,7 +78,7 @@ export function ProductCatalogueManager({
   requests: SubmissionRow[];
   plan: PlanRow | null;
   initialSearch?: string;
-  onSave: (product: Partial<ProductRow> & { business_id: string; name_en: string }) => Promise<void>;
+  onSave: (product: Partial<ProductRow> & { business_id: string; name_en: string }, requestKey?: string) => Promise<void>;
   onDelete: (id: string) => Promise<boolean | void>;
 }) {
   const { showToast } = useToast();
@@ -107,6 +107,7 @@ export function ProductCatalogueManager({
   const [variants, setVariants] = useState<ProductVariantInput[]>([]);
   const [isActive, setIsActive] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [requestKey, setRequestKey] = useState<string | null>(null);
   const [catalogueSearch, setCatalogueSearch] = useState(initialSearch);
   useEffect(() => setCatalogueSearch(initialSearch), [initialSearch]);
   const visibleProducts = products.filter((product) => {
@@ -126,6 +127,7 @@ export function ProductCatalogueManager({
       return;
     }
     setEditing(null);
+    setRequestKey(crypto.randomUUID());
     setNameEn('');
     setNameUr('');
     setDescriptionEn('');
@@ -141,6 +143,7 @@ export function ProductCatalogueManager({
 
   const openEdit = (product: ProductRow) => {
     setEditing(product);
+    setRequestKey(null);
     setNameEn(product.name_en);
     setNameUr(product.name_ur ?? '');
     setDescriptionEn(product.description_en ?? '');
@@ -192,6 +195,8 @@ export function ProductCatalogueManager({
       return;
     }
     setSaving(true);
+    const activeRequestKey = editing ? undefined : requestKey ?? crypto.randomUUID();
+    if (!editing && !requestKey) setRequestKey(activeRequestKey ?? null);
     try {
       await onSave({
         ...(editing ? { id: editing.id } : {}),
@@ -207,8 +212,9 @@ export function ProductCatalogueManager({
         variants: normalizedVariants,
         is_active: isActive,
         sort_order: editing?.sort_order ?? products.length,
-      });
+      }, activeRequestKey);
       showToast('Product request sent to Admin for approval. It will appear publicly after approval.', 'success');
+      setRequestKey(null);
       setModalOpen(false);
     } catch (error) {
       showToast(error instanceof Error ? error.message : 'Product could not be saved.', 'error');
