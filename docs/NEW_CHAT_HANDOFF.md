@@ -1,3 +1,15 @@
+## Active task — Phase 1 implementation approved — 9 December 2026
+
+- Owner explicitly approved Phase 1 after the Phase 0 read-only audit.
+- Active umbrella plan: `docs/OWNER_PORTAL_PRODUCT_ORDERING_SIMPLIFICATION_PLAN.md`.
+- Authorized scope: inline Owner product image picker + strict WebP compression/private R2 upload; one product submission containing fields, variants and primary-image reference; one Admin approve/reject decision for the complete product; safe rejection/abandoned-upload/finalization cleanup; multiple independent pending new products with server-enforced active + pending capacity reservations.
+- Preserve existing product URLs, additional-photo manager, plan entitlements, product edits, RLS, ownership, Admin permissions, audit history and all other request types.
+- Phase 2 All Requests inbox, Phase 3 Buy Now/WhatsApp, Phase 4 Owner Portal redesign and Phase 5 Public Profile changes are **not approved** and must not be started.
+- Live Supabase migration baseline rechecked before implementation: `20261207213924 owner_offer_preapproval_poster_upload`. No live schema/data change had been made at the start of Phase 1.
+- Documentation rule: update the active umbrella plan, roadmap and this handoff at every meaningful implementation checkpoint; tick only verified items. Keep CI, deployment and Owner manual acceptance separate.
+
+---
+
 ## Phase 0 audit — Owner Portal, Moderation & Product Ordering Simplification — 9 December 2026
 
 - Owner approved Phase 0 read-only audit. Umbrella plan: `docs/OWNER_PORTAL_PRODUCT_ORDERING_SIMPLIFICATION_PLAN.md`.
@@ -9,7 +21,7 @@
 - Owner navigation has 5 groups/20 destinations; dashboard and Store Orders expose many KPIs, filters and advanced actions. Simplify top-level destinations and use progressive disclosure without removing capabilities.
 - Public profile already has conditional section navigation and four-product initial display with View All. No single critical reason for wholesale redesign was found in code audit; remaining UX review should be evidence-based and Phase 5 manual acceptance is still pending.
 - Live Supabase project is healthy; live migration ledger last version `20261207213924`. Reviewed tables have RLS enabled; private order/customer tables have no direct anon/authenticated grants/policies. No live schema/data/security changes made.
-- No application code, database, Auth, RLS, storage, customer/order data or production behavior changed during Phase 0. Phase 1 implementation requires separate explicit Owner approval.
+- No application code, database, Auth, RLS, storage, customer/order data or production behavior changed during Phase 0. Phase 1 implementation was separately approved by the Owner on 9 December 2026; it is now the only authorized active implementation scope.
 
 ---
 
