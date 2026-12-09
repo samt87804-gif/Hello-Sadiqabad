@@ -6,6 +6,7 @@
 - [x] Multiple pending new-product requests use stable request keys and server-side active + pending capacity reservations under a business-row lock; existing product-edit duplicate protection remains.
 - [x] Live Supabase ledger contains applied migrations `20261209145731_owner_product_pending_capacity` and `20261209151149_owner_product_submission_primary_image`.
 - [x] Cloudflare Pages production deployment `10935743-ce76-412a-912f-18500ab02c7b` succeeded for exact verified main commit `ddfeacbc1110b1f3622f530e298c4297b2220c4d` and canonical alias `https://hellosadiqabad.com` is assigned.
+- [x] Supabase Edge Functions deployed and read back: `create-business-media-upload` v13 and `review-business-media` v15; both ACTIVE with JWT verification enabled and the submission-scoped product-image code present.
 - [x] Initial CI run `48337219726` exposed two stale source-contract assertions (R2 cleanup ternary and offer-path interpolation); both were corrected in test-only commits. Final CI run #2985 (`48388470564`) passed TypeScript, automated tests, dependency advisory gate, SDK Jobs syntax, Edge Function type-check and production build for exact commit `ddfeacbc1110b1f3622f530e298c4297b2220c4d`.
 - [ ] Production end-to-end behavior and Owner/Admin manual acceptance pending.
 - Phase 2 Unified Admin inbox, Phase 3 Buy Now/WhatsApp, Phase 4 Owner Portal simplification and Phase 5 public-profile UX are not approved by the current Phase 1 approval and must remain untouched.
