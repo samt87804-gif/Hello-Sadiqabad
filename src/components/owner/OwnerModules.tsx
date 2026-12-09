@@ -78,7 +78,7 @@ export function ProductCatalogueManager({
   requests: SubmissionRow[];
   plan: PlanRow | null;
   initialSearch?: string;
-  onSave: (product: Partial<ProductRow> & { business_id: string; name_en: string }, requestKey?: string) => Promise<void>;
+  onSave: (product: Partial<ProductRow> & { business_id: string; name_en: string }, requestKey?: string, primaryImageFile?: File | null) => Promise<void>;
   onDelete: (id: string) => Promise<boolean | void>;
 }) {
   const { showToast } = useToast();
@@ -109,8 +109,16 @@ export function ProductCatalogueManager({
   const [isActive, setIsActive] = useState(true);
   const [saving, setSaving] = useState(false);
   const [requestKey, setRequestKey] = useState<string | null>(null);
+  const [primaryImageFile, setPrimaryImageFile] = useState<File | null>(null);
+  const [primaryImagePreviewUrl, setPrimaryImagePreviewUrl] = useState<string | null>(null);
   const [catalogueSearch, setCatalogueSearch] = useState(initialSearch);
   useEffect(() => setCatalogueSearch(initialSearch), [initialSearch]);
+  useEffect(() => {
+    if (!primaryImageFile) { setPrimaryImagePreviewUrl(null); return; }
+    const previewUrl = URL.createObjectURL(primaryImageFile);
+    setPrimaryImagePreviewUrl(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [primaryImageFile]);
   const visibleProducts = products.filter((product) => {
     const query = catalogueSearch.trim().toLocaleLowerCase();
     return !query || product.name_en.toLocaleLowerCase().includes(query) ||
@@ -129,6 +137,7 @@ export function ProductCatalogueManager({
     }
     setEditing(null);
     setRequestKey(crypto.randomUUID());
+    setPrimaryImageFile(null);
     setNameEn('');
     setNameUr('');
     setDescriptionEn('');
@@ -145,6 +154,7 @@ export function ProductCatalogueManager({
   const openEdit = (product: ProductRow) => {
     setEditing(product);
     setRequestKey(null);
+    setPrimaryImageFile(null);
     setNameEn(product.name_en);
     setNameUr(product.name_ur ?? '');
     setDescriptionEn(product.description_en ?? '');
@@ -213,9 +223,10 @@ export function ProductCatalogueManager({
         variants: normalizedVariants,
         is_active: isActive,
         sort_order: editing?.sort_order ?? products.length,
-      }, activeRequestKey);
+      }, activeRequestKey, editing ? null : primaryImageFile);
       showToast('Product request sent to Admin for approval. It will appear publicly after approval.', 'success');
       setRequestKey(null);
+      setPrimaryImageFile(null);
       setModalOpen(false);
     } catch (error) {
       showToast(error instanceof Error ? error.message : 'Product could not be saved.', 'error');
@@ -392,7 +403,32 @@ export function ProductCatalogueManager({
               </div>
             ))}
           </div>
-          <div className="rounded-xl bg-surface-container-low p-3 space-y-2"><p className="text-xs font-semibold text-on-surface">Product image</p>{imageUrl ? <ImageWithFallback src={imageUrl} alt={nameEn || 'Product image'} className="w-full max-h-36 rounded-lg object-cover" fallbackLabel="Image unavailable"/> : <p className="text-xs text-on-surface-variant">Product images are managed by Hello Sadiqabad Admin. Existing images will remain unchanged when you edit product details.</p>}</div>
+          <div className="rounded-xl bg-surface-container-low p-3 space-y-2">
+            <p className="text-xs font-semibold text-on-surface">Product image</p>
+            {imageUrl ? <ImageWithFallback src={imageUrl} alt={nameEn || 'Product image'} className="w-full max-h-36 rounded-lg object-cover" fallbackLabel="Image unavailable"/> : <p className="text-xs text-on-surface-variant">Existing primary images remain unchanged when you edit product details.</p>}
+            {!editing && (
+              <div className="space-y-2">
+                <label className="block text-xs font-medium text-on-surface">
+                  Choose primary image (JPG, PNG, WebP or AVIF · max 15 MB)
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={saving}
+                    onChange={(event) => {
+                      const file = event.target.files?.[0] ?? null;
+                      event.currentTarget.value = '';
+                      if (file && (!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type) || file.size <= 0 || file.size > 15 * 1024 * 1024)) {
+                        showToast('Choose a JPG, PNG, WebP or AVIF image no larger than 15 MB.', 'error');
+                        setPrimaryImageFile(null);
+                        return;
+                      }
+                      setPrimaryImageFile(file);
+                    }}
+                    className="mt-1 block w-full text-xs text-on-surface file:mr-3 file:rounded-lg file:border-0 file:bg-primary/10 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-primary"/>
+                </label>
+                {primaryImagePreviewUrl && <ImageWithFallback src={primaryImagePreviewUrl} alt={nameEn || 'Selected primary product image'} className="w-full max-h-40 rounded-lg object-cover" fallbackLabel="Image preview unavailable"/>}
+                <p className="text-[11px] text-on-surface-variant">Image private rahegi. System WebP mein compress karega; product aur image Admin ke ek hi approval se publish honge. Image optional hai.</p>
+                {primaryImageFile && <button type="button" className="text-xs font-semibold text-error" onClick={() => setPrimaryImageFile(null)}>Remove selected image</button>}
+              </div>
+            )}
+          </div>
           <label className="flex items-center gap-2 text-sm text-on-surface">
             <input type="checkbox" checked={isActive} onChange={(event) => setIsActive(event.target.checked)} className="accent-primary" />
             Show this product on my public business profile
