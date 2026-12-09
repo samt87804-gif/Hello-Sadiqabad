@@ -1,3 +1,15 @@
+## Current handoff — Owner Edit Listing unsaved draft preservation — 9 December 2026
+
+- Latest implementation commits: `1985c3891e38bf36ccd2503964afb09e161d9519` (OwnerShell keeps Edit Listing mounted during background refresh) and `71ff657a55a9d07ccc524d192f487817577defce` (regression test).
+- Root cause: returning to a tab triggers the existing visibility/lifecycle resync. OwnerListing refreshes its business data; OwnerShell previously replaced the editor subtree with a skeleton while loading, unmounting ListingEditor and losing unsaved React state.
+- Fix: OwnerShell has an opt-in `keepChildrenMountedWhileRefreshing` behavior; OwnerListing opts in. Initial loading still shows a skeleton until a business is available. During background refresh, the existing editor remains mounted. ListingEditor still resets when business ID changes, isolating drafts between businesses.
+- No localStorage/sessionStorage/IndexedDB persistence was added for private Owner data. No database, migration, RLS, Auth, business record, media upload or SEO change.
+- Regression source-contract test added to `scripts/owner-business-management-nav.test.mjs`.
+- [ ] TypeScript, automated tests, production build, GitHub CI, exact-commit Pages deployment and production behavior verification pending.
+- [ ] Owner manual acceptance pending. Test by typing in multiple Edit Listing fields without saving, switching to another Chrome tab, returning after a few seconds, and confirming every value remains; then switch businesses and confirm the other business does not inherit the unsaved values. Finally save and verify normal save behavior.
+
+---
+
 ## Current handoff — Phase 5 post-fix SEO check — 9 December 2026
 
 - Owner confirmed Phase 4 increment 2 manual acceptance: keyboard-only focus, screen-reader map description, direct Google Maps directions, Urdu RTL map, verified/unverified status and mobile/desktop. Phase 4 increments 1 and 2 are manually accepted.
