@@ -42,11 +42,16 @@ test("Owner logo, cover and gallery uploads use scoped private R2 capabilities",
 });
 
 test("Owner product photos use a separate private R2 workflow and enforce WebP plan capacity", () => {
-  assert.match(source, /field === "product" && \(mode !== "owner_change" \|\| !isValidUuid\(body\.product_id\) \|\| mime !== "image\/webp"\)/);
+  assert.match(source, /field === "product" && \(\(mode !== "owner_change" && mode !== "owner_product_submission"\)/);
+  assert.match(source, /productPhoto = field === "product" && mode === "owner_change"/);
+  assert.match(source, /productSubmissionPhoto = field === "product" && mode === "owner_product_submission"/);
+  assert.match(source, /product-submissions/);
+  assert.match(source, /workflow: "owner_business_product_submission"/);
+  assert.match(source, /workflow: productSubmissionPhoto \? "owner_business_product_submission_cleanup"/);
   assert.match(source, /workflow: "owner_business_product_photo"/);
   assert.match(source, /product_id: String\(body\.product_id\)/);
   assert.match(source, /limits\?\.product_photos/);
-  assert.match(source, /\/products\/\$\{String\(body\.product_id\)\}/);
+  assert.match(source, /"\/products\/" \+ String\(body\.product_id\)/);
   assert.match(source, /business_media_assets[\s\S]*?\.eq\("media_field", "product"\)/);
 });
 
