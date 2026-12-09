@@ -25,3 +25,17 @@ test('Owner navigation retains mobile and desktop navigation landmarks', () => {
   assert.ok(source.includes('lg:hidden'));
   assert.ok(source.includes('hidden lg:flex'));
 });
+
+
+test('Owner Edit Listing remains mounted while background data refreshes', () => {
+  const pages = readFileSync(new URL('../src/pages/owner/OwnerPortalPages.tsx', import.meta.url), 'utf8');
+  const editor = readFileSync(new URL('../src/components/owner/ListingEditor.tsx', import.meta.url), 'utf8');
+  assert.match(pages, /keepChildrenMountedWhileRefreshing\?: boolean/);
+  assert.match(pages, /loading && !keepChildrenMountedWhileRefreshing \? <Skeleton/);
+  const listingStart = pages.indexOf('export function OwnerListing()');
+  const listingEnd = pages.indexOf('\nexport function ', listingStart + 1);
+  const listing = pages.slice(listingStart, listingEnd === -1 ? undefined : listingEnd);
+  assert.match(listing, /keepChildrenMountedWhileRefreshing/);
+  assert.match(listing, /data\.loading && !biz \? <Skeleton/);
+  assert.match(editor, /useEffect\(\(\) => \{\s*setForm\(buildInitialForm\(business\)\);[\s\S]*?\}, \[business\.id\]\)/);
+});
