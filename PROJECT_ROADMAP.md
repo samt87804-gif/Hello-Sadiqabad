@@ -4,8 +4,9 @@
 - [x] Initial loading still shows the existing skeleton; background refresh keeps the current editor and unsaved values visible.
 - [x] Switching to another business continues to reset the form using that business's saved values; no private Owner draft is persisted to browser storage.
 - [x] Added automated source-contract regression coverage.
-- [ ] TypeScript, automated test suite, production build, CI, exact-commit Pages deployment and production behavior verification pending.
-- [ ] Owner manual acceptance pending.
+- [x] GitHub CI run #2933 (`48262937870`) passed TypeScript, automated tests, production build, dependency advisory gate, SDK Jobs syntax and Supabase Edge Function type-check for exact current `main` commit `3740a1f52f7fd53fd0c9b65a1fb723c52c76c844`.
+- [x] Cloudflare Pages deployment `808d237a-6517-4710-9e6e-723b83ad9392` succeeded for that exact commit and assigned the canonical `https://hellosadiqabad.com` alias.
+- [ ] Owner manual acceptance / real browser behavior confirmation pending.
 - No database/schema/RLS/Auth or business data changes.
 
 ---
