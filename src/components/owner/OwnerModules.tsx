@@ -90,6 +90,7 @@ export function ProductCatalogueManager({
     request.business_id === business.id &&
     (request.status === 'new' || request.status === 'in_review') &&
     (request.payload.action ?? 'upsert') === 'upsert' &&
+    request.payload.is_active !== false &&
     !request.payload.id
   ).length;
   const canAddProduct = activeProductCount + pendingNewProductCount < maxProducts;
