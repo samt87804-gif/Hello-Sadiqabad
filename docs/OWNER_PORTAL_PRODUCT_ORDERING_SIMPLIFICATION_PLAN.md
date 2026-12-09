@@ -187,8 +187,77 @@ Phases may be split into narrow increments. Before each implementation phase, re
 - [x] Read current Owner product editor, product-photo manager, Moderation Queue, Product Detail page, Guest Store Order function and relevant migration source.
 - [x] Record existing systems to reuse and key workflow complexity.
 - [x] Create this cross-workstream plan and link it from continuity documents.
-- [ ] Owner review of this plan.
-- [ ] Phase 0 read-only audit sign-off.
-- [ ] Implementation phases, automated verification, CI, deployment and Owner manual acceptance — not started.
+- [x] Owner approved the umbrella plan and authorized Phase 0 read-only audit on 9 December 2026.
+- [x] Phase 0 read-only source, live schema, RLS, migration, moderation, media, ordering and Owner navigation audit completed on 9 December 2026; findings recorded below.
+- [ ] Phase 1 implementation approval — pending. All implementation, automated verification, CI, deployment and Owner manual acceptance remain not started.
 
 **No application implementation, live database modification, customer/order fixture creation or production behavior change is included in this plan update.**
+
+
+## Phase 0 — Read-only audit findings (9 December 2026)
+
+**Audit result:** Existing systems are reusable, but the current product-image and Admin queue separation is real. The multiple-pending-product request is blocked server-side despite the Owner UI calculating capacity for multiple pending requests. No application code, live data, schema, RLS, Auth, storage objects or production behavior was changed during this audit.
+
+### A. Product request and primary image
+
+- Owner `ProductCatalogueManager` currently has a plain image URL state/field, but the form explicitly says product images are managed by Admin. There is no primary image file picker in the product form.
+- Each existing product card mounts a separate `OwnerProductPhotoManager`. It compresses JPG/PNG/WebP/AVIF to WebP (maximum 1600px, 5 MB), blocks if the result is not strictly smaller, uploads through a single-use private R2 capability, and creates a separate `business_media_assets` moderation record.
+- The product-photo upload capability requires an existing `product_id`; the request RPC locks and checks that existing product. The current database constraint `business_media_assets_product_link_check` also requires `product_id` for pending product media. This prevents attaching a pending primary image to a product that has not yet been created.
+- Owner submission RPC explicitly rejects a new or changed `image_url` with “Product images are managed by Admin”. Product `photo_urls` are protected by a database trigger and can only be changed through the approved media workflow.
+- Admin `approve_submission` already applies a product's details and variants in one database transaction, but it does not approve/promote a product photo as part of that decision. Product media is reviewed separately in Business Field Approval.
+- **Safe design direction:** use a submission-scoped private media asset (similar to the existing offer-poster preapproval pattern), with no public URL before approval. Extend the upload authorization and media constraints narrowly; validate private bytes/MIME/signature; then orchestrate one Admin action that creates/applies the product and publishes its image together. If the database finalization fails after the R2 public copy, roll back/delete the copied object. Rejection/abandoned upload must clean private media. Do not let a browser write `image_url` or `photo_urls` directly.
+
+### B. Multiple pending product requests — confirmed server-side blocker
+
+- Owner UI calculates `active products + pending new product requests` against the plan limit, so it can display capacity for more than one pending new product.
+- Live `private.submit_owner_content_request` locks the business row, then rejects another pending request when the same type and `coalesce(payload.id,'')` match. All new products have no product ID, so every pending new-product request for that business collides with the same empty ID. In practice only one new product request can wait for approval at a time.
+- The active-product database trigger separately locks the business row and enforces the active product limit, but counts active products only; it does not reserve capacity for multiple pending new products.
+- **Safe design direction:** remove only the “same empty ID” collision for distinct new product submissions, retain one pending edit per existing product, and add a concurrency-safe server-side reservation count for active products plus pending new-product requests under the business-row lock. Keep the existing plan limit authoritative; do not rely on the React counter alone.
+
+### C. Admin moderation coverage
+
+- The Moderation Queue currently has separate tabs for Submissions & Claims, Pending Reviews and Offer Posters.
+- Its “All” submission filter covers open non-business submissions only. New business applications are directed to Business Field Review; reviews and offer posters have separate tabs; business/product media is reviewed in Business Field Approval.
+- Product/service/offer submission cards share a generic payload renderer. It shows fields but does not provide a dedicated complete product card with a private primary-image preview. Correction cards do show current → proposed values.
+- Product photos and other media are shown in the separate Business Field Approval media review area. Offer posters have a separate `OfferPosterReviewQueue`.
+- The offer-poster database path already supports an image attached to a pending offer submission, but the separate Offer Poster Review query selects only assets whose `offer_id` is already linked. Therefore the poster still gets its own later Admin decision after the offer is approved.
+- **Safe design direction:** build one All Requests inbox as a UI aggregation of existing secure sources. Use complete type-aware cards and a single decision for ordinary product/offer/correction requests, but continue calling each existing secure type-specific RPC/Edge Function. Keep extra verification for payments, business field approval, media byte validation/promotion, trials and public reviews. Do not merge tables or weaken RLS just to make one screen.
+
+### D. Public product purchase and existing order infrastructure
+
+- Product Detail already has product photos, descriptions, variants, current price display, quantity selection, Add to Cart, WhatsApp inquiry, Call and Share. It has no Buy Now checkout action.
+- Existing guest checkout is reusable: the `create-guest-store-order` Edge Function applies rate limits, validates customer/order input, uses an idempotency key and request hash, and calls a server-authoritative database RPC.
+- The database rechecks published business and active Owner, effective store entitlement, business-scoped active product/variant and current price, delivery area, selected payment method and COD rules. It writes private `store_orders` and item snapshots.
+- A private after-insert trigger synchronizes the order customer into the business-scoped Customer Book and another trigger creates the Owner order notification. Owner Store Orders already reads the same private order records and is Premium-gated in the UI.
+- The guest Edge Function returns a guest access token to the browser. That token must remain private and must never be included in a WhatsApp message, analytics or public URL.
+- Product Detail already validates the public WhatsApp number, the business `whatsapp_enabled` setting and effective-plan WhatsApp entitlement.
+- **Safe design direction:** add a single-product Buy Now form that reuses the guest-order backend. Save first; only after confirmed success open the validated business WhatsApp with an encoded order summary prefilled. The customer manually presses Send. A blocked WhatsApp popup must not create another order; retain the order number and offer retry/copy.
+
+### E. Owner Portal complexity
+
+- Current Owner navigation has five headings and 20 destinations across Business Management, Business Profile, Store Setup, Engagement and Account. Mobile displays all destinations in a multi-column expanded menu; desktop shows the grouped sticky sidebar.
+- The Owner dashboard combines business KPIs, finances, engagement trends, latest orders, payment activity, customer insights and multiple quick actions. Store Orders includes advanced filters, KPI panels, bulk fulfilment, export, payment evidence and detailed order workflows.
+- **Finding:** the portal is capable but exposes many destinations and advanced controls at once. Simplify the first-level navigation and common task paths; keep advanced features in grouped/contextual sections and progressive disclosure. Do not delete capabilities, entitlements or security checks.
+
+### F. Public Business Profile complexity
+
+- Current profile already has conditional section navigation for About, Offers, Services, Products, Photos, Videos, Hours, Reviews and Contact/Location.
+- It initially shows four products and offers View All / Show Less. Product cards lead to canonical product detail pages.
+- The read-only code review did not identify a single critical structural defect requiring a wholesale profile redesign. The remaining concern is content richness/long-page density, which should be assessed against the Owner's still-pending Phase 5 mobile/desktop manual acceptance. Prefer targeted improvements backed by an observed confusing step.
+
+### G. Live Supabase / security baseline checked (read-only)
+
+- Connected project `efwohfzqitevkuybnyif` is `ACTIVE_HEALTHY` on PostgreSQL 17.11.
+- Live migration ledger currently ends at `20261207213924 owner_offer_preapproval_poster_upload`, matching the latest relevant migration found in the current repository.
+- RLS is enabled on the reviewed product, variant, submission, media, offer and private order/customer tables.
+- Private `store_orders`, `store_order_items` and `business_customers` have no direct `anon`/`authenticated` table grants or policies; the service role is used by server-side workflows. Public product reads remain restricted to active products of published businesses with an effective plan that enables products.
+- Owner submission and guest-order creation remain behind their existing server-side ownership/validation paths. No security policy or privilege was changed.
+
+### Phase 0 exit decision
+
+1. Reuse the current order, Customer Book, Owner Store Orders, product variant, SEO and media capability systems; do not build duplicate stores/orders.
+2. Phase 1 must solve two linked product issues together: submission-scoped primary image + one-click Admin approval, and multiple pending new products with server-enforced plan-capacity reservations.
+3. Phase 1 should be split into narrow implementation increments: (a) DB/media contract and secure approval design; (b) Owner form/upload integration; (c) Admin complete product card and atomic approval/rejection/cleanup. Do not publish an incomplete increment.
+4. Phase 2 can then aggregate request sources into one inbox; Phase 3 can add Buy Now using the already existing order infrastructure.
+5. **Phase 1 implementation is not authorized by the Phase 0 approval. Obtain separate Owner approval before making code, migration, RLS, storage or production changes.**
+
