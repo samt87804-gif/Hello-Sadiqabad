@@ -293,5 +293,10 @@ Phases may be split into narrow increments. Before each implementation phase, re
 
 **Admin queue location:** `admin_moderation_submissions()` returns all submissions for authorized moderation users. Product requests appear in **Admin → Moderation Queue → Submissions & Claims**; use All or **Owner Content**. Business Field Approval is a separate workflow.
 
+
+- [x] Repository migration path is `supabase/migrations/20261210075523_fix_owner_product_submission_retry_idempotency.sql`, matching live Supabase migration ledger version `20261210075523`.
+- [x] Final path-corrected main commit `05d0df875c40182adeea625d915cb9dc92ff59b7`: GitHub CI #3000 (`48500221786`) passed both jobs — TypeScript, automated tests, dependency advisory gate, Edge Function type-check and production build.
+- [x] Cloudflare Pages deployment `7de2083b-e782-42b8-909c-2f75f977ab65` succeeded for exact commit `05d0df875c40182adeea625d915cb9dc92ff59b7`; canonical alias `https://hellosadiqabad.com` assigned.
+
 ### Scope boundary
 Phase 2 All Requests inbox, Phase 3 Buy Now/WhatsApp, Phase 4 Owner Portal redesign and Phase 5 Public Business Profile changes remain unapproved and out of scope. Do not start them without separate approval.

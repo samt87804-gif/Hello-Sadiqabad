@@ -7,6 +7,7 @@
 - [x] CI #2998 passed all jobs for exact commit `62feffa579662e7f01f8b65b29e4a1332cafe3f5`; Pages deployment `6f7eb114-9abf-4811-a9d6-f7219b93e428` succeeded and canonical alias assigned.
 - [ ] Owner/Admin manual confirmation of pending request visibility and retry/image attachment pending.
 - Admin route: **Moderation Queue → Submissions & Claims** (All or **Owner Content**). Business Field Approval is not the Owner product-request queue.
+- [x] Final repository migration path matches live ledger version `20261210075523`; CI #3000 passed for exact main commit `05d0df875c40182adeea625d915cb9dc92ff59b7`; Pages deployment `7de2083b-e782-42b8-909c-2f75f977ab65` succeeded with canonical alias.
 - Phase 2 Unified Admin inbox, Phase 3 Buy Now/WhatsApp, Phase 4 Owner Portal redesign and Phase 5 Public Profile changes remain unapproved.
 
 ## Phase 0 audit completed — Owner Portal, Moderation & Product Ordering Simplification — 9 December 2026

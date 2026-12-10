@@ -11,6 +11,8 @@
 - [x] CI #2998 (`48499777246`) passed TypeScript, automated tests, Edge Function type-check and production build for exact commit `62feffa579662e7f01f8b65b29e4a1332cafe3f5`. Earlier CI #2997 exposed a test-assertion issue; corrected in #2998.
 - [x] Cloudflare Pages deployment `6f7eb114-9abf-4811-a9d6-f7219b93e428` succeeded for exact commit `62feffa579662e7f01f8b65b29e4a1332cafe3f5`; canonical alias assigned. Post-migration inventory confirms existing pending submissions/assets remain present and unchanged.
 - [ ] Owner/Admin manually confirm queue visibility and retry/image attachment.
+- Migration file is stored at `supabase/migrations/20261210075523_fix_owner_product_submission_retry_idempotency.sql`, matching live ledger version `20261210075523`.
+- Final path-corrected main commit `05d0df875c40182adeea625d915cb9dc92ff59b7`: CI #3000 (`48500221786`) passed both jobs (TypeScript, automated tests, dependency advisory gate, Edge Function type-check and production build). Cloudflare Pages deployment `7de2083b-e782-42b8-909c-2f75f977ab65` succeeded for that exact commit and assigned canonical alias.
 - Phase 2 All Requests inbox, Phase 3 Buy Now/WhatsApp, Phase 4 Owner Portal redesign and Phase 5 Public Profile changes remain unapproved.
 
 ---
