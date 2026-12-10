@@ -285,9 +285,10 @@ Phases may be split into narrow increments. Before each implementation phase, re
 - [x] Production logs confirmed repeated HTTP 400 errors from `submit_owner_content_request` with `Product request key has already been used for different product details`.
 - [x] Read-only database inspection confirmed recent product submissions already exist with status `new`; the Admin RPC returns all submissions to authorized moderation users. One request had a pending private image asset; two image-required requests had no attached asset. No production rows were changed during diagnosis.
 - [x] Root cause: the live RPC removed `request_key,id,image_url,primary_image_asset_id,primary_image_public_path` from the stored JSONB value but removed only `request_key` from the retry value. The Owner API always includes `image_url: null`, so otherwise identical retries compared unequal.
-- [ ] Additive migration `20261210130000_fix_owner_product_submission_retry_idempotency.sql` makes both sides use the same exclusion list.
-- [ ] Regression test, live migration/function verification, exact-main CI and matching Pages deployment.
-- [ ] Verify pending requests are visible in Admin → Moderation Queue → Submissions & Claims (All or Owner Content filter) and retry can attach the missing private image.
+- [x] Additive migration `20261210075523_fix_owner_product_submission_retry_idempotency.sql` applied to live Supabase; ledger version `20261210075523`; live function read-back confirms symmetric comparison.
+- [x] Regression test passed in GitHub CI #2998 (`48499777246`) for exact commit `62feffa579662e7f01f8b65b29e4a1332cafe3f5`; TypeScript, all automated tests, Edge Function checks and production build passed.
+- [x] Cloudflare Pages deployment `6f7eb114-9abf-4811-a9d6-f7219b93e428` succeeded for exact commit `62feffa579662e7f01f8b65b29e4a1332cafe3f5`; canonical alias `https://hellosadiqabad.com` assigned. Live pending request inventory remained unchanged after migration.
+- [ ] Owner/Admin manual confirmation that pending requests are visible in Admin queue and retry attaches missing private image.
 - [ ] Owner/Admin manual acceptance pending; existing submissions and media must remain untouched until the Owner's test/decision.
 
 **Admin queue location:** `admin_moderation_submissions()` returns all submissions for authorized moderation users. Product requests appear in **Admin → Moderation Queue → Submissions & Claims**; use All or **Owner Content**. Business Field Approval is a separate workflow.

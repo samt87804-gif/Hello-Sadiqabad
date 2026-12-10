@@ -3,9 +3,9 @@
 - [x] Existing implementation migrations `20261209145731` and `20261209151149` are applied; CI #2985 and exact Pages deployment for `ddfeacbc1110b1f3622f530e298c4297b2220c4d` were previously verified (historical checkpoint).
 - [x] Read-only production diagnosis on 10 December confirmed product requests are inserted into `submissions` and the Admin moderation RPC returns all submissions.
 - [x] Confirmed retry bug: JSONB idempotency comparison strips media/server fields asymmetrically, so the Owner's `image_url: null` causes an unchanged retry to fail.
-- [ ] Apply additive fix migration `20261210130000_fix_owner_product_submission_retry_idempotency.sql` and verify live function.
-- [ ] Regression test, exact-main CI and matching Pages deployment.
-- [ ] Production retry/image-attachment and Owner/Admin manual acceptance pending.
+- [x] Additive fix migration `20261210075523_fix_owner_product_submission_retry_idempotency.sql` applied; live function read-back confirms symmetric JSONB comparison.
+- [x] CI #2998 passed all jobs for exact commit `62feffa579662e7f01f8b65b29e4a1332cafe3f5`; Pages deployment `6f7eb114-9abf-4811-a9d6-f7219b93e428` succeeded and canonical alias assigned.
+- [ ] Owner/Admin manual confirmation of pending request visibility and retry/image attachment pending.
 - Admin route: **Moderation Queue → Submissions & Claims** (All or **Owner Content**). Business Field Approval is not the Owner product-request queue.
 - Phase 2 Unified Admin inbox, Phase 3 Buy Now/WhatsApp, Phase 4 Owner Portal redesign and Phase 5 Public Profile changes remain unapproved.
 

@@ -4,12 +4,13 @@
 - Production logs show repeated HTTP 400 errors from `submit_owner_content_request`: `Product request key has already been used for different product details`.
 - Read-only database inspection confirmed recent Owner product submissions already exist with status `new`; authorized Admin RPC `admin_moderation_submissions()` returns all submissions. Requests are not lost. One image-required request has a `pending_review` private image asset; two image-required requests have no attached asset yet.
 - Root cause: live `private.submit_owner_content_request` removes `request_key,id,image_url,primary_image_asset_id,primary_image_public_path` from stored JSONB but removes only `request_key` from incoming JSONB. Owner API always includes `image_url: null`, so an unchanged retry incorrectly fails the comparison.
-- Fix migration: `20261210130000_fix_owner_product_submission_retry_idempotency.sql` applies the same exclusion list to both sides. This allows retry after an interrupted private image upload without permitting changed product details to reuse an old request key.
+- Fix migration: `20261210075523_fix_owner_product_submission_retry_idempotency.sql` applies the same exclusion list to both sides. This allows retry after an interrupted private image upload without permitting changed product details to reuse an old request key.
 - Admin queue: **Admin → Moderation Queue → Submissions & Claims** (All or **Owner Content** filter). Business Field Approval is not the product-request queue.
 - No production submission/product/business/media rows were modified during diagnosis. Preserve all pending requests.
-- [ ] Apply migration and verify live function.
-- [ ] Regression test, exact-main CI and matching Pages deployment.
-- [ ] Verify Admin queue display and Owner retry/image attachment; manual acceptance pending.
+- [x] Migration `20261210075523_fix_owner_product_submission_retry_idempotency.sql` applied; live ledger version `20261210075523`; live function read-back confirms the symmetric comparison.
+- [x] CI #2998 (`48499777246`) passed TypeScript, automated tests, Edge Function type-check and production build for exact commit `62feffa579662e7f01f8b65b29e4a1332cafe3f5`. Earlier CI #2997 exposed a test-assertion issue; corrected in #2998.
+- [x] Cloudflare Pages deployment `6f7eb114-9abf-4811-a9d6-f7219b93e428` succeeded for exact commit `62feffa579662e7f01f8b65b29e4a1332cafe3f5`; canonical alias assigned. Post-migration inventory confirms existing pending submissions/assets remain present and unchanged.
+- [ ] Owner/Admin manually confirm queue visibility and retry/image attachment.
 - Phase 2 All Requests inbox, Phase 3 Buy Now/WhatsApp, Phase 4 Owner Portal redesign and Phase 5 Public Profile changes remain unapproved.
 
 ---

@@ -51,7 +51,7 @@ test('primary product image is tied to the pending product submission', () => {
 
 test('product request retries compare the same canonical JSON fields on both sides', () => {
   const retryMigration = readFileSync(
-    new URL('../../supabase/migrations/20261210130000_fix_owner_product_submission_retry_idempotency.sql', import.meta.url),
+    new URL('../../supabase/migrations/20261210075523_fix_owner_product_submission_retry_idempotency.sql', import.meta.url),
     'utf8',
   );
   const canonicalFields = "ARRAY['request_key','id','image_url','primary_image_asset_id','primary_image_public_path']::text[]";

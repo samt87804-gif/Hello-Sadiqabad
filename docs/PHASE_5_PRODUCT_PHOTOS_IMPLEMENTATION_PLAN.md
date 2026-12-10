@@ -91,4 +91,4 @@ These values are stored in `plans.limits.product_photos` and enforced by both th
 
 - Production logs confirmed retries failed because the stored JSONB payload and incoming retry payload did not remove the same server-managed media fields before comparison.
 - The Owner API includes `image_url: null`; the asymmetric comparison therefore rejected an otherwise identical retry after the first submission row had already been inserted.
-- Fix is tracked in `20261210130000_fix_owner_product_submission_retry_idempotency.sql`. Preserve existing pending submissions and private media. Migration, regression test, CI, deployment, Admin queue visibility and Owner manual acceptance are tracked separately.
+- Fix is tracked in `20261210075523_fix_owner_product_submission_retry_idempotency.sql`. Preserve existing pending submissions and private media. Migration `20261210075523_fix_owner_product_submission_retry_idempotency.sql` applied (live ledger version `20261210075523`); CI #2998 passed; exact Pages deployment `6f7eb114-9abf-4811-a9d6-f7219b93e428` succeeded. Admin queue visibility and Owner manual acceptance remain to be confirmed.
