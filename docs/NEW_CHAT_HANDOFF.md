@@ -1,17 +1,16 @@
-## Active task — Phase 1 implementation checkpoint — 10 December 2026
+## Active task — Phase 1 product request retry fix — 10 December 2026
 
 - Owner approved Phase 1 only. Active umbrella plan: `docs/OWNER_PORTAL_PRODUCT_ORDERING_SIMPLIFICATION_PLAN.md`.
-- Phase 1 code is present on main: Owner product form optional primary-image picker/preview, strict WebP compression, submission-scoped private R2 upload, one Admin product+image decision, rejection/rollback cleanup, and server-enforced concurrent pending-product capacity.
-- Applied live Supabase migrations: `20261209145731_owner_product_pending_capacity` and `20261209151149_owner_product_submission_primary_image`.
-- Implementation commit deployed to Cloudflare Pages: `9ba556576b8f0f2f864d0c14cb4f4df44db1cbf5`; deployment `1a7279b9-37e0-46ec-ba02-7b4055379f6a` succeeded and canonical alias is assigned.
-- Initial CI run `48337219726` exposed two stale source-contract assertions (R2 cleanup ternary and offer-path interpolation); both were corrected in test-only commits. Final CI run #2985 (`48388470564`) passed TypeScript, automated tests, dependency advisory gate, SDK Jobs syntax, Edge Function type-check and production build for exact commit `ddfeacbc1110b1f3622f530e298c4297b2220c4d`.
-- Cloudflare Pages deployment `10935743-ce76-412a-912f-18500ab02c7b` succeeded for that exact commit and serves canonical `https://hellosadiqabad.com`.
-- Supabase Edge Functions deployed from current main source and verified: `create-business-media-upload` v13 and `review-business-media` v15; both are ACTIVE with `verify_jwt=true` and contain the new submission-scoped product-image workflow.
-- Configuration drift to preserve/resolve deliberately: live `create-business-media-upload` is deployed with `verify_jwt=true`, while repository `supabase/config.toml` currently says `verify_jwt=false` for that function. The deployment preserved the existing live `true` setting. Do not change this flag without a separate public-submission/auth compatibility review; `review-business-media` is `true` in both live state and config.
-- Production end-to-end verification and Owner/Admin manual acceptance are pending. Do not mark Phase 1 complete until the new CI run and live product submission/approval/rejection flow are verified and the Owner confirms manual tests.
-- Preserve existing product URLs, additional-photo manager, plan entitlements, product edits, RLS, ownership, Admin permissions and audit history.
-- Phase 2 All Requests inbox, Phase 3 Buy Now/WhatsApp, Phase 4 Owner Portal redesign and Phase 5 Public Profile changes are **not approved** and must not be started.
-- Documentation rule: update this handoff, active umbrella plan and roadmap at every meaningful checkpoint; keep implementation, CI, deployment, production behavior and manual acceptance statuses separate.
+- Production logs show repeated HTTP 400 errors from `submit_owner_content_request`: `Product request key has already been used for different product details`.
+- Read-only database inspection confirmed recent Owner product submissions already exist with status `new`; authorized Admin RPC `admin_moderation_submissions()` returns all submissions. Requests are not lost. One image-required request has a `pending_review` private image asset; two image-required requests have no attached asset yet.
+- Root cause: live `private.submit_owner_content_request` removes `request_key,id,image_url,primary_image_asset_id,primary_image_public_path` from stored JSONB but removes only `request_key` from incoming JSONB. Owner API always includes `image_url: null`, so an unchanged retry incorrectly fails the comparison.
+- Fix migration: `20261210130000_fix_owner_product_submission_retry_idempotency.sql` applies the same exclusion list to both sides. This allows retry after an interrupted private image upload without permitting changed product details to reuse an old request key.
+- Admin queue: **Admin → Moderation Queue → Submissions & Claims** (All or **Owner Content** filter). Business Field Approval is not the product-request queue.
+- No production submission/product/business/media rows were modified during diagnosis. Preserve all pending requests.
+- [ ] Apply migration and verify live function.
+- [ ] Regression test, exact-main CI and matching Pages deployment.
+- [ ] Verify Admin queue display and Owner retry/image attachment; manual acceptance pending.
+- Phase 2 All Requests inbox, Phase 3 Buy Now/WhatsApp, Phase 4 Owner Portal redesign and Phase 5 Public Profile changes remain unapproved.
 
 ---
 

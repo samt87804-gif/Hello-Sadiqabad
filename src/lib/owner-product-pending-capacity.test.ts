@@ -47,3 +47,13 @@ test('primary product image is tied to the pending product submission', () => {
   assert.match(imageMigration, /primary_product_image_approved/);
   assert.match(imageMigration, /primary_product_image_rejected/);
 });
+
+
+test('product request retries compare the same canonical JSON fields on both sides', () => {
+  const retryMigration = readFileSync(
+    new URL('../../supabase/migrations/20261210130000_fix_owner_product_submission_retry_idempotency.sql', import.meta.url),
+    'utf8',
+  );
+  assert.match(retryMigration, /v_existing_payload-ARRAY\\['request_key','id','image_url','primary_image_asset_id','primary_image_public_path'\\]::text\\[\\]\\s+is distinct from p_payload-ARRAY\\['request_key','id','image_url','primary_image_asset_id','primary_image_public_path'\\]::text\\[\\]/i);
+  assert.doesNotMatch(retryMigration, /is distinct from p_payload-'request_key'/i);
+});

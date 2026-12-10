@@ -85,3 +85,10 @@ These values are stored in `plans.limits.product_photos` and enforced by both th
 - Stable SEO product detail URLs and canonical metadata.
 - Product-specific WhatsApp inquiry and share actions.
 - Advanced offers and product linking.
+
+
+## Phase 1 retry regression — 10 December 2026
+
+- Production logs confirmed retries failed because the stored JSONB payload and incoming retry payload did not remove the same server-managed media fields before comparison.
+- The Owner API includes `image_url: null`; the asymmetric comparison therefore rejected an otherwise identical retry after the first submission row had already been inserted.
+- Fix is tracked in `20261210130000_fix_owner_product_submission_retry_idempotency.sql`. Preserve existing pending submissions and private media. Migration, regression test, CI, deployment, Admin queue visibility and Owner manual acceptance are tracked separately.

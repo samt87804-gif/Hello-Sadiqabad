@@ -269,26 +269,28 @@ Phases may be split into narrow increments. Before each implementation phase, re
 
 
 
-## Phase 1 — approved implementation (9 December 2026)
+## Phase 1 — approved implementation and production retry fix (9–10 December 2026)
 
-**Authorization:** Owner approved Phase 1 in the conversation on 9 December 2026. This is a separate approval after the Phase 0 read-only audit.
+**Authorization:** Owner explicitly approved Phase 1 on 9 December 2026. Approval remains limited to the product form, bundled primary image, one-decision Admin product moderation, multiple pending products and server-enforced plan capacity.
 
-**Active scope only**
-1. Add primary product image selection, local preview, replace/remove, progress and clear validation feedback inside the Owner Add/Edit Product form.
-2. Keep the image private in R2 until Admin approval. Reuse mandatory WebP compression (maximum 1600px / 5 MB) and block upload unless compressed bytes are strictly smaller than the original.
-3. Attach the image to the same product submission. Admin's product Approve/Reject action must cover product fields, variants and primary image together; no second media approval task for that primary image.
-4. Correct the server-side duplicate guard so independent new product requests may remain pending concurrently.
-5. Enforce product capacity under the business-row lock using active products plus all pending new-product reservations; keep one pending edit per existing product and preserve plan entitlements.
-6. Preserve existing product photo gallery management, all other submission types, business/product URLs, RLS, Owner/Admin authorization, audit history and existing media cleanup behavior.
+### Implemented baseline
+- [x] Owner product form supports optional primary-image selection and preview; images are re-encoded to WebP, max 1600px / 5 MB, and upload is blocked unless output is smaller than the original.
+- [x] Primary image is uploaded privately through a single-use R2 capability and associated with the same product submission.
+- [x] Admin product card supports one product + primary-image decision; existing additional-photo manager remains separate.
+- [x] Multiple pending new-product requests use stable request keys and server-side active + pending capacity reservations under the business-row lock.
+- [x] Migrations `20261209145731_owner_product_pending_capacity` and `20261209151149_owner_product_submission_primary_image` are applied to the existing Supabase project.
+- [x] Cloudflare Pages and Supabase media Edge Functions were previously deployed for the Phase 1 implementation; see `docs/NEW_CHAT_HANDOFF.md` for exact historical deployment/CI evidence.
 
-**Explicitly not authorized in this phase:** Unified Admin All Requests inbox (Phase 2), Buy Now/WhatsApp order handoff (Phase 3), Owner Portal navigation redesign (Phase 4), Public Business Profile redesign (Phase 5), marketplace, unrelated SEO/template/URL changes.
+### Production retry failure — confirmed 10 December 2026
+- [x] Production logs confirmed repeated HTTP 400 errors from `submit_owner_content_request` with `Product request key has already been used for different product details`.
+- [x] Read-only database inspection confirmed recent product submissions already exist with status `new`; the Admin RPC returns all submissions to authorized moderation users. One request had a pending private image asset; two image-required requests had no attached asset. No production rows were changed during diagnosis.
+- [x] Root cause: the live RPC removed `request_key,id,image_url,primary_image_asset_id,primary_image_public_path` from the stored JSONB value but removed only `request_key` from the retry value. The Owner API always includes `image_url: null`, so otherwise identical retries compared unequal.
+- [ ] Additive migration `20261210130000_fix_owner_product_submission_retry_idempotency.sql` makes both sides use the same exclusion list.
+- [ ] Regression test, live migration/function verification, exact-main CI and matching Pages deployment.
+- [ ] Verify pending requests are visible in Admin → Moderation Queue → Submissions & Claims (All or Owner Content filter) and retry can attach the missing private image.
+- [ ] Owner/Admin manual acceptance pending; existing submissions and media must remain untouched until the Owner's test/decision.
 
-**Implementation checkpoints**
-- [ ] Checkpoint 1: additive DB/media contract, pending-capacity guard and approval/failure recovery design reviewed.
-- [ ] Checkpoint 2: Owner inline image picker and private upload wired to one product submission.
-- [ ] Checkpoint 3: Admin complete product card and one-decision approval/rejection with atomic DB finalization and safe R2 rollback/cleanup.
-- [ ] Automated tests, TypeScript, build, Edge Function checks and CI verified for exact commits.
-- [ ] Cloudflare deployment verified for exact application commit.
-- [ ] Owner manual acceptance pending until the Owner confirms the listed tests pass.
+**Admin queue location:** `admin_moderation_submissions()` returns all submissions for authorized moderation users. Product requests appear in **Admin → Moderation Queue → Submissions & Claims**; use All or **Owner Content**. Business Field Approval is a separate workflow.
 
-**Status at authorization:** implementation has not yet been applied to production. Live schema/migration baseline was rechecked immediately before starting Phase 1; last live migration remains `20261207213924 owner_offer_preapproval_poster_upload`.
+### Scope boundary
+Phase 2 All Requests inbox, Phase 3 Buy Now/WhatsApp, Phase 4 Owner Portal redesign and Phase 5 Public Business Profile changes remain unapproved and out of scope. Do not start them without separate approval.

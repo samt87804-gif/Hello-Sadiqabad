@@ -1,17 +1,13 @@
 ## Phase 1 implementation checkpoint — Owner product submission + primary image — 10 December 2026
-
-- [x] Owner product form supports optional primary-image selection and preview; JPG/PNG/WebP/AVIF inputs are re-encoded to WebP and upload is blocked unless output is smaller than original and within 5 MB.
-- [x] Product fields, variants, stable request key and optional submission-scoped primary-image reference are handled as one Owner request; private R2 media remains unpublished until Admin approval.
-- [x] Admin product card shows product details, variants and private primary-image preview; one approve/reject action coordinates product fields and image. Existing additional product-photo workflow remains separate and unchanged.
-- [x] Multiple pending new-product requests use stable request keys and server-side active + pending capacity reservations under a business-row lock; existing product-edit duplicate protection remains.
-- [x] Live Supabase ledger contains applied migrations `20261209145731_owner_product_pending_capacity` and `20261209151149_owner_product_submission_primary_image`.
-- [x] Cloudflare Pages production deployment `10935743-ce76-412a-912f-18500ab02c7b` succeeded for exact verified main commit `ddfeacbc1110b1f3622f530e298c4297b2220c4d` and canonical alias `https://hellosadiqabad.com` is assigned.
-- [x] Supabase Edge Functions deployed and read back: `create-business-media-upload` v13 and `review-business-media` v15; both ACTIVE with JWT verification enabled and the submission-scoped product-image code present.
-- [x] Initial CI run `48337219726` exposed two stale source-contract assertions (R2 cleanup ternary and offer-path interpolation); both were corrected in test-only commits. Final CI run #2985 (`48388470564`) passed TypeScript, automated tests, dependency advisory gate, SDK Jobs syntax, Edge Function type-check and production build for exact commit `ddfeacbc1110b1f3622f530e298c4297b2220c4d`.
-- [ ] Production end-to-end behavior and Owner/Admin manual acceptance pending.
-- Phase 2 Unified Admin inbox, Phase 3 Buy Now/WhatsApp, Phase 4 Owner Portal simplification and Phase 5 public-profile UX are not approved by the current Phase 1 approval and must remain untouched.
-
----
+- [x] Owner product form, compressed private primary-image upload, submission-scoped media association, one Admin product+image decision, rejection/rollback cleanup and server-enforced pending-product capacity are implemented on main.
+- [x] Existing implementation migrations `20261209145731` and `20261209151149` are applied; CI #2985 and exact Pages deployment for `ddfeacbc1110b1f3622f530e298c4297b2220c4d` were previously verified (historical checkpoint).
+- [x] Read-only production diagnosis on 10 December confirmed product requests are inserted into `submissions` and the Admin moderation RPC returns all submissions.
+- [x] Confirmed retry bug: JSONB idempotency comparison strips media/server fields asymmetrically, so the Owner's `image_url: null` causes an unchanged retry to fail.
+- [ ] Apply additive fix migration `20261210130000_fix_owner_product_submission_retry_idempotency.sql` and verify live function.
+- [ ] Regression test, exact-main CI and matching Pages deployment.
+- [ ] Production retry/image-attachment and Owner/Admin manual acceptance pending.
+- Admin route: **Moderation Queue → Submissions & Claims** (All or **Owner Content**). Business Field Approval is not the Owner product-request queue.
+- Phase 2 Unified Admin inbox, Phase 3 Buy Now/WhatsApp, Phase 4 Owner Portal redesign and Phase 5 Public Profile changes remain unapproved.
 
 ## Phase 0 audit completed — Owner Portal, Moderation & Product Ordering Simplification — 9 December 2026
 
