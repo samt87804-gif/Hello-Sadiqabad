@@ -54,6 +54,8 @@ test('product request retries compare the same canonical JSON fields on both sid
     new URL('../../supabase/migrations/20261210130000_fix_owner_product_submission_retry_idempotency.sql', import.meta.url),
     'utf8',
   );
-  assert.match(retryMigration, /v_existing_payload-ARRAY\\['request_key','id','image_url','primary_image_asset_id','primary_image_public_path'\\]::text\\[\\]\\s+is distinct from p_payload-ARRAY\\['request_key','id','image_url','primary_image_asset_id','primary_image_public_path'\\]::text\\[\\]/i);
+  const canonicalFields = "ARRAY['request_key','id','image_url','primary_image_asset_id','primary_image_public_path']::text[]";
+  assert.ok(retryMigration.includes(`v_existing_payload-${canonicalFields}`));
+  assert.ok(retryMigration.includes(`is distinct from p_payload-${canonicalFields}`));
   assert.doesNotMatch(retryMigration, /is distinct from p_payload-'request_key'/i);
 });
