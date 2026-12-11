@@ -86,7 +86,7 @@ test('database allows multiple active claims per business and blocks public writ
   const reclaim = read('../supabase/migrations/20261211112443_allow_reclaim_after_owner_unlink.sql');
   assert.match(reclaim, /status in \('pending', 'processing'\)/);
   assert.doesNotMatch(reclaim, /'approved'/);
-  const multipleClaims = read('../supabase/migrations/20261211130000_allow_multiple_business_claims.sql');
+  const multipleClaims = read('../supabase/migrations/20261211132037_allow_multiple_business_claims.sql');
   assert.match(multipleClaims, /drop index if exists public\.owner_registration_active_business_claim_uidx/i);
   assert.match(multipleClaims, /atomic ownership gate/i);
   assert.match(migration, /direct_auth_user_id is null/);
