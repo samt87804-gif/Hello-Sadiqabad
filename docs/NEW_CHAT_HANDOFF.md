@@ -1,3 +1,17 @@
+## Active task — Public Business Ownership Claim & Owner Registration — 11 December 2026
+
+- Owner explicitly approved the public claim workflow and confirmed that applicant profile photos remain private for Admin review and public display stays disabled by default under the existing owner-profile privacy controls.
+- Mandatory sources read: current `HELLO_SADIQABAD_MASTER_PROJECT_INSTRUCTIONS.md`, `docs/PROJECT_WORKING_RULES.md`, current Owner registration implementation plan and live Supabase schema.
+- Current design: show **Claim Ownership** below the Location map/location section only for published businesses with no owner. Collect full name, phone, email, compressed profile photo, password and confirm password. Confirm password is client-only.
+- Admin review must show submitted identity/contact details, business profile link and private photo preview; require independent identity/business-authority verification before direct claim approval. Never show or store the password.
+- Production baseline at audit: 620 published unowned businesses. Existing listings and registration/invitation requests are to be preserved.
+- Supabase migrations `20261211111441_owner_business_claim_registration` and `20261211112443_allow_reclaim_after_owner_unlink` are applied; the live column, pending/processing-only business-claim index and tightened public insert policy were read back.
+- Edge Functions `create-owner-registration-photo-upload` v1, `submit-owner-business-claim` v2 and `manage-owner-registration` v11 are deployed. Frontend, test and documentation source changes are prepared but still need an atomic main commit and verification.
+- Remaining: commit all repository changes together; verify CI; verify the exact Cloudflare Pages deployment and live Edge Function versions; then provide numbered manual tests. Manual acceptance remains pending until Owner confirms.
+- Detailed plan: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
+
+---
+
 ## Active task — Phase 1 product request retry fix — 10 December 2026
 
 - Owner approved Phase 1 only. Active umbrella plan: `docs/OWNER_PORTAL_PRODUCT_ORDERING_SIMPLIFICATION_PLAN.md`.

@@ -1,3 +1,16 @@
+## Owner-approved public business ownership claim workflow — 11 December 2026
+
+- [x] Public unowned-business claim workflow and privacy/security behavior approved by Owner.
+- [x] Production audit confirmed 620 published businesses without an owner link; existing records and business listings were preserved.
+- [x] Additive Supabase migrations `20261211111441_owner_business_claim_registration` and `20261211112443_allow_reclaim_after_owner_unlink` applied; live schema/policy/index read back verified.
+- [x] Secure private-R2 photo capability and public claim submission Edge Functions deployed.
+- [x] Admin registration function extended for private photo preview, identity-verified approval, direct Auth activation and retry handling.
+- [ ] Frontend changes, tests, migration source and documentation committed atomically to `main`.
+- [ ] Exact-commit GitHub CI and Cloudflare Pages deployment verification.
+- [ ] Manual Owner acceptance is pending; do not mark it passed until the Owner confirms.
+
+Plan: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
+
 ## Phase 1 implementation checkpoint — Owner product submission + primary image — 10 December 2026
 - [x] Owner product form, compressed private primary-image upload, submission-scoped media association, one Admin product+image decision, rejection/rollback cleanup and server-enforced pending-product capacity are implemented on main.
 - [x] Existing implementation migrations `20261209145731` and `20261209151149` are applied; CI #2985 and exact Pages deployment for `ddfeacbc1110b1f3622f530e298c4297b2220c4d` were previously verified (historical checkpoint).

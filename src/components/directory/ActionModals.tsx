@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import {
   Check,
@@ -22,6 +22,8 @@ import {
 import { bilingualText, buildBusinessVCard } from '../../lib/format';
 import { useI18n } from '../../lib/i18n';
 import { normalizePkPhone } from '../../lib/phone';
+import { compressImageFile } from '../../lib/imageCompression';
+import { getSupabaseClient } from '../../lib/supabase';
 import { Button } from '../ui/Button';
 import { Input, Select, Textarea } from '../ui/FormFields';
 import { Modal } from '../ui/Modal';
@@ -574,66 +576,160 @@ export function ClaimBusinessModal({
   const { lang } = useI18n();
   const [ownerName, setOwnerName] = useState('');
   const [ownerPhone, setOwnerPhone] = useState('');
-  const [proofNote, setProofNote] = useState('');
+  const [ownerEmail, setOwnerEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [profilePhoto, setProfilePhoto] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState('');
+  const previewRef = useRef<string | null>(null);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
   const [hp, setHp] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => () => {
+    if (previewRef.current) URL.revokeObjectURL(previewRef.current);
+  }, []);
+
+  const resetForm = () => {
+    setOwnerName('');
+    setOwnerPhone('');
+    setOwnerEmail('');
+    setPassword('');
+    setConfirmPassword('');
+    setProfilePhoto(null);
+    setHp('');
+    if (previewRef.current) URL.revokeObjectURL(previewRef.current);
+    previewRef.current = null;
+    setPhotoPreview('');
+    if (photoInputRef.current) photoInputRef.current.value = '';
+  };
+
+  const closeModal = () => {
+    resetForm();
+    onClose();
+  };
+
+  const handlePhotoChange = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const compressed = await compressImageFile(file, {
+        maxDimension: 900, quality: 0.86, maxInputBytes: 15 * 1024 * 1024, maxOutputBytes: 8 * 1024 * 1024,
+      });
+      if (compressed.file.type !== 'image/webp' || compressed.compressedBytes >= compressed.originalBytes) {
+        throw new Error('Photo compress nahi ho saki. Doosri image select karein.');
+      }
+      const nextPreview = URL.createObjectURL(compressed.file);
+      if (previewRef.current) URL.revokeObjectURL(previewRef.current);
+      previewRef.current = nextPreview;
+      setPhotoPreview(nextPreview);
+      setProfilePhoto(compressed.file);
+    } catch (error) {
+      setProfilePhoto(null);
+      if (previewRef.current) URL.revokeObjectURL(previewRef.current);
+      previewRef.current = null;
+      setPhotoPreview('');
+      if (photoInputRef.current) photoInputRef.current.value = '';
+      showToast(error instanceof Error ? error.message : 'Profile photo process nahi ho saki.', 'error');
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting) return;
-
-    const cleanOwner = ownerName.trim();
-    const normPhone = normalizePkPhone(ownerPhone);
-
-    if (cleanOwner.length < 2 || cleanOwner.length > 80) {
-      showToast(
-        lang === 'ur'
-          ? 'مالک یا مینیجر کا درست نام درج کریں (کم از کم 2 حروف)۔'
-          : 'Please enter the owner or manager name (2 to 80 characters).',
-        'error'
-      );
+    const client = getSupabaseClient();
+    if (!client) {
+      showToast(lang === 'ur' ? 'درخواست بھیجنے کے لیے انٹرنیٹ دستیاب ہونا ضروری ہے۔' : 'Connect to the internet before submitting your claim.', 'error');
       return;
     }
-    if (!normPhone || normPhone.length < 10) {
-      showToast(
-        lang === 'ur'
-          ? 'براہ کرم درست پاکستانی موبائل یا فون نمبر درج کریں۔'
-          : 'Please enter a valid Pakistani phone number.',
-        'error'
-      );
+
+    const cleanOwner = ownerName.trim();
+    const cleanEmail = ownerEmail.trim().toLowerCase();
+    const normalizedPhone = normalizePkPhone(ownerPhone);
+    if (cleanOwner.length < 2 || cleanOwner.length > 120) {
+      showToast(lang === 'ur' ? 'براہ کرم اپنا درست پورا نام درج کریں۔' : 'Please enter your full name (2 to 120 characters).', 'error');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || cleanEmail.length > 254) {
+      showToast(lang === 'ur' ? 'درست ای میل ایڈریس درج کریں۔' : 'Please enter a valid email address.', 'error');
+      return;
+    }
+    if (!normalizedPhone || normalizedPhone.replace(/\D/g, '').length < 10) {
+      showToast(lang === 'ur' ? 'درست پاکستانی فون نمبر درج کریں۔' : 'Please enter a valid Pakistani phone number.', 'error');
+      return;
+    }
+    if (password.length < 8 || password.length > 72) {
+      showToast(lang === 'ur' ? 'پاس ورڈ کم از کم 8 اور زیادہ سے زیادہ 72 حروف کا ہونا چاہیے۔' : 'Password must be between 8 and 72 characters.', 'error');
+      return;
+    }
+    if (password !== confirmPassword) {
+      showToast(lang === 'ur' ? 'دونوں پاس ورڈ ایک جیسے نہیں ہیں۔' : 'Password and confirm password do not match.', 'error');
+      return;
+    }
+    if (!profilePhoto) {
+      showToast(lang === 'ur' ? 'اپنی پروفائل تصویر منتخب کریں۔' : 'Please select your profile photo.', 'error');
       return;
     }
 
     setSubmitting(true);
+    let cleanupCapability: string | null = null;
     try {
-      const res = await submitPublicSuggestion({
-        type: 'claim',
-        business_id: business.id,
-        payload: {
-          owner_name: cleanOwner,
-          proof_note: proofNote.trim() || undefined,
-        },
-        contact_name: cleanOwner,
-        contact_phone: ownerPhone.trim(),
-        website_hp: hp,
+      const { data: authorization, error: authorizationError } = await client.functions.invoke('create-owner-registration-photo-upload', {
+        body: { business_id: business.id, mime_type: profilePhoto.type, file_size_bytes: profilePhoto.size },
       });
-      if (!res.ok) {
-        showToast(
-          res.error ?? (lang === 'ur' ? 'ملکیت کا دعویٰ جمع نہیں ہو سکا۔' : 'Could not submit claim.'),
-          'error'
-        );
-        return;
+      const r2 = authorization?.data?.r2;
+      if (authorizationError || authorization?.ok !== true || typeof r2?.path !== 'string' ||
+          typeof r2?.capability !== 'string' || typeof r2?.cleanup_capability !== 'string' ||
+          r2.upload_url !== '/api/media/upload') {
+        throw new Error(authorization?.error || authorizationError?.message || 'Secure profile photo upload could not be prepared.');
       }
+      cleanupCapability = r2.cleanup_capability;
+      const uploadResponse = await fetch(r2.upload_url, {
+        method: 'POST',
+        headers: { 'Content-Type': profilePhoto.type, 'X-Media-Capability': r2.capability },
+        body: profilePhoto,
+      });
+      const uploadResult = await uploadResponse.json().catch(() => null);
+      if (!uploadResponse.ok || uploadResult?.ok !== true || uploadResult?.data?.object_key !== r2.path) {
+        throw new Error(uploadResult?.error || 'Profile photo could not be uploaded to private storage.');
+      }
+
+      const { data, error } = await client.functions.invoke('submit-owner-business-claim', {
+        body: {
+          business_id: business.id,
+          full_name: cleanOwner,
+          phone: normalizedPhone,
+          email: cleanEmail,
+          password,
+          profile_photo_path: r2.path,
+          website_hp: hp,
+        },
+      });
+      if (error || data?.ok !== true) {
+        throw new Error(data?.error || error?.message || 'Ownership request could not be submitted.');
+      }
+      cleanupCapability = null;
       showToast(
         lang === 'ur'
-          ? 'ملکیت کی درخواست ایڈمن کے جائزے کے لیے جمع کر دی گئی ہے۔'
-          : 'Claim request submitted for admin moderation review.',
+          ? 'آپ کی درخواست ایڈمن کو بھیج دی گئی ہے۔ منظوری کے بعد اسی ای میل اور پاس ورڈ سے لاگ اِن کر سکیں گے۔'
+          : 'Ownership request sent to Admin. After approval, sign in with the same email and password.',
         'success'
       );
-      setOwnerName('');
-      setOwnerPhone('');
-      setProofNote('');
+      resetForm();
       onClose();
+    } catch (error) {
+      let cleanupFailed = false;
+      if (cleanupCapability) {
+        try {
+          const cleanup = await fetch('/api/media/ops', {
+            method: 'POST', headers: { 'X-Media-Capability': cleanupCapability },
+          });
+          cleanupFailed = !cleanup.ok;
+        } catch { cleanupFailed = true; }
+      }
+      const message = error instanceof Error ? error.message : 'Could not submit ownership request.';
+      showToast(cleanupFailed
+        ? message + ' Temporary photo cleanup could not be confirmed; Admin support se rabta karein.'
+        : message, 'error');
     } finally {
       setSubmitting(false);
     }
@@ -644,63 +740,73 @@ export function ClaimBusinessModal({
   return (
     <Modal
       open={open}
-      onClose={onClose}
-      title={lang === 'ur' ? `${bizTitle} کی ملکیت کا دعویٰ کریں` : `Claim ${bizTitle}`}
-      titleUr={lang === 'en' ? 'اس کاروبار کی ملکیت کا دعویٰ کریں' : undefined}
+      onClose={closeModal}
+      title={lang === 'ur' ? `${bizTitle} کی ملکیت حاصل کرنے کی درخواست` : `Claim Ownership: ${bizTitle}`}
+      titleUr={lang === 'en' ? 'اس کاروبار کی ملکیت حاصل کرنے کی درخواست' : undefined}
     >
       <div className="space-y-4">
         <div className="p-3 rounded-xl bg-primary-fixed/40 text-on-primary-fixed text-xs flex items-start gap-2">
           <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
           <span>
             {lang === 'ur'
-              ? 'ملکیت کے تمام دعوے ایڈمن ٹیم کے جائزے کے لیے قطار میں شامل کیے جاتے ہیں اور خودکار طور پر منظور نہیں ہوتے۔'
-              : 'Ownership claims are queued for manual admin review and are not automatically approved.'}
+              ? 'ایڈمن آپ کا نام، فون، ای میل، تصویر اور کاروبار سے تعلق چیک کرے گا۔ منظوری تک اکاؤنٹ بند رہے گا۔ ای میل کی الگ تصدیق نہیں بھیجی جائے گی؛ ایڈمن شناخت کی تصدیق کرے گا۔'
+              : 'Admin will review your details, photo and authority over this business. Your account stays inactive until approval. No email verification is sent; Admin must verify your identity.'}
           </span>
         </div>
         <form onSubmit={handleSubmit} className="space-y-3">
           <Input
-            label={lang === 'ur' ? 'مالک / مینیجر کا نام' : 'Owner / Manager Name'}
-            required
-            maxLength={80}
-            value={ownerName}
-            onChange={(e) => setOwnerName(e.target.value)}
-            placeholder={lang === 'ur' ? 'مثلاً حاجی محمد اسلم' : 'e.g. Haji Muhammad Aslam'}
+            label={lang === 'ur' ? 'پورا نام' : 'Full Name'}
+            required minLength={2} maxLength={120} autoComplete="name"
+            value={ownerName} onChange={(e) => setOwnerName(e.target.value)}
           />
           <Input
-            label={lang === 'ur' ? 'رابطہ فون نمبر' : 'Contact Phone Number'}
-            required
-            dir="ltr"
-            value={ownerPhone}
-            onChange={(e) => setOwnerPhone(e.target.value)}
-            placeholder="0300-8671234"
+            label={lang === 'ur' ? 'فون نمبر' : 'Phone Number'}
+            required type="tel" minLength={5} maxLength={30} dir="ltr" autoComplete="tel"
+            value={ownerPhone} onChange={(e) => setOwnerPhone(e.target.value)}
+            placeholder="0300-1234567"
           />
-          <Textarea
-            label={lang === 'ur' ? 'معاون تفصیلات (اختیاری)' : 'Supporting Details (optional)'}
-            rows={3}
-            maxLength={600}
-            value={proofNote}
-            onChange={(e) => setProofNote(e.target.value)}
-            placeholder={
-              lang === 'ur'
-                ? 'کاروبار سے آپ کے تعلق یا دکان کی شناخت کی تفصیل لکھیں...'
-                : 'Explain your connection to this business or provide identifying details...'
-            }
+          <Input
+            label={lang === 'ur' ? 'ای میل ایڈریس' : 'Email Address'}
+            required type="email" maxLength={254} dir="ltr" autoComplete="email"
+            value={ownerEmail} onChange={(e) => setOwnerEmail(e.target.value)}
+          />
+          <div className="space-y-2">
+            <label className="block text-sm font-semibold text-on-surface">
+              {lang === 'ur' ? 'پروفائل تصویر' : 'Profile Photo'} <span className="text-error">*</span>
+            </label>
+            <input
+              type="file" required accept="image/jpeg,image/png,image/webp,image/avif"
+              ref={photoInputRef}
+              onChange={(e) => { void handlePhotoChange(e.target.files?.[0]); }}
+              className="block w-full text-sm text-on-surface-variant file:mr-3 file:rounded-lg file:border-0 file:bg-primary/10 file:px-3 file:py-2 file:text-xs file:font-bold file:text-primary"
+            />
+            {photoPreview && (
+              <img src={photoPreview} alt={lang === 'ur' ? 'پروفائل تصویر کا پیش منظر' : 'Profile photo preview'} className="h-24 w-24 rounded-full object-cover border border-outline-variant/40" />
+            )}
+            <p className="text-[11px] text-on-surface-variant">
+              {lang === 'ur' ? 'تصویر خودکار طور پر WebP میں compress ہوگی اور صرف ایڈمن دیکھ سکے گا۔' : 'Photo is resized and compressed to WebP before upload. It remains private for Admin review.'}
+            </p>
+          </div>
+          <Input
+            label={lang === 'ur' ? 'پاس ورڈ' : 'Password'}
+            required type="password" minLength={8} maxLength={72} autoComplete="new-password"
+            value={password} onChange={(e) => setPassword(e.target.value)}
+          />
+          <Input
+            label={lang === 'ur' ? 'پاس ورڈ دوبارہ درج کریں' : 'Confirm Password'}
+            required type="password" minLength={8} maxLength={72} autoComplete="new-password"
+            value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
           />
           <input
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            value={hp}
-            onChange={(e) => setHp(e.target.value)}
-            className="hidden"
-            aria-hidden="true"
+            type="text" tabIndex={-1} autoComplete="off" value={hp}
+            onChange={(e) => setHp(e.target.value)} className="hidden" aria-hidden="true"
           />
           <div className="flex justify-end gap-2 pt-2">
-            <Button variant="outline" type="button" onClick={onClose}>
+            <Button variant="outline" type="button" onClick={closeModal}>
               {lang === 'ur' ? 'منسوخ' : 'Cancel'}
             </Button>
             <Button type="submit" loading={submitting}>
-              {lang === 'ur' ? 'ملکیت کی درخواست بھیجیں' : 'Submit Claim Request'}
+              {lang === 'ur' ? 'درخواست ایڈمن کو بھیجیں' : 'Send Ownership Request'}
             </Button>
           </div>
         </form>

@@ -92,3 +92,9 @@ verify_jwt = false
 
 [functions.admin-store-order-inspection]
 verify_jwt = true
+
+[functions.create-owner-registration-photo-upload]
+verify_jwt = true
+
+[functions.submit-owner-business-claim]
+verify_jwt = true

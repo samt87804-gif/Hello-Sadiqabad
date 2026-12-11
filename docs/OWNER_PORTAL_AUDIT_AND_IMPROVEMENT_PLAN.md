@@ -1,3 +1,12 @@
+## Public Business Ownership Claim — approved scope — 11 December 2026
+
+- A separate feature plan is maintained at `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
+- This work is a public listing-to-Owner onboarding path, not a redesign of Owner Portal navigation or existing Owner capabilities.
+- Only published businesses with no linked owner can be claimed. Admin reviews identity, contact details, the linked business and a private R2 profile-photo preview.
+- Approval uses the existing ownership finalizer, activates the same email/password account, stores the photo in the private `profiles.avatar_url` field and `owner_public_profiles`, and keeps all public visibility flags disabled by default.
+- Existing invitation-based Owner registration and Add Business-linked registration remain separate and preserved.
+- Implementation and manual acceptance status must be taken from the active feature plan and handoff; do not infer completion from Edge Function deployment alone.
+
 
 ## Cross-workstream audit — Owner Portal simplification — 9 December 2026
 

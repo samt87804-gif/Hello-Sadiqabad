@@ -1126,7 +1126,7 @@ export function BusinessProfile() {
                 </div>
 
                 {/* Address, Landmark & Embedded Mini-Map */}
-                {(business.address_en || business.address_ur || business.landmark_en || business.landmark_ur || business.map_url || (business.lat && business.lng)) && (
+                {(business.address_en || business.address_ur || business.landmark_en || business.landmark_ur || business.map_url || (business.lat && business.lng) || !business.owner_id) && (
                   <section aria-label={lang === 'ur' ? 'کاروبار کا پتہ اور مقام' : 'Business address and location'} className="pt-3 border-t border-outline-variant/25 space-y-3">
                     <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-on-surface">
                       <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
@@ -1176,6 +1176,13 @@ export function BusinessProfile() {
                           <span>{lang === 'ur' ? 'نقشے میں راستہ کھولیں' : 'Open directions in Google Maps'}</span>
                           <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
                         </a>
+                      </div>
+                    )}
+                    {!business.owner_id && (
+                      <div className="pt-1">
+                        <Button fullWidth size="sm" onClick={() => setClaimOpen(true)} leftIcon={<ShieldCheck className="w-4 h-4" />}>
+                          {lang === 'ur' ? 'ملکیت کا دعویٰ کریں' : 'Claim Ownership'}
+                        </Button>
                       </div>
                     )}
                   </section>
@@ -1240,15 +1247,7 @@ export function BusinessProfile() {
                     <Flag className="w-3.5 h-3.5" /> {t('action.suggestEdit', 'Suggest Edit')}
                   </button>
 
-                  {!business.owner_id && (
-                    <button
-                      type="button"
-                      onClick={() => setClaimOpen(true)}
-                      className="text-primary hover:underline font-bold inline-flex items-center gap-1 cursor-pointer"
-                    >
-                      <ShieldCheck className="w-3.5 h-3.5" /> {t('action.claimBusiness', 'Claim Listing')}
-                    </button>
-                  )}
+
                 </div>
               </Card>
             </aside>

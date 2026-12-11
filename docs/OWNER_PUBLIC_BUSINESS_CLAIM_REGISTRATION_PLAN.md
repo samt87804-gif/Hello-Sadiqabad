@@ -1,0 +1,56 @@
+# Public Business Ownership Claim & Owner Registration Plan
+
+**Approved:** 11 December 2026  
+**Scope:** A visitor claims an already-published business that has no linked Owner, submits Owner registration details and credentials, and receives access only after Admin approval.
+
+## User-approved workflow
+
+1. A published business with `businesses.owner_id IS NULL` displays **Claim Ownership** directly below its Location map/location section.
+2. The claimant submits full name, phone, email, profile photo, password and confirm password.
+3. The photo is resized and re-encoded to WebP in the browser, then uploaded to private R2 storage. Confirm password is client-only.
+4. A server-side Edge Function creates a Supabase Auth user, confirms the email for the manually reviewed workflow, applies a long ban, ensures the Owner profile is inactive, and inserts a pending `owner_registration_requests` row linked to the existing business.
+5. Admin → Owner Registration Requests shows the submitted identity/contact details, business profile link and private photo preview. Admin must confirm independent identity and business-authority verification before approving a direct claim. Password is never shown to Admin or stored in application tables.
+6. Rejection marks the request rejected, removes the locked Auth identity where possible, and cleans the private photo. If Auth deletion fails, the account remains banned and inactive.
+7. Approval conditionally links the existing published business to the claimant, promotes the photo into `owner_public_profiles` and the account's private `profiles.avatar_url`, activates/unbans the same Auth user, and keeps all public owner-profile visibility flags disabled by default. The claimant signs in with the exact email/password submitted.
+8. If Auth activation fails after ownership has been committed, Admin can retry account activation without repeating ownership assignment.
+
+## Existing system preserved
+
+- Existing legacy standalone Owner registration requests continue to use the email-invitation approval path.
+- Add Business-linked Owner registrations continue through Business Field Approval and the existing direct-registration activation workflow.
+- Existing business listing data, business IDs, submissions, published status, and owner assignments are not recreated or replaced.
+- The existing `finalize_owner_registration` service-role RPC remains the single ownership assignment path and only links a published business whose `owner_id` is still null.
+
+## Security and data safeguards
+
+- Password is sent only to the server-side Supabase Auth Admin API; it is never inserted into `owner_registration_requests`, `submissions`, public business data, logs, or Admin UI.
+- Confirm password is checked in the browser and is never sent to the server.
+- Profile photos must be compressed WebP, at most 8 MB, and are uploaded to private R2 with single-use, short-lived capabilities.
+- Admin photo previews require an authorized `owners.create` actor and a single-use private-read capability.
+- Direct public inserts into `owner_registration_requests` cannot set `business_id`, `direct_auth_user_id`, or `profile_photo_path`; the server function creates those rows.
+- A partial unique index prevents more than one pending/processing direct ownership request per business; approved history does not block a future claim if an Admin later unlinks the Owner. The finalizer independently rechecks the business owner and published status.
+- Public owner-profile visibility flags (`is_public`, `show_photo`, `show_name`, `show_phone`, `show_email`) default to false. The same approved photo is saved to the private Owner account profile field `profiles.avatar_url`. Public profile directory access continues through the redacted view only.
+- Email is manually confirmed by the Admin review workflow; this feature does not send a separate email-verification link. Admin must independently verify identity and authority before approval.
+
+## Implementation checklist
+
+- [x] Read master instructions, repository working rules, current Owner registration plan and current production schema.
+- [x] Confirm current unowned-business inventory and existing request/index state before changes.
+- [x] Apply additive migration `20261211111441_owner_business_claim_registration`.
+- [x] Refine the active-claim index in `20261211112443_allow_reclaim_after_owner_unlink` so approved history does not block a later claim after an Owner is unlinked.
+- [x] Deploy private-photo capability endpoint `create-owner-registration-photo-upload`.
+- [x] Deploy public claim submission endpoint `submit-owner-business-claim`.
+- [x] Extend `manage-owner-registration` with private photo preview, direct Auth approval/rejection and activation retry.
+- [ ] Commit frontend, tests, migration source and documentation together to `main`.
+- [ ] Verify GitHub CI on the exact commit.
+- [ ] Verify Cloudflare Pages deployment for the exact commit and canonical domain.
+- [ ] Verify deployed Edge Function versions and live database migration/schema.
+- [ ] Owner manual acceptance: submit a claim from an unowned public business, review/preview in Admin, approve, sign in using the submitted email/password, and confirm the same business appears in Owner Portal.
+- [ ] Owner manual rejection acceptance: submit a second claim, reject it, and confirm it cannot log in or gain ownership.
+
+## Current production baseline
+
+- Read-only production audit found 620 published businesses with no linked owner at the time of audit.
+- Existing direct registration and legacy invitation request records were preserved.
+- The new migration adds only the private photo reference, one active-claim-per-business index, and a tighter public insert policy; no existing business rows were modified.
+- Backend Edge Functions are deployed. Frontend integration, repository CI, Pages deployment and manual acceptance remain pending until verified.
