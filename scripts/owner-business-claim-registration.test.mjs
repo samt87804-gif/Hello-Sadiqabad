@@ -93,6 +93,7 @@ test('Admin review verifies identity, previews private photos and activates the 
   assert.match(admin, /grid grid-cols-1 2xl:grid-cols-2/);
   assert.match(admin, /Load and inspect the submitted profile photo/);
   assert.match(admin, /account_removed === false/);
+  assert.match(admin, /account_removed === true/);
   assert.match(manage, /account_blocked: accountBlocked/);
   assert.match(manage, /rejection_account_lock/);
   assert.match(admin, /business_slug/);

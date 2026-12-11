@@ -208,7 +208,9 @@ export function OwnerRegistrationRequests() {
       showToast(action === 'reject'
         ? (data?.account_removed === false
           ? 'Request rejected, but the applicant account remains banned and inactive. Admin must verify its Auth status before allowing the same email to submit again.'
-          : 'Owner registration request rejected. The applicant account was removed or no longer has access.')
+          : data?.account_removed === true
+            ? 'Owner registration request rejected and the direct Auth account was removed.'
+            : 'Owner registration request rejected.')
         : action === 'activate'
           ? 'Owner account activation verified.'
           : request.direct_auth_user_id
