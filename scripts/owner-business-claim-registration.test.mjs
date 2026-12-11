@@ -52,7 +52,7 @@ test('public claim endpoints keep the photo private and the Auth account inactiv
 test('Admin review verifies identity, previews private photos and activates the same account after approval', () => {
   const manage = read('../supabase/functions/manage-owner-registration/index.ts');
   const admin = read('../src/components/admin/OwnerRegistrationRequests.tsx');
-  assert.match(manage, /body\.identity_verified !== true/);
+  assert.match(manage, /body\?\.identity_verified !== true/);
   assert.match(manage, /action === "preview_photo"/);
   assert.match(manage, /copy_private_public/);
   assert.match(manage, /is_public: false/);

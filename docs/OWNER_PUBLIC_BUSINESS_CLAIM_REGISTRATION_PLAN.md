@@ -42,6 +42,7 @@
 - [x] Deploy public claim submission endpoint `submit-owner-business-claim`.
 - [x] Extend `manage-owner-registration` with private photo preview, direct Auth approval/rejection and activation retry.
 - [x] Fix the first CI-discovered Edge Function type errors and redeploy the corrected function versions.
+- [x] Correct the source-contract test to match the null-safe identity-verification check.
 - [ ] Commit frontend, tests, migration source and documentation together to `main`.
 - [ ] Verify GitHub CI on the exact commit.
 - [ ] Verify Cloudflare Pages deployment for the exact commit and canonical domain.
