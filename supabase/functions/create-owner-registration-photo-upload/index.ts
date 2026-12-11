@@ -54,12 +54,7 @@ Deno.serve(async (req: Request) => {
     if (businessError || !business || business.status !== "published" || business.owner_id) {
       return reply(req, { ok: false, error: "This business is not currently available for an ownership claim." }, 409);
     }
-    const { data: existing, error: existingError } = await db.from("owner_registration_requests")
-      .select("id").eq("business_id", businessId).is("submission_id", null)
-      .in("status", ["pending", "processing"]).limit(1);
-    if (existingError) throw new Error("The current ownership request could not be checked.");
-    if (existing?.length) return reply(req, { ok: false, error: "An ownership request already exists for this business." }, 409);
-
+    // Multiple applicants may submit claims for the same business; Admin decides who is verified.
     const path = "owner-registration-photos/" + businessId + "/" + crypto.randomUUID() + ".webp";
     const upload = await issueR2MediaCapability(db, {
       operation: "upload", bucketScope: "private", objectKey: path,

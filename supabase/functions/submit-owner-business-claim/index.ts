@@ -124,12 +124,7 @@ Deno.serve(async (req: Request) => {
     if (businessError || !business || business.status !== "published" || business.owner_id) {
       return reply(req, { ok: false, error: "This business is no longer available for an ownership claim." }, 409);
     }
-    const { data: existing, error: existingError } = await db.from("owner_registration_requests")
-      .select("id").eq("business_id", businessId).is("submission_id", null)
-      .in("status", ["pending", "processing"]).limit(1);
-    if (existingError) throw new Error("The current ownership request could not be checked.");
-    if (existing?.length) return reply(req, { ok: false, error: "An ownership request already exists for this business." }, 409);
-
+    // Do not block another applicant for this business. Ownership is decided atomically at Admin approval.
     const previewCapability = await issueR2MediaCapability(db, {
       operation: "read_private", bucketScope: "private", objectKey: photoPath, createdBy: null,
       metadata: { workflow: "public_owner_business_claim_photo_validation", business_id: businessId },

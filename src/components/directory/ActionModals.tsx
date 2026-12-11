@@ -5,6 +5,8 @@ import {
   Contact,
   Copy,
   Download,
+  Eye,
+  EyeOff,
   Facebook,
   MessageCircle,
   MessageSquare,
@@ -44,6 +46,17 @@ const STAR_LABELS: Record<number, { en: string; ur: string }> = {
   4: { en: 'Very Good', ur: 'بہت اچھا' },
   5: { en: 'Excellent', ur: 'شاندار' },
 };
+
+async function edgeFunctionErrorMessage(error: unknown, fallback: string): Promise<string> {
+  if (error && typeof error === 'object' && 'context' in error) {
+    const context = (error as { context?: unknown }).context;
+    if (context instanceof Response) {
+      const body = await context.clone().json().catch(() => null) as { error?: unknown } | null;
+      if (typeof body?.error === 'string') return body.error;
+    }
+  }
+  return error instanceof Error ? error.message : fallback;
+}
 
 export function SendInquiryModal({
   open,
@@ -579,6 +592,8 @@ export function ClaimBusinessModal({
   const [ownerEmail, setOwnerEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [profilePhoto, setProfilePhoto] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState('');
   const previewRef = useRef<string | null>(null);
@@ -596,6 +611,8 @@ export function ClaimBusinessModal({
     setOwnerEmail('');
     setPassword('');
     setConfirmPassword('');
+    setShowPassword(false);
+    setShowConfirmPassword(false);
     setProfilePhoto(null);
     setHp('');
     if (previewRef.current) URL.revokeObjectURL(previewRef.current);
@@ -680,7 +697,9 @@ export function ClaimBusinessModal({
       if (authorizationError || authorization?.ok !== true || typeof r2?.path !== 'string' ||
           typeof r2?.capability !== 'string' || typeof r2?.cleanup_capability !== 'string' ||
           r2.upload_url !== '/api/media/upload') {
-        throw new Error(authorization?.error || authorizationError?.message || 'Secure profile photo upload could not be prepared.');
+        throw new Error(authorization?.error || (authorizationError
+          ? await edgeFunctionErrorMessage(authorizationError, 'Secure profile photo upload could not be prepared.')
+          : 'Secure profile photo upload could not be prepared.'));
       }
       cleanupCapability = r2.cleanup_capability;
       const uploadResponse = await fetch(r2.upload_url, {
@@ -705,7 +724,9 @@ export function ClaimBusinessModal({
         },
       });
       if (error || data?.ok !== true) {
-        throw new Error(data?.error || error?.message || 'Ownership request could not be submitted.');
+        throw new Error(data?.error || (error
+          ? await edgeFunctionErrorMessage(error, 'Ownership request could not be submitted.')
+          : 'Ownership request could not be submitted.'));
       }
       cleanupCapability = null;
       showToast(
@@ -787,16 +808,48 @@ export function ClaimBusinessModal({
               {lang === 'ur' ? 'تصویر خودکار طور پر WebP میں compress ہوگی اور صرف ایڈمن دیکھ سکے گا۔' : 'Photo is resized and compressed to WebP before upload. It remains private for Admin review.'}
             </p>
           </div>
-          <Input
-            label={lang === 'ur' ? 'پاس ورڈ' : 'Password'}
-            required type="password" minLength={8} maxLength={72} autoComplete="new-password"
-            value={password} onChange={(e) => setPassword(e.target.value)}
-          />
-          <Input
-            label={lang === 'ur' ? 'پاس ورڈ دوبارہ درج کریں' : 'Confirm Password'}
-            required type="password" minLength={8} maxLength={72} autoComplete="new-password"
-            value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
-          />
+          <div className="space-y-1.5">
+            <label htmlFor="claim-owner-password" className="block text-xs font-semibold text-on-surface">
+              {lang === 'ur' ? 'پاس ورڈ' : 'Password'} <span className="text-error">*</span>
+            </label>
+            <div className="relative">
+              <input
+                id="claim-owner-password" required type={showPassword ? 'text' : 'password'}
+                minLength={8} maxLength={72} autoComplete="new-password"
+                value={password} onChange={(e) => setPassword(e.target.value)}
+                className="w-full min-h-[44px] rounded-xl bg-surface-container-lowest border border-outline-variant/70 focus:border-primary pe-12 ps-3.5 py-2.5 text-sm text-on-surface"
+              />
+              <button
+                type="button" onClick={() => setShowPassword((value) => !value)}
+                aria-label={showPassword ? (lang === 'ur' ? 'پاس ورڈ چھپائیں' : 'Hide password') : (lang === 'ur' ? 'پاس ورڈ دکھائیں' : 'Show password')}
+                aria-pressed={showPassword}
+                className="absolute inset-y-0 end-2 inline-flex items-center justify-center w-9 text-on-surface-variant hover:text-primary"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="claim-owner-confirm-password" className="block text-xs font-semibold text-on-surface">
+              {lang === 'ur' ? 'پاس ورڈ دوبارہ درج کریں' : 'Confirm Password'} <span className="text-error">*</span>
+            </label>
+            <div className="relative">
+              <input
+                id="claim-owner-confirm-password" required type={showConfirmPassword ? 'text' : 'password'}
+                minLength={8} maxLength={72} autoComplete="new-password"
+                value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
+                className="w-full min-h-[44px] rounded-xl bg-surface-container-lowest border border-outline-variant/70 focus:border-primary pe-12 ps-3.5 py-2.5 text-sm text-on-surface"
+              />
+              <button
+                type="button" onClick={() => setShowConfirmPassword((value) => !value)}
+                aria-label={showConfirmPassword ? (lang === 'ur' ? 'تصدیقی پاس ورڈ چھپائیں' : 'Hide confirm password') : (lang === 'ur' ? 'تصدیقی پاس ورڈ دکھائیں' : 'Show confirm password')}
+                aria-pressed={showConfirmPassword}
+                className="absolute inset-y-0 end-2 inline-flex items-center justify-center w-9 text-on-surface-variant hover:text-primary"
+              >
+                {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
           <input
             type="text" tabIndex={-1} autoComplete="off" value={hp}
             onChange={(e) => setHp(e.target.value)} className="hidden" aria-hidden="true"

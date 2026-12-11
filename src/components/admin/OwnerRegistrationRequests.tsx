@@ -7,6 +7,17 @@ import { Button } from '../ui/Button';
 import { Textarea } from '../ui/FormFields';
 import { useToast } from '../ui/Toast';
 
+async function edgeFunctionErrorMessage(error: unknown, fallback: string): Promise<string> {
+  if (error && typeof error === 'object' && 'context' in error) {
+    const context = (error as { context?: unknown }).context;
+    if (context instanceof Response) {
+      const body = await context.clone().json().catch(() => null) as { error?: unknown } | null;
+      if (typeof body?.error === 'string') return body.error;
+    }
+  }
+  return error instanceof Error ? error.message : fallback;
+}
+
 interface OwnerRegistrationRequest {
   id: string;
   full_name: string;
@@ -15,6 +26,8 @@ interface OwnerRegistrationRequest {
   business_name: string | null;
   business_id: string | null;
   business_slug: string | null;
+  business_owner_id: string | null;
+  business_status: string | null;
   submission_id: string | null;
   direct_auth_user_id: string | null;
   profile_photo_path: string | null;
@@ -57,7 +70,7 @@ export function OwnerRegistrationRequests() {
       const ownerIds = [...new Set(rows.flatMap((item) => item.direct_auth_user_id ? [item.direct_auth_user_id] : []))];
       const [businessResult, profileResult] = await Promise.all([
         businessIds.length
-          ? client.from('businesses').select('id,slug').in('id', businessIds)
+          ? client.from('businesses').select('id,slug,owner_id,status').in('id', businessIds)
           : Promise.resolve({ data: [], error: null }),
         ownerIds.length
           ? client.from('profiles').select('id,is_active').in('id', ownerIds)
@@ -65,10 +78,14 @@ export function OwnerRegistrationRequests() {
       ]);
       if (businessResult.error) throw businessResult.error;
       const slugById = new Map((businessResult.data ?? []).map((item) => [item.id, item.slug]));
+      const ownerByBusinessId = new Map((businessResult.data ?? []).map((item) => [item.id, item.owner_id]));
+      const statusByBusinessId = new Map((businessResult.data ?? []).map((item) => [item.id, item.status]));
       const activeById = new Map((profileResult.data ?? []).map((item) => [item.id, item.is_active]));
       setRequests(rows.map((item) => ({
         ...item,
         business_slug: item.business_id ? slugById.get(item.business_id) ?? null : null,
+        business_owner_id: item.business_id ? ownerByBusinessId.get(item.business_id) ?? null : null,
+        business_status: item.business_id ? statusByBusinessId.get(item.business_id) ?? null : null,
         account_active: item.direct_auth_user_id
           ? (profileResult.error ? null : activeById.get(item.direct_auth_user_id) ?? false)
           : null,
@@ -91,7 +108,9 @@ export function OwnerRegistrationRequests() {
         body: { request_id: requestId, action: 'preview_photo' },
       });
       if (error || data?.ok !== true || typeof data?.capability !== 'string' || typeof data?.preview_url !== 'string') {
-        throw new Error(data?.error || error?.message || 'Private profile photo preview could not be prepared.');
+        throw new Error(data?.error || (error
+          ? await edgeFunctionErrorMessage(error, 'Private profile photo preview could not be prepared.')
+          : 'Private profile photo preview could not be prepared.'));
       }
       const response = await fetch(data.preview_url, {
         method: 'POST',
@@ -130,8 +149,11 @@ export function OwnerRegistrationRequests() {
           admin_note: notes[request.id]?.trim() || null,
         },
       });
-      if (error) throw error;
-      if (!data?.ok) throw new Error(data?.error || 'The request could not be processed.');
+      if (error || !data?.ok) {
+        throw new Error(data?.error || (error
+          ? await edgeFunctionErrorMessage(error, 'The request could not be processed.')
+          : 'The request could not be processed.'));
+      }
       showToast(action === 'reject'
         ? 'Owner registration request rejected.'
         : action === 'activate'
@@ -171,6 +193,9 @@ export function OwnerRegistrationRequests() {
                   <p className="text-xs text-on-surface-variant mt-1 flex items-center gap-2"><Mail className="w-3.5 h-3.5" />{request.email}</p>
                   <p className="text-xs text-on-surface-variant mt-1 flex items-center gap-2"><Phone className="w-3.5 h-3.5" />{request.phone}</p>
                   {request.business_name && <p className="text-xs text-primary mt-1">Business: {request.business_name}</p>}
+                  {request.business_id && request.business_owner_id && (
+                    <p className="text-xs text-error mt-1">This business has already been linked to an Owner. This request remains visible for review but cannot be approved.</p>
+                  )}
                   {request.business_id && (
                     <p className="text-xs mt-1">
                       {request.business_slug
@@ -216,7 +241,7 @@ export function OwnerRegistrationRequests() {
 
               <Textarea rows={2} value={notes[request.id] ?? request.admin_note ?? ''} onChange={(e) => setNotes((current) => ({ ...current, [request.id]: e.target.value }))} placeholder="Optional Admin note" />
               <div className="flex gap-2 flex-wrap">
-                <Button size="sm" loading={busyId === request.id} disabled={Boolean(busyId) || request.status !== 'pending' || Boolean(request.submission_id && !request.business_id) || Boolean(request.direct_auth_user_id && !identityVerified[request.id])} onClick={() => void review(request, 'approve')} leftIcon={<CheckCircle2 className="w-4 h-4" />}>
+                <Button size="sm" loading={busyId === request.id} disabled={Boolean(busyId) || request.status !== 'pending' || Boolean(request.business_owner_id) || Boolean(request.submission_id && !request.business_id) || Boolean(request.direct_auth_user_id && !identityVerified[request.id])} onClick={() => void review(request, 'approve')} leftIcon={<CheckCircle2 className="w-4 h-4" />}>
                   {request.direct_auth_user_id ? 'Approve & Activate Owner' : request.submission_id && !request.business_id ? 'Awaiting Business Approval' : 'Approve & Send Invitation'}
                 </Button>
                 <Button size="sm" variant="danger" loading={busyId === request.id} disabled={Boolean(busyId) || request.status !== 'pending'} onClick={() => void review(request, 'reject')} leftIcon={<XCircle className="w-4 h-4" />}>Reject</Button>

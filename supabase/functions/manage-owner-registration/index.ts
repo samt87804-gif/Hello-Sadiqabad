@@ -222,9 +222,8 @@ Deno.serve(async (req: Request) => {
         workflow: "owner_registration_photo_approval_validation", request_id: requestId,
       });
       const photoBytes = new Uint8Array(await privateResponse.arrayBuffer());
-      const photoMime = (privateResponse.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
-      if (photoBytes.length <= 0 || photoBytes.length > 8 * 1024 * 1024 || photoMime !== "image/webp" || !isWebp(photoBytes)) {
-        throw new Error("The applicant's profile photo failed private image validation.");
+      if (photoBytes.length <= 0 || photoBytes.length > 8 * 1024 * 1024 || !isWebp(photoBytes)) {
+        throw new Error("The applicant's profile photo failed private WebP image validation.");
       }
       const publicPath = "owner-profiles/" + request.direct_auth_user_id + "/" + crypto.randomUUID() + ".webp";
       const publicUrl = PUBLIC_MEDIA_BASE + "/" + publicPath;
@@ -330,11 +329,15 @@ Deno.serve(async (req: Request) => {
         await deletePublicPhoto(copiedPublicPath, actorId, requestId).catch(() => undefined);
       }
     }
+    const errorMessage = error instanceof Error ? error.message : "Request processing failed";
+    const ownershipConflict = /business is unavailable for owner assignment|business.*already.*owner|already linked to another owner/i.test(errorMessage);
     return response(req, {
       ok: false,
       error: rollbackFailed
         ? "Invitation rollback needs manual recovery. The request has been left locked to prevent duplicate invitations."
-        : error instanceof Error ? error.message : "Request processing failed",
-    }, rollbackFailed ? 500 : 400);
+        : ownershipConflict
+          ? "This business was just linked to another approved applicant. This request remains pending for Admin review."
+          : errorMessage,
+    }, rollbackFailed ? 500 : ownershipConflict ? 409 : 400);
   }
 });

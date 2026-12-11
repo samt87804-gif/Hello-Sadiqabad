@@ -37,7 +37,7 @@ test('public claim endpoints keep the photo private and the Auth account inactiv
   assert.ok(config.includes('[functions.submit-owner-business-claim]\nverify_jwt = false'));
   assert.match(upload, /bucketScope: "private"/);
   assert.match(upload, /business\.status !== "published" \|\| business\.owner_id/);
-  assert.match(upload, /owner_registration_requests/);
+  assert.match(upload, /Multiple applicants may submit claims/);
   assert.ok(upload.includes('.in("status", ["pending", "processing"])'));
   assert.ok(submit.includes('.in("status", ["pending", "processing"])'));
   assert.match(submit, /auth\.admin\.createUser/);

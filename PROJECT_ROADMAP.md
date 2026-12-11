@@ -9,7 +9,11 @@
 - [x] Exact-commit GitHub CI run `3007` passed, including frontend TypeScript, Deno Edge Function type-check, automated tests and production build.
 - [x] Cloudflare Pages production deployment `09efce39-f0f9-4656-94d6-d713514f8893` succeeded for canonical `https://hellosadiqabad.com`.
 - [x] Live Supabase migration/schema and Edge Function versions verified.
-- [ ] Manual Owner acceptance is pending; do not mark it passed until the Owner confirms.
+- [x] Owner confirmed the initial single-applicant public claim → Admin review → approval → Owner login/business-link workflow passed on 11 December 2026.
+- [ ] Follow-up regression: allow multiple applicants to claim the same business, Admin approves only one verified applicant, and the approved account receives the business. See the active feature plan.
+- [ ] Owner rejection acceptance remains pending.
+
+- [ ] Follow-up bugfix in progress: remove one-active-claim-per-business restrictions, improve private-photo approval validation/error messages, prevent approval of already-linked businesses, and add password visibility controls.
 
 Plan: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
 

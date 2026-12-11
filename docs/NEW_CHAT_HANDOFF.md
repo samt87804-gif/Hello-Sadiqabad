@@ -1,18 +1,16 @@
-## Active task — Public Business Ownership Claim & Owner Registration — 11 December 2026
+## Active task — Ownership claim reliability and multiple applicants — 11 December 2026
 
-- Owner approved the public claim workflow and privacy behavior: applicant photo stays private for Admin review; public photo visibility remains disabled by default.
-- Mandatory sources read: current master instructions, `docs/PROJECT_WORKING_RULES.md`, current Owner registration implementation plan, current roadmap/handoff and live Supabase schema.
-- Public published businesses with no owner display **Claim Ownership** below the Location map/location section. Form collects full name, phone, email, compressed profile photo, password and confirm password; confirm password is client-only.
-- Admin review displays applicant identity/contact details, linked business profile and private photo preview. Direct claim approval requires Admin to confirm identity and authority. Password is never shown to Admin or stored in application tables.
-- Approval links the existing business through `finalize_owner_registration`, saves the photo to `profiles.avatar_url` and `owner_public_profiles`, keeps public visibility flags false, and activates the same email/password Auth account. Rejection removes the locked account where possible and cleans private media.
-- Production audit initially found 620 published unowned businesses; a later read-only count returned 621. Existing Owner registration requests remained 20 approved / 11 pending; no direct claim requests were created by implementation or verification.
-- Supabase migrations `20261211111441_owner_business_claim_registration` and `20261211112443_allow_reclaim_after_owner_unlink` are applied and live schema/policy/index were verified.
-- Active Edge Functions: photo upload v3 (public, rate-limited), claim submission v5 (public, rate-limited), Admin management v13 (JWT-protected). Public endpoints use single-use private R2 capabilities; Admin photo preview requires `owners.create`.
-- GitHub main code commit: `4e8a5d1cdffc4bdfbf361bc70d43e2fd2e625e64`. CI run `3007` passed frontend TypeScript, Deno type-check, automated tests and production build.
-- Cloudflare Pages production deployment `09efce39-f0f9-4656-94d6-d713514f8893` succeeded for `https://hellosadiqabad.com`.
-- Remaining: Owner manual acceptance only. Provide numbered steps and wait for Owner confirmation; do not mark manual acceptance passed until confirmed.
+- Owner confirmed the initial single-applicant end-to-end workflow passed: public claim submission, Admin applicant/photo review, identity verification, approval, same email/password login, linked business and default-hidden public photo.
+- Follow-up user-reported issue: repeat claim submission and Admin approval surfaced the generic “Edge Function returned a non-2xx status code” error. Live request state showed the latest direct claim remained pending after the Admin approval attempt; the request processing lock was rolled back. The Admin function reached private-photo read before returning 400.
+- Required behavior: multiple different applicants may submit claims for the same unowned business. Admin sees every request and verifies identity/authority. The existing finalizer's conditional update (`owner_id IS NULL`) remains the only ownership assignment gate; only one applicant can win. Other requests remain visible but cannot be approved after a business is linked.
+- Follow-up adds Show/Hide Password controls to both password fields and surfaces the Edge Function's actual server error message in the public and Admin forms.
+- Current production source was checked on main commit `0d7f01aad0d117cd1fa1738cd1863ea1f5579fc8`. Live unique index `owner_registration_active_business_claim_uidx` currently prevents multiple pending claims and will be removed by additive migration `20261211130000_allow_multiple_business_claims.sql`. Live finalizer RPC was read back and confirmed to update the business only where `owner_id IS NULL`.
+- [ ] Implement additive migration, update both public endpoints, fix Admin approval validation/conflict UX, add password visibility and regression tests.
+- [ ] Run tests, TypeScript, Deno checks, build and CI; verify Supabase migration/functions and exact Cloudflare Pages deployment.
+- [ ] Owner manually tests two applicants on the same unowned business, approves only the verified one, confirms the second cannot take ownership, and tests both password eye controls.
 - Detailed plan: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
----
+
+
 
 ## Active task — Phase 1 product request retry fix — 10 December 2026
 
