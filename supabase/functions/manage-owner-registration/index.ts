@@ -187,7 +187,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (request.status !== "pending") return response(req, { ok: false, error: "This request has already been reviewed or is being processed." }, 409);
-    if (request.direct_auth_user_id && body.identity_verified !== true) {
+    if (request.direct_auth_user_id && body?.identity_verified !== true) {
       return response(req, { ok: false, error: "Confirm that the applicant's identity and authority over this business have been independently verified." }, 400);
     }
     if (request.direct_auth_user_id && (!request.business_id || !request.profile_photo_path)) {

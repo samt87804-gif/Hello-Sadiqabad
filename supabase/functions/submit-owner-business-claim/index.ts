@@ -203,7 +203,7 @@ Deno.serve(async (req: Request) => {
       const { error: deleteError } = await db.auth.admin.deleteUser(createdUserId);
       if (deleteError) {
         await db.auth.admin.updateUserById(createdUserId, { ban_duration: "876000h" }).catch(() => undefined);
-        await db.from("profiles").update({ is_active: false }).eq("id", createdUserId).catch(() => undefined);
+        await db.from("profiles").update({ is_active: false }).eq("id", createdUserId);
       }
     }
     if (photoPath) await cleanupPrivate(photoPath, businessId).catch(() => false);
