@@ -44,16 +44,19 @@
 - [x] Extend `manage-owner-registration` with private photo preview, direct Auth approval/rejection and activation retry.
 - [x] Fix the first CI-discovered Edge Function type errors and redeploy the corrected function versions.
 - [x] Correct the source-contract test to match the null-safe identity-verification check.
-- [ ] Commit frontend, tests, migration source and documentation together to `main`.
-- [ ] Verify GitHub CI on the exact commit.
-- [ ] Verify Cloudflare Pages deployment for the exact commit and canonical domain.
-- [ ] Verify deployed Edge Function versions and live database migration/schema.
+- [x] Commit frontend, tests, migration source and documentation to `main` (final code commit: `4e8a5d1cdffc4bdfbf361bc70d43e2fd2e625e64`).
+- [x] Verify GitHub CI on the exact code commit: run `3007` succeeded; TypeScript, Deno Edge Function type-check, automated tests and production build all passed.
+- [x] Verify Cloudflare Pages production deployment for the exact code commit: `09efce39-f0f9-4656-94d6-d713514f8893`, build and deploy stages successful, canonical domain `https://hellosadiqabad.com`.
+- [x] Verify deployed Edge Function versions and live database migration/schema: photo upload v3 (public endpoint), claim submission v5 (public endpoint), Admin management v13 (JWT-protected); both migrations applied and live schema/index/policy read back.
 - [ ] Owner manual acceptance: submit a claim from an unowned public business, review/preview in Admin, approve, sign in using the submitted email/password, and confirm the same business appears in Owner Portal.
 - [ ] Owner manual rejection acceptance: submit a second claim, reject it, and confirm it cannot log in or gain ownership.
 
-## Current production baseline
+## Verification record
 
-- Read-only production audit found 620 published businesses with no linked owner at the time of audit.
-- Existing direct registration and legacy invitation request records were preserved.
-- The new migration adds only the private photo reference, one active-claim-per-business index, and a tighter public insert policy; no existing business rows were modified.
-- Backend Edge Functions are deployed. Frontend integration, repository CI, Pages deployment and manual acceptance remain pending until verified.
+- GitHub CI run `3007` completed successfully on code commit `4e8a5d1cdffc4bdfbf361bc70d43e2fd2e625e64`: frontend TypeScript, Deno Edge Function type-check, automated tests and production build passed.
+- Cloudflare Pages production deployment `09efce39-f0f9-4656-94d6-d713514f8893` completed successfully from the same commit and is the canonical deployment for `https://hellosadiqabad.com`.
+- Live Supabase Edge Functions: `create-owner-registration-photo-upload` v3 (`verify_jwt=false` public route), `submit-owner-business-claim` v5 (`verify_jwt=false` public route), `manage-owner-registration` v13 (`verify_jwt=true` Admin route).
+- Live migrations `20261211111441_owner_business_claim_registration` and `20261211112443_allow_reclaim_after_owner_unlink` are present. The new private-photo column, pending/processing-only unique claim index and tightened public insert policy were read back from production.
+- Existing Owner registration requests remained at 20 approved and 11 pending during the final read-only audit; no direct claim request was created by implementation or verification.
+- Initial audit found 620 published unowned businesses; a later live count returned 621. No business rows were modified by these migrations.
+- Manual Owner acceptance is still pending. Do not mark the feature fully accepted until the Owner completes the manual tests below and confirms the results.

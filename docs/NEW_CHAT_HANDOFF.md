@@ -1,15 +1,17 @@
 ## Active task — Public Business Ownership Claim & Owner Registration — 11 December 2026
 
-- Owner explicitly approved the public claim workflow and confirmed that applicant profile photos remain private for Admin review and public display stays disabled by default under the existing owner-profile privacy controls.
-- Mandatory sources read: current `HELLO_SADIQABAD_MASTER_PROJECT_INSTRUCTIONS.md`, `docs/PROJECT_WORKING_RULES.md`, current Owner registration implementation plan and live Supabase schema.
-- Current design: show **Claim Ownership** below the Location map/location section only for published businesses with no owner. Collect full name, phone, email, compressed profile photo, password and confirm password. Confirm password is client-only.
-- Admin review must show submitted identity/contact details, business profile link and private photo preview; require independent identity/business-authority verification before direct claim approval. Never show or store the password.
-- Production baseline at audit: 620 published unowned businesses. Existing listings and registration/invitation requests are to be preserved.
-- Supabase migrations `20261211111441_owner_business_claim_registration` and `20261211112443_allow_reclaim_after_owner_unlink` are applied; the live column, pending/processing-only business-claim index and tightened public insert policy were read back.
-- Edge Functions `create-owner-registration-photo-upload` v3 and `submit-owner-business-claim` v5 are deployed as public, rate-limited endpoints with gateway JWT verification disabled; `manage-owner-registration` v13 remains JWT-protected for Admin. CI has confirmed Edge Function type-check and frontend TypeScript pass. The first automated-test run exposed one stale source-contract assertion (optional chaining); the assertion is being corrected before rerunning the complete suite. Frontend, test and documentation source changes are prepared but still need an atomic main commit and verification.
-- Remaining: commit all repository changes together; verify CI; verify the exact Cloudflare Pages deployment and live Edge Function versions; then provide numbered manual tests. Manual acceptance remains pending until Owner confirms.
+- Owner approved the public claim workflow and privacy behavior: applicant photo stays private for Admin review; public photo visibility remains disabled by default.
+- Mandatory sources read: current master instructions, `docs/PROJECT_WORKING_RULES.md`, current Owner registration implementation plan, current roadmap/handoff and live Supabase schema.
+- Public published businesses with no owner display **Claim Ownership** below the Location map/location section. Form collects full name, phone, email, compressed profile photo, password and confirm password; confirm password is client-only.
+- Admin review displays applicant identity/contact details, linked business profile and private photo preview. Direct claim approval requires Admin to confirm identity and authority. Password is never shown to Admin or stored in application tables.
+- Approval links the existing business through `finalize_owner_registration`, saves the photo to `profiles.avatar_url` and `owner_public_profiles`, keeps public visibility flags false, and activates the same email/password Auth account. Rejection removes the locked account where possible and cleans private media.
+- Production audit initially found 620 published unowned businesses; a later read-only count returned 621. Existing Owner registration requests remained 20 approved / 11 pending; no direct claim requests were created by implementation or verification.
+- Supabase migrations `20261211111441_owner_business_claim_registration` and `20261211112443_allow_reclaim_after_owner_unlink` are applied and live schema/policy/index were verified.
+- Active Edge Functions: photo upload v3 (public, rate-limited), claim submission v5 (public, rate-limited), Admin management v13 (JWT-protected). Public endpoints use single-use private R2 capabilities; Admin photo preview requires `owners.create`.
+- GitHub main code commit: `4e8a5d1cdffc4bdfbf361bc70d43e2fd2e625e64`. CI run `3007` passed frontend TypeScript, Deno type-check, automated tests and production build.
+- Cloudflare Pages production deployment `09efce39-f0f9-4656-94d6-d713514f8893` succeeded for `https://hellosadiqabad.com`.
+- Remaining: Owner manual acceptance only. Provide numbered steps and wait for Owner confirmation; do not mark manual acceptance passed until confirmed.
 - Detailed plan: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
-
 ---
 
 ## Active task — Phase 1 product request retry fix — 10 December 2026

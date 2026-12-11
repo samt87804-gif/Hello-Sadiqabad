@@ -5,7 +5,7 @@
 - Only published businesses with no linked owner can be claimed. Admin reviews identity, contact details, the linked business and a private R2 profile-photo preview.
 - Approval uses the existing ownership finalizer, activates the same email/password account, stores the photo in the private `profiles.avatar_url` field and `owner_public_profiles`, and keeps all public visibility flags disabled by default.
 - Existing invitation-based Owner registration and Add Business-linked registration remain separate and preserved.
-- Implementation and manual acceptance status must be taken from the active feature plan and handoff; do not infer completion from Edge Function deployment alone.
+- Implementation is committed to main, CI and Cloudflare Pages production deployment have passed, and live Supabase schema/functions are verified. Manual acceptance remains pending and must be confirmed by the Owner; do not infer manual completion from CI or deployment.
 
 
 ## Cross-workstream audit — Owner Portal simplification — 9 December 2026

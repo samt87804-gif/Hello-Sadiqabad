@@ -5,8 +5,10 @@
 - [x] Additive Supabase migrations `20261211111441_owner_business_claim_registration` and `20261211112443_allow_reclaim_after_owner_unlink` applied; live schema/policy/index read back verified.
 - [x] Secure private-R2 photo capability and public claim submission Edge Functions deployed.
 - [x] Admin registration function extended for private photo preview, identity-verified approval, direct Auth activation and retry handling.
-- [ ] Frontend changes, tests, migration source and documentation committed atomically to `main`.
-- [ ] Exact-commit GitHub CI and Cloudflare Pages deployment verification.
+- [x] Frontend changes, tests, migration source and documentation committed to `main` (code commit `4e8a5d1cdffc4bdfbf361bc70d43e2fd2e625e64`).
+- [x] Exact-commit GitHub CI run `3007` passed, including frontend TypeScript, Deno Edge Function type-check, automated tests and production build.
+- [x] Cloudflare Pages production deployment `09efce39-f0f9-4656-94d6-d713514f8893` succeeded for canonical `https://hellosadiqabad.com`.
+- [x] Live Supabase migration/schema and Edge Function versions verified.
 - [ ] Manual Owner acceptance is pending; do not mark it passed until the Owner confirms.
 
 Plan: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
