@@ -7,8 +7,8 @@
 - Live `submit-owner-business-claim` v8: idempotent same-key/same-email+business retry; server revokes browser cleanup capabilities at submit start; browser must not delete a photo after submission starts; server owns cleanup for known failures.
 - Live `manage-owner-registration` v16: stage-based safe diagnostic response/logging, clear missing-private-photo failure, and explicit Auth removed/blocked status on rejection. Admin remains JWT-protected.
 - Frontend implementation prepared on current main base: persistent form idempotency key; safe retry message; responsive mobile-sheet/desktop claim form; Admin searchable mobile-first cards, auto private photo preview for pending requests, retry/full-size photo viewing, explicit photo errors and approval gating until photo + identity checks pass.
-- [ ] Commit final frontend, tests and docs to main and run exact-commit CI.
-- [ ] Verify Cloudflare Pages production deployment and read back live function versions/migration.
+- [x] Final frontend, tests and docs committed to main at `824bb7d2cc75ccfadf7e2294034fbd1a3e71986e`; GitHub CI #3015 (`48796839571`) passed TypeScript, Deno checks, automated tests, production build and dependency/SDK syntax gates.
+- [x] Cloudflare Pages deployment `86f48d83-723d-480f-9976-e3edabb12c11` succeeded for the exact commit and assigned canonical alias `https://hellosadiqabad.com`; live migration `20261211134735` and Edge Functions submit v8/Admin v16 were verified.
 - [ ] Owner tests interrupted-response retry, Admin photo visibility, approval, mobile/desktop layout, multiple applicants and rejection.
 - Do not delete, approve or otherwise modify the two stale pending requests during code verification. Feature plan: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
 

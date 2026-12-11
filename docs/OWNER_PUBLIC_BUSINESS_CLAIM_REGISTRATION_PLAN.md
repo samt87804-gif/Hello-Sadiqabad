@@ -70,7 +70,8 @@
 - [x] Admin management endpoint v16 adds stage-based safe diagnostics, actionable missing-photo errors and explicit Auth removal/blocked status on rejection.
 - [x] Admin UI auto-loads up to 12 pending private photos, exposes photo errors/retry/full-size inspection, blocks approval until photo and identity checks pass, and uses responsive searchable cards.
 - [x] Public claim form uses a persistent per-form idempotency key, never performs browser photo cleanup after submit starts, explains uncertain network outcomes, and provides responsive mobile-sheet/desktop form layout.
-- [ ] GitHub CI and Cloudflare Pages exact-commit production deployment verification for this follow-up.
+- [x] GitHub CI run #3015 (`48796839571`) passed for exact final code commit `824bb7d2cc75ccfadf7e2294034fbd1a3e71986e`: TypeScript, automated tests, production build, dependency advisory gate, SDK Jobs syntax and Supabase Edge Function type-check.
+- [x] Cloudflare Pages deployment `86f48d83-723d-480f-9976-e3edabb12c11` succeeded for the exact final commit and assigned canonical alias `https://hellosadiqabad.com`.
 - [ ] Owner manual acceptance: safe retry after an interrupted response, Admin photo visibility, approval, and responsive mobile/desktop review.
 - [ ] Two-applicant and rejection manual acceptance remain pending.
 
@@ -86,4 +87,5 @@
 - Owner confirmed the initial one-applicant approval journey passed on 11 December 2026. A subsequent repeat submission/Admin approval exposed generic Edge Function errors; live request state showed the claim remained pending after the approval attempt and the Admin function rolled back its processing lock after private-photo read.
 - Follow-up changes are committed and deployed. GitHub CI #3011 and Cloudflare Pages production deployment succeeded; live migration and Edge Function versions were verified.
 - Two pending direct-claim requests found during diagnosis remain intact, but their referenced private R2 photos are missing. They cannot safely be approved. Admin should reject each stale request; if the response confirms the Auth account was removed, the applicant may resubmit with the same email and a fresh compressed photo. If account removal failed, the account remains banned/inactive and must be checked before reusing the email.
-- CI/Pages verification and all new manual acceptance remain pending until exact-commit checks and Owner browser tests complete.
+- Final CI and Cloudflare Pages deployment are verified for exact commit `824bb7d2cc75ccfadf7e2294034fbd1a3e71986e` (CI #3015; deployment `86f48d83-723d-480f-9976-e3edabb12c11`).
+- Owner manual acceptance remains pending; do not mark the reliability fix fully accepted until the new browser tests below are confirmed.

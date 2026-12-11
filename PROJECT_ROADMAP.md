@@ -5,7 +5,9 @@
 - [x] Applied live additive migration `20261211134735_owner_claim_submission_idempotency`; UUID submission key, unique index and public insert policy guard verified.
 - [x] Deployed `submit-owner-business-claim` v8 and `manage-owner-registration` v16 with cleanup-capability revocation, idempotent retry, photo failure diagnostics and explicit rejection account-lock outcomes.
 - [x] Implemented responsive searchable Admin request cards, automatic private photo preview, photo retry/full-size inspection and approval gating; updated claim form to avoid client photo cleanup after submission begins.
-- [ ] Commit final frontend, tests and docs to main; run exact-commit CI and verify Cloudflare Pages deployment.
+- [x] Final frontend, tests and docs committed to main at `824bb7d2cc75ccfadf7e2294034fbd1a3e71986e`.
+- [x] GitHub CI #3015 (`48796839571`) passed TypeScript, Deno Edge Function checks, automated tests and production build.
+- [x] Cloudflare Pages deployment `86f48d83-723d-480f-9976-e3edabb12c11` succeeded and assigned `https://hellosadiqabad.com`.
 - [ ] Owner manual tests: retry behavior, photo visibility, approval, responsive mobile/desktop, multi-applicant ownership and rejection.
 - Existing stale pending claims with missing R2 objects remain untouched and must be rejected before the applicants resubmit with fresh photos.
 
