@@ -38,6 +38,8 @@ test('public claim endpoints keep the photo private and the Auth account inactiv
   assert.match(upload, /bucketScope: "private"/);
   assert.match(upload, /business\.status !== "published" \|\| business\.owner_id/);
   assert.match(upload, /owner_registration_requests/);
+  assert.ok(upload.includes('.in("status", ["pending", "processing"])'));
+  assert.ok(submit.includes('.in("status", ["pending", "processing"])'));
   assert.match(submit, /auth\.admin\.createUser/);
   assert.match(submit, /owner_registration_status: "pending_admin_approval"/);
   assert.match(submit, /ban_duration: "876000h"/);

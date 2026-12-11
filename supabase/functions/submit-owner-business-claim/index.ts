@@ -126,7 +126,7 @@ Deno.serve(async (req: Request) => {
     }
     const { data: existing, error: existingError } = await db.from("owner_registration_requests")
       .select("id").eq("business_id", businessId).is("submission_id", null)
-      .in("status", ["pending", "processing", "approved"]).limit(1);
+      .in("status", ["pending", "processing"]).limit(1);
     if (existingError) throw new Error("The current ownership request could not be checked.");
     if (existing?.length) return reply(req, { ok: false, error: "An ownership request already exists for this business." }, 409);
 
