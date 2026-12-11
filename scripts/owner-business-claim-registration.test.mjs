@@ -27,6 +27,10 @@ test('claim form collects identity and credentials and compresses profile photos
   assert.match(modal, /submit-owner-business-claim/);
   assert.match(modal, /password !== confirmPassword/);
   assert.match(modal, /profile_photo_path: r2\.path/);
+  assert.match(modal, /showPassword/);
+  assert.match(modal, /showConfirmPassword/);
+  assert.match(modal, /<Eye className=/);
+  assert.match(modal, /<EyeOff className=/);
 });
 
 test('public claim endpoints keep the photo private and the Auth account inactive pending approval', () => {
@@ -38,8 +42,9 @@ test('public claim endpoints keep the photo private and the Auth account inactiv
   assert.match(upload, /bucketScope: "private"/);
   assert.match(upload, /business\.status !== "published" \|\| business\.owner_id/);
   assert.match(upload, /Multiple applicants may submit claims/);
-  assert.ok(upload.includes('.in("status", ["pending", "processing"])'));
-  assert.ok(submit.includes('.in("status", ["pending", "processing"])'));
+  assert.doesNotMatch(upload, /An ownership request already exists for this business/);
+  assert.doesNotMatch(submit, /An ownership request already exists for this business/);
+  assert.match(submit, /Ownership is decided atomically at Admin approval/);
   assert.match(submit, /auth\.admin\.createUser/);
   assert.match(submit, /owner_registration_status: "pending_admin_approval"/);
   assert.match(submit, /ban_duration: "876000h"/);
@@ -69,14 +74,21 @@ test('Admin review verifies identity, previews private photos and activates the 
   assert.match(admin, /View submitted profile photo/);
   assert.match(admin, /Retry Account Activation/);
   assert.match(admin, /business_slug/);
+  assert.match(admin, /business_owner_id/);
+  assert.match(admin, /Boolean\(request\.business_owner_id\)/);
+  assert.match(manage, /ownershipConflict/);
+  assert.doesNotMatch(manage, /photoMime !== "image\/webp"/);
 });
 
-test('database protects one active claim per business and blocks public writes to direct-auth claim rows', () => {
+test('database allows multiple active claims per business and blocks public writes to direct-auth claim rows', () => {
   const migration = read('../supabase/migrations/20261211111441_owner_business_claim_registration.sql');
   assert.match(migration, /owner_registration_active_business_claim_uidx/);
   const reclaim = read('../supabase/migrations/20261211112443_allow_reclaim_after_owner_unlink.sql');
   assert.match(reclaim, /status in \('pending', 'processing'\)/);
   assert.doesNotMatch(reclaim, /'approved'/);
+  const multipleClaims = read('../supabase/migrations/20261211130000_allow_multiple_business_claims.sql');
+  assert.match(multipleClaims, /drop index if exists public\.owner_registration_active_business_claim_uidx/i);
+  assert.match(multipleClaims, /atomic ownership gate/i);
   assert.match(migration, /direct_auth_user_id is null/);
   assert.match(migration, /profile_photo_path is null/);
   assert.match(migration, /business_id is null/);
