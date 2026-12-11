@@ -1,3 +1,14 @@
+## Owner claim reliability, photo recovery and responsive Admin review — 11 December 2026
+
+- [x] Production diagnosis confirmed that browser-side cleanup could consume the private-photo delete capability while the submit Edge Function was still committing the request; this left Admin requests pointing at deleted R2 photos.
+- [x] Confirmed retry behavior: a second submit with the same email could hit the Auth duplicate-email guard even though the first request had reached Admin.
+- [x] Applied live additive migration `20261211134735_owner_claim_submission_idempotency`; UUID submission key, unique index and public insert policy guard verified.
+- [x] Deployed `submit-owner-business-claim` v8 and `manage-owner-registration` v16 with cleanup-capability revocation, idempotent retry, photo failure diagnostics and explicit rejection account-lock outcomes.
+- [x] Implemented responsive searchable Admin request cards, automatic private photo preview, photo retry/full-size inspection and approval gating; updated claim form to avoid client photo cleanup after submission begins.
+- [ ] Commit final frontend, tests and docs to main; run exact-commit CI and verify Cloudflare Pages deployment.
+- [ ] Owner manual tests: retry behavior, photo visibility, approval, responsive mobile/desktop, multi-applicant ownership and rejection.
+- Existing stale pending claims with missing R2 objects remain untouched and must be rejected before the applicants resubmit with fresh photos.
+
 ## Owner-approved public business ownership claim workflow — 11 December 2026
 
 - [x] Public unowned-business claim workflow and privacy/security behavior approved by Owner.

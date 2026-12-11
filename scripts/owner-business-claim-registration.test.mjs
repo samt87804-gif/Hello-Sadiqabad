@@ -29,6 +29,13 @@ test('claim form collects identity and credentials and compresses profile photos
   assert.match(modal, /profile_photo_path: r2\.path/);
   assert.match(modal, /showPassword/);
   assert.match(modal, /showConfirmPassword/);
+  assert.match(modal, /claimSubmissionKey/);
+  assert.match(modal, /submissionStarted = true/);
+  assert.match(modal, /cleanupCapability && !submissionStarted/);
+  assert.match(modal, /duplicate request create nahi hogi/);
+  assert.match(modal, /already_submitted/);
+  assert.match(modal, /Reject the old request before submitting again/);
+  assert.match(modal, /mobileSheet/);
   assert.match(modal, /<Eye className=/);
   assert.match(modal, /<EyeOff className=/);
 });
@@ -52,6 +59,13 @@ test('public claim endpoints keep the photo private and the Auth account inactiv
   assert.match(submit, /profile_photo_path: photoPath/);
   assert.match(submit, /read_private/);
   assert.match(submit, /replayed: true/);
+  assert.match(submit, /claim_submission_key: submissionKey/);
+  assert.match(submit, /eq\("claim_submission_key", submissionKey\)/);
+  assert.match(submit, /already_submitted: true/);
+  assert.match(submit, /sameBusinessRequest/);
+  assert.match(submit, /cleanupUploadedPhoto/);
+  assert.match(submit, /revokeClientCleanupCapability\(photoPath\)/);
+  assert.match(submit, /older browser tab must no longer be able to delete/);
   assert.doesNotMatch(submit, /confirm_password|confirmPassword/);
   const insertAt = submit.indexOf('from("owner_registration_requests").insert({');
   const insertEnd = submit.indexOf('}).select("id")', insertAt);
@@ -71,13 +85,25 @@ test('Admin review verifies identity, previews private photos and activates the 
   assert.match(manage, /ban_duration: "none"/);
   assert.match(manage, /avatar_url: ownerPublicProfile\.photo_url/);
   assert.match(admin, /I have independently verified this applicant/);
-  assert.match(admin, /View submitted profile photo/);
+  assert.match(admin, /Applicant profile photo/);
   assert.match(admin, /Retry Account Activation/);
+  assert.match(admin, /photoPreviewErrors/);
+  assert.match(admin, /photoReady/);
+  assert.match(admin, /Retry photo preview/);
+  assert.match(admin, /grid grid-cols-1 2xl:grid-cols-2/);
+  assert.match(admin, /Load and inspect the submitted profile photo/);
+  assert.match(admin, /account_removed === false/);
+  assert.match(manage, /account_blocked: accountBlocked/);
+  assert.match(manage, /rejection_account_lock/);
   assert.match(admin, /business_slug/);
   assert.match(admin, /business_owner_id/);
-  assert.match(admin, /Boolean\(request\.business_owner_id\)/);
+  assert.match(admin, /request\.business_owner_id/);
+  assert.match(admin, /!request\.business_owner_id/);
   assert.match(manage, /ownershipConflict/);
   assert.doesNotMatch(manage, /photoMime !== "image\/webp"/);
+  assert.match(manage, /private_photo_read/);
+  assert.match(manage, /console\.error\("manage-owner-registration failed"/);
+  assert.match(manage, /photoUnavailable/);
 });
 
 test('database allows multiple active claims per business and blocks public writes to direct-auth claim rows', () => {
@@ -89,6 +115,10 @@ test('database allows multiple active claims per business and blocks public writ
   const multipleClaims = read('../supabase/migrations/20261211132037_allow_multiple_business_claims.sql');
   assert.match(multipleClaims, /drop index if exists public\.owner_registration_active_business_claim_uidx/i);
   assert.match(multipleClaims, /atomic ownership gate/i);
+  const idempotency = read('../supabase/migrations/20261211134735_owner_claim_submission_idempotency.sql');
+  assert.match(idempotency, /claim_submission_key uuid/);
+  assert.match(idempotency, /owner_registration_claim_submission_key_uidx/);
+  assert.match(idempotency, /claim_submission_key is null/);
   assert.match(migration, /direct_auth_user_id is null/);
   assert.match(migration, /profile_photo_path is null/);
   assert.match(migration, /business_id is null/);

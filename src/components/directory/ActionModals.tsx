@@ -594,6 +594,7 @@ export function ClaimBusinessModal({
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [claimSubmissionKey, setClaimSubmissionKey] = useState(() => crypto.randomUUID());
   const [profilePhoto, setProfilePhoto] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState('');
   const previewRef = useRef<string | null>(null);
@@ -613,6 +614,7 @@ export function ClaimBusinessModal({
     setConfirmPassword('');
     setShowPassword(false);
     setShowConfirmPassword(false);
+    setClaimSubmissionKey(crypto.randomUUID());
     setProfilePhoto(null);
     setHp('');
     if (previewRef.current) URL.revokeObjectURL(previewRef.current);
@@ -689,6 +691,7 @@ export function ClaimBusinessModal({
 
     setSubmitting(true);
     let cleanupCapability: string | null = null;
+    let submissionStarted = false;
     try {
       const { data: authorization, error: authorizationError } = await client.functions.invoke('create-owner-registration-photo-upload', {
         body: { business_id: business.id, mime_type: profilePhoto.type, file_size_bytes: profilePhoto.size },
@@ -712,8 +715,11 @@ export function ClaimBusinessModal({
         throw new Error(uploadResult?.error || 'Profile photo could not be uploaded to private storage.');
       }
 
+      submissionStarted = true;
+      cleanupCapability = null; // Once submission starts, only the server may decide whether the uploaded photo is orphaned.
       const { data, error } = await client.functions.invoke('submit-owner-business-claim', {
         body: {
+          claim_submission_key: claimSubmissionKey,
           business_id: business.id,
           full_name: cleanOwner,
           phone: normalizedPhone,
@@ -730,16 +736,20 @@ export function ClaimBusinessModal({
       }
       cleanupCapability = null;
       showToast(
-        lang === 'ur'
-          ? 'آپ کی درخواست ایڈمن کو بھیج دی گئی ہے۔ منظوری کے بعد اسی ای میل اور پاس ورڈ سے لاگ اِن کر سکیں گے۔'
-          : 'Ownership request sent to Admin. After approval, sign in with the same email and password.',
+        data?.already_submitted
+          ? (lang === 'ur'
+            ? 'اس ای میل سے اس کاروبار کی درخواست پہلے ہی ایڈمن کے پاس موجود ہے؛ نئی ڈپلیکیٹ درخواست نہیں بنائی گئی۔ اگر تصویر غائب ہو تو ایڈمن سے پرانی درخواست Reject کروا کر دوبارہ جمع کروائیں۔'
+            : 'A request for this email and business is already in the Admin queue; no duplicate was created. If its photo is missing, ask Admin to reject the old request before submitting again.')
+          : (lang === 'ur'
+            ? 'آپ کی درخواست ایڈمن کو بھیج دی گئی ہے۔ منظوری کے بعد اسی ای میل اور پاس ورڈ سے لاگ اِن کر سکیں گے۔'
+            : 'Ownership request sent to Admin. After approval, sign in with the same email and password.'),
         'success'
       );
       resetForm();
       onClose();
     } catch (error) {
       let cleanupFailed = false;
-      if (cleanupCapability) {
+      if (cleanupCapability && !submissionStarted) {
         try {
           const cleanup = await fetch('/api/media/ops', {
             method: 'POST', headers: { 'X-Media-Capability': cleanupCapability },
@@ -747,7 +757,13 @@ export function ClaimBusinessModal({
           cleanupFailed = !cleanup.ok;
         } catch { cleanupFailed = true; }
       }
-      const message = error instanceof Error ? error.message : 'Could not submit ownership request.';
+      const rawMessage = error instanceof Error ? error.message : 'Could not submit ownership request.';
+      const uncertain = submissionStarted && /FunctionsFetchError|FunctionsRelayError|Failed to send a request|fetch failed/i.test(
+        error && typeof error === 'object' && 'name' in error ? String((error as { name?: unknown }).name) + ' ' + rawMessage : rawMessage
+      );
+      const message = uncertain
+        ? 'Server se response confirm nahi ho saka. Request Admin tak pohanch chuki ho sakti hai. Isi form se dobara submit karna safe hai; duplicate request create nahi hogi.'
+        : rawMessage;
       showToast(cleanupFailed
         ? message + ' Temporary photo cleanup could not be confirmed; Admin support se rabta karein.'
         : message, 'error');
@@ -764,6 +780,8 @@ export function ClaimBusinessModal({
       onClose={closeModal}
       title={lang === 'ur' ? `${bizTitle} کی ملکیت حاصل کرنے کی درخواست` : `Claim Ownership: ${bizTitle}`}
       titleUr={lang === 'en' ? 'اس کاروبار کی ملکیت حاصل کرنے کی درخواست' : undefined}
+      maxWidthClass="max-w-2xl"
+      mobileSheet
     >
       <div className="space-y-4">
         <div className="p-3 rounded-xl bg-primary-fixed/40 text-on-primary-fixed text-xs flex items-start gap-2">
@@ -774,7 +792,8 @@ export function ClaimBusinessModal({
               : 'Admin will review your details, photo and authority over this business. Your account stays inactive until approval. No email verification is sent; Admin must verify your identity.'}
           </span>
         </div>
-        <form onSubmit={handleSubmit} className="space-y-3">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Input
             label={lang === 'ur' ? 'پورا نام' : 'Full Name'}
             required minLength={2} maxLength={120} autoComplete="name"
@@ -786,12 +805,14 @@ export function ClaimBusinessModal({
             value={ownerPhone} onChange={(e) => setOwnerPhone(e.target.value)}
             placeholder="0300-1234567"
           />
-          <Input
-            label={lang === 'ur' ? 'ای میل ایڈریس' : 'Email Address'}
-            required type="email" maxLength={254} dir="ltr" autoComplete="email"
-            value={ownerEmail} onChange={(e) => setOwnerEmail(e.target.value)}
-          />
-          <div className="space-y-2">
+          <div className="sm:col-span-2">
+            <Input
+              label={lang === 'ur' ? 'ای میل ایڈریس' : 'Email Address'}
+              required type="email" maxLength={254} dir="ltr" autoComplete="email"
+              value={ownerEmail} onChange={(e) => setOwnerEmail(e.target.value)}
+            />
+          </div>
+          <div className="space-y-2 sm:col-span-2">
             <label className="block text-sm font-semibold text-on-surface">
               {lang === 'ur' ? 'پروفائل تصویر' : 'Profile Photo'} <span className="text-error">*</span>
             </label>
@@ -808,6 +829,8 @@ export function ClaimBusinessModal({
               {lang === 'ur' ? 'تصویر خودکار طور پر WebP میں compress ہوگی اور صرف ایڈمن دیکھ سکے گا۔' : 'Photo is resized and compressed to WebP before upload. It remains private for Admin review.'}
             </p>
           </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <label htmlFor="claim-owner-password" className="block text-xs font-semibold text-on-surface">
               {lang === 'ur' ? 'پاس ورڈ' : 'Password'} <span className="text-error">*</span>
@@ -850,15 +873,16 @@ export function ClaimBusinessModal({
               </button>
             </div>
           </div>
+          </div>
           <input
             type="text" tabIndex={-1} autoComplete="off" value={hp}
             onChange={(e) => setHp(e.target.value)} className="hidden" aria-hidden="true"
           />
-          <div className="flex justify-end gap-2 pt-2">
-            <Button variant="outline" type="button" onClick={closeModal}>
+          <div className="grid grid-cols-1 sm:flex sm:justify-end gap-2 pt-2">
+            <Button className="w-full sm:w-auto" variant="outline" type="button" onClick={closeModal}>
               {lang === 'ur' ? 'منسوخ' : 'Cancel'}
             </Button>
-            <Button type="submit" loading={submitting}>
+            <Button className="w-full sm:w-auto" type="submit" loading={submitting}>
               {lang === 'ur' ? 'درخواست ایڈمن کو بھیجیں' : 'Send Ownership Request'}
             </Button>
           </div>

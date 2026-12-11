@@ -21,6 +21,17 @@
 - Existing business listing data, business IDs, submissions, published status, and owner assignments are not recreated or replaced.
 - The existing `finalize_owner_registration` service-role RPC remains the single ownership assignment path and only links a published business whose `owner_id` is still null.
 
+## Production incident diagnosis and reliability design — 11 December 2026
+
+- Live request logs, R2 capability records and private-bucket object inventory confirmed the failure chain: the browser's photo-cleanup capability was consumed while the claim submission was still finishing. The Edge Function subsequently committed the pending request, leaving its `profile_photo_path` pointing to an object that had already been deleted. The public form could therefore report a failure while Admin still received the request.
+- A subsequent retry with the same email reached Supabase Auth's duplicate-email guard and returned HTTP 409 even though the earlier request was already in the Admin queue. This made the form's error misleading and encouraged repeat attempts.
+- The missing private R2 object explains both Admin symptoms: the private preview endpoint returned “Private image was not found”, and approval failed while reading the same private object before ownership finalization.
+- Two existing pending direct-claim records were read-only checked; both referenced private R2 objects that no longer exist. No request, Auth account, business owner assignment or photo record was deleted/modified during diagnosis. Admin must reject these stale requests; after the rejection response confirms the Auth account was removed, the applicant can submit again using the same email and a fresh photo. If the account could not be removed, it remains banned/inactive and Admin must resolve its Auth state before reuse.
+- Reliability fix: a browser-generated `claim_submission_key` is persisted with a unique index; retries with the same key or same email/business return the existing request rather than creating a second Auth account. At the start of server submission, the server consumes/revokes the browser's cleanup capability for that object. After submission begins, the browser never deletes the photo; the server alone cleans photos for definitive failures.
+- Admin review now loads private photos into an explicit preview state, reports missing/invalid photos, and disables approval until the photo is actually available and identity/authority verification is confirmed. The review cards use a responsive mobile-first layout with a two-column desktop grid, search and full-size photo inspection.
+- Approval failures now carry a stage code and safe request correlation ID; server logs record the failure stage without logging applicant email, password, photo bytes or capability tokens. Rejection reports whether the Auth account was removed or remains blocked.
+
+
 ## Security and data safeguards
 
 - Password is sent only to the server-side Supabase Auth Admin API; it is never inserted into `owner_registration_requests`, `submissions`, public business data, logs, or Admin UI.
@@ -28,7 +39,7 @@
 - Profile photos must be compressed WebP, at most 8 MB, and are uploaded to private R2 with single-use, short-lived capabilities.
 - Admin photo previews require an authorized `owners.create` actor and a single-use private-read capability.
 - Public upload/submission Edge Functions intentionally have gateway JWT verification disabled so anonymous visitors using the site's publishable key can reach them; they enforce origin checks, business eligibility, rate limits, compressed-photo validation and single-use private R2 capabilities server-side.
-- Direct public inserts into `owner_registration_requests` cannot set `business_id`, `direct_auth_user_id`, or `profile_photo_path`; the server function creates those rows.
+- Direct public inserts into `owner_registration_requests` cannot set `business_id`, `direct_auth_user_id`, `profile_photo_path`, or `claim_submission_key`; the server function creates those rows.
 - Multiple applicants may submit pending/processing claims for the same business. The per-business unique index and request-time duplicate guards are removed. The existing `finalize_owner_registration` RPC remains the atomic final gate: it links only a published business whose `owner_id IS NULL`. After one applicant is approved, the other requests remain visible to Admin but cannot be approved because the business is already linked.
 - Public owner-profile visibility flags (`is_public`, `show_photo`, `show_name`, `show_phone`, `show_email`) default to false. The same approved photo is saved to the private Owner account profile field `profiles.avatar_url`. Public profile directory access continues through the redacted view only.
 - Email is manually confirmed by the Admin review workflow; this feature does not send a separate email-verification link. Admin must independently verify identity and authority before approval.
@@ -54,19 +65,25 @@
 - [x] Cloudflare Pages production deployment `6bf4512d-a3e7-48b6-8fc5-9a9e174b1b50` succeeded for the exact commit and carries canonical alias `https://hellosadiqabad.com`.
 - [x] Verify live Supabase migrations/indexes and Edge Functions: migration version `20261211132037`; old per-business unique index absent; photo upload v4 (`verify_jwt=false`), claim submit v6 (`verify_jwt=false`), Admin management v14 (`verify_jwt=true`).
 - [x] Owner confirmed the initial single-applicant end-to-end workflow passed on 11 December 2026: public claim, Admin review/photo preview, identity verification, approval, same email/password login, business link and default-hidden public photo.
-- [ ] Follow-up regression acceptance: two different applicants can submit claims for the same unowned business; both appear in Admin, and only the Admin-approved applicant receives the business.
-- [ ] Owner manual rejection acceptance: submit a claim, reject it, and confirm it cannot log in or gain ownership.
+- [x] Add additive migration `20261211134735_owner_claim_submission_idempotency`; persist unique browser submission keys and keep them unavailable to public direct inserts.
+- [x] Public claim submit endpoint v8 revokes browser cleanup capabilities as soon as submission reaches the server, cleans only server-confirmed failures, and resolves same-key/same-email+business retries to the existing request.
+- [x] Admin management endpoint v16 adds stage-based safe diagnostics, actionable missing-photo errors and explicit Auth removal/blocked status on rejection.
+- [x] Admin UI auto-loads up to 12 pending private photos, exposes photo errors/retry/full-size inspection, blocks approval until photo and identity checks pass, and uses responsive searchable cards.
+- [x] Public claim form uses a persistent per-form idempotency key, never performs browser photo cleanup after submit starts, explains uncertain network outcomes, and provides responsive mobile-sheet/desktop form layout.
+- [ ] GitHub CI and Cloudflare Pages exact-commit production deployment verification for this follow-up.
+- [ ] Owner manual acceptance: safe retry after an interrupted response, Admin photo visibility, approval, and responsive mobile/desktop review.
+- [ ] Two-applicant and rejection manual acceptance remain pending.
 
 ## Verification record
 
 - GitHub CI run `3007` completed successfully on code commit `4e8a5d1cdffc4bdfbf361bc70d43e2fd2e625e64`: frontend TypeScript, Deno Edge Function type-check, automated tests and production build passed.
 - Cloudflare Pages production deployment `09efce39-f0f9-4656-94d6-d713514f8893` completed successfully from the same commit and is the canonical deployment for `https://hellosadiqabad.com`.
-- Live Supabase Edge Functions: `create-owner-registration-photo-upload` v4 (`verify_jwt=false` public route), `submit-owner-business-claim` v6 (`verify_jwt=false` public route), `manage-owner-registration` v14 (`verify_jwt=true` Admin route).
-- Live migrations `20261211111441_owner_business_claim_registration`, `20261211112443_allow_reclaim_after_owner_unlink` and `20261211132037_allow_multiple_business_claims` are present. The private-photo column and tightened public insert policy remain intact; `owner_registration_active_business_claim_uidx` is absent. Email and direct-Auth unique indexes remain in place.
+- Live Supabase Edge Functions after the reliability follow-up: `create-owner-registration-photo-upload` v4 (`verify_jwt=false`), `submit-owner-business-claim` v8 (`verify_jwt=false`), `manage-owner-registration` v16 (`verify_jwt=true`).
+- Live migrations `20261211111441_owner_business_claim_registration`, `20261211112443_allow_reclaim_after_owner_unlink`, `20261211132037_allow_multiple_business_claims` and `20261211134735_owner_claim_submission_idempotency` are present. The new UUID column/index and tightened public insert policy were read back from production; the per-business active-claim index remains absent and email/direct-Auth uniqueness protections remain intact.
 - Live `finalize_owner_registration` definition was read back: it links only a published business where `owner_id IS NULL`, preserving one-owner-only assignment under concurrent Admin approvals.
-- Existing Owner registration requests remained at 20 approved and 11 pending during the final read-only audit; no direct claim request was created by implementation or verification.
+- At the initial implementation audit, existing Owner registration requests were 20 approved and 11 pending; no test claim was created by the implementation itself. Subsequent Owner manual testing created direct claim requests, including the two pending requests whose private photos were later found missing.
 - Initial audit found 620 published unowned businesses; a later live count returned 621. No business rows were modified by these migrations.
 - Owner confirmed the initial one-applicant approval journey passed on 11 December 2026. A subsequent repeat submission/Admin approval exposed generic Edge Function errors; live request state showed the claim remained pending after the approval attempt and the Admin function rolled back its processing lock after private-photo read.
 - Follow-up changes are committed and deployed. GitHub CI #3011 and Cloudflare Pages production deployment succeeded; live migration and Edge Function versions were verified.
-- The direct claim that was pending after the earlier failed approval remains pending and was not deleted or modified during this fix. It can be retried from Admin after refresh.
-- Only two-applicant manual acceptance and rejection acceptance remain pending; do not mark those as passed until Owner confirms.
+- Two pending direct-claim requests found during diagnosis remain intact, but their referenced private R2 photos are missing. They cannot safely be approved. Admin should reject each stale request; if the response confirms the Auth account was removed, the applicant may resubmit with the same email and a fresh compressed photo. If account removal failed, the account remains banned/inactive and must be checked before reusing the email.
+- CI/Pages verification and all new manual acceptance remain pending until exact-commit checks and Owner browser tests complete.

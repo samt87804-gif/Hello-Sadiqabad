@@ -1,23 +1,26 @@
-## Active task — Ownership claim reliability and multiple applicants — 11 December 2026
+## Active task — Ownership claim reliability, photo recovery and Admin responsive UX — 11 December 2026
 
-- Owner confirmed the original single-applicant workflow passed: public claim, Admin applicant/photo review, identity verification, approval, same email/password login, business link and default-hidden public photo.
-- Fixed the repeat-claim/approval errors and deployed the follow-up on GitHub main commit `e8fd95fa98c71d8776fe50d8baf81cba026b7921`.
-- Multiple applicants may now submit requests for the same unowned business. The old per-business unique index was dropped by live migration `20261211132037_allow_multiple_business_claims`; public photo-upload and claim-submit functions no longer reject an existing request for the same business.
-- One-owner-only behavior remains enforced by the existing `finalize_owner_registration` RPC: it updates the business only while `owner_id IS NULL` and status is published. After the first successful approval, Admin sees other applicants but their Approve action is disabled; they remain available for review/rejection.
-- Admin photo approval validates the WebP RIFF/WEBP signature and 8 MB size, without relying on a MIME header from the private-read response. The public and Admin forms now display actual Edge Function response messages instead of only the generic non-2xx error.
-- Public claim form includes independent Show/Hide controls for Password and Confirm Password. Confirm password remains client-only; password is still sent only to Supabase Auth and never stored in application tables.
-- Verification: CI run `3011` passed TypeScript, Deno Edge Function type-check, automated tests and production build for exact commit `e8fd95fa98c71d8776fe50d8baf81cba026b7921`. Cloudflare Pages deployment `6bf4512d-a3e7-48b6-8fc5-9a9e174b1b50` succeeded with canonical alias `https://hellosadiqabad.com`.
-- Live Supabase: migration `20261211132037` applied; business-claim unique index absent; photo upload v4 and submit v6 are public/rate-limited (`verify_jwt=false`); Admin management v14 remains JWT-protected (`verify_jwt=true`). Live finalizer RPC still conditionally links only unowned published businesses.
-- The request that remained pending after the earlier failed Admin approval was preserved and remains pending; it was not deleted, rejected, or otherwise modified by this fix.
-- [ ] Owner manually submits two different applicants for the same unowned business and confirms both requests appear in Admin.
-- [ ] Admin approves only the verified applicant; confirm only that account receives the business and the other request's Approve action is blocked.
-- [ ] Owner tests Show/Hide on both Password and Confirm Password, then verifies login and Owner Portal → My Businesses.
-- [ ] Owner confirms default public-photo privacy remains unchanged and tests rejection separately.
-- Detailed plan: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
-
-
+- Owner confirmed the original one-applicant workflow passed, then reported three live symptoms: claim form error although Admin received the request, submitted profile photo missing in Admin, and Admin approval Edge Function error.
+- Live diagnosis confirmed the failure chain: browser cleanup capability was consumed while claim submission was still completing; request rows were committed with profile_photo_path values whose private R2 objects had already been deleted. A retry with the same email then hit Auth duplicate-email HTTP 409. Admin photo preview and approval both failed because the private object was missing.
+- Two pending direct-claim requests were found with missing private R2 objects. They were not modified. Admin must reject those stale requests; if the rejection response says the Auth account was removed, the applicant can resubmit using the same email and a fresh photo. If the account remains banned because deletion failed, Admin must resolve the Auth state before reuse.
+- Live migration `20261211134735_owner_claim_submission_idempotency` applied: unique UUID submission key; public direct inserts are explicitly blocked from setting it.
+- Live `submit-owner-business-claim` v8: idempotent same-key/same-email+business retry; server revokes browser cleanup capabilities at submit start; browser must not delete a photo after submission starts; server owns cleanup for known failures.
+- Live `manage-owner-registration` v16: stage-based safe diagnostic response/logging, clear missing-private-photo failure, and explicit Auth removed/blocked status on rejection. Admin remains JWT-protected.
+- Frontend implementation prepared on current main base: persistent form idempotency key; safe retry message; responsive mobile-sheet/desktop claim form; Admin searchable mobile-first cards, auto private photo preview for pending requests, retry/full-size photo viewing, explicit photo errors and approval gating until photo + identity checks pass.
+- [ ] Commit final frontend, tests and docs to main and run exact-commit CI.
+- [ ] Verify Cloudflare Pages production deployment and read back live function versions/migration.
+- [ ] Owner tests interrupted-response retry, Admin photo visibility, approval, mobile/desktop layout, multiple applicants and rejection.
+- Do not delete, approve or otherwise modify the two stale pending requests during code verification. Feature plan: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
 
 ---
+
+## Previous milestone — Multiple applicants and password visibility — 11 December 2026
+
+- Multiple applicants can submit for the same unowned business; the existing `finalize_owner_registration` RPC remains the atomic ownership gate (`owner_id IS NULL`).
+- Password and Confirm Password eye controls were previously deployed and remain in the claim form.
+- Initial one-applicant manual acceptance was confirmed by Owner; two-applicant/rejection acceptance remains pending.
+
+
 
 ## Phase 0 audit — Owner Portal, Moderation & Product Ordering Simplification — 9 December 2026
 

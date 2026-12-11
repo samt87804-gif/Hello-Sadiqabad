@@ -5,6 +5,7 @@ import { getSupabaseClient } from '../../lib/supabase';
 import { Card } from '../ui/Surface';
 import { Button } from '../ui/Button';
 import { Textarea } from '../ui/FormFields';
+import { Modal } from '../ui/Modal';
 import { useToast } from '../ui/Toast';
 
 async function edgeFunctionErrorMessage(error: unknown, fallback: string): Promise<string> {
@@ -48,6 +49,9 @@ export function OwnerRegistrationRequests() {
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [identityVerified, setIdentityVerified] = useState<Record<string, boolean>>({});
   const [photoPreviews, setPhotoPreviews] = useState<Record<string, string>>({});
+  const [photoPreviewErrors, setPhotoPreviewErrors] = useState<Record<string, string>>({});
+  const [selectedPhoto, setSelectedPhoto] = useState<{ url: string; name: string } | null>(null);
+  const [search, setSearch] = useState('');
   const photoPreviewsRef = useRef<Record<string, string>>({});
 
   useEffect(() => () => {
@@ -99,10 +103,15 @@ export function OwnerRegistrationRequests() {
 
   useEffect(() => { void reload(); }, [reload]);
 
-  const previewPhoto = async (requestId: string) => {
+  const previewPhoto = useCallback(async (requestId: string) => {
     const client = getSupabaseClient();
     if (!client) return;
     setPreviewLoadingId(requestId);
+    setPhotoPreviewErrors((current) => {
+      const next = { ...current };
+      delete next[requestId];
+      return next;
+    });
     try {
       const { data, error } = await client.functions.invoke('manage-owner-registration', {
         body: { request_id: requestId, action: 'preview_photo' },
@@ -119,22 +128,60 @@ export function OwnerRegistrationRequests() {
         credentials: 'omit',
         referrerPolicy: 'no-referrer',
       });
-      if (!response.ok) throw new Error('Private profile photo could not be opened.');
-      const objectUrl = URL.createObjectURL(await response.blob());
+      if (!response.ok) {
+        const payload = await response.clone().json().catch(() => null) as { error?: unknown } | null;
+        throw new Error(typeof payload?.error === 'string' ? payload.error : `Private photo could not be opened (HTTP ${response.status}).`);
+      }
+      const blob = await response.blob();
+      if (!blob.type.startsWith('image/') || blob.size === 0) throw new Error('The stored profile photo is not a readable image.');
+      const objectUrl = URL.createObjectURL(blob);
       const previous = photoPreviewsRef.current[requestId];
       if (previous) URL.revokeObjectURL(previous);
       photoPreviewsRef.current[requestId] = objectUrl;
       setPhotoPreviews((current) => ({ ...current, [requestId]: objectUrl }));
+      setPhotoPreviewErrors((current) => {
+        const next = { ...current };
+        delete next[requestId];
+        return next;
+      });
     } catch (error) {
-      showToast(error instanceof Error ? error.message : 'Could not load private profile photo.', 'error');
+      setPhotoPreviewErrors((current) => ({
+        ...current,
+        [requestId]: error instanceof Error ? error.message : 'Private profile photo could not be loaded.',
+      }));
     } finally {
       setPreviewLoadingId('');
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadPendingPhotos = async () => {
+      const photoRequests = requests
+        .filter((request) => request.direct_auth_user_id && request.profile_photo_path &&
+          (request.status === 'pending' || request.status === 'processing'))
+        .slice(0, 12);
+      for (const request of photoRequests) {
+        if (cancelled) return;
+        if (photoPreviewsRef.current[request.id]) continue;
+        await previewPhoto(request.id);
+      }
+    };
+    void loadPendingPhotos();
+    return () => { cancelled = true; };
+  }, [requests, previewPhoto]);
 
   const review = async (request: OwnerRegistrationRequest, action: ReviewAction) => {
     const client = getSupabaseClient();
     if (!client) return;
+    if (action === 'approve' && request.direct_auth_user_id && !request.profile_photo_path) {
+      showToast('This request has no saved profile photo. Reject it and ask the applicant to submit again before approval.', 'error');
+      return;
+    }
+    if (action === 'approve' && request.direct_auth_user_id && !photoPreviews[request.id]) {
+      showToast('Load and inspect the submitted profile photo before approving this Owner claim.', 'error');
+      return;
+    }
     if (action === 'approve' && request.direct_auth_user_id && !identityVerified[request.id]) {
       showToast('Confirm that the applicant identity and business authority have been verified before approval.', 'error');
       return;
@@ -150,12 +197,18 @@ export function OwnerRegistrationRequests() {
         },
       });
       if (error || !data?.ok) {
-        throw new Error(data?.error || (error
-          ? await edgeFunctionErrorMessage(error, 'The request could not be processed.')
-          : 'The request could not be processed.'));
+        const isNetworkFailure = error && typeof error === 'object' && 'name' in error &&
+          /FunctionsFetchError|FunctionsRelayError/.test(String((error as { name?: unknown }).name));
+        throw new Error(isNetworkFailure
+          ? 'Admin server se response confirm nahi ho saka. Refresh karke request ka status check karein; dobara approve karne se pehle dekhein ke ownership pehle hi link to nahi ho chuki.'
+          : data?.error || (error
+            ? await edgeFunctionErrorMessage(error, 'The request could not be processed.')
+            : 'The request could not be processed.'));
       }
       showToast(action === 'reject'
-        ? 'Owner registration request rejected.'
+        ? (data?.account_removed === false
+          ? 'Request rejected, but the applicant account remains banned and inactive. Admin must verify its Auth status before allowing the same email to submit again.'
+          : 'Owner registration request rejected. The applicant account was removed or no longer has access.')
         : action === 'activate'
           ? 'Owner account activation verified.'
           : request.direct_auth_user_id
@@ -172,105 +225,218 @@ export function OwnerRegistrationRequests() {
 
   const pending = requests.filter((request) => request.status === 'pending' || request.status === 'processing');
   const reviewed = requests.filter((request) => request.status === 'approved' || request.status === 'rejected');
+  const normalizedSearch = search.trim().toLowerCase();
+  const visiblePending = pending.filter((request) => !normalizedSearch ||
+    [request.full_name, request.email, request.phone, request.business_name ?? '', request.business_slug ?? '']
+      .some((value) => value.toLowerCase().includes(normalizedSearch)));
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div>
-          <h2 className="text-xl font-extrabold text-on-surface">Owner Registration Requests</h2>
-          <p className="text-xs text-on-surface-variant mt-1">Review standalone Owner registrations and public business ownership claims. Add Business-linked registrations remain in Business Field Approval.</p>
+    <>
+      <div className="space-y-5">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
+            <h2 className="text-xl font-extrabold text-on-surface">Owner Registration Requests</h2>
+            <p className="text-xs text-on-surface-variant mt-1 max-w-3xl">
+              Review applicant identity, private profile photo and business authority before approving. Each applicant has a separate request; a business can be linked to only one approved Owner.
+            </p>
+            <div className="flex flex-wrap items-center gap-2 mt-3">
+              <span className="inline-flex items-center rounded-full bg-secondary-container px-3 py-1 text-xs font-bold text-on-secondary-container">
+                {pending.length} awaiting review
+              </span>
+              <span className="inline-flex items-center rounded-full bg-surface-container px-3 py-1 text-xs font-semibold text-on-surface-variant">
+                {reviewed.length} reviewed
+              </span>
+            </div>
+          </div>
+          <div className="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search applicant, email or business…"
+              aria-label="Search owner registration requests"
+              className="min-h-[42px] w-full sm:min-w-[260px] rounded-xl border border-outline-variant/60 bg-surface-container-lowest px-3 text-sm text-on-surface outline-none focus:border-primary"
+            />
+            <Button size="sm" variant="outline" onClick={() => void reload()} leftIcon={<RefreshCw className="w-4 h-4" />}>
+              Refresh
+            </Button>
+          </div>
         </div>
-        <Button size="sm" variant="outline" onClick={() => void reload()} leftIcon={<RefreshCw className="w-4 h-4" />}>Refresh</Button>
-      </div>
-      {loading ? <Card className="p-6 text-sm text-on-surface-variant">Loading requests…</Card> :
-        pending.length === 0 ? <Card className="p-6 text-sm text-on-surface-variant">No pending owner registration requests.</Card> :
-        <div className="space-y-3">
-          {pending.map((request) => (
-            <Card key={request.id} className="p-4 sm:p-5 space-y-3">
-              <div className="flex items-start justify-between gap-3 flex-wrap">
-                <div className="min-w-0">
-                  <h3 className="font-bold text-on-surface">{request.full_name}</h3>
-                  <p className="text-xs text-on-surface-variant mt-1 flex items-center gap-2"><Mail className="w-3.5 h-3.5" />{request.email}</p>
-                  <p className="text-xs text-on-surface-variant mt-1 flex items-center gap-2"><Phone className="w-3.5 h-3.5" />{request.phone}</p>
-                  {request.business_name && <p className="text-xs text-primary mt-1">Business: {request.business_name}</p>}
-                  {request.business_id && request.business_owner_id && (
-                    <p className="text-xs text-error mt-1">This business has already been linked to an Owner. This request remains visible for review but cannot be approved.</p>
-                  )}
-                  {request.business_id && (
-                    <p className="text-xs mt-1">
-                      {request.business_slug
-                        ? <Link className="inline-flex items-center gap-1 font-semibold text-primary hover:underline" to={`/business/${request.business_slug}`} target="_blank">Open public business profile <ExternalLink className="w-3 h-3" /></Link>
-                        : <span className="text-on-surface-variant">Business ID: {request.business_id}</span>}
+
+        {loading ? (
+          <Card className="p-6 text-sm text-on-surface-variant">Loading requests…</Card>
+        ) : visiblePending.length === 0 ? (
+          <Card className="p-6 text-sm text-on-surface-variant">
+            {pending.length === 0 ? 'No pending owner registration requests.' : 'No requests match your search.'}
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 2xl:grid-cols-2 gap-3">
+            {visiblePending.map((request) => {
+              const directClaim = Boolean(request.direct_auth_user_id);
+              const photoReady = Boolean(photoPreviews[request.id]);
+              const photoMissing = directClaim && (!request.profile_photo_path || Boolean(photoPreviewErrors[request.id]));
+              const canApprove = request.status === 'pending' && !request.business_owner_id &&
+                !(request.submission_id && !request.business_id) &&
+                (!directClaim || (Boolean(identityVerified[request.id]) && photoReady));
+              return (
+                <Card key={request.id} className="min-w-0 p-4 sm:p-5 space-y-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="break-words text-base font-bold text-on-surface">{request.full_name}</h3>
+                      <p className="mt-1 flex min-w-0 items-center gap-2 break-all text-xs text-on-surface-variant">
+                        <Mail className="h-3.5 w-3.5 shrink-0" />{request.email}
+                      </p>
+                      <p className="mt-1 flex items-center gap-2 text-xs text-on-surface-variant">
+                        <Phone className="h-3.5 w-3.5 shrink-0" />{request.phone}
+                      </p>
+                    </div>
+                    <span className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${request.status === 'processing' ? 'bg-amber-100 text-amber-900' : 'bg-secondary-container text-on-secondary-container'}`}>
+                      <Clock3 className="h-3 w-3" />{request.status === 'processing' ? 'Processing' : 'Pending'}
+                    </span>
+                  </div>
+
+                  <div className="rounded-xl border border-outline-variant/40 bg-surface-container-low/40 p-3">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-bold uppercase tracking-wide text-on-surface-variant">Business under claim</p>
+                        <p className="mt-1 break-words text-sm font-semibold text-on-surface">{request.business_name || 'Standalone Owner registration'}</p>
+                        {request.business_id && (
+                          <p className="mt-1 text-xs">
+                            {request.business_slug
+                              ? <Link className="inline-flex items-center gap-1 font-semibold text-primary hover:underline" to={`/business/${request.business_slug}`} target="_blank">Open public business profile <ExternalLink className="h-3 w-3" /></Link>
+                              : <span className="break-all text-on-surface-variant">Business ID: {request.business_id}</span>}
+                          </p>
+                        )}
+                      </div>
+                      {request.business_id && request.business_owner_id && (
+                        <span className="rounded-lg bg-error-container px-2.5 py-1 text-[11px] font-bold text-on-error-container">
+                          Already assigned
+                        </span>
+                      )}
+                    </div>
+                    {request.business_id && request.business_owner_id && (
+                      <p className="mt-2 text-xs leading-relaxed text-error">
+                        This business has already been linked to an Owner. Keep this applicant visible for review, but do not approve another claimant.
+                      </p>
+                    )}
+                  </div>
+
+                  {directClaim ? (
+                    <div className="rounded-xl border border-outline-variant/40 p-3">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                        <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-outline-variant/50 bg-surface-container">
+                          {photoReady ? (
+                            <button type="button" onClick={() => setSelectedPhoto({ url: photoPreviews[request.id], name: request.full_name })} className="h-full w-full cursor-zoom-in" aria-label={`View full-size profile photo for ${request.full_name}`}>
+                              <img src={photoPreviews[request.id]} alt={`Submitted profile photo for ${request.full_name}`} className="h-full w-full object-cover" />
+                            </button>
+                          ) : (
+                            <ImageIcon className="h-8 w-8 text-outline" />
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-semibold text-on-surface">Applicant profile photo</p>
+                          {photoReady ? (
+                            <p className="mt-1 text-xs font-medium text-emerald-700">Private photo loaded · Admin review only</p>
+                          ) : photoPreviewErrors[request.id] ? (
+                            <p className="mt-1 text-xs leading-relaxed text-error">
+                              Photo unavailable: {photoPreviewErrors[request.id]}. This request cannot be approved until a valid photo is available.
+                            </p>
+                          ) : !request.profile_photo_path ? (
+                            <p className="mt-1 text-xs text-error">No profile photo is attached to this request. Approval is blocked.</p>
+                          ) : (
+                            <p className="mt-1 text-xs text-on-surface-variant">Loading the private photo for Admin review…</p>
+                          )}
+                          {request.profile_photo_path && !photoReady && (
+                            <Button className="mt-2 w-full sm:w-auto" size="sm" variant="outline" loading={previewLoadingId === request.id} onClick={() => void previewPhoto(request.id)} leftIcon={<ImageIcon className="h-4 w-4" />}>
+                              Retry photo preview
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                      <p className="mt-3 text-[11px] leading-relaxed text-on-surface-variant">
+                        Password is never visible to Admin. After approval, the applicant signs in with the same email and password submitted in the claim form.
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="text-xs text-on-surface-variant">
+                      {request.business_id ? 'Business-linked Owner registration request.' : 'Standalone Owner Portal access request.'}
                     </p>
                   )}
-                  <p className="text-[11px] text-on-surface-variant mt-1">
-                    {request.direct_auth_user_id
-                      ? 'Direct claim: account is locked until approval; no email invitation is sent.'
-                      : request.business_id ? 'Business-linked Owner registration request' : 'Standalone Owner Portal access request'}
-                  </p>
-                  {request.direct_auth_user_id && (
-                    <p className="text-[11px] text-on-surface-variant mt-1">Password is never visible to Admin. After approval, the applicant uses the same email and password they submitted.</p>
+
+                  {directClaim && request.status === 'pending' && (
+                    <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-outline-variant/50 p-3 text-xs text-on-surface">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(identityVerified[request.id])}
+                        onChange={(event) => setIdentityVerified((current) => ({ ...current, [request.id]: event.target.checked }))}
+                        className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+                      />
+                      <span className="font-semibold leading-relaxed">I have independently verified this applicant's identity and legal authority over this business.</span>
+                    </label>
                   )}
-                  <p className="text-[11px] text-outline mt-2">Submitted {new Date(request.created_at).toLocaleString()}</p>
-                </div>
-                <span className="text-[11px] font-bold rounded-full px-2.5 py-1 bg-secondary-container text-on-secondary-container inline-flex items-center gap-1">
-                  <Clock3 className="w-3 h-3" /> {request.status}
-                </span>
-              </div>
 
-              {request.profile_photo_path && (
-                <div className="space-y-2">
-                  <Button size="sm" variant="outline" loading={previewLoadingId === request.id} onClick={() => void previewPhoto(request.id)} leftIcon={<ImageIcon className="w-4 h-4" />}>View submitted profile photo</Button>
-                  {photoPreviews[request.id] && (
-                    <img src={photoPreviews[request.id]} alt={`Private profile photo submitted by ${request.full_name}`} className="h-28 w-28 rounded-xl object-cover border border-outline-variant/40" />
-                  )}
-                </div>
-              )}
+                  <div className="space-y-2">
+                    <p className="text-[11px] font-semibold text-on-surface-variant">Admin review note (optional)</p>
+                    <Textarea rows={2} value={notes[request.id] ?? request.admin_note ?? ''} onChange={(event) => setNotes((current) => ({ ...current, [request.id]: event.target.value }))} placeholder="Record verification findings or the reason for rejection…" />
+                  </div>
 
-              {request.direct_auth_user_id && request.status === 'pending' && (
-                <label className="flex items-start gap-2 rounded-xl border border-outline-variant/50 p-3 text-xs text-on-surface">
-                  <input
-                    type="checkbox"
-                    checked={Boolean(identityVerified[request.id])}
-                    onChange={(e) => setIdentityVerified((current) => ({ ...current, [request.id]: e.target.checked }))}
-                    className="mt-0.5"
-                  />
-                  <span className="font-semibold">I have independently verified this applicant's identity and authority over this business.</span>
-                </label>
-              )}
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <Button
+                      size="sm"
+                      className="w-full"
+                      loading={busyId === request.id}
+                      disabled={Boolean(busyId) || !canApprove || photoMissing}
+                      onClick={() => void review(request, 'approve')}
+                      leftIcon={<CheckCircle2 className="h-4 w-4" />}
+                    >
+                      {directClaim ? 'Approve & Activate Owner' : request.submission_id && !request.business_id ? 'Awaiting Business Approval' : 'Approve & Send Invitation'}
+                    </Button>
+                    <Button
+                      size="sm"
+                      className="w-full"
+                      variant="danger"
+                      loading={busyId === request.id}
+                      disabled={Boolean(busyId) || request.status !== 'pending'}
+                      onClick={() => void review(request, 'reject')}
+                      leftIcon={<XCircle className="h-4 w-4" />}
+                    >
+                      Reject Request
+                    </Button>
+                  </div>
+                  <p className="text-[11px] text-outline">Submitted {new Date(request.created_at).toLocaleString()}</p>
+                </Card>
+              );
+            })}
+          </div>
+        )}
 
-              <Textarea rows={2} value={notes[request.id] ?? request.admin_note ?? ''} onChange={(e) => setNotes((current) => ({ ...current, [request.id]: e.target.value }))} placeholder="Optional Admin note" />
-              <div className="flex gap-2 flex-wrap">
-                <Button size="sm" loading={busyId === request.id} disabled={Boolean(busyId) || request.status !== 'pending' || Boolean(request.business_owner_id) || Boolean(request.submission_id && !request.business_id) || Boolean(request.direct_auth_user_id && !identityVerified[request.id])} onClick={() => void review(request, 'approve')} leftIcon={<CheckCircle2 className="w-4 h-4" />}>
-                  {request.direct_auth_user_id ? 'Approve & Activate Owner' : request.submission_id && !request.business_id ? 'Awaiting Business Approval' : 'Approve & Send Invitation'}
-                </Button>
-                <Button size="sm" variant="danger" loading={busyId === request.id} disabled={Boolean(busyId) || request.status !== 'pending'} onClick={() => void review(request, 'reject')} leftIcon={<XCircle className="w-4 h-4" />}>Reject</Button>
-              </div>
-            </Card>
-          ))}
-        </div>
-      }
-      {reviewed.length > 0 && (
-        <section className="space-y-2">
-          <h3 className="font-bold text-sm text-on-surface">Previously Reviewed ({reviewed.length})</h3>
-          {reviewed.slice(0, 20).map((request) => (
-            <Card key={request.id} className="p-3 flex flex-wrap justify-between gap-2">
-              <div className="min-w-0">
-                <p className="text-sm font-semibold">{request.full_name}</p>
-                <p className="text-xs text-on-surface-variant">{request.email}</p>
-                {request.business_name && <p className="text-xs text-on-surface-variant mt-1">{request.business_name}</p>}
-                {request.direct_auth_user_id && request.status === 'approved' && request.account_active !== true && (
-                  <Button size="sm" className="mt-2" loading={busyId === request.id} disabled={Boolean(busyId)} onClick={() => void review(request, 'activate')}>Retry Account Activation</Button>
-                )}
-                {request.direct_auth_user_id && request.status === 'approved' && request.account_active === true && (
-                  <p className="text-[11px] text-primary mt-1 inline-flex items-center gap-1"><ShieldCheck className="w-3 h-3" /> Account active · business linked</p>
-                )}
-              </div>
-              <span className="text-xs font-bold capitalize">{request.status}</span>
-            </Card>
-          ))}
-        </section>
-      )}
-    </div>
+        {reviewed.length > 0 && (
+          <section className="space-y-2">
+            <h3 className="font-bold text-sm text-on-surface">Previously Reviewed ({reviewed.length})</h3>
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
+              {reviewed.slice(0, 20).map((request) => (
+                <Card key={request.id} className="min-w-0 p-3 flex flex-wrap justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="break-words text-sm font-semibold">{request.full_name}</p>
+                    <p className="break-all text-xs text-on-surface-variant">{request.email}</p>
+                    {request.business_name && <p className="text-xs text-on-surface-variant mt-1">{request.business_name}</p>}
+                    {request.direct_auth_user_id && request.status === 'approved' && request.account_active !== true && (
+                      <Button size="sm" className="mt-2" loading={busyId === request.id} disabled={Boolean(busyId)} onClick={() => void review(request, 'activate')}>Retry Account Activation</Button>
+                    )}
+                    {request.direct_auth_user_id && request.status === 'approved' && request.account_active === true && (
+                      <p className="text-[11px] text-primary mt-1 inline-flex items-center gap-1"><ShieldCheck className="h-3 w-3" /> Account active · business linked</p>
+                    )}
+                  </div>
+                  <span className="text-xs font-bold capitalize">{request.status}</span>
+                </Card>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+      <Modal open={Boolean(selectedPhoto)} onClose={() => setSelectedPhoto(null)} title={selectedPhoto?.name ?? 'Applicant profile photo'} maxWidthClass="max-w-2xl">
+        {selectedPhoto && <img src={selectedPhoto.url} alt={`Full-size submitted profile photo for ${selectedPhoto.name}`} className="mx-auto max-h-[75vh] w-full rounded-xl object-contain" />}
+      </Modal>
+    </>
   );
 }

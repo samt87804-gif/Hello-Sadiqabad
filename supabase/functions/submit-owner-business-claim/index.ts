@@ -39,6 +39,15 @@ async function cleanupPrivate(path: string, businessId: string) {
   });
   return response.ok;
 }
+async function revokeClientCleanupCapability(path: string) {
+  // Once submission reaches the server, an older browser tab must no longer be able
+  // to delete a photo that this request may already have committed.
+  const { error } = await db.from("r2_media_capabilities")
+    .update({ consumed_at: new Date().toISOString() })
+    .eq("object_key", path).eq("operation", "delete_private")
+    .eq("bucket_scope", "private").is("consumed_at", null);
+  if (error) throw new Error("The uploaded photo cleanup permission could not be secured. Please retry.");
+}
 function isWebp(bytes: Uint8Array) {
   return bytes.length >= 12 &&
     String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
@@ -77,6 +86,13 @@ Deno.serve(async (req: Request) => {
   let createdUserId: string | null = null;
   let photoPath: string | null = null;
   let businessId = "";
+  const cleanupUploadedPhoto = async () => {
+    if (!photoPath || !UUID.test(businessId) ||
+        !new RegExp("^owner-registration-photos/" + businessId + "/[0-9a-f-]{36}\\.webp$", "i").test(photoPath)) return;
+    const path = photoPath;
+    photoPath = null;
+    await cleanupPrivate(path, businessId).catch(() => false);
+  };
   try {
     const body = await readBody(req);
     if (!body) return reply(req, { ok: false, error: "Invalid or oversized request." }, 400);
@@ -89,6 +105,11 @@ Deno.serve(async (req: Request) => {
       }
       return reply(req, { ok: true });
     }
+    const submissionKey = typeof body.claim_submission_key === "string" ? body.claim_submission_key : null;
+    if (submissionKey && !UUID.test(submissionKey)) {
+      await cleanupUploadedPhoto();
+      return reply(req, { ok: false, error: "Invalid claim submission reference. Please retry the form." }, 400);
+    }
     const fullName = typeof body.full_name === "string" ? body.full_name.trim() : "";
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const phone = typeof body.phone === "string" ? body.phone.trim() : "";
@@ -99,14 +120,55 @@ Deno.serve(async (req: Request) => {
         phone.length < 5 || phone.length > 30 || phone.replace(/\D/g, "").length < 10 ||
         password.length < 8 || password.length > 72 ||
         !photoPath || !new RegExp("^owner-registration-photos/" + businessId + "/[0-9a-f-]{36}\\.webp$", "i").test(photoPath)) {
+      await cleanupUploadedPhoto();
       return reply(req, { ok: false, error: "Please provide valid registration details and a compressed profile photo." }, 400);
+    }
+    
+    await revokeClientCleanupCapability(photoPath);
+
+    if (submissionKey) {
+      const { data: keyedRequest, error: keyedError } = await db.from("owner_registration_requests")
+        .select("id,email,business_id,status,profile_photo_path")
+        .eq("claim_submission_key", submissionKey).maybeSingle();
+      if (keyedError) throw new Error("The previous ownership submission could not be checked. Please retry shortly.");
+      if (keyedRequest) {
+        if (keyedRequest.email.toLowerCase() === email && keyedRequest.business_id === businessId &&
+            ["pending", "processing", "approved"].includes(keyedRequest.status)) {
+          if (keyedRequest.profile_photo_path !== photoPath) await cleanupUploadedPhoto();
+          else photoPath = null;
+          return reply(req, { ok: true, data: { request_id: keyedRequest.id }, replayed: true }, 201);
+        }
+        await cleanupUploadedPhoto();
+        return reply(req, { ok: false, error: "This submission reference is already linked to another request. Reopen the form and try again." }, 409);
+      }
+    }
+
+    const { data: sameBusinessRequest, error: sameBusinessError } = await db.from("owner_registration_requests")
+      .select("id,email,business_id,status,profile_photo_path")
+      .eq("email", email).eq("business_id", businessId).is("submission_id", null)
+      .in("status", ["pending", "processing", "approved"]).maybeSingle();
+    if (sameBusinessError) throw new Error("The existing ownership request could not be checked. Please retry shortly.");
+    if (sameBusinessRequest) {
+      await cleanupUploadedPhoto();
+      return reply(req, { ok: true, data: { request_id: sameBusinessRequest.id }, replayed: true, already_submitted: true }, 201);
+    }
+
+    const { data: otherActiveRequest, error: otherActiveError } = await db.from("owner_registration_requests")
+      .select("id,business_id").eq("email", email).is("submission_id", null)
+      .in("status", ["pending", "processing", "approved"]).maybeSingle();
+    if (otherActiveError) throw new Error("The existing Owner account could not be checked. Please retry shortly.");
+    if (otherActiveRequest) {
+      await cleanupUploadedPhoto();
+      return reply(req, { ok: false, error: "An active Owner request already exists for this email. Please contact Admin before submitting another business claim." }, 409);
     }
 
     const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
     if (!await limited("owner-business-claim:ip:" + await hash(ip), 5, 86400)) {
+      await cleanupUploadedPhoto();
       return reply(req, { ok: false, error: "Too many ownership requests. Please try again tomorrow." }, 429);
     }
     if (!await limited("owner-business-claim:email:" + await hash(email), 3, 86400)) {
+      await cleanupUploadedPhoto();
       return reply(req, { ok: false, error: "This email has reached the daily registration limit." }, 429);
     }
 
@@ -122,6 +184,7 @@ Deno.serve(async (req: Request) => {
     const { data: business, error: businessError } = await db.from("businesses")
       .select("id,name_en,status,owner_id").eq("id", businessId).maybeSingle();
     if (businessError || !business || business.status !== "published" || business.owner_id) {
+      await cleanupUploadedPhoto();
       return reply(req, { ok: false, error: "This business is no longer available for an ownership claim." }, 409);
     }
     // Do not block another applicant for this business. Ownership is decided atomically at Admin approval.
@@ -132,12 +195,15 @@ Deno.serve(async (req: Request) => {
     const photoResponse = await fetch(MEDIA_API_BASE + "/private", {
       method: "POST", headers: { "X-Media-Capability": previewCapability.token },
     });
-    if (!photoResponse.ok) return reply(req, { ok: false, error: "The uploaded profile photo could not be verified. Please upload it again." }, 422);
+    if (!photoResponse.ok) {
+      await cleanupUploadedPhoto();
+      return reply(req, { ok: false, error: "The uploaded profile photo could not be verified. Please upload it again." }, 422);
+    }
     const photoBytes = new Uint8Array(await photoResponse.arrayBuffer());
     const photoMime = (photoResponse.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
     if (photoBytes.length <= 0 || photoBytes.length > MAX_COMPRESSED_BYTES ||
         photoMime !== "image/webp" || !isWebp(photoBytes)) {
-      await cleanupPrivate(photoPath, businessId).catch(() => false);
+      await cleanupUploadedPhoto();
       return reply(req, { ok: false, error: "The profile photo must be a valid compressed WebP image up to 8 MB." }, 422);
     }
 
@@ -145,19 +211,27 @@ Deno.serve(async (req: Request) => {
       email, password, email_confirm: true, user_metadata: { full_name: fullName },
     });
     if (createError || !created.user) {
-      const { data: replayedRequest } = await db.from("owner_registration_requests")
-        .select("id,email,business_id,status").eq("profile_photo_path", photoPath).maybeSingle();
-      if (replayedRequest && replayedRequest.email.toLowerCase() === email &&
-          replayedRequest.business_id === businessId &&
-          ["pending", "processing", "approved"].includes(replayedRequest.status)) {
-        photoPath = null;
-        return reply(req, { ok: true, data: { request_id: replayedRequest.id }, replayed: true }, 201);
+      let replayedRequest: { id: string; email: string; business_id: string | null; status: string } | null = null;
+      // A previous request may have committed while its HTTP response was interrupted.
+      for (let attempt = 0; attempt < 4 && !replayedRequest; attempt++) {
+        const { data: existing } = await db.from("owner_registration_requests")
+          .select("id,email,business_id,status").eq("email", email).eq("business_id", businessId)
+          .is("submission_id", null).in("status", ["pending", "processing", "approved"]).maybeSingle();
+        if (existing && existing.email.toLowerCase() === email && existing.business_id === businessId) {
+          replayedRequest = existing;
+          break;
+        }
+        if (attempt < 3) await new Promise((resolve) => setTimeout(resolve, 150));
       }
-      await cleanupPrivate(photoPath, businessId).catch(() => false);
+      if (replayedRequest) {
+        await cleanupUploadedPhoto();
+        return reply(req, { ok: true, data: { request_id: replayedRequest.id }, replayed: true, already_submitted: true }, 201);
+      }
+      await cleanupUploadedPhoto();
       const duplicate = createError?.message?.toLowerCase().includes("already") ||
         createError?.message?.toLowerCase().includes("registered");
       return reply(req, { ok: false, error: duplicate
-        ? "This email is already registered. Please use your existing Owner account or contact Admin for help."
+        ? "This email is already registered. If you already submitted an ownership request, Admin can find it under Owner Registration Requests."
         : "The Owner account could not be created. Check the email and try again." }, 409);
     }
     createdUserId = created.user.id;
@@ -179,15 +253,20 @@ Deno.serve(async (req: Request) => {
     const { data: inserted, error: insertError } = await db.from("owner_registration_requests").insert({
       full_name: fullName, email, phone, business_name: business.name_en,
       business_id: businessId, submission_id: null, direct_auth_user_id: createdUserId,
-      profile_photo_path: photoPath, status: "pending",
+      profile_photo_path: photoPath, claim_submission_key: submissionKey, status: "pending",
     }).select("id").single();
     if (insertError || !inserted?.id) {
       const { data: existingRequest } = await db.from("owner_registration_requests")
-        .select("id,status").eq("direct_auth_user_id", createdUserId).maybeSingle();
-      if (!existingRequest?.id) throw new Error(insertError?.code === "23505"
-        ? "A request for this business or email already exists."
-        : "The ownership request could not be saved.");
-      return reply(req, { ok: true, data: { request_id: existingRequest.id } }, 201);
+        .select("id,email,business_id,status").eq("direct_auth_user_id", createdUserId).maybeSingle();
+      if (!existingRequest?.id || existingRequest.email.toLowerCase() !== email || existingRequest.business_id !== businessId ||
+          !["pending", "processing", "approved"].includes(existingRequest.status)) {
+        throw new Error(insertError?.code === "23505"
+          ? "A request for this business or email already exists."
+          : "The ownership request could not be saved.");
+      }
+      createdUserId = null;
+      await cleanupUploadedPhoto();
+      return reply(req, { ok: true, data: { request_id: existingRequest.id }, replayed: true }, 201);
     }
 
     createdUserId = null;

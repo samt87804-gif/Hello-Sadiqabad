@@ -53,7 +53,10 @@ async function issueMediaOperation(
   const result = await fetch(MEDIA_API_BASE + "/" + endpoint, {
     method: "POST", headers: { "X-Media-Capability": capability.token },
   });
-  if (!result.ok) throw new Error("Private Owner profile photo operation failed.");
+  if (!result.ok) {
+    const payload = await result.clone().json().catch(() => null) as { error?: unknown } | null;
+    throw new Error(typeof payload?.error === "string" ? payload.error : `Private Owner profile photo operation failed (${result.status}).`);
+  }
   return result;
 }
 async function deletePrivatePhoto(path: string, actorId: string, requestId: string) {
@@ -115,6 +118,8 @@ Deno.serve(async (req: Request) => {
   let note: string | null = null;
   let actorId = "";
   let requestId = "";
+  let actionName = "unknown";
+  let stage = "request_start";
   try {
     const actor = await getActor(req);
     if (!actor) return response(req, { ok: false, error: "Unauthorized" }, 401);
@@ -123,10 +128,12 @@ Deno.serve(async (req: Request) => {
     const body = await req.json().catch(() => null) as Record<string, unknown> | null;
     requestId = typeof body?.request_id === "string" ? body.request_id : "";
     const action = body?.action;
+    actionName = String(action ?? "unknown");
     note = typeof body?.admin_note === "string" ? body.admin_note.trim().slice(0, 1000) : null;
     if (!UUID.test(requestId) || !["approve", "reject", "preview_photo", "activate"].includes(String(action))) {
       return response(req, { ok: false, error: "Invalid request details" }, 400);
     }
+    stage = "request_lookup";
     const { data: request, error: readError } = await db.from("owner_registration_requests")
       .select("id,full_name,email,phone,business_name,business_id,submission_id,status,direct_auth_user_id,profile_photo_path")
       .eq("id", requestId).maybeSingle();
@@ -134,6 +141,7 @@ Deno.serve(async (req: Request) => {
     if (request.submission_id) return response(req, { ok: false, error: "Add Business-linked Owner registrations are managed inside Business Field Approval." }, 409);
 
     if (action === "preview_photo") {
+      stage = "photo_preview_capability";
       if (!request.profile_photo_path || !/^owner-registration-photos\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/i.test(request.profile_photo_path)) {
         return response(req, { ok: false, error: "A private registration photo is not available for this request." }, 404);
       }
@@ -145,17 +153,31 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "reject") {
+      stage = "request_rejection";
       if (request.status !== "pending") return response(req, { ok: false, error: "This request has already been reviewed or is being processed." }, 409);
       const { data: changed, error } = await db.rpc("finalize_owner_registration", {
         p_request_id: requestId, p_action: "reject", p_actor_id: actor.id, p_owner_user_id: null, p_admin_note: note,
       });
       if (error) throw error;
       if (changed !== true) return response(req, { ok: false, error: "This request has already been reviewed." }, 409);
+      let accountRemoved: boolean | null = null;
+      let accountBlocked = true;
       if (request.direct_auth_user_id) {
         const { error: deleteError } = await db.auth.admin.deleteUser(request.direct_auth_user_id);
+        accountRemoved = !deleteError;
         if (deleteError) {
-          await db.auth.admin.updateUserById(request.direct_auth_user_id, { ban_duration: "876000h" });
-          await db.from("profiles").update({ is_active: false }).eq("id", request.direct_auth_user_id);
+          const [{ error: banError }, { error: profileError }] = await Promise.all([
+            db.auth.admin.updateUserById(request.direct_auth_user_id, { ban_duration: "876000h" }),
+            db.from("profiles").update({ is_active: false }).eq("id", request.direct_auth_user_id),
+          ]);
+          accountBlocked = !banError && !profileError;
+          if (!accountBlocked) {
+            console.error("manage-owner-registration rejected request but could not confirm account lock", {
+              request_id: requestId, stage: "rejection_account_lock",
+              auth_delete_failed: true, ban_failed: Boolean(banError), profile_deactivation_failed: Boolean(profileError),
+            });
+            throw new Error("The request was rejected, but the applicant account could not be confirmed locked. Admin must inspect the account before allowing another claim.");
+          }
         }
       }
       if (request.profile_photo_path) {
@@ -164,10 +186,11 @@ Deno.serve(async (req: Request) => {
           await db.from("owner_registration_requests").update({ profile_photo_path: null }).eq("id", requestId).eq("status", "rejected");
         } catch { /* Keep the private path for a later Admin cleanup if R2 is unavailable. */ }
       }
-      return response(req, { ok: true, status: "rejected" });
+      return response(req, { ok: true, status: "rejected", account_removed: accountRemoved, account_blocked: accountBlocked });
     }
 
     if (action === "activate") {
+      stage = "account_activation";
       if (request.status !== "approved" || !request.direct_auth_user_id || !request.business_id) {
         return response(req, { ok: false, error: "Only an approved direct Owner claim can be reactivated." }, 409);
       }
@@ -201,6 +224,7 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+    stage = "request_lock";
     const { data: locked, error: lockError } = await db.from("owner_registration_requests")
       .update({ status: "processing", admin_note: note, updated_at: new Date().toISOString() })
       .eq("id", requestId).eq("status", "pending").select("id").maybeSingle();
@@ -208,6 +232,7 @@ Deno.serve(async (req: Request) => {
     lockedId = requestId;
 
     if (request.direct_auth_user_id) {
+      stage = "auth_identity_validation";
       preparedOwnerId = request.direct_auth_user_id;
       const { data: authResult, error: authReadError } = await db.auth.admin.getUserById(request.direct_auth_user_id);
       if (authReadError || !authResult.user || authResult.user.email?.toLowerCase() !== request.email.toLowerCase()) {
@@ -218,6 +243,7 @@ Deno.serve(async (req: Request) => {
       if (profileReadError || !profile || profile.role !== "owner" || profile.is_active !== false) {
         throw new Error("The applicant's Owner account is not safely locked for review.");
       }
+      stage = "private_photo_read";
       const privateResponse = await issueMediaOperation("read_private", "private", request.profile_photo_path, actor.id, {
         workflow: "owner_registration_photo_approval_validation", request_id: requestId,
       });
@@ -225,8 +251,10 @@ Deno.serve(async (req: Request) => {
       if (photoBytes.length <= 0 || photoBytes.length > 8 * 1024 * 1024 || !isWebp(photoBytes)) {
         throw new Error("The applicant's profile photo failed private WebP image validation.");
       }
+      stage = "private_photo_validation";
       const publicPath = "owner-profiles/" + request.direct_auth_user_id + "/" + crypto.randomUUID() + ".webp";
       const publicUrl = PUBLIC_MEDIA_BASE + "/" + publicPath;
+      stage = "profile_photo_promotion";
       const copyCapability = await issueR2MediaCapability(db, {
         operation: "copy_private_public", bucketScope: "private", objectKey: request.profile_photo_path,
         createdBy: actor.id, metadata: { workflow: "owner_registration_profile_photo_approval", request_id: requestId, destination_key: publicPath },
@@ -237,6 +265,7 @@ Deno.serve(async (req: Request) => {
       if (!copyResponse.ok || copyResult?.ok !== true || copyResult?.data?.object_key !== publicPath || copyResult?.data?.public_url !== publicUrl) {
         throw new Error(copyResult?.error || "The approved Owner profile photo could not be saved.");
       }
+      stage = "owner_public_profile_prepare";
       const { error: ownerProfileError } = await db.from("owner_public_profiles").upsert({
         owner_id: request.direct_auth_user_id, display_name: request.full_name, photo_url: publicUrl,
         phone: request.phone, email: request.email, is_public: false, show_name: false,
@@ -245,6 +274,7 @@ Deno.serve(async (req: Request) => {
       if (ownerProfileError) throw new Error("The private Owner profile could not be prepared.");
       insertedPublicProfile = true;
 
+      stage = "business_ownership_finalize";
       const { data: finalized, error: finalizeError } = await db.rpc("finalize_owner_registration", {
         p_request_id: requestId, p_action: "approve", p_actor_id: actor.id,
         p_owner_user_id: request.direct_auth_user_id, p_admin_note: note,
@@ -260,6 +290,7 @@ Deno.serve(async (req: Request) => {
       }
       lockedId = null;
       try {
+        stage = "owner_account_activation";
         await activateDirectOwner({ id: request.id, direct_auth_user_id: request.direct_auth_user_id, email: request.email, business_id: request.business_id });
       } catch (activationError) {
         return response(req, { ok: false, status: "approved", account_active: false,
@@ -272,6 +303,7 @@ Deno.serve(async (req: Request) => {
       return response(req, { ok: true, status: "approved", account_active: true, business_id: request.business_id });
     }
 
+    stage = "legacy_owner_invitation";
     const siteUrlRaw = Deno.env.get("SITE_URL") ?? "https://hellosadiqabad.com";
     const siteUrl = siteUrlRaw.endsWith("/") ? siteUrlRaw.slice(0, -1) : siteUrlRaw;
     const { data: invited, error: inviteError } = await db.auth.admin.inviteUserByEmail(request.email, {
@@ -331,13 +363,23 @@ Deno.serve(async (req: Request) => {
     }
     const errorMessage = error instanceof Error ? error.message : "Request processing failed";
     const ownershipConflict = /business is unavailable for owner assignment|business.*already.*owner|already linked to another owner/i.test(errorMessage);
+    const photoUnavailable = /private image was not found|private media permission is invalid|private profile photo is not available/i.test(errorMessage);
+    console.error("manage-owner-registration failed", {
+      request_id: requestId || null, action: actionName, stage,
+      error_name: error instanceof Error ? error.name : "UnknownError",
+      ownership_conflict: ownershipConflict, photo_unavailable: photoUnavailable,
+    });
     return response(req, {
       ok: false,
       error: rollbackFailed
         ? "Invitation rollback needs manual recovery. The request has been left locked to prevent duplicate invitations."
         : ownershipConflict
           ? "This business was just linked to another approved applicant. This request remains pending for Admin review."
-          : errorMessage,
-    }, rollbackFailed ? 500 : ownershipConflict ? 409 : 400);
+          : photoUnavailable
+            ? "The submitted profile photo is missing from private storage. Do not approve this request; reject it and ask the applicant to submit a new claim with a fresh photo."
+            : errorMessage,
+      code: stage,
+      request_id: requestId || null,
+    }, rollbackFailed ? 500 : ownershipConflict || photoUnavailable ? 409 : 500);
   }
 });
