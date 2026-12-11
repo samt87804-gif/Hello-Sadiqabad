@@ -44,10 +44,15 @@
 - [x] Extend `manage-owner-registration` with private photo preview, direct Auth approval/rejection and activation retry.
 - [x] Fix the first CI-discovered Edge Function type errors and redeploy the corrected function versions.
 - [x] Correct the source-contract test to match the null-safe identity-verification check.
-- [x] Commit frontend, tests, migration source and documentation to `main` (final code commit: `4e8a5d1cdffc4bdfbf361bc70d43e2fd2e625e64`).
-- [x] Verify GitHub CI on the exact code commit: run `3007` succeeded; TypeScript, Deno Edge Function type-check, automated tests and production build all passed.
-- [x] Verify Cloudflare Pages production deployment for the exact code commit: `09efce39-f0f9-4656-94d6-d713514f8893`, build and deploy stages successful, canonical domain `https://hellosadiqabad.com`.
-- [x] Verify deployed Edge Function versions and live database migration/schema: photo upload v3 (public endpoint), claim submission v5 (public endpoint), Admin management v13 (JWT-protected); both migrations applied and live schema/index/policy read back.
+- [x] Remove the per-business active-claim unique index with additive migration `20261211132037_allow_multiple_business_claims`; keep email and direct-Auth uniqueness protections intact.
+- [x] Remove request-time duplicate-business guards from both public photo-upload and claim-submission endpoints.
+- [x] Keep `finalize_owner_registration` as the atomic ownership gate (`businesses.owner_id IS NULL`); Admin UI blocks approval of any request once the business is linked.
+- [x] Adjust Admin photo approval to validate the WebP RIFF/WEBP signature and 8 MB size limit without depending on the private-read MIME response header.
+- [x] Add Show/Hide Password controls to both credential fields and surface server response bodies in public/Admin error messages.
+- [x] Commit frontend, tests, migration source and documentation to `main`; final verification commit `e8fd95fa98c71d8776fe50d8baf81cba026b7921`.
+- [x] GitHub CI run `3011` passed on exact commit `e8fd95fa98c71d8776fe50d8baf81cba026b7921`: frontend TypeScript, Deno Edge Function type-check, automated tests and production build all passed.
+- [x] Cloudflare Pages production deployment `6bf4512d-a3e7-48b6-8fc5-9a9e174b1b50` succeeded for the exact commit and carries canonical alias `https://hellosadiqabad.com`.
+- [x] Verify live Supabase migrations/indexes and Edge Functions: migration version `20261211132037`; old per-business unique index absent; photo upload v4 (`verify_jwt=false`), claim submit v6 (`verify_jwt=false`), Admin management v14 (`verify_jwt=true`).
 - [x] Owner confirmed the initial single-applicant end-to-end workflow passed on 11 December 2026: public claim, Admin review/photo preview, identity verification, approval, same email/password login, business link and default-hidden public photo.
 - [ ] Follow-up regression acceptance: two different applicants can submit claims for the same unowned business; both appear in Admin, and only the Admin-approved applicant receives the business.
 - [ ] Owner manual rejection acceptance: submit a claim, reject it, and confirm it cannot log in or gain ownership.
@@ -56,10 +61,12 @@
 
 - GitHub CI run `3007` completed successfully on code commit `4e8a5d1cdffc4bdfbf361bc70d43e2fd2e625e64`: frontend TypeScript, Deno Edge Function type-check, automated tests and production build passed.
 - Cloudflare Pages production deployment `09efce39-f0f9-4656-94d6-d713514f8893` completed successfully from the same commit and is the canonical deployment for `https://hellosadiqabad.com`.
-- Live Supabase Edge Functions: `create-owner-registration-photo-upload` v3 (`verify_jwt=false` public route), `submit-owner-business-claim` v5 (`verify_jwt=false` public route), `manage-owner-registration` v13 (`verify_jwt=true` Admin route).
-- Live migrations `20261211111441_owner_business_claim_registration` and `20261211112443_allow_reclaim_after_owner_unlink` are present. The private-photo column and tightened public insert policy were read back from production. Follow-up migration `20261211132037_allow_multiple_business_claims.sql` removes the per-business unique index; the existing finalizer remains the single atomic ownership gate.
+- Live Supabase Edge Functions: `create-owner-registration-photo-upload` v4 (`verify_jwt=false` public route), `submit-owner-business-claim` v6 (`verify_jwt=false` public route), `manage-owner-registration` v14 (`verify_jwt=true` Admin route).
+- Live migrations `20261211111441_owner_business_claim_registration`, `20261211112443_allow_reclaim_after_owner_unlink` and `20261211132037_allow_multiple_business_claims` are present. The private-photo column and tightened public insert policy remain intact; `owner_registration_active_business_claim_uidx` is absent. Email and direct-Auth unique indexes remain in place.
+- Live `finalize_owner_registration` definition was read back: it links only a published business where `owner_id IS NULL`, preserving one-owner-only assignment under concurrent Admin approvals.
 - Existing Owner registration requests remained at 20 approved and 11 pending during the final read-only audit; no direct claim request was created by implementation or verification.
 - Initial audit found 620 published unowned businesses; a later live count returned 621. No business rows were modified by these migrations.
 - Owner confirmed the initial one-applicant approval journey passed on 11 December 2026. A subsequent repeat submission/Admin approval exposed generic Edge Function errors; live request state showed the claim remained pending after the approval attempt and the Admin function rolled back its processing lock after private-photo read.
-- Follow-up changes remove the per-business pending-claim restriction, retain WebP magic-byte/size validation without relying on the private-read MIME header, return clearer ownership-conflict responses, and add password visibility controls plus detailed Edge Function error surfacing.
-- Follow-up automated/production verification and two-applicant manual acceptance remain pending until the fix is deployed and tested.
+- Follow-up changes are committed and deployed. GitHub CI #3011 and Cloudflare Pages production deployment succeeded; live migration and Edge Function versions were verified.
+- The direct claim that was pending after the earlier failed approval remains pending and was not deleted or modified during this fix. It can be retried from Admin after refresh.
+- Only two-applicant manual acceptance and rejection acceptance remain pending; do not mark those as passed until Owner confirms.

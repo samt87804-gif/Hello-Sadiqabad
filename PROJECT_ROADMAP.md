@@ -2,18 +2,18 @@
 
 - [x] Public unowned-business claim workflow and privacy/security behavior approved by Owner.
 - [x] Production audit confirmed 620 published businesses without an owner link; existing records and business listings were preserved.
-- [x] Additive Supabase migrations `20261211111441_owner_business_claim_registration` and `20261211112443_allow_reclaim_after_owner_unlink` applied; live schema/policy/index read back verified.
-- [x] Secure private-R2 photo capability and public claim submission Edge Functions deployed.
-- [x] Admin registration function extended for private photo preview, identity-verified approval, direct Auth activation and retry handling.
+- [x] Additive Supabase migrations `20261211111441_owner_business_claim_registration`, `20261211112443_allow_reclaim_after_owner_unlink` and `20261211132037_allow_multiple_business_claims` applied; live schema and indexes read back verified.
+- [x] Public photo-upload and claim-submission Edge Functions deployed with multiple-applicant support; Admin management function deployed with WebP byte validation and ownership-conflict handling.
+- [x] Admin registration UI shows all applicants, disables approval once a business is linked, and retains reject/review access for other applicants.
+- [x] Public claim form has Show/Hide controls for Password and Confirm Password; Edge Function error bodies are surfaced to applicants and Admin.
 - [x] Frontend changes, tests, migration source and documentation committed to `main` (code commit `4e8a5d1cdffc4bdfbf361bc70d43e2fd2e625e64`).
 - [x] Exact-commit GitHub CI run `3007` passed, including frontend TypeScript, Deno Edge Function type-check, automated tests and production build.
 - [x] Cloudflare Pages production deployment `09efce39-f0f9-4656-94d6-d713514f8893` succeeded for canonical `https://hellosadiqabad.com`.
 - [x] Live Supabase migration/schema and Edge Function versions verified.
 - [x] Owner confirmed the initial single-applicant public claim → Admin review → approval → Owner login/business-link workflow passed on 11 December 2026.
-- [ ] Follow-up regression: allow multiple applicants to claim the same business, Admin approves only one verified applicant, and the approved account receives the business. See the active feature plan.
+- [x] Follow-up implementation, automated regression tests and production deployment verified on 11 December 2026: multiple applicants may submit for one business; only one can be approved through the atomic finalizer.
+- [ ] Owner manual regression acceptance: two applicants for one business, approve only the verified applicant, verify the second cannot receive ownership, and test both password visibility controls.
 - [ ] Owner rejection acceptance remains pending.
-
-- [ ] Follow-up bugfix in progress: remove one-active-claim-per-business restrictions, improve private-photo approval validation/error messages, prevent approval of already-linked businesses, and add password visibility controls.
 
 Plan: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
 

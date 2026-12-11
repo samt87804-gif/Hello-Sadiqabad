@@ -1,35 +1,21 @@
 ## Active task — Ownership claim reliability and multiple applicants — 11 December 2026
 
-- Owner confirmed the initial single-applicant end-to-end workflow passed: public claim submission, Admin applicant/photo review, identity verification, approval, same email/password login, linked business and default-hidden public photo.
-- Follow-up user-reported issue: repeat claim submission and Admin approval surfaced the generic “Edge Function returned a non-2xx status code” error. Live request state showed the latest direct claim remained pending after the Admin approval attempt; the request processing lock was rolled back. The Admin function reached private-photo read before returning 400.
-- Required behavior: multiple different applicants may submit claims for the same unowned business. Admin sees every request and verifies identity/authority. The existing finalizer's conditional update (`owner_id IS NULL`) remains the only ownership assignment gate; only one applicant can win. Other requests remain visible but cannot be approved after a business is linked.
-- Follow-up adds Show/Hide Password controls to both password fields and surfaces the Edge Function's actual server error message in the public and Admin forms.
-- Current production source was checked on main commit `0d7f01aad0d117cd1fa1738cd1863ea1f5579fc8`. Live unique index `owner_registration_active_business_claim_uidx` currently prevents multiple pending claims and will be removed by additive migration `20261211132037_allow_multiple_business_claims.sql`. Live finalizer RPC was read back and confirmed to update the business only where `owner_id IS NULL`.
-- [ ] Implement additive migration, update both public endpoints, fix Admin approval validation/conflict UX, add password visibility and regression tests.
-- [ ] Run tests, TypeScript, Deno checks, build and CI; verify Supabase migration/functions and exact Cloudflare Pages deployment.
-- [ ] Owner manually tests two applicants on the same unowned business, approves only the verified one, confirms the second cannot take ownership, and tests both password eye controls.
+- Owner confirmed the original single-applicant workflow passed: public claim, Admin applicant/photo review, identity verification, approval, same email/password login, business link and default-hidden public photo.
+- Fixed the repeat-claim/approval errors and deployed the follow-up on GitHub main commit `e8fd95fa98c71d8776fe50d8baf81cba026b7921`.
+- Multiple applicants may now submit requests for the same unowned business. The old per-business unique index was dropped by live migration `20261211132037_allow_multiple_business_claims`; public photo-upload and claim-submit functions no longer reject an existing request for the same business.
+- One-owner-only behavior remains enforced by the existing `finalize_owner_registration` RPC: it updates the business only while `owner_id IS NULL` and status is published. After the first successful approval, Admin sees other applicants but their Approve action is disabled; they remain available for review/rejection.
+- Admin photo approval validates the WebP RIFF/WEBP signature and 8 MB size, without relying on a MIME header from the private-read response. The public and Admin forms now display actual Edge Function response messages instead of only the generic non-2xx error.
+- Public claim form includes independent Show/Hide controls for Password and Confirm Password. Confirm password remains client-only; password is still sent only to Supabase Auth and never stored in application tables.
+- Verification: CI run `3011` passed TypeScript, Deno Edge Function type-check, automated tests and production build for exact commit `e8fd95fa98c71d8776fe50d8baf81cba026b7921`. Cloudflare Pages deployment `6bf4512d-a3e7-48b6-8fc5-9a9e174b1b50` succeeded with canonical alias `https://hellosadiqabad.com`.
+- Live Supabase: migration `20261211132037` applied; business-claim unique index absent; photo upload v4 and submit v6 are public/rate-limited (`verify_jwt=false`); Admin management v14 remains JWT-protected (`verify_jwt=true`). Live finalizer RPC still conditionally links only unowned published businesses.
+- The request that remained pending after the earlier failed Admin approval was preserved and remains pending; it was not deleted, rejected, or otherwise modified by this fix.
+- [ ] Owner manually submits two different applicants for the same unowned business and confirms both requests appear in Admin.
+- [ ] Admin approves only the verified applicant; confirm only that account receives the business and the other request's Approve action is blocked.
+- [ ] Owner tests Show/Hide on both Password and Confirm Password, then verifies login and Owner Portal → My Businesses.
+- [ ] Owner confirms default public-photo privacy remains unchanged and tests rejection separately.
 - Detailed plan: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
 
 
-
-## Active task — Phase 1 product request retry fix — 10 December 2026
-
-- Owner approved Phase 1 only. Active umbrella plan: `docs/OWNER_PORTAL_PRODUCT_ORDERING_SIMPLIFICATION_PLAN.md`.
-- Production logs show repeated HTTP 400 errors from `submit_owner_content_request`: `Product request key has already been used for different product details`.
-- Read-only database inspection confirmed recent Owner product submissions already exist with status `new`; authorized Admin RPC `admin_moderation_submissions()` returns all submissions. Requests are not lost. One image-required request has a `pending_review` private image asset; two image-required requests have no attached asset yet.
-- Root cause: live `private.submit_owner_content_request` removes `request_key,id,image_url,primary_image_asset_id,primary_image_public_path` from stored JSONB but removes only `request_key` from incoming JSONB. Owner API always includes `image_url: null`, so an unchanged retry incorrectly fails the comparison.
-- Fix migration: `20261210075523_fix_owner_product_submission_retry_idempotency.sql` applies the same exclusion list to both sides. This allows retry after an interrupted private image upload without permitting changed product details to reuse an old request key.
-- Admin queue: **Admin → Moderation Queue → Submissions & Claims** (All or **Owner Content** filter). Business Field Approval is not the product-request queue.
-- No production submission/product/business/media rows were modified during diagnosis. Preserve all pending requests.
-- [x] Migration `20261210075523_fix_owner_product_submission_retry_idempotency.sql` applied; live ledger version `20261210075523`; live function read-back confirms the symmetric comparison.
-- [x] CI #2998 (`48499777246`) passed TypeScript, automated tests, Edge Function type-check and production build for exact commit `62feffa579662e7f01f8b65b29e4a1332cafe3f5`. Earlier CI #2997 exposed a test-assertion issue; corrected in #2998.
-- [x] Cloudflare Pages deployment `6f7eb114-9abf-4811-a9d6-f7219b93e428` succeeded for exact commit `62feffa579662e7f01f8b65b29e4a1332cafe3f5`; canonical alias assigned. Post-migration inventory confirms existing pending submissions/assets remain present and unchanged.
-- [ ] Owner/Admin manually confirm queue visibility and retry/image attachment.
-- Migration file is stored at `supabase/migrations/20261210075523_fix_owner_product_submission_retry_idempotency.sql`, matching live ledger version `20261210075523`.
-- Final path-corrected main commit `05d0df875c40182adeea625d915cb9dc92ff59b7`: CI #3000 (`48500221786`) passed both jobs (TypeScript, automated tests, dependency advisory gate, Edge Function type-check and production build). Cloudflare Pages deployment `7de2083b-e782-42b8-909c-2f75f977ab65` succeeded for that exact commit and assigned canonical alias.
-- Phase 2 All Requests inbox, Phase 3 Buy Now/WhatsApp, Phase 4 Owner Portal redesign and Phase 5 Public Profile changes remain unapproved.
-
----
 
 ---
 
