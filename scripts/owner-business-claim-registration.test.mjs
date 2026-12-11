@@ -32,6 +32,9 @@ test('claim form collects identity and credentials and compresses profile photos
 test('public claim endpoints keep the photo private and the Auth account inactive pending approval', () => {
   const upload = read('../supabase/functions/create-owner-registration-photo-upload/index.ts');
   const submit = read('../supabase/functions/submit-owner-business-claim/index.ts');
+  const config = read('../supabase/config.toml');
+  assert.ok(config.includes('[functions.create-owner-registration-photo-upload]\nverify_jwt = false'));
+  assert.ok(config.includes('[functions.submit-owner-business-claim]\nverify_jwt = false'));
   assert.match(upload, /bucketScope: "private"/);
   assert.match(upload, /business\.status !== "published" \|\| business\.owner_id/);
   assert.match(upload, /owner_registration_requests/);

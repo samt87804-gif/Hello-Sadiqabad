@@ -27,6 +27,7 @@
 - Confirm password is checked in the browser and is never sent to the server.
 - Profile photos must be compressed WebP, at most 8 MB, and are uploaded to private R2 with single-use, short-lived capabilities.
 - Admin photo previews require an authorized `owners.create` actor and a single-use private-read capability.
+- Public upload/submission Edge Functions intentionally have gateway JWT verification disabled so anonymous visitors using the site's publishable key can reach them; they enforce origin checks, business eligibility, rate limits, compressed-photo validation and single-use private R2 capabilities server-side.
 - Direct public inserts into `owner_registration_requests` cannot set `business_id`, `direct_auth_user_id`, or `profile_photo_path`; the server function creates those rows.
 - A partial unique index prevents more than one pending/processing direct ownership request per business; approved history does not block a future claim if an Admin later unlinks the Owner. The finalizer independently rechecks the business owner and published status.
 - Public owner-profile visibility flags (`is_public`, `show_photo`, `show_name`, `show_phone`, `show_email`) default to false. The same approved photo is saved to the private Owner account profile field `profiles.avatar_url`. Public profile directory access continues through the redacted view only.
