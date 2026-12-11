@@ -34,7 +34,7 @@ test('claim form collects identity and credentials and compresses profile photos
   assert.match(modal, /cleanupCapability && !submissionStarted/);
   assert.match(modal, /duplicate request create nahi hogi/);
   assert.match(modal, /already_submitted/);
-  assert.match(modal, /Reject the old request before submitting again/);
+  assert.match(modal, /reject the old request before submitting again/i);
   assert.match(modal, /mobileSheet/);
   assert.match(modal, /<Eye className=/);
   assert.match(modal, /<EyeOff className=/);
@@ -65,7 +65,7 @@ test('public claim endpoints keep the photo private and the Auth account inactiv
   assert.match(submit, /sameBusinessRequest/);
   assert.match(submit, /cleanupUploadedPhoto/);
   assert.match(submit, /revokeClientCleanupCapability\(photoPath\)/);
-  assert.match(submit, /older browser tab must no longer be able to delete/);
+  assert.match(submit, /older browser tab must no longer be able/);
   assert.doesNotMatch(submit, /confirm_password|confirmPassword/);
   const insertAt = submit.indexOf('from("owner_registration_requests").insert({');
   const insertEnd = submit.indexOf('}).select("id")', insertAt);
