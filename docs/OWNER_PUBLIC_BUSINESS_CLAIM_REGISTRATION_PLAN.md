@@ -72,8 +72,10 @@
 - [x] Public claim form uses a persistent per-form idempotency key, never performs browser photo cleanup after submit starts, explains uncertain network outcomes, and provides responsive mobile-sheet/desktop form layout.
 - [x] GitHub CI run #3015 (`48796839571`) passed for exact final code commit `824bb7d2cc75ccfadf7e2294034fbd1a3e71986e`: TypeScript, automated tests, production build, dependency advisory gate, SDK Jobs syntax and Supabase Edge Function type-check.
 - [x] Cloudflare Pages deployment `86f48d83-723d-480f-9976-e3edabb12c11` succeeded for the exact final commit and assigned canonical alias `https://hellosadiqabad.com`.
-- [ ] Owner manual acceptance: safe retry after an interrupted response, Admin photo visibility, approval, and responsive mobile/desktop review.
-- [ ] Two-applicant and rejection manual acceptance remain pending.
+- [x] Owner confirmed on 14 December 2026 that all final manual tests passed: interrupted-response retry, Admin photo visibility, approval, responsive mobile/desktop review, two applicants for one business, one-owner-only approval, password visibility and rejection/account-removal behavior.
+- [x] Admin direct-claim approval now includes four same-screen public-profile visibility controls (photo, name, phone and email); all default OFF and are saved only through the authenticated Admin Edge Function. Public fields are redacted unless explicitly selected.
+- [x] Admin approval retries are idempotent after ownership has been committed; a repeated approval verifies the existing business link and safely retries account activation rather than failing as an already-reviewed request.
+- Owner acceptance for the follow-up visibility controls is tracked in `docs/ADMIN_PUBLIC_UI_RELIABILITY_FIXES_PLAN.md`.
 
 ## Verification record
 
