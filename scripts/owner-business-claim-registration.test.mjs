@@ -4,13 +4,14 @@ import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
-test('public business profile exposes Claim Ownership below the location map for unowned businesses', () => {
+test('public business profile exposes Claim Business directly below the owner map only for unowned businesses', () => {
   const profile = read('../src/pages/BusinessProfile.tsx');
-  const map = profile.indexOf('Map location');
-  const claim = profile.indexOf('Claim Ownership');
-  assert.ok(map >= 0 && claim > map, 'Claim Ownership must follow the map section');
-  assert.match(profile, /\|\| !business\.owner_id\) && \(/);
-  assert.doesNotMatch(profile, /Claim Listing/);
+  const ownerCard = profile.indexOf('Owner Profile');
+  const map = profile.indexOf('Map location', ownerCard);
+  const claim = profile.indexOf('Claim Business', map);
+  assert.ok(ownerCard >= 0 && map > ownerCard && claim > map, 'Owner profile must precede map and Claim Business must follow it');
+  assert.match(profile, /\{!business\.owner_id && \([\s\S]*?Claim Business/);
+  assert.doesNotMatch(profile, /Claim Ownership|Claim Listing/);
 });
 
 test('claim form collects identity and credentials and compresses profile photos before private upload', () => {
