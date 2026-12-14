@@ -209,6 +209,22 @@ Deno.serve(async (req: Request) => {
       return response(req, { ok: true, status: "approved", account_active: true });
     }
 
+    if (request.status === "approved" && request.direct_auth_user_id && action === "approve" && request.business_id) {
+      stage = "approved_request_retry";
+      const [{ data: linkedBusiness }, { data: activeProfile }] = await Promise.all([
+        db.from("businesses").select("owner_id").eq("id", request.business_id).maybeSingle(),
+        db.from("profiles").select("is_active").eq("id", request.direct_auth_user_id).maybeSingle(),
+      ]);
+      if (linkedBusiness?.owner_id === request.direct_auth_user_id) {
+        if (activeProfile?.is_active !== true) {
+          await activateDirectOwner({
+            id: request.id, direct_auth_user_id: request.direct_auth_user_id,
+            email: request.email, business_id: request.business_id,
+          });
+        }
+        return response(req, { ok: true, status: "approved", account_active: true, business_id: request.business_id, replayed: true });
+      }
+    }
     if (request.status !== "pending") return response(req, { ok: false, error: "This request has already been reviewed or is being processed." }, 409);
     if (request.direct_auth_user_id && body?.identity_verified !== true) {
       return response(req, { ok: false, error: "Confirm that the applicant's identity and authority over this business have been independently verified." }, 400);
@@ -266,10 +282,19 @@ Deno.serve(async (req: Request) => {
         throw new Error(copyResult?.error || "The approved Owner profile photo could not be saved.");
       }
       stage = "owner_public_profile_prepare";
+      const requestedVisibility = body?.public_profile_visibility && typeof body.public_profile_visibility === "object"
+        ? body.public_profile_visibility as Record<string, unknown>
+        : {};
+      const showPhoto = requestedVisibility.show_photo === true;
+      const showName = requestedVisibility.show_name === true;
+      const showPhone = requestedVisibility.show_phone === true;
+      const showEmail = requestedVisibility.show_email === true;
       const { error: ownerProfileError } = await db.from("owner_public_profiles").upsert({
         owner_id: request.direct_auth_user_id, display_name: request.full_name, photo_url: publicUrl,
-        phone: request.phone, email: request.email, is_public: false, show_name: false,
-        show_photo: false, show_phone: false, show_email: false, updated_by: actor.id, updated_at: new Date().toISOString(),
+        phone: request.phone, email: request.email,
+        is_public: showPhoto || showName || showPhone || showEmail,
+        show_name: showName, show_photo: showPhoto, show_phone: showPhone, show_email: showEmail,
+        updated_by: actor.id, updated_at: new Date().toISOString(),
       }, { onConflict: "owner_id" });
       if (ownerProfileError) throw new Error("The private Owner profile could not be prepared.");
       insertedPublicProfile = true;
