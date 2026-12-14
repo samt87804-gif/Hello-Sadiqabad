@@ -77,7 +77,7 @@ export function SendInquiryModal({
 }: {
   open: boolean;
   onClose: () => void;
-  business: Pick<BusinessPublicView, 'id' | 'name_en' | 'name_ur'>;
+  business: BusinessPublicView;
 }) {
   const { showToast } = useToast();
   const { lang } = useI18n();
