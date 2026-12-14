@@ -118,7 +118,7 @@
 - Idempotency, origin validation, published/unowned business validation, compressed WebP/private-photo checks, inactive Auth account creation, Admin approval and atomic ownership finalization remain unchanged.
 - No database migration/schema, RLS, Auth policy, rate-limit counter reset, existing request/business/user/media mutation, or frontend change was made.
 - Regression assertions updated in `scripts/owner-business-claim-registration.test.mjs` to require 50/day for both submission guards and preserve the photo-upload limits.
-- Application commit: `aadeb7fc79a97d2b7b1a8ce7ebe9421356d69c1d`; test commit: `03d700ea56af2e1c761088f33c9a9a9d377484d3`.
+- Application commit: `aadeb7fc79a97d2b7b1a8ce7ebe9421356d69c1d`; final regression-test commit: `622fa4bb4861a4e9e727420bb372c68e6e720d67` (asserts both 50/day limits).
 - Supabase `submit-owner-business-claim` deployed ACTIVE as version **13** with `verify_jwt=false` unchanged. Production source read-back confirms both 50/day limits. Photo-upload function remains ACTIVE v5.
-- GitHub CI for exact commit `03d700ea56af2e1c761088f33c9a9a9d377484d3` was still running at the time this note was drafted; update this status only after the run is verified.
+- GitHub CI run `49300242026` for exact test commit `622fa4bb4861a4e9e727420bb372c68e6e720d67` was in progress when this documentation update began; verify the final documentation commit's CI before reporting.
 - [ ] Owner manual acceptance of a genuine ownership request under the 50/50 thresholds remains pending.
