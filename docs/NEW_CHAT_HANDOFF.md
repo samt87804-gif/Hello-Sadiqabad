@@ -1,3 +1,16 @@
+## Active task — Login-page Owner Portal registration with searchable business selection — 14 December 2026
+
+- Owner requested that **Request a new Owner Portal account** on Login opens the same secure registration form as Claim Business, with a searchable Select Business step first.
+- `/owner-register` now searches the live public `businesses` table by English and Urdu names. Only published rows with `owner_id IS NULL` are eligible. Results show category/area labels, debounce input and abort stale requests.
+- Selecting a result opens the existing `ClaimBusinessModal`; it reuses existing password validation, confirm password, WebP compression, private R2 photo capability, idempotent claim submission, inactive Auth account and Admin approval flow. The page does not insert directly into `owner_registration_requests`.
+- If no matching unowned published listing exists, the page links to `/add-business`; that separate moderated new-listing flow remains unchanged.
+- Live RLS was read-only inspected. No database migration, RLS, Auth policy, Edge Function, or existing record changes were made.
+- Code commits: `6fff19cbf30475733c9bed6864cee7022f4ebacf` (claim modal prop type), `13815c71ebe147b91b6530472f8580bd2c590e30` (search/select page), `b9608569328d87262571035e98cb4c78ef9b7b2f` (regression test).
+- Plan: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
+- Automated tests, CI, Pages deployment and Owner manual acceptance are pending.
+
+---
+
 ## Active task — Owner claim form draft preservation during background updates — 14 December 2026
 
 - Owner reported that opening Claim Business and typing into the form led to the page refreshing, clearing the entered details, and requiring re-entry.
