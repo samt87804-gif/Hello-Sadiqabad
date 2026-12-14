@@ -91,3 +91,17 @@
 - Two direct-claim requests with missing private photos were found during diagnosis. Read-only status totals for pre-12-Dec direct claims now show 2 rejected, 9 pending and 2 approved, but the aggregate does not establish whether the two rejected rows are the exact stale-photo requests or whether Auth cleanup succeeded. No records were changed during this follow-up. Verify exact IDs and Auth outcomes before reuse; missing-photo requests must never be approved.
 - Previous release CI #3015 and Pages deployment `86f48d83-723d-480f-9976-e3edabb12c11` were verified for exact commit `824bb7d2cc75ccfadf7e2294034fbd1a3e71986e`. Owner confirmed all previous manual tests passed on 14 December 2026.
 - Follow-on public-visibility, sidebar-badge and retry hardening is tracked in `docs/ADMIN_PUBLIC_UI_RELIABILITY_FIXES_PLAN.md`; its manual acceptance is still pending. Latest app Pages deployment is recorded there.
+
+
+## Login-page Owner Portal registration with business picker — 14 December 2026
+
+- [x] The `/owner-register` route now starts with a searchable **Select Business** step instead of creating a standalone invitation-only request.
+- [x] Search runs against the live public business table, matches English and Urdu business names as the user types, and returns only `status = 'published'` rows where `owner_id IS NULL`. Results include the available category and area labels.
+- [x] Search is debounced, stale requests are aborted, and each selected result is deduplicated by stable business ID. No offline snapshot or unverified listing is used for ownership selection.
+- [x] Selecting a result opens the exact existing `ClaimBusinessModal`, reusing its validation, password confirmation, WebP compression, private photo upload, idempotency key, inactive Auth account creation, and `submit-owner-business-claim` flow.
+- [x] If a business is not listed, the page directs the applicant to the existing `/add-business` workflow. The Login page's separate Add Business link remains intact.
+- [x] No database migration, RLS change, Auth policy change, Edge Function change, or existing request/business record mutation was required. Live RLS was read-only verified: anonymous business reads are limited to published rows; public request INSERT continues to prohibit setting `business_id`, `direct_auth_user_id`, photo path or idempotency key. The trusted existing Edge Functions attach the selected business and validate current unowned/published status.
+- [ ] TypeScript, automated tests, CI and exact-commit Pages deployment verification.
+- [ ] Owner manual acceptance: English/Urdu search, changing keywords quickly, selecting the correct business, form validation/photo compression, Admin request shows the selected business, duplicate-email behavior, and the Add Business fallback.
+- Historical standalone registration requests remain unchanged and reviewable in Admin; new submissions from `/owner-register` now use the selected-business direct claim workflow.
+
