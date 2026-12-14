@@ -7,9 +7,9 @@
 - [x] Admin approval v18 retries only server-declared retryable failures and reconciles saved state before success.
 - [x] Sidebar badges use distinct Business Field Approval/Moderation Queue aggregate counts, permitted realtime events, focus/visibility refresh and 30-second aggregate polling; sensitive submissions remain outside Postgres Changes.
 - [x] Production aggregate count read-back: Business Field Approval 18 (15 business requests + 3 standalone media), Moderation Queue 3.
-- [x] Cloudflare Pages deployment `b5c5fe7f-7f3b-4ab4-849c-2499fbe4eef0` succeeded for exact code commit `62f24f2bac9605df3de520b52f97771c5f2b2c2a`; canonical `https://hellosadiqabad.com` assigned.
+- [x] Cloudflare Pages deployment `1e90fae7-047f-40a1-89e9-a57b58758488` succeeded for exact main commit `8eb2b81a83b86776e3a97a26a40c476941eee052`; canonical `https://hellosadiqabad.com` assigned.
 - [x] Supabase Edge Functions ACTIVE: `create-owner-registration-photo-upload` v5, `submit-owner-business-claim` v9, `manage-owner-registration` v19.
-- [ ] Latest GitHub CI/automated regression tests: CI #3066 (`49262412805`) is pending for code commit `62f24f2bac9605df3de520b52f97771c5f2b2c2a`; no jobs have reported yet. Previous CI #3047 passed on base commit `61f30a4e651a8c53199930702f24c983b34edad6` only.
+- [ ] Latest GitHub CI/automated regression tests: GitHub CI #3071 (`49262867951`) passed for exact main commit `8eb2b81a83b86776e3a97a26a40c476941eee052`: TypeScript, Deno checks, automated tests, dependency gates and production build all passed.
 - [ ] Owner manual acceptance for all five issues, including desktop 100% zoom and selected/unselected public profile fields.
 
 Plan: `docs/ADMIN_PUBLIC_UI_RELIABILITY_FIXES_PLAN.md`.
