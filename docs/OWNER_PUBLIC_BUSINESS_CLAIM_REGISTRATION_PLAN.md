@@ -121,4 +121,5 @@
 - Application commit: `aadeb7fc79a97d2b7b1a8ce7ebe9421356d69c1d`; final regression-test commit: `622fa4bb4861a4e9e727420bb372c68e6e720d67` (asserts both 50/day limits).
 - Supabase `submit-owner-business-claim` deployed ACTIVE as version **13** with `verify_jwt=false` unchanged. Production source read-back confirms both 50/day limits. Photo-upload function remains ACTIVE v5.
 - GitHub CI run `49300242026` for exact test commit `622fa4bb4861a4e9e727420bb372c68e6e720d67` was in progress when this documentation update began; verify the final documentation commit's CI before reporting.
-- [ ] Owner manual acceptance of a genuine ownership request under the 50/50 thresholds remains pending.
+- [x] Owner confirmed on 15 December 2026 that the genuine Owner registration/claim manual tests after the 50/50 daily-limit change passed.
+- [x] Final documentation commit `fb4b4e2d6dd66461ef4701223a6e766a8dcaf32d` CI #3119 (`49300389039`) passed build and Edge Function jobs; exact Cloudflare Pages production deployment `9f8a8881-ccad-4c37-b649-afd11bfabc52` succeeded for the same commit and assigned `https://hellosadiqabad.com`.
