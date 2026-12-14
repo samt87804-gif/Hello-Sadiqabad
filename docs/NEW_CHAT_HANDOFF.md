@@ -1,25 +1,20 @@
 ## Active task — Admin, Owner Claim and Public UI Reliability Fixes — 14 December 2026
 
-- Owner confirmed all manual tests for the previous Owner Claim reliability release passed. The earlier retry/photo/approval/responsive/two-applicant/rejection acceptance is complete.
+- Owner confirmed all manual tests for the previous Owner Claim reliability release passed on 14 December 2026.
 - New owner-approved scope covers five issues: business profile title beside logo; same-card Admin approval of Owner public profile photo/name/phone/email; resilient Owner submit/Admin approval confirmation; accurate Business Field Approval and Moderation Queue sidebar counts; desktop Portal Login/Translate visibility at 100% zoom.
-- Current main implementation:
-  - Business profile H1 moved beside the logo; duplicate established-year line removed.
-  - Direct claim Admin card includes four public-field toggles, all OFF by default; server derives `is_public` from selected flags.
-  - Claim submission shows a dedicated success page after confirmation and retries transient transport failure once with the same idempotency key.
-  - Admin direct-claim approval is idempotent after ownership is committed; browser response-loss recovery checks persisted request, business link and active profile before showing an error.
-  - Desktop navigation now shows four primary links plus a More dropdown; Portal Login and language control remain in the header action area.
-  - Additive migrations `20261214091332_admin_review_sidebar_badges` and `20261214091859_admin_review_sidebar_pending_media_counts` separate actionable Business Field Approval items (new-business requests, standalone media and pending Owner password changes) from Moderation Queue items (pending reviews, non-business submissions and pending offer posters). Both were applied to the existing production Supabase project; live read-back pending.
-- Production log sample before changes (last 7 days): 3 claim submit POSTs returned 201 with average 8.1s/max 9.4s; 19 Admin management POSTs returned 200 with average 2.8s/max 10.5s; 6 Admin management POSTs returned 400; no 5xx responses in the sample. Exact 400 request bodies were not available. Long response times support retry and state reconciliation; no unsupported root-cause claim.
-- [ ] Run exact-main CI and automated tests; resolve any failures before release.
-- [ ] Deploy `manage-owner-registration` update and verify live version.
-- [ ] Verify migration/RPC counts against live queue rows.
-- [ ] Verify exact Cloudflare Pages deployment and canonical alias.
-- [ ] Owner manual acceptance for all five changes.
+- Source changes are committed directly to GitHub `main`; latest commit: `91bf06db46a353b78ac18f6a3fe43a67fd2838c1`.
+- Public business profile H1 is positioned beside the logo; the existing desktop header keeps Portal Login and Translate in the action area and groups secondary navigation under More. Both are included in the deployed Pages build; visual owner acceptance is still pending.
+- Direct Owner claim Admin card contains the submitted details/photo and four visibility toggles. All fields default OFF. Live `manage-owner-registration` v18 now persists the selected flags; JWT verification remains enabled. Production `owner_public_profile_directory` reads generated `public_*` columns, which are NULL unless each matching visibility flag and `is_public` are true.
+- Owner submit reliability: `create-owner-registration-photo-upload` v5 and `submit-owner-business-claim` v9 are ACTIVE. Transient server failures are separated from validation errors; safe failures return retryable 503, provisional Auth cleanup failure returns non-retryable 500 with the account blocked/inactive. The browser retries with the same idempotency key and a newly authorized private photo after a confirmed retryable server failure. Admin `manage-owner-registration` retries only responses explicitly marked retryable and rechecks persisted state before showing success.
+- Sidebar badges now refresh from permitted Admin realtime events, focus/visibility return and a 30-second aggregate-RPC poll. Sensitive `submissions` rows remain excluded from Postgres Changes. Current production counts: Business Field Approval **18** (15 actionable business requests + 3 standalone media) and Moderation Queue **3**.
+- Existing migrations `20261214091332_admin_review_sidebar_badges` and `20261214091859_admin_review_sidebar_pending_media_counts` are already applied; no new migration or production data change was made in this increment.
+- Cloudflare Pages deployment `0e1e0246-3815-4451-8d7a-7d05a5a6ff1a` succeeded for exact commit `91bf06db46a353b78ac18f6a3fe43a67fd2838c1`; `npm run build` passed and canonical alias `https://hellosadiqabad.com` is assigned.
+- Supabase function deployments compiled and are ACTIVE at the versions above. GitHub CI is not yet associated with the latest commits; CI #3047 passed only on base `61f30a4e651a8c53199930702f24c983b34edad6`, so automated regression tests for this increment remain pending.
+- [ ] Owner manually verifies public profile name/logo alignment; selected/unselected fields and public redaction; Owner claim success page; Admin approval success popup/retry; sidebar counts against visible queues; desktop header at 100% zoom and mobile layout.
 - Feature plan: `docs/ADMIN_PUBLIC_UI_RELIABILITY_FIXES_PLAN.md`.
 
 ---
-
-## Active task — Ownership claim reliability, photo recovery and Admin responsive UX — 11 December 2026
+## Previous task — Ownership claim reliability, photo recovery and Admin responsive UX — 11 December 2026
 
 - Owner confirmed the original one-applicant workflow passed, then reported three live symptoms: claim form error although Admin received the request, submitted profile photo missing in Admin, and Admin approval Edge Function error.
 - Live diagnosis confirmed the failure chain: browser cleanup capability was consumed while claim submission was still completing; request rows were committed with profile_photo_path values whose private R2 objects had already been deleted. A retry with the same email then hit Auth duplicate-email HTTP 409. Admin photo preview and approval both failed because the private object was missing.
@@ -30,7 +25,8 @@
 - Frontend implementation prepared on current main base: persistent form idempotency key; safe retry message; responsive mobile-sheet/desktop claim form; Admin searchable mobile-first cards, auto private photo preview for pending requests, retry/full-size photo viewing, explicit photo errors and approval gating until photo + identity checks pass.
 - [x] Final frontend, tests and docs committed to main at `824bb7d2cc75ccfadf7e2294034fbd1a3e71986e`; GitHub CI #3015 (`48796839571`) passed TypeScript, Deno checks, automated tests, production build and dependency/SDK syntax gates.
 - [x] Cloudflare Pages deployment `86f48d83-723d-480f-9976-e3edabb12c11` succeeded for the exact commit and assigned canonical alias `https://hellosadiqabad.com`; live migration `20261211134735` and Edge Functions submit v8/Admin v16 were verified.
-- [ ] Owner tests interrupted-response retry, Admin photo visibility, approval, mobile/desktop layout, multiple applicants and rejection.
+- [x] Owner confirmed all manual tests for this previous release passed on 14 December 2026.
+- [ ] Confirm whether the two historical missing-photo requests were rejected; do not alter them without explicit direction.
 - Do not delete, approve or otherwise modify the two stale pending requests during code verification. Feature plan: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
 
 ---
