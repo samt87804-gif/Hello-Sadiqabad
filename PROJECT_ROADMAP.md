@@ -1,3 +1,16 @@
+## Owner claim submission — shared-IP rate-limit correction — 14 December 2026
+
+- [x] Diagnosed production rejection: source-IP daily cap of 5 was too restrictive for genuine applicants sharing a household/workplace/mobile-carrier IP.
+- [x] Raised only the claim submission IP cap to 20 per 24 hours; per-email cap remains 3 per 24 hours; private photo upload limits remain 12 per IP per hour and 5 per business per 24 hours.
+- [x] Added automated regression assertions for all four limits. No database/RLS/Auth change, counter reset, existing-record mutation or unrelated frontend change.
+- [x] GitHub CI #49298505381 passed build and Edge Function checks for exact commit 6f109378b1bcc6f23fffd6e6b3e0343feac4ee48.
+- [x] Supabase submit-owner-business-claim deployed ACTIVE v12; production source read-back confirms the updated threshold.
+- [ ] Owner manual acceptance of a genuine ownership request after the fix pending.
+
+Plan: docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md.
+
+---
+
 ## Public Business Profile — Owner and contact card placement — 14 December 2026
 
 - [x] At a glance now contains the validated business phone number(s), Call Now and WhatsApp actions; WhatsApp remains gated by existing phone validation and plan entitlement.
