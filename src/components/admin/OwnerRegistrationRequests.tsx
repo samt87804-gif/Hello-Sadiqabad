@@ -226,7 +226,45 @@ export function OwnerRegistrationRequests() {
             : 'Owner approved. An account activation invitation has been emailed.', 'success');
       await reload();
     } catch (error) {
-      showToast(error instanceof Error ? error.message : 'Could not process the request.', 'error');
+      // The server may finish an approval even if the browser loses its response.
+      // Confirm the saved state before showing an error or asking Admin to retry.
+      let outcomeConfirmed = false;
+      for (let attempt = 0; attempt < 4 && !outcomeConfirmed; attempt++) {
+        const { data: latest } = await client.from('owner_registration_requests')
+          .select('status,direct_auth_user_id,business_id')
+          .eq('id', request.id).maybeSingle();
+        if (latest) {
+          if (action === 'reject' && latest.status === 'rejected') {
+            showToast('Owner registration request rejected successfully.', 'success');
+            outcomeConfirmed = true;
+          } else if ((action === 'approve' || action === 'activate') && latest.status === 'approved') {
+            if (!latest.direct_auth_user_id) {
+              showToast('Owner approved successfully. The activation invitation has been sent.', 'success');
+              outcomeConfirmed = true;
+            } else {
+              const [{ data: business }, { data: profile }] = await Promise.all([
+                latest.business_id
+                  ? client.from('businesses').select('owner_id').eq('id', latest.business_id).maybeSingle()
+                  : Promise.resolve({ data: null }),
+                client.from('profiles').select('is_active').eq('id', latest.direct_auth_user_id).maybeSingle(),
+              ]);
+              if (business?.owner_id === latest.direct_auth_user_id && profile?.is_active === true) {
+                showToast('Owner approved, account activated and business linked successfully.', 'success');
+                outcomeConfirmed = true;
+              } else if (business?.owner_id === latest.direct_auth_user_id && action === 'approve') {
+                showToast('Business ownership was approved, but account activation still needs a retry. Use Retry Account Activation.', 'error');
+                outcomeConfirmed = true;
+              }
+            }
+          }
+        }
+        if (!outcomeConfirmed && attempt < 3) await new Promise((resolve) => window.setTimeout(resolve, 500));
+      }
+      if (!outcomeConfirmed) {
+        showToast(error instanceof Error
+          ? error.message
+          : 'Server response confirm nahi ho saka. Refresh karke request status check karein.', 'error');
+      }
       await reload();
     } finally {
       setBusyId('');
