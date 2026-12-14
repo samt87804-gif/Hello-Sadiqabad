@@ -318,7 +318,7 @@ Deno.serve(async (req: Request) => {
         stage = "owner_account_activation";
         await activateDirectOwner({ id: request.id, direct_auth_user_id: request.direct_auth_user_id, email: request.email, business_id: request.business_id });
       } catch (activationError) {
-        return response(req, { ok: false, status: "approved", account_active: false,
+        return response(req, { ok: false, status: "approved", account_active: false, retryable: true,
           error: activationError instanceof Error ? activationError.message : "Business ownership is approved; account activation needs a retry." }, 503);
       }
       try {
@@ -405,6 +405,7 @@ Deno.serve(async (req: Request) => {
             : errorMessage,
       code: stage,
       request_id: requestId || null,
+      retryable: !rollbackFailed && !ownershipConflict && !photoUnavailable,
     }, rollbackFailed ? 500 : ownershipConflict || photoUnavailable ? 409 : 500);
   }
 });
