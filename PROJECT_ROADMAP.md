@@ -1,3 +1,14 @@
+## Public Business Profile — Owner and contact card placement — 14 December 2026
+
+- [x] At a glance now contains the validated business phone number(s), Call Now and WhatsApp actions; WhatsApp remains gated by existing phone validation and plan entitlement.
+- [x] Side card now presents only publicly approved Owner profile photo/name/contact fields from the redacted public directory view.
+- [x] Existing deferred map is directly below Owner details; Claim Business follows the map and is rendered only when `owner_id` is null.
+- [x] Existing inquiry, directions, address/landmark, website/social links, correction flow, public/offline contract and claim modal are preserved.
+- [x] CI #3081 passed all build and Edge Function jobs for exact application commit `f93726a89e6327ad2d9bd2fe3ddc97a2172bd1a4`; Pages deployment `357abe37-0fbe-45f3-9d7e-e468ba458c2c` succeeded for that exact commit.
+- [ ] Owner manual acceptance pending for mobile/desktop, English/Urdu, owner privacy flags and linked/unlinked Claim Business behavior.
+
+Plan: `docs/PUBLIC_BUSINESS_PROFILE_UX_PLAN.md`.
+
 ## Admin, Owner Claim and Public UI Reliability Fixes — 14 December 2026
 
 - [x] Public business profile H1 moved beside the logo; desktop Portal Login/Translate header layout is deployed.
