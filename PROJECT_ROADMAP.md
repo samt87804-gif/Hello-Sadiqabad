@@ -25,7 +25,8 @@ Plan: `docs/ADMIN_PUBLIC_UI_RELIABILITY_FIXES_PLAN.md`.
 - [x] Final frontend, tests and docs committed to main at `824bb7d2cc75ccfadf7e2294034fbd1a3e71986e`.
 - [x] GitHub CI #3015 (`48796839571`) passed TypeScript, Deno Edge Function checks, automated tests and production build.
 - [x] Cloudflare Pages deployment `86f48d83-723d-480f-9976-e3edabb12c11` succeeded and assigned `https://hellosadiqabad.com`.
-- [ ] Owner manual tests: retry behavior, photo visibility, approval, responsive mobile/desktop, multi-applicant ownership and rejection.
+- [x] Owner confirmed all previous manual tests passed on 14 December 2026: retry behavior, photo visibility, approval, responsive mobile/desktop, multi-applicant ownership and rejection.
+- [ ] Verify exact historical missing-photo request IDs and Auth cleanup outcomes before any applicant reuses an email.
 - Existing stale pending claims with missing R2 objects remain untouched and must be rejected before the applicants resubmit with fresh photos.
 
 ## Owner-approved public business ownership claim workflow — 11 December 2026
