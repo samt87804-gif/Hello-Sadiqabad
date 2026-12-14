@@ -3240,3 +3240,11 @@ Detailed feature-by-feature checklist and architecture: `docs/OWNER_BUSINESS_MAN
 - [ ] Verify GitHub CI and exact Cloudflare Pages deployment.
 - [ ] Owner manual acceptance pending.
 - **Not in this phase:** unified Admin inbox, Buy Now/WhatsApp checkout, Owner Portal redesign, Public Profile redesign. Those remain later phases and require their own approval.
+
+
+## Owner claim form draft preservation — 14 December 2026
+
+- [x] Keep the public Business Profile mounted during background realtime revalidation so an open Owner claim form is not unmounted and cleared.
+- [x] Preserve in-memory form fields and photo preview without persisting passwords or private Owner data in browser storage.
+- [ ] Automated CI/build and production deployment verification.
+- [ ] Owner manual acceptance pending.
