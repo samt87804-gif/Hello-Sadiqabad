@@ -342,6 +342,9 @@ export function BusinessProfile() {
   const canWriteReview = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(business.id);
   const canSocial = effPlan === 'premium';
   const canWebsite = effPlan === 'premium';
+  const callPhone = isValidPkPhone(business.phone_primary)
+    ? business.phone_primary
+    : isValidPkPhone(business.phone_secondary) ? business.phone_secondary : null;
   const isSaved = favorites.includes(business.id);
   const gallery = canGallery
     ? business.gallery_urls.length > 0
@@ -572,7 +575,8 @@ export function BusinessProfile() {
             <div className="lg:col-span-8 space-y-5">
               <div>
                 <section
-                  aria-label={lang === 'ur' ? 'کاروبار کا مختصر تعارف' : 'Business quick facts'}
+                  id="profile-contact"
+                  aria-label={lang === 'ur' ? 'کاروبار کا مختصر تعارف اور رابطہ' : 'Business quick facts and contact'}
                   className="mt-4 rounded-2xl border border-outline-variant/40 bg-gradient-to-br from-primary/5 via-surface-container-lowest to-secondary/5 p-4 sm:p-5 space-y-3"
                 >
                   <h2 className="text-sm font-extrabold text-on-surface">
@@ -592,15 +596,73 @@ export function BusinessProfile() {
                         </div>
                       </div>
                     )}
+                    {(isValidPkPhone(business.phone_primary) || isValidPkPhone(business.phone_secondary)) && (
+                      <div className="flex min-w-0 items-start gap-2 rounded-xl bg-surface-container-low p-3">
+                        <Phone className="mt-0.5 h-4 w-4 shrink-0 text-secondary" aria-hidden="true" />
+                        <div className="min-w-0">
+                          <span className="block text-[10px] font-bold text-on-surface-variant">
+                            {lang === 'ur' ? 'فون نمبر' : 'Phone Number'}
+                          </span>
+                          {isValidPkPhone(business.phone_primary) && (
+                            <a href={buildTelUrl(business.phone_primary)} className="block text-sm font-semibold text-on-surface hover:text-primary" dir="ltr">
+                              {formatPkPhoneDisplay(business.phone_primary)}
+                            </a>
+                          )}
+                          {!isValidPkPhone(business.phone_primary) && isValidPkPhone(business.phone_secondary) && (
+                            <a href={buildTelUrl(business.phone_secondary)} className="block text-sm font-semibold text-on-surface hover:text-primary" dir="ltr">
+                              {formatPkPhoneDisplay(business.phone_secondary)}
+                            </a>
+                          )}
+                          {isValidPkPhone(business.phone_primary) && isValidPkPhone(business.phone_secondary) && (
+                            <a href={buildTelUrl(business.phone_secondary)} className="mt-1 block text-xs font-medium text-on-surface-variant hover:text-primary" dir="ltr">
+                              {formatPkPhoneDisplay(business.phone_secondary)}
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {callPhone && (
+                      <a
+                        href={buildTelUrl(callPhone)}
+                        onClick={() => trackBusinessEvent(business.id, 'call')}
+                        className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-on-primary shadow-sm transition-colors hover:bg-primary-container"
+                      >
+                        <Phone className="h-4 w-4" aria-hidden="true" />
+                        <span>{lang === 'ur' ? 'ابھی کال کریں' : 'Call Now'}</span>
+                      </a>
+                    )}
+                    {canWhatsApp && (
+                      <a
+                        href={buildWhatsAppUrl(business.whatsapp, `Assalam o Alaikum! I found ${business.name_en} on HelloSadiqabad.com`)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => trackBusinessEvent(business.id, 'whatsapp')}
+                        className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-whatsapp px-3.5 py-2 text-xs font-bold text-slate-950 shadow-sm transition-colors hover:brightness-95"
+                      >
+                        <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                        <span>{lang === 'ur' ? 'واٹس ایپ' : 'WhatsApp'}</span>
+                      </a>
+                    )}
+                    {canInquiry && (
+                      <Button
+                        variant="secondary"
+                        onClick={() => setInquiryOpen(true)}
+                        leftIcon={<Send className="h-4 w-4" />}
+                      >
+                        {t('action.sendInquiry', 'Send Inquiry')}
+                      </Button>
+                    )}
                   </div>
                   <a
                     href={directionsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => trackBusinessEvent(business.id, 'directions')}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-on-primary shadow-sm hover:bg-primary-container transition-colors"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-primary/25 bg-primary/5 px-3.5 py-2 text-xs font-bold text-primary transition-colors hover:bg-primary/10"
                   >
-                    <Navigation className="h-4 w-4" />
+                    <Navigation className="h-4 w-4" aria-hidden="true" />
                     <span>{lang === 'ur' ? 'نقشے پر راستہ دیکھیں' : 'Get Directions'}</span>
                   </a>
                 </section>
@@ -1037,163 +1099,120 @@ export function BusinessProfile() {
               </Card>
             </div>
 
-            {/* Right / Sticky Contact & Action Column */}
+            {/* Owner profile, map and claim card */}
             <aside className="lg:col-span-4 space-y-4 lg:sticky lg:top-28">
-              <Card id="profile-contact" className="scroll-mt-24 p-5 space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">
-                    {lang === 'ur' ? 'براہ راست رابطہ نمبرز' : 'Direct Contact Lines'}
-                  </span>
-                  {lang === 'en' && urduHints && (
-                    <span className="font-urdu text-xs text-primary font-bold" dir="rtl">
-                      رابطہ نمبرز
-                    </span>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  {isValidPkPhone(business.phone_primary) && (
-                  <a
-                    href={buildTelUrl(business.phone_primary)}
-                    onClick={() => trackBusinessEvent(business.id, 'call')}
-                    className="flex items-center gap-3 p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors"
-                  >
-                    <div className="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
-                      <Smartphone className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="text-[11px] text-on-surface-variant block">
-                        {lang === 'ur' ? 'مرکزی موبائل / ہاٹ لائن' : 'Primary Mobile / Hotline'}
-                      </span>
-                      <span className="text-sm font-extrabold text-on-surface tabular-nums" dir="ltr">
-                        {formatPkPhoneDisplay(business.phone_primary)}
-                      </span>
-                    </div>
-                  </a>
-                  )}
-
-                  {isValidPkPhone(business.phone_secondary) && (
-                    <a
-                      href={buildTelUrl(business.phone_secondary)}
-                      onClick={() => trackBusinessEvent(business.id, 'call')}
-                      className="flex items-center gap-3 p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors"
+              <Card className="p-5 space-y-4">
+                <section aria-label={lang === 'ur' ? 'مالک کا عوامی پروفائل' : 'Owner profile'} className="space-y-3">
+                  <h2 className="text-xs font-extrabold uppercase tracking-wider text-on-surface-variant">
+                    {lang === 'ur' ? 'مالک کا پروفائل' : 'Owner Profile'}
+                  </h2>
+                  {ownerProfile ? (
+                    <Link
+                      to={`/owner-profile/${business.owner_id}`}
+                      className="flex items-center gap-3 rounded-xl border border-outline-variant/40 bg-surface-container-low p-3 transition-colors hover:border-primary/50"
                     >
-                      <div className="w-9 h-9 rounded-lg bg-surface-variant text-on-surface-variant flex items-center justify-center shrink-0">
-                        <Phone className="w-4 h-4" />
-                      </div>
-                      <div className="min-w-0">
-                        <span className="text-[11px] text-outline block">
-                          {lang === 'ur' ? 'لینڈ لائن / متبادل نمبر' : 'Landline / Secondary'}
+                      {ownerProfile.photo_url ? (
+                        <ImageWithFallback src={ownerProfile.photo_url} alt={ownerProfile.display_name || 'Business owner'} className="h-14 w-14 shrink-0 rounded-full" />
+                      ) : (
+                        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                          <ShieldCheck className="h-6 w-6" aria-hidden="true" />
                         </span>
-                        <span className="text-sm font-extrabold text-on-surface tabular-nums" dir="ltr">
-                          {formatPkPhoneDisplay(business.phone_secondary)}
-                        </span>
-                      </div>
-                    </a>
-                  )}
-                </div>
-
-                {/* Primary CTA Buttons */}
-                <div className="grid grid-cols-1 gap-2.5">
-                  {canWhatsApp && (
-                    <a
-                      href={buildWhatsAppUrl(
-                        business.whatsapp,
-                        `Assalam o Alaikum! I found ${business.name_en} on HelloSadiqabad.com`
                       )}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => trackBusinessEvent(business.id, 'whatsapp')}
-                      className="min-h-[46px] rounded-xl bg-whatsapp text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-sm hover:brightness-95"
-                    >
-                      <MessageCircle className="w-4 h-4" />
-                      <span>{lang === 'ur' ? 'واٹس ایپ پر بات کریں' : 'Chat on WhatsApp'}</span>
-                    </a>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-extrabold text-on-surface">
+                          {ownerProfile.display_name || (lang === 'ur' ? 'کاروبار کے مالک' : 'Business Owner')}
+                        </span>
+                        {ownerProfile.phone && (
+                          <span className="mt-1 block text-xs font-semibold text-on-surface-variant" dir="ltr">{formatPkPhoneDisplay(ownerProfile.phone)}</span>
+                        )}
+                        {ownerProfile.email && (
+                          <span className="mt-1 block break-all text-xs text-on-surface-variant">{ownerProfile.email}</span>
+                        )}
+                        <span className="mt-1 block text-[11px] font-semibold text-primary">
+                          {lang === 'ur' ? 'عوامی مالک پروفائل دیکھیں' : 'View public owner profile'}
+                        </span>
+                      </span>
+                      <ExternalLink className="h-4 w-4 shrink-0 text-on-surface-variant" aria-hidden="true" />
+                    </Link>
+                  ) : (
+                    <div className="flex items-center gap-3 rounded-xl border border-outline-variant/40 bg-surface-container-low p-3">
+                      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                        <ShieldCheck className="h-6 w-6" aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 text-sm font-semibold text-on-surface-variant">
+                        {business.owner_id
+                          ? (lang === 'ur' ? 'مالک نے اپنی پروفائل کی تفصیلات عوامی نہیں کیں۔' : 'The owner has not made profile details public.')
+                          : (lang === 'ur' ? 'ابھی تک اس کاروبار کا مالک منسلک نہیں ہے۔' : 'No owner is linked to this business yet.')}
+                      </span>
+                    </div>
                   )}
+                </section>
 
-                  {canInquiry && (
-                    <Button
-                      variant="secondary"
-                      fullWidth
-                      onClick={() => setInquiryOpen(true)}
-                      leftIcon={<Send className="w-4 h-4" />}
-                    >
-                      {t('action.sendInquiry', 'Send Inquiry')}
-                    </Button>
+                <section aria-label={lang === 'ur' ? 'کاروبار کا نقشہ' : 'Business map'} className="space-y-2 border-t border-outline-variant/25 pt-4">
+                  <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-on-surface">
+                    <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
+                    {lang === 'ur' ? 'نقشے پر مقام' : 'Map location'}
+                  </h3>
+                  {typeof business.lat === 'number' && typeof business.lng === 'number' ? (
+                    <>
+                      <DeferredBusinessMap lat={business.lat} lng={business.lng} name={business.name_en} lang={lang} />
+                      <a
+                        href={directionsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={lang === 'ur'
+                          ? `${business.name_ur || business.name_en}: نقشے میں راستہ کھولیں`
+                          : `Open directions in Google Maps for ${business.name_en}`}
+                        onClick={() => trackBusinessEvent(business.id, 'directions')}
+                        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3.5 py-2 text-xs font-bold text-primary transition-colors hover:bg-primary/10"
+                      >
+                        <Navigation aria-hidden="true" className="h-4 w-4" />
+                        <span>{lang === 'ur' ? 'نقشے میں راستہ کھولیں' : 'Open directions in Google Maps'}</span>
+                        <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
+                      </a>
+                    </>
+                  ) : (
+                    <div className="flex h-28 items-center justify-center rounded-xl border border-dashed border-outline-variant/60 bg-surface-container-low px-4 text-center text-xs font-semibold text-on-surface-variant">
+                      {lang === 'ur' ? 'اس کاروبار کے نقشے کے نقاط دستیاب نہیں۔' : 'Map coordinates are not available for this business.'}
+                    </div>
                   )}
-                </div>
+                </section>
 
-                {/* Address, Landmark & Embedded Mini-Map */}
-                {(business.address_en || business.address_ur || business.landmark_en || business.landmark_ur || business.map_url || (business.lat && business.lng) || !business.owner_id) && (
-                  <section aria-label={lang === 'ur' ? 'کاروبار کا پتہ اور مقام' : 'Business address and location'} className="pt-3 border-t border-outline-variant/25 space-y-3">
-                    <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-on-surface">
-                      <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
-                      {t('profile.locationAddress', 'Location & Address')}
+                {!business.owner_id && (
+                  <Button fullWidth onClick={() => setClaimOpen(true)} leftIcon={<ShieldCheck className="h-4 w-4" />}>
+                    {lang === 'ur' ? 'کاروبار کلیم کریں' : 'Claim Business'}
+                  </Button>
+                )}
+
+                {(business.address_en || business.address_ur || business.landmark_en || business.landmark_ur) && (
+                  <section aria-label={lang === 'ur' ? 'پتہ اور قریبی نشانی' : 'Business address and landmark'} className="space-y-2 border-t border-outline-variant/25 pt-4">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-on-surface">
+                      {lang === 'ur' ? 'پتہ اور قریبی نشانی' : 'Address & Landmark'}
                     </h3>
                     <div className="rounded-xl bg-surface-container-low p-3 space-y-2.5">
                       {business.address_en && (
                         <p className="text-sm leading-relaxed text-on-surface-variant">{business.address_en}</p>
                       )}
                       {business.address_ur && (
-                        <p className="font-urdu text-sm leading-[2.0] text-on-surface-variant" dir="rtl">
-                          {business.address_ur}
-                        </p>
+                        <p className="font-urdu text-sm leading-[2.0] text-on-surface-variant" dir="rtl">{business.address_ur}</p>
                       )}
                       {(business.landmark_en || business.landmark_ur) && (
                         <div className="border-t border-outline-variant/30 pt-2 space-y-1.5">
                           {business.landmark_en && (
-                            <p className="text-xs font-semibold text-primary">
-                              {lang === 'ur' ? 'قریبی نشانی:' : 'Landmark:'} {business.landmark_en}
-                            </p>
+                            <p className="text-xs font-semibold text-primary">{lang === 'ur' ? 'قریبی نشانی:' : 'Landmark:'} {business.landmark_en}</p>
                           )}
                           {business.landmark_ur && (
-                            <p className="font-urdu text-xs font-semibold leading-[2.0] text-primary" dir="rtl">
-                              {business.landmark_ur}
-                            </p>
+                            <p className="font-urdu text-xs font-semibold leading-[2.0] text-primary" dir="rtl">{business.landmark_ur}</p>
                           )}
                         </div>
                       )}
                     </div>
-                    {typeof business.lat === 'number' && typeof business.lng === 'number' && (
-                      <div className="space-y-2">
-                        <p className="text-xs font-semibold text-on-surface">
-                          {lang === 'ur' ? 'نقشے پر مقام' : 'Map location'}
-                        </p>
-                        <DeferredBusinessMap lat={business.lat} lng={business.lng} name={business.name_en} lang={lang} />
-                        <a
-                          href={directionsUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={lang === 'ur'
-                            ? `${business.name_ur || business.name_en}: نقشے میں راستہ کھولیں`
-                            : `Open directions in Google Maps for ${business.name_en}`}
-                          onClick={() => trackBusinessEvent(business.id, 'directions')}
-                          className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3.5 py-2 text-xs font-bold text-primary transition-colors hover:bg-primary/10"
-                        >
-                          <Navigation aria-hidden="true" className="h-4 w-4" />
-                          <span>{lang === 'ur' ? 'نقشے میں راستہ کھولیں' : 'Open directions in Google Maps'}</span>
-                          <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
-                        </a>
-                      </div>
-                    )}
-                    {!business.owner_id && (
-                      <div className="pt-1">
-                        <Button fullWidth size="sm" onClick={() => setClaimOpen(true)} leftIcon={<ShieldCheck className="w-4 h-4" />}>
-                          {lang === 'ur' ? 'ملکیت کا دعویٰ کریں' : 'Claim Ownership'}
-                        </Button>
-                      </div>
-                    )}
                   </section>
                 )}
 
                 {canWebsite && business.website_url && (
-                  <a
-                    href={business.website_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1.5 pt-1"
-                  >
-                    <Globe className="w-3.5 h-3.5" />{' '}
+                  <a href={business.website_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 pt-1 text-xs font-bold text-primary hover:underline">
+                    <Globe className="h-3.5 w-3.5" aria-hidden="true" />
                     {lang === 'ur' ? 'ویب سائٹ دیکھیں' : 'Visit Website'}
                   </a>
                 )}
@@ -1201,51 +1220,23 @@ export function BusinessProfile() {
                 {socialLinks.length > 0 && (
                   <div className="flex flex-wrap gap-2 pt-1">
                     {socialLinks.map((soc) => (
-                      <a
-                        key={soc.label}
-                        href={soc.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-2.5 py-1 rounded-lg bg-surface-container-low hover:bg-surface-container text-[11px] font-bold text-on-surface inline-flex items-center gap-1"
-                      >
+                      <a key={soc.label} href={soc.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg bg-surface-container-low px-2.5 py-1 text-[11px] font-bold text-on-surface hover:bg-surface-container">
                         <span>{soc.label}</span>
-                        <ExternalLink className="w-3 h-3" />
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
                       </a>
                     ))}
                   </div>
                 )}
 
-                {ownerProfile && (
-                  <Link
-                    to={`/owner-profile/${business.owner_id}`}
-                    className="mt-3 p-3 rounded-xl border border-outline-variant/40 bg-surface-container-low flex items-center gap-3 hover:border-primary/50 transition-colors"
-                  >
-                    {ownerProfile.photo_url ? (
-                      <ImageWithFallback src={ownerProfile.photo_url} alt={ownerProfile.display_name || 'Business owner'} className="w-11 h-11 rounded-full shrink-0" />
-                    ) : (
-                      <span className="w-11 h-11 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                        <ShieldCheck className="w-5 h-5" />
-                      </span>
-                    )}
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-xs font-bold text-on-surface">{ownerProfile.display_name || (lang === 'ur' ? 'کاروبار کے مالک' : 'Business Owner')}</span>
-                      <span className="block text-[11px] text-primary font-semibold mt-0.5">{lang === 'ur' ? 'مالک کا عوامی پروفائل دیکھیں' : 'View public owner profile'}</span>
-                    </span>
-                    <ExternalLink className="w-4 h-4 text-on-surface-variant shrink-0" />
-                  </Link>
-                )}
-
-                {/* Report & Claim Links */}
-                <div className="pt-3 border-t border-outline-variant/25 flex items-center justify-between gap-2 text-xs">
+                <div className="flex items-center justify-between gap-2 border-t border-outline-variant/25 pt-3 text-xs">
                   <button
                     type="button"
                     onClick={() => openCorrectionWith('Phone number changed')}
-                    className="text-on-surface-variant hover:text-error font-semibold inline-flex items-center gap-1 cursor-pointer"
+                    className="inline-flex cursor-pointer items-center gap-1 font-semibold text-on-surface-variant hover:text-error"
                   >
-                    <Flag className="w-3.5 h-3.5" /> {t('action.suggestEdit', 'Suggest Edit')}
+                    <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t('action.suggestEdit', 'Suggest Edit')}
                   </button>
-
-
                 </div>
               </Card>
             </aside>
