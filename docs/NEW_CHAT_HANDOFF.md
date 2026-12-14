@@ -5,9 +5,11 @@
 - Selecting a result opens the existing `ClaimBusinessModal`; it reuses existing password validation, confirm password, WebP compression, private R2 photo capability, idempotent claim submission, inactive Auth account and Admin approval flow. The page does not insert directly into `owner_registration_requests`.
 - If no matching unowned published listing exists, the page links to `/add-business`; that separate moderated new-listing flow remains unchanged.
 - Live RLS was read-only inspected. No database migration, RLS, Auth policy, Edge Function, or existing record changes were made.
-- Code commits: `6fff19cbf30475733c9bed6864cee7022f4ebacf` (claim modal prop type), `13815c71ebe147b91b6530472f8580bd2c590e30` (search/select page), `b9608569328d87262571035e98cb4c78ef9b7b2f` (regression test).
+- Code commits: `6fff19cbf30475733c9bed6864cee7022f4ebacf` (initial prop update), `13815c71ebe147b91b6530472f8580bd2c590e30` (search/select page), `b9608569328d87262571035e98cb4c78ef9b7b2f` (regression test), `eaef19ec01037dbb7c55a49176687039528365af` and `1ef4605e6ba41a4a611cac4e541aed02a8faee1c` (claim-form prop correction), and final application commit `341d8694b20db1e2c0339890c74c1589690247c1` (search state cleanup).
 - Plan: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
-- Automated tests, CI, Pages deployment and Owner manual acceptance are pending.
+- GitHub CI #3102 (`49281547403`) passed TypeScript, automated tests, dependency gates, SDK syntax checks, Supabase Edge Function checks and production build for exact application commit `341d8694b20db1e2c0339890c74c1589690247c1`.
+- Cloudflare Pages deployment `7b812c2f-4429-4f1c-98ba-a7ed5ee0cfc5` succeeded for the exact application commit and assigned canonical `https://hellosadiqabad.com`.
+- Owner manual acceptance is pending.
 
 ---
 
