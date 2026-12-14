@@ -171,7 +171,8 @@ Deno.serve(async (req: Request) => {
 
     stage = "rate_limit_check";
     const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-    if (!await limited("owner-business-claim:ip:" + await hash(ip), 5, 86400)) {
+    // A shared public IP can represent many genuine owners; keep the IP guard generous while the per-email limit stays strict.
+    if (!await limited("owner-business-claim:ip:" + await hash(ip), 20, 86400)) {
       await cleanupUploadedPhoto();
       return reply(req, { ok: false, error: "Too many ownership requests. Please try again tomorrow." }, 429);
     }
