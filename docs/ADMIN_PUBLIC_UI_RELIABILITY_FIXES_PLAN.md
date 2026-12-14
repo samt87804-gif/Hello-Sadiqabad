@@ -57,3 +57,12 @@
 - [ ] GitHub CI for latest code commit: GitHub CI #3071 (`49262867951`) passed for exact main commit `8eb2b81a83b86776e3a97a26a40c476941eee052`: TypeScript, Deno Edge Function type-check, automated tests, dependency advisory gates and production build all passed. Cloudflare Pages deployment also succeeded for this exact commit.
 - [ ] Owner manual acceptance of all five changes.
 - No business, owner, Auth, request, review, payment or media records were intentionally modified by this UI/code work. Existing public visibility defaults remain private unless Admin explicitly selects fields during approval.
+
+### 6. Preserve Owner claim form while public profile refreshes — 14 December 2026
+
+- [x] Diagnosed the draft-loss path: a relevant realtime event reruns `BusinessProfile.loadProfile()`, which previously set the entire page to its initial loading skeleton. That unmounted `ClaimBusinessModal` and discarded its in-memory form state.
+- [x] Background revalidation now keeps the already-rendered profile mounted; only the initial profile load shows the full-page skeleton. A transient background fetch failure also keeps the current profile and open form visible.
+- [x] Claimant text fields and the compressed photo preview remain in the mounted modal across realtime revalidation. Passwords, private photos and other Owner data are not written to browser storage.
+- [x] Added a regression test for the background-refresh loading guard and preservation path.
+- [ ] Run automated tests, TypeScript and production build; verify CI and exact Pages deployment.
+- [ ] Owner manually verifies that typing in the claim form survives a realtime profile update and that normal submit/validation behavior still works.
