@@ -81,6 +81,8 @@ export interface AdminDashboardCounts {
   pending_businesses: number;
   pending_reviews: number;
   new_submissions: number;
+  business_field_approvals: number;
+  moderation_queue: number;
   open_leads: number;
   expiring_plans: number;
   published_businesses: number;
