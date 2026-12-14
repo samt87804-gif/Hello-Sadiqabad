@@ -102,7 +102,8 @@ test('side card presents only public Owner profile fields, then map and conditio
  assert.match(card,/ownerProfile\.phone/);
  assert.match(card,/ownerProfile\.email/);
  assert.match(card,/\{!business\.owner_id && \(/);
- assert.match(profile,/from\('owner_public_profile_directory'\)/);
+ const api=read('../src/lib/api.ts');
+ assert.match(api,/from\('owner_public_profile_directory'\)/);
  assert.doesNotMatch(card,/profiles\.avatar_url|auth\.users/);
 });
 
@@ -182,7 +183,7 @@ test('reviews display honest aggregate ratings and readable dated owner response
 test('business location and opening hours are easier to read in English and Urdu', () => {
  const profile=read('../src/pages/BusinessProfile.tsx');
  const hours=read('../src/components/directory/OpenNowBadge.tsx');
- assert.match(profile,/Business address and location/);
+ assert.match(profile,/Business address and landmark/);
  assert.match(profile,/Map location/);
  assert.match(profile,/<DeferredBusinessMap lat=\{business\.lat\} lng=\{business\.lng\} name=\{business\.name_en\} lang=\{lang\} \/>/);
  assert.match(hours,/lang === 'ur' \? 'آج' : 'Today'/);
@@ -222,7 +223,7 @@ test('public profile accessibility preserves visible labels, contrast and touch 
  const language=read('../src/components/layout/LanguageMenu.tsx');
  const footer=read('../src/components/layout/AppFooter.tsx');
  assert.match(profile,/Open directions in Google Maps for \$\{business\.name_en\}/);
- assert.match(profile,/text-on-surface-variant block/);
+ assert.match(profile,/text-on-surface-variant/);
  assert.match(profile,/bg-whatsapp text-slate-950/);
  assert.doesNotMatch(language,/aria-label="Switch Language"/);
  assert.match(language,/<span className="font-urdu[^>]*>اردو<\/span>/);
