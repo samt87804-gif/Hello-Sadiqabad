@@ -488,8 +488,8 @@ export function BusinessProfile() {
             />
           </nav>
           {/* Identity Header Row */}
-          <div className="flex items-end justify-between gap-4 flex-wrap">
-            <div className="relative w-24 h-24 rounded-2xl bg-surface-container-lowest p-1.5 shadow-lg border border-outline-variant/40">
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="relative w-24 h-24 shrink-0 rounded-2xl bg-surface-container-lowest p-1.5 shadow-lg border border-outline-variant/40">
               <ImageWithFallback
                 src={business.logo_url || business.cover_url}
                 alt={business.name_en}
@@ -502,7 +502,21 @@ export function BusinessProfile() {
               )}
             </div>
 
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="min-w-0 flex-1 space-y-2">
+              <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-on-surface tracking-tight break-words">
+                {bilingualText(lang, business.name_en, business.name_ur)}
+              </h1>
+              {lang === 'en' && urduHints && business.name_ur && (
+                <p className="font-urdu text-base sm:text-lg font-bold text-primary leading-[1.8]" dir="rtl">
+                  {business.name_ur}
+                </p>
+              )}
+              {business.established_year && (
+                <p className="text-xs font-semibold text-on-surface-variant">
+                  {lang === 'ur' ? `قائم شدہ ${business.established_year}` : `Established ${business.established_year}`}
+                </p>
+              )}
+              <div className="flex items-center gap-2 flex-wrap">
               {business.is_verified && (
                 <Badge variant="primary">
                   <BadgeCheck aria-hidden="true" className="w-3.5 h-3.5" />{' '}
@@ -515,6 +529,7 @@ export function BusinessProfile() {
                   {lang === 'ur' ? 'پریمیم پلان' : 'Premium Plan'}
                 </Badge>
               )}
+              </div>
             </div>
           </div>
 
@@ -556,15 +571,6 @@ export function BusinessProfile() {
             {/* Left / Main Info Column */}
             <div className="lg:col-span-8 space-y-5">
               <div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
-                  {bilingualText(lang, business.name_en, business.name_ur)}
-                </h1>
-                {lang === 'en' && urduHints && business.name_ur && (
-                  <p className="font-urdu text-lg font-bold text-primary mt-1 leading-[2.0]" dir="rtl">
-                    {business.name_ur}
-                  </p>
-                )}
-
                 {business.established_year && (
                   <p className="mt-2 text-xs font-semibold text-on-surface-variant">
                     {lang === 'ur'
