@@ -3248,3 +3248,15 @@ Detailed feature-by-feature checklist and architecture: `docs/OWNER_BUSINESS_MAN
 - [x] Preserve in-memory form fields and photo preview without persisting passwords or private Owner data in browser storage.
 - [ ] Automated CI/build and production deployment verification.
 - [ ] Owner manual acceptance pending.
+
+
+## Login-page Owner Portal registration — searchable business selection — 14 December 2026
+
+- [x] `/owner-register` searches live published, unowned businesses by English or Urdu name as the visitor types.
+- [x] Selecting a business opens the same secure claim form used on public business profiles, including compressed private photo upload and Admin-reviewed inactive account creation.
+- [x] Search results include category/area labels, debounce and abort stale requests; no schema/RLS/Auth changes or existing record mutations.
+- [x] Businesses not yet listed are directed to the existing Add Business workflow.
+- [ ] Automated CI and exact production deployment verification.
+- [ ] Owner manual acceptance pending.
+
+Plan: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
