@@ -64,11 +64,46 @@ test('public business profile presents verified quick facts once and keeps actio
  assert.equal(profile.split('formatPkPhoneDisplay(business.phone_primary)').length - 1, 1);
  assert.doesNotMatch(profile,/action\.callNow/);
  assert.ok(profile.includes('business.address_en || business.address_ur'));
- assert.equal(profile.split('business.address_en &&').length - 1, 1);
+ assert.equal(profile.split('business.address_en &&').length - 1, 0);
+ assert.ok(profile.includes('business.address_en || business.address_ur || business.landmark_en || business.landmark_ur'));
  assert.ok(profile.includes('href={directionsUrl}'));
  assert.ok(profile.includes("trackBusinessEvent(business.id, 'directions')"));
  assert.equal(profile.split('Get Directions').length - 1, 1);
  assert.ok(profile.includes('canWhatsApp && ('));
+});
+
+test('At a glance contains validated business phone and Call/WhatsApp actions', () => {
+ const profile=read('../src/pages/BusinessProfile.tsx');
+ const glanceStart=profile.indexOf('id="profile-contact"');
+ const ownerCardStart=profile.indexOf('/* Owner profile, map and claim card */');
+ assert.ok(glanceStart >= 0 && ownerCardStart > glanceStart);
+ const glance=profile.slice(glanceStart,ownerCardStart);
+ assert.match(glance,/Phone Number/);
+ assert.match(glance,/formatPkPhoneDisplay\(business\.phone_primary\)/);
+ assert.match(glance,/buildTelUrl\(callPhone\)/);
+ assert.match(glance,/Call Now/);
+ assert.match(glance,/canWhatsApp && \(/);
+ assert.match(glance,/buildWhatsAppUrl\(business\.whatsapp/);
+ assert.match(glance,/WhatsApp/);
+ assert.match(glance,/canInquiry && \(/);
+});
+
+test('side card presents only public Owner profile fields, then map and conditional Claim Business', () => {
+ const profile=read('../src/pages/BusinessProfile.tsx');
+ const ownerCardStart=profile.indexOf('/* Owner profile, map and claim card */');
+ const relatedStart=profile.indexOf('/* Related Businesses */',ownerCardStart);
+ const card=profile.slice(ownerCardStart,relatedStart);
+ const owner=card.indexOf('Owner Profile');
+ const map=card.indexOf('Map location');
+ const claim=card.indexOf('Claim Business');
+ assert.ok(owner >= 0 && map > owner && claim > map);
+ assert.match(card,/ownerProfile\.photo_url/);
+ assert.match(card,/ownerProfile\.display_name/);
+ assert.match(card,/ownerProfile\.phone/);
+ assert.match(card,/ownerProfile\.email/);
+ assert.match(card,/\{!business\.owner_id && \(/);
+ assert.match(profile,/from\('owner_public_profile_directory'\)/);
+ assert.doesNotMatch(card,/profiles\.avatar_url|auth\.users/);
 });
 
 test('public business profile displays every active offer and preserves canonical offer links', () => {
