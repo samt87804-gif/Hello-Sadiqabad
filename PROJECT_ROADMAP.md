@@ -4,7 +4,7 @@
 - [x] Direct Owner claim Admin card now allows one-screen public visibility approval for profile photo, name, phone and email; all remain private by default.
 - [x] Claim form now presents a dedicated success confirmation after server confirmation and safely retries transient transport failures with the same idempotency key.
 - [x] Admin approval retry verifies already-committed ownership and safely reactivates the account; browser-side response-loss recovery checks persisted request/business/account state before showing an error.
-- [x] Added additive migration `20261214100000_admin_review_sidebar_badges` and distinct queue counts for Business Field Approval vs Moderation Queue.
+- [x] Added additive migration `20261214091332_admin_review_sidebar_badges` and distinct queue counts for Business Field Approval vs Moderation Queue.
 - [x] Desktop header now keeps Portal Login and language controls visible while grouping secondary navigation under More.
 - [ ] CI, production Edge Function deployment, Pages deployment and production/manual verification pending.
 
