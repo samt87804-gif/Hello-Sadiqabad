@@ -31,7 +31,7 @@
 ### 4. Admin sidebar queue notification badges
 - [x] Separate Business Field Approval's new-business submission count from Moderation Queue's pending reviews plus non-business submissions.
 - [x] Keep the general `new_submissions` dashboard metric unchanged.
-- [x] Additive migration `20261214091332_admin_review_sidebar_badges` replaces only `admin_dashboard_counts()` and preserves its existing permission gate and other count fields.
+- [x] Additive migrations `20261214091332_admin_review_sidebar_badges` and `20261214091859_admin_review_sidebar_pending_media_counts` replace only `admin_dashboard_counts()` and preserve its existing permission gate and other count fields. The final counts include actionable new-business requests, pending Owner password changes and standalone media reviews; Moderation Queue also includes pending offer posters.
 - [ ] Verify live counts against the visible queue rows for both pages.
 
 ### 5. Public desktop header
