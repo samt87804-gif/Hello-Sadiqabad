@@ -66,7 +66,7 @@ export function AppHeader() {
       </div>
 
       {/* Main Nav Row */}
-      <div className="max-w-6xl mx-auto h-14 sm:h-16 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-3 min-w-0">
+      <div className="max-w-[1440px] mx-auto h-14 sm:h-16 px-3 sm:px-5 xl:px-7 flex items-center justify-between gap-2 min-w-0">
         <Link to="/" className="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink">
           <ImageWithFallback src={brandLogoUrl} alt="Hello Sadiqabad" className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-contain shrink-0" fallbackLabel="HS"/>
           <div className="flex flex-col leading-none min-w-0">
@@ -90,14 +90,14 @@ export function AppHeader() {
         </Link>
 
         {/* Desktop Nav Links */}
-        <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">
-          {navItems.map((item) => (
+        <nav className="hidden lg:flex items-center gap-0.5" aria-label="Main navigation">
+          {navItems.slice(0, 4).map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.to === '/'}
               className={({ isActive }) =>
-                `px-3 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors ${
+                `px-2 py-2 rounded-xl text-xs xl:text-sm font-semibold whitespace-nowrap transition-colors ${
                   isActive
                     ? 'bg-primary text-on-primary shadow-xs'
                     : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-low'
@@ -113,21 +113,27 @@ export function AppHeader() {
               aria-expanded={civicMenuOpen}
               aria-haspopup="true"
               onClick={() => setCivicMenuOpen((open) => !open)}
-              className="px-3 py-2 rounded-xl text-sm font-semibold whitespace-nowrap inline-flex items-center gap-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors"
+              className="px-2 py-2 rounded-xl text-xs xl:text-sm font-semibold whitespace-nowrap inline-flex items-center gap-1 text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors"
             >
-              Civic Services <ChevronDown className={`w-3.5 h-3.5 transition-transform ${civicMenuOpen ? 'rotate-180' : ''}`} />
+              More <ChevronDown className={`w-3.5 h-3.5 transition-transform ${civicMenuOpen ? 'rotate-180' : ''}`} />
             </button>
             {civicMenuOpen && (
-              <div className="absolute end-0 top-full mt-2 w-64 rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-2 shadow-xl z-50">
-                <NavLink to="/gov" onClick={() => setCivicMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-on-surface hover:bg-surface-container-low">
+              <div className="absolute end-0 top-full mt-2 w-64 max-h-[70vh] overflow-y-auto rounded-2xl border border-outline-variant/50 bg-surface-container-lowest p-2 shadow-xl z-50">
+                {navItems.slice(4).map((item) => (
+                  <NavLink key={item.to} to={item.to} onClick={() => setCivicMenuOpen(false)} className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-on-surface hover:bg-surface-container-low">
+                    {item.label}
+                  </NavLink>
+                ))}
+                <div className="my-1 border-t border-outline-variant/30" />
+                <NavLink to="/gov" onClick={() => setCivicMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-on-surface hover:bg-surface-container-low">
                   <Landmark className="w-5 h-5 text-primary" />
                   <span><span className="block">{lang === 'ur' ? 'سرکاری خدمات' : 'Gov services'}</span><span className="block text-[11px] font-normal text-on-surface-variant">Jobs, schemes & civic directories</span></span>
                 </NavLink>
-                <NavLink to="/local-authorities" onClick={() => setCivicMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-on-surface hover:bg-surface-container-low">
+                <NavLink to="/local-authorities" onClick={() => setCivicMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-on-surface hover:bg-surface-container-low">
                   <Landmark className="w-5 h-5 text-primary" />
                   <span><span className="block">Local Authorities</span><span className="block text-[11px] font-normal text-on-surface-variant">Government offices & public contacts</span></span>
                 </NavLink>
-                <NavLink to="/authority-profiles" onClick={() => setCivicMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-on-surface hover:bg-surface-container-low">
+                <NavLink to="/authority-profiles" onClick={() => setCivicMenuOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-on-surface hover:bg-surface-container-low">
                   <UsersRound className="w-5 h-5 text-primary" />
                   <span><span className="block">Authority Profiles</span><span className="block text-[11px] font-normal text-on-surface-variant">People, office-holders & representatives</span></span>
                 </NavLink>
@@ -140,7 +146,7 @@ export function AppHeader() {
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           <Link
             to="/add-business"
-            className="hidden md:inline-flex items-center gap-1.5 h-10 px-3.5 rounded-xl bg-secondary-fixed text-on-secondary-fixed text-xs font-bold hover:brightness-95 transition-all whitespace-nowrap shrink-0"
+            className="hidden xl:inline-flex items-center gap-1.5 h-10 px-3 rounded-xl bg-secondary-fixed text-on-secondary-fixed text-xs font-bold hover:brightness-95 transition-all whitespace-nowrap shrink-0"
           >
             <PlusCircle className="w-4 h-4" />
             <span>{t('nav.addBusiness', 'Add Business')}</span>
