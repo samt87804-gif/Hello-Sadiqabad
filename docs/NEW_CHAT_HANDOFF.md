@@ -4,7 +4,7 @@
 - Root cause confirmed in `BusinessProfile.tsx`: every realtime revalidation set `loading=true`, replacing the whole profile with a skeleton and unmounting `ClaimBusinessModal`.
 - Fixed on `main`: only the initial profile load shows the full-page skeleton. Background refreshes keep the existing profile and modal mounted; transient background failures retain the visible profile.
 - Form data remains in component memory. No password, private photo, or Owner personal data is persisted to browser storage.
-- Application source commit: `14975ecde509bf265898998d5c7426e8d1e44253`; regression test commit: `7b3a9ea18caab566eed69ed9d5002dea36d651e4`.
+- Application fix commit: `3c3ca6f244c15835b6cc5084dc10620920f6b526`; regression test commit: `7b3a9ea18caab566eed69ed9d5002dea36d651e4`.
 - Feature plan and roadmap updated; automated verification, CI, Pages deployment and Owner manual acceptance are pending.
 - Manual acceptance after deployment: open an unowned published business → Claim Business → enter several fields → wait for or trigger a relevant profile realtime update → confirm the form remains open and all entered values/photo preview remain; then verify validation and normal submission.
 - Active plan: `docs/ADMIN_PUBLIC_UI_RELIABILITY_FIXES_PLAN.md`.
