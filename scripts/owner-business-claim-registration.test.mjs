@@ -79,8 +79,12 @@ test('Admin review verifies identity, previews private photos and activates the 
   assert.match(manage, /body\?\.identity_verified !== true/);
   assert.match(manage, /action === "preview_photo"/);
   assert.match(manage, /copy_private_public/);
-  assert.match(manage, /is_public: false/);
-  assert.match(manage, /show_photo: false/);
+  assert.match(manage, /is_public: showPhoto \|\| showName \|\| showPhone \|\| showEmail/);
+  assert.match(manage, /show_photo: showPhoto/);
+  assert.match(manage, /show_name: showName/);
+  assert.match(manage, /show_phone: showPhone/);
+  assert.match(manage, /show_email: showEmail/);
+  assert.match(manage, /approved_request_retry/);
   assert.match(manage, /finalize_owner_registration/);
   assert.match(manage, /ban_duration: "none"/);
   assert.match(manage, /avatar_url: ownerPublicProfile\.photo_url/);
@@ -94,6 +98,9 @@ test('Admin review verifies identity, previews private photos and activates the 
   assert.match(admin, /Load and inspect the submitted profile photo/);
   assert.match(admin, /account_removed === false/);
   assert.match(admin, /account_removed === true/);
+  assert.match(admin, /Public Owner Profile — Approval Settings/);
+  assert.match(admin, /public_profile_visibility/);
+  assert.match(admin, /outcomeConfirmed/);
   assert.match(manage, /account_blocked: accountBlocked/);
   assert.match(manage, /rejection_account_lock/);
   assert.match(admin, /business_slug/);
@@ -123,4 +130,39 @@ test('database allows multiple active claims per business and blocks public writ
   assert.match(migration, /direct_auth_user_id is null/);
   assert.match(migration, /profile_photo_path is null/);
   assert.match(migration, /business_id is null/);
+});
+
+test('owner claim confirms submission and retries only with the same idempotency key', () => {
+  const modal = read('../src/components/directory/ActionModals.tsx');
+  assert.match(modal, /Request submitted successfully/);
+  assert.match(modal, /submissionConfirmed/);
+  assert.match(modal, /alreadySubmitted/);
+  assert.match(modal, /const submitClaim = \(\) => client\.functions\.invoke\('submit-owner-business-claim'/);
+  assert.match(modal, /Reuse the same server idempotency key/);
+});
+
+test('public business identity and desktop header keep primary details and actions visible', () => {
+  const profile = read('../src/pages/BusinessProfile.tsx');
+  const identity = profile.slice(profile.indexOf('Identity Header Row'), profile.indexOf('Business profile sections'));
+  assert.match(identity, /<h1/);
+  assert.match(identity, /business\.logo_url/);
+  assert.match(identity, /flex items-center gap-4/);
+  const header = read('../src/components/layout/AppHeader.tsx');
+  assert.match(header, /navItems\.slice\(0, 4\)/);
+  assert.match(header, /More/);
+  assert.match(header, /<LanguageMenu \/>/);
+  assert.match(header, /aria-label=\{user \? 'Open Portal' : 'Portal Login'\}/);
+});
+
+test('Admin sidebar badges use separate review queue counts from the additive migration', () => {
+  const nav = read('../src/components/admin/AdminNav.tsx');
+  const types = read('../src/types/directory.ts');
+  const migration = read('../supabase/migrations/20261214100000_admin_review_sidebar_badges.sql');
+  assert.match(nav, /badgeKey: 'business_field_approvals'/);
+  assert.match(nav, /badgeKey: 'moderation_queue'/);
+  assert.match(types, /business_field_approvals: number/);
+  assert.match(types, /moderation_queue: number/);
+  assert.match(migration, /'business_field_approvals'/);
+  assert.match(migration, /'moderation_queue'/);
+  assert.match(migration, /type is distinct from 'new_business'/);
 });
