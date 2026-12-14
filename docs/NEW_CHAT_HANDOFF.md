@@ -1,3 +1,16 @@
+## Active task — Owner claim form draft preservation during background updates — 14 December 2026
+
+- Owner reported that opening Claim Business and typing into the form led to the page refreshing, clearing the entered details, and requiring re-entry.
+- Root cause confirmed in `BusinessProfile.tsx`: every realtime revalidation set `loading=true`, replacing the whole profile with a skeleton and unmounting `ClaimBusinessModal`.
+- Fixed on `main`: only the initial profile load shows the full-page skeleton. Background refreshes keep the existing profile and modal mounted; transient background failures retain the visible profile.
+- Form data remains in component memory. No password, private photo, or Owner personal data is persisted to browser storage.
+- Application source commit: `14975ecde509bf265898998d5c7426e8d1e44253`; regression test commit: `7b3a9ea18caab566eed69ed9d5002dea36d651e4`.
+- Feature plan and roadmap updated; automated verification, CI, Pages deployment and Owner manual acceptance are pending.
+- Manual acceptance after deployment: open an unowned published business → Claim Business → enter several fields → wait for or trigger a relevant profile realtime update → confirm the form remains open and all entered values/photo preview remain; then verify validation and normal submission.
+- Active plan: `docs/ADMIN_PUBLIC_UI_RELIABILITY_FIXES_PLAN.md`.
+
+---
+
 ## Active task — Public Business Profile Owner and Contact Card Placement — 14 December 2026
 
 - Owner requested that the validated business phone and Call/WhatsApp actions appear in At a glance; the former side contact card becomes the Owner Profile card, with map below Owner details and Claim Business below the map only for unowned businesses.
