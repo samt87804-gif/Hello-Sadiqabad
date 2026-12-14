@@ -180,6 +180,7 @@ export function BusinessProfile() {
   const navigate = useNavigate();
   const { lang, urduHints, t } = useI18n();
   const viewedSlugRef = useRef<string | null>(null);
+  const hasLoadedProfileRef = useRef(false);
 
   const [business, setBusiness] = useState<BusinessPublicView | null>(null);
   const [ownerProfile, setOwnerProfile] = useState<OwnerPublicProfileView | null>(null);
@@ -204,7 +205,9 @@ export function BusinessProfile() {
   const [shareOpen, setShareOpen] = useState(false);
 
   const loadProfile = useCallback(async () => {
-    setLoading(true);
+    // Realtime revalidation must not replace the mounted profile with a
+    // skeleton: doing so unmounts open action modals and discards their drafts.
+    if (!hasLoadedProfileRef.current) setLoading(true);
     setLoadError(false);
     setUsingCachedSnapshot(false);
     let cachedBusinessFound = false;
@@ -265,7 +268,7 @@ export function BusinessProfile() {
             void trackBusinessEvent(found.id, 'view').catch(() => {});
           }
         }
-      } else {
+      } else if (!hasLoadedProfileRef.current) {
         setBusiness(null);
         setRelated([]);
         setOwnerProfile(null);
@@ -274,15 +277,17 @@ export function BusinessProfile() {
         setLoadError(false);
       }
     } catch {
-      if (!cachedBusinessFound) {
+      if (!cachedBusinessFound && !hasLoadedProfileRef.current) {
         setBusiness(null);
         setRelated([]);
         setLoadError(true);
-      } else {
-        // Keep the saved public profile visible and clearly label it as possibly stale.
+      } else if (cachedBusinessFound || business) {
+        // Keep the already-rendered public profile and any open form mounted
+        // when a background refresh temporarily fails.
         setUsingCachedSnapshot(true);
       }
     } finally {
+      hasLoadedProfileRef.current = true;
       setLoading(false);
     }
   }, [navigate, slug]);
