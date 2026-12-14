@@ -1,3 +1,15 @@
+## Admin, Owner Claim and Public UI Reliability Fixes — 14 December 2026
+
+- [x] Public business profile H1 moved beside the logo; duplicate established-year line removed.
+- [x] Direct Owner claim Admin card now allows one-screen public visibility approval for profile photo, name, phone and email; all remain private by default.
+- [x] Claim form now presents a dedicated success confirmation after server confirmation and safely retries transient transport failures with the same idempotency key.
+- [x] Admin approval retry verifies already-committed ownership and safely reactivates the account; browser-side response-loss recovery checks persisted request/business/account state before showing an error.
+- [x] Added additive migration `20261214100000_admin_review_sidebar_badges` and distinct queue counts for Business Field Approval vs Moderation Queue.
+- [x] Desktop header now keeps Portal Login and language controls visible while grouping secondary navigation under More.
+- [ ] CI, production Edge Function deployment, Pages deployment and production/manual verification pending.
+
+Plan: `docs/ADMIN_PUBLIC_UI_RELIABILITY_FIXES_PLAN.md`.
+
 ## Owner claim reliability, photo recovery and responsive Admin review — 11 December 2026
 
 - [x] Production diagnosis confirmed that browser-side cleanup could consume the private-photo delete capability while the submit Edge Function was still committing the request; this left Admin requests pointing at deleted R2 photos.
