@@ -639,7 +639,7 @@ export function BusinessProfile() {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => trackBusinessEvent(business.id, 'whatsapp')}
-                        className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-whatsapp px-3.5 py-2 text-xs font-bold text-slate-950 shadow-sm transition-colors hover:brightness-95"
+                        className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-whatsapp text-slate-950 px-3.5 py-2 text-xs font-bold shadow-sm transition-colors hover:brightness-95"
                       >
                         <MessageCircle className="h-4 w-4" aria-hidden="true" />
                         <span>{lang === 'ur' ? 'واٹس ایپ' : 'WhatsApp'}</span>
