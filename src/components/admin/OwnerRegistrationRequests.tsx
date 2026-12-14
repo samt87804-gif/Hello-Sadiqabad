@@ -39,6 +39,10 @@ interface OwnerRegistrationRequest {
 }
 
 type ReviewAction = 'approve' | 'reject' | 'activate';
+type PublicProfileVisibility = { show_photo: boolean; show_name: boolean; show_phone: boolean; show_email: boolean };
+const DEFAULT_PUBLIC_PROFILE_VISIBILITY: PublicProfileVisibility = {
+  show_photo: false, show_name: false, show_phone: false, show_email: false,
+};
 
 export function OwnerRegistrationRequests() {
   const { showToast } = useToast();
@@ -48,6 +52,7 @@ export function OwnerRegistrationRequests() {
   const [previewLoadingId, setPreviewLoadingId] = useState('');
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [identityVerified, setIdentityVerified] = useState<Record<string, boolean>>({});
+  const [publicProfileVisibility, setPublicProfileVisibility] = useState<Record<string, PublicProfileVisibility>>({});
   const [photoPreviews, setPhotoPreviews] = useState<Record<string, string>>({});
   const [photoPreviewErrors, setPhotoPreviewErrors] = useState<Record<string, string>>({});
   const [selectedPhoto, setSelectedPhoto] = useState<{ url: string; name: string } | null>(null);
@@ -193,6 +198,9 @@ export function OwnerRegistrationRequests() {
           request_id: request.id,
           action,
           identity_verified: action === 'approve' && Boolean(request.direct_auth_user_id && identityVerified[request.id]),
+          public_profile_visibility: action === 'approve' && request.direct_auth_user_id
+            ? (publicProfileVisibility[request.id] ?? DEFAULT_PUBLIC_PROFILE_VISIBILITY)
+            : null,
           admin_note: notes[request.id]?.trim() || null,
         },
       });
@@ -275,6 +283,7 @@ export function OwnerRegistrationRequests() {
           <div className="grid grid-cols-1 2xl:grid-cols-2 gap-3">
             {visiblePending.map((request) => {
               const directClaim = Boolean(request.direct_auth_user_id);
+              const publicVisibility = publicProfileVisibility[request.id] ?? DEFAULT_PUBLIC_PROFILE_VISIBILITY;
               const photoReady = Boolean(photoPreviews[request.id]);
               const photoMissing = directClaim && (!request.profile_photo_path || Boolean(photoPreviewErrors[request.id]));
               const canApprove = request.status === 'pending' && !request.business_owner_id &&
@@ -375,6 +384,39 @@ export function OwnerRegistrationRequests() {
                       />
                       <span className="font-semibold leading-relaxed">I have independently verified this applicant's identity and legal authority over this business.</span>
                     </label>
+                  )}
+
+                  {directClaim && request.status === 'pending' && (
+                    <div className="rounded-xl border border-outline-variant/50 bg-surface-container-low/40 p-3 space-y-3">
+                      <div>
+                        <h4 className="text-sm font-bold text-on-surface">Public Owner Profile — Approval Settings</h4>
+                        <p className="mt-1 text-[11px] leading-relaxed text-on-surface-variant">
+                          Select only the applicant details that may appear publicly. Unselected information remains private. All options are OFF by default.
+                        </p>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {([
+                          ['show_photo', 'Profile photo'],
+                          ['show_name', 'Full name'],
+                          ['show_phone', 'Contact number'],
+                          ['show_email', 'Email address'],
+                        ] as const).map(([key, label]) => (
+                          <label key={key} className="flex items-center gap-2 rounded-lg bg-surface-container-lowest px-3 py-2 text-xs font-semibold text-on-surface">
+                            <input
+                              type="checkbox"
+                              checked={publicVisibility[key]}
+                              disabled={key === 'show_photo' && !photoReady}
+                              onChange={(event) => setPublicProfileVisibility((current) => ({
+                                ...current,
+                                [request.id]: { ...(current[request.id] ?? DEFAULT_PUBLIC_PROFILE_VISIBILITY), [key]: event.target.checked },
+                              }))}
+                              className="h-4 w-4 shrink-0 accent-primary"
+                            />
+                            <span>{label}{key === 'show_photo' && !photoReady ? ' (photo unavailable)' : ''}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
                   )}
 
                   <div className="space-y-2">
