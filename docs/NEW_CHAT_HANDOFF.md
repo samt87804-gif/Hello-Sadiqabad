@@ -26,7 +26,7 @@
 - [x] Final frontend, tests and docs committed to main at `824bb7d2cc75ccfadf7e2294034fbd1a3e71986e`; GitHub CI #3015 (`48796839571`) passed TypeScript, Deno checks, automated tests, production build and dependency/SDK syntax gates.
 - [x] Cloudflare Pages deployment `86f48d83-723d-480f-9976-e3edabb12c11` succeeded for the exact commit and assigned canonical alias `https://hellosadiqabad.com`; live migration `20261211134735` and Edge Functions submit v8/Admin v16 were verified.
 - [x] Owner confirmed all manual tests for this previous release passed on 14 December 2026.
-- [ ] Confirm whether the two historical missing-photo requests were rejected; do not alter them without explicit direction.
+- Read-only status totals for pre-12-Dec direct claims now show 2 rejected, 9 pending and 2 approved; this does not prove the two rejected rows are exactly the missing-photo pair or that Auth cleanup succeeded. Verify exact IDs/outcomes before reuse; do not alter records without direction.
 - Do not delete, approve or otherwise modify the two stale pending requests during code verification. Feature plan: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
 
 ---
