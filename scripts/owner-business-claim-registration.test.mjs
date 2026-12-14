@@ -158,6 +158,7 @@ test('Admin sidebar badges use separate review queue counts from the additive mi
   const nav = read('../src/components/admin/AdminNav.tsx');
   const types = read('../src/types/directory.ts');
   const migration = read('../supabase/migrations/20261214091332_admin_review_sidebar_badges.sql');
+  const detailedCounts = read('../supabase/migrations/20261214091859_admin_review_sidebar_pending_media_counts.sql');
   assert.match(nav, /badgeKey: 'business_field_approvals'/);
   assert.match(nav, /badgeKey: 'moderation_queue'/);
   assert.match(types, /business_field_approvals: number/);
@@ -165,4 +166,8 @@ test('Admin sidebar badges use separate review queue counts from the additive mi
   assert.match(migration, /'business_field_approvals'/);
   assert.match(migration, /'moderation_queue'/);
   assert.match(migration, /type is distinct from 'new_business'/);
+  assert.match(detailedCounts, /owner_password_change_requests/);
+  assert.match(detailedCounts, /business_media_assets/);
+  assert.match(detailedCounts, /media_field = 'offer'/);
+  assert.match(detailedCounts, /invitation_status is distinct from 'sent'/);
 });
