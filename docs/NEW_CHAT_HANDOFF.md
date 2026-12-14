@@ -8,7 +8,7 @@
   - Claim submission shows a dedicated success page after confirmation and retries transient transport failure once with the same idempotency key.
   - Admin direct-claim approval is idempotent after ownership is committed; browser response-loss recovery checks persisted request, business link and active profile before showing an error.
   - Desktop navigation now shows four primary links plus a More dropdown; Portal Login and language control remain in the header action area.
-  - Additive migration `20261214091332_admin_review_sidebar_badges` separates new-business approval count from pending reviews plus non-business submissions. Applied to the existing production Supabase project; live read-back still pending.
+  - Additive migrations `20261214091332_admin_review_sidebar_badges` and `20261214091859_admin_review_sidebar_pending_media_counts` separate actionable Business Field Approval items (new-business requests, standalone media and pending Owner password changes) from Moderation Queue items (pending reviews, non-business submissions and pending offer posters). Both were applied to the existing production Supabase project; live read-back pending.
 - Production log sample before changes (last 7 days): 3 claim submit POSTs returned 201 with average 8.1s/max 9.4s; 19 Admin management POSTs returned 200 with average 2.8s/max 10.5s; 6 Admin management POSTs returned 400; no 5xx responses in the sample. Exact 400 request bodies were not available. Long response times support retry and state reconciliation; no unsupported root-cause claim.
 - [ ] Run exact-main CI and automated tests; resolve any failures before release.
 - [ ] Deploy `manage-owner-registration` update and verify live version.
