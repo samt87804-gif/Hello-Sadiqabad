@@ -75,7 +75,7 @@ Deno.serve(async (req: Request) => {
       error_name: error instanceof Error ? error.name : "UnknownError",
     });
     return reply(req, {
-      ok: false, error: error instanceof Error ? error.message : "Secure profile photo upload could not be prepared.",
+      ok: false, error: "Secure profile photo upload could not be prepared. Please retry.",
       retryable: true,
     }, 503);
   }
