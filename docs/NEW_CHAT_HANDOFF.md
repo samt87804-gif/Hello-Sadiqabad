@@ -1,3 +1,24 @@
+## Active task — Admin, Owner Claim and Public UI Reliability Fixes — 14 December 2026
+
+- Owner confirmed all manual tests for the previous Owner Claim reliability release passed. The earlier retry/photo/approval/responsive/two-applicant/rejection acceptance is complete.
+- New owner-approved scope covers five issues: business profile title beside logo; same-card Admin approval of Owner public profile photo/name/phone/email; resilient Owner submit/Admin approval confirmation; accurate Business Field Approval and Moderation Queue sidebar counts; desktop Portal Login/Translate visibility at 100% zoom.
+- Current main implementation:
+  - Business profile H1 moved beside the logo; duplicate established-year line removed.
+  - Direct claim Admin card includes four public-field toggles, all OFF by default; server derives `is_public` from selected flags.
+  - Claim submission shows a dedicated success page after confirmation and retries transient transport failure once with the same idempotency key.
+  - Admin direct-claim approval is idempotent after ownership is committed; browser response-loss recovery checks persisted request, business link and active profile before showing an error.
+  - Desktop navigation now shows four primary links plus a More dropdown; Portal Login and language control remain in the header action area.
+  - Additive migration `20261214100000_admin_review_sidebar_badges` separates new-business approval count from pending reviews plus non-business submissions. Applied to the existing production Supabase project; live read-back still pending.
+- Production log sample before changes (last 7 days): 3 claim submit POSTs returned 201 with average 8.1s/max 9.4s; 19 Admin management POSTs returned 200 with average 2.8s/max 10.5s; 6 Admin management POSTs returned 400; no 5xx responses in the sample. Exact 400 request bodies were not available. Long response times support retry and state reconciliation; no unsupported root-cause claim.
+- [ ] Run exact-main CI and automated tests; resolve any failures before release.
+- [ ] Deploy `manage-owner-registration` update and verify live version.
+- [ ] Verify migration/RPC counts against live queue rows.
+- [ ] Verify exact Cloudflare Pages deployment and canonical alias.
+- [ ] Owner manual acceptance for all five changes.
+- Feature plan: `docs/ADMIN_PUBLIC_UI_RELIABILITY_FIXES_PLAN.md`.
+
+---
+
 ## Active task — Ownership claim reliability, photo recovery and Admin responsive UX — 11 December 2026
 
 - Owner confirmed the original one-applicant workflow passed, then reported three live symptoms: claim form error although Admin received the request, submitted profile photo missing in Admin, and Admin approval Edge Function error.
