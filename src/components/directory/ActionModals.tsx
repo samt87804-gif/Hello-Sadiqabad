@@ -32,6 +32,18 @@ import { Modal } from '../ui/Modal';
 import { StarRating } from '../ui/DataDisplay';
 import { useToast } from '../ui/Toast';
 
+async function isRetryableEdgeFunctionFailure(error: unknown): Promise<boolean> {
+  if (!error || typeof error !== 'object') return false;
+  if ('name' in error && /FunctionsFetchError|FunctionsRelayError|AbortError|TypeError/.test(String((error as { name?: unknown }).name))) {
+    return true;
+  }
+  if (!('context' in error)) return false;
+  const context = (error as { context?: unknown }).context;
+  if (!(context instanceof Response) || context.status < 500) return false;
+  const body = await context.clone().json().catch(() => null) as { retryable?: unknown } | null;
+  return body?.retryable === true;
+}
+
 const INQUIRY_CHIPS = [
   { en: 'What are your timings today?', ur: 'آج آپ کے کھلنے اور بند ہونے کے اوقات کیا ہیں؟' },
   { en: 'Is home delivery available?', ur: 'کیا ہوم ڈیلیوری دستیاب ہے؟' },
@@ -697,9 +709,14 @@ export function ClaimBusinessModal({
     let cleanupCapability: string | null = null;
     let submissionStarted = false;
     try {
-      const { data: authorization, error: authorizationError } = await client.functions.invoke('create-owner-registration-photo-upload', {
+      const authorizePhotoUpload = () => client.functions.invoke('create-owner-registration-photo-upload', {
         body: { business_id: business.id, mime_type: profilePhoto.type, file_size_bytes: profilePhoto.size },
       });
+      let { data: authorization, error: authorizationError } = await authorizePhotoUpload();
+      if (authorizationError && await isRetryableEdgeFunctionFailure(authorizationError)) {
+        await new Promise((resolve) => window.setTimeout(resolve, 700));
+        ({ data: authorization, error: authorizationError } = await authorizePhotoUpload());
+      }
       const r2 = authorization?.data?.r2;
       if (authorizationError || authorization?.ok !== true || typeof r2?.path !== 'string' ||
           typeof r2?.capability !== 'string' || typeof r2?.cleanup_capability !== 'string' ||
@@ -736,8 +753,36 @@ export function ClaimBusinessModal({
       const isTransientFunctionError = (value: unknown) => Boolean(value && typeof value === 'object' &&
         'name' in value && /FunctionsFetchError|FunctionsRelayError|AbortError|TypeError/.test(String((value as { name?: unknown }).name)));
       if (claimResult.error && isTransientFunctionError(claimResult.error)) {
-        // Reuse the same server idempotency key; a committed first attempt is returned instead of duplicated.
+        // Reuse the same uploaded object and idempotency key when the server response is uncertain.
         await new Promise((resolve) => window.setTimeout(resolve, 700));
+        claimResult = await submitClaim();
+      } else if (claimResult.error && await isRetryableEdgeFunctionFailure(claimResult.error)) {
+        // A confirmed retryable server failure rolls back the Auth user and private photo.
+        // Re-authorize/re-upload a fresh private photo, but keep the same claim idempotency key.
+        await new Promise((resolve) => window.setTimeout(resolve, 700));
+        const { data: retryAuthorization, error: retryAuthorizationError } = await authorizePhotoUpload();
+        const retryR2 = retryAuthorization?.data?.r2;
+        cleanupCapability = typeof retryR2?.cleanup_capability === 'string' ? retryR2.cleanup_capability : null;
+        submissionStarted = false;
+        if (retryAuthorizationError || retryAuthorization?.ok !== true || typeof retryR2?.path !== 'string' ||
+            typeof retryR2?.capability !== 'string' || typeof retryR2?.cleanup_capability !== 'string' ||
+            retryR2.upload_url !== '/api/media/upload') {
+          throw new Error(retryAuthorization?.error || (retryAuthorizationError
+            ? await edgeFunctionErrorMessage(retryAuthorizationError, 'Secure profile photo retry could not be prepared.')
+            : 'Secure profile photo retry could not be prepared.'));
+        }
+        const retryUploadResponse = await fetch(retryR2.upload_url, {
+          method: 'POST',
+          headers: { 'Content-Type': profilePhoto.type, 'X-Media-Capability': retryR2.capability },
+          body: profilePhoto,
+        });
+        const retryUploadResult = await retryUploadResponse.json().catch(() => null);
+        if (!retryUploadResponse.ok || retryUploadResult?.ok !== true || retryUploadResult?.data?.object_key !== retryR2.path) {
+          throw new Error(retryUploadResult?.error || 'Profile photo could not be re-uploaded for a safe retry.');
+        }
+        claimBody.profile_photo_path = retryR2.path;
+        submissionStarted = true;
+        cleanupCapability = null;
         claimResult = await submitClaim();
       }
       const { data, error } = claimResult;
