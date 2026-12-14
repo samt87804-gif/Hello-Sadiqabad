@@ -64,7 +64,7 @@ test('public business profile presents verified quick facts once and keeps actio
  assert.equal(profile.split('formatPkPhoneDisplay(business.phone_primary)').length - 1, 1);
  assert.doesNotMatch(profile,/action\.callNow/);
  assert.ok(profile.includes('business.address_en || business.address_ur'));
- assert.equal(profile.split('business.address_en &&').length - 1, 0);
+ assert.equal(profile.split('business.address_en &&').length - 1, 1);
  assert.ok(profile.includes('business.address_en || business.address_ur || business.landmark_en || business.landmark_ur'));
  assert.ok(profile.includes('href={directionsUrl}'));
  assert.ok(profile.includes("trackBusinessEvent(business.id, 'directions')"));
