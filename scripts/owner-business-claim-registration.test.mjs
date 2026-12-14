@@ -117,7 +117,7 @@ test('public claim endpoints keep the photo private and the Auth account inactiv
   assert.doesNotMatch(submit.slice(insertAt, insertEnd), /password/);
 });
 
-test('owner claim rate limits allow shared-IP households while retaining strict per-email and photo abuse guards', () => {
+test('owner claim rate limits allow shared-IP households while retaining 50-per-day IP/email caps and photo abuse guards', () => {
   const submit = read('../supabase/functions/submit-owner-business-claim/index.ts');
   const upload = read('../supabase/functions/create-owner-registration-photo-upload/index.ts');
   assert.match(submit, /limited\("owner-business-claim:ip:" \+ await hash\(ip\), 20, 86400\)/);
