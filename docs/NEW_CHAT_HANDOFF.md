@@ -1,16 +1,16 @@
-## Active task — Owner claim shared-IP rate-limit correction — 14 December 2026
+## Active task — Owner claim daily rate-limit increase — 14 December 2026
 
-- Owner confirmed all manual tests passed for the Login-page searchable business picker. That acceptance is recorded in the active Owner claim registration plan.
-- Owner then reported that submitting a genuine ownership request returned “Too Many Ownership requests, Try Again Tomorrow”.
-- Root cause verified in the deployed submit function and live rate-limit aggregates: source-IP cap was 5 requests per 24 hours, too restrictive for multiple genuine users behind one shared IP. Production showed two IP buckets above that threshold (max counter 9); six email buckets were at the independent 3-request cap. No raw IP/hash values were exposed.
-- Narrow fix on main: IP cap increased to 20 per 24 hours; email cap remains 3 per 24 hours. Photo upload remains 12 per IP per hour and 5 per business per 24 hours. Idempotency, origin checks, published/unowned validation, compressed private WebP validation, inactive Auth account and Admin approval protections are unchanged.
-- No database migration, RLS/Auth policy change, rate-limit counter reset, existing request/business/user/media mutation or Cloudflare Pages frontend change was made.
-- Regression test added to scripts/owner-business-claim-registration.test.mjs to lock all four rate-limit thresholds.
-- Application commit: 5a3bb97db59fa578e515530c0b5ebcde2ff5f0f8; regression test commit: 6f109378b1bcc6f23fffd6e6b3e0343feac4ee48.
-- GitHub CI #49298505381 passed both build and edge-functions jobs for exact commit 6f109378b1bcc6f23fffd6e6b3e0343feac4ee48.
-- Supabase submit-owner-business-claim is ACTIVE at version 12 (verify_jwt=false unchanged); production source read-back confirms the 20/day IP threshold.
-- Owner manual verification of one genuine request after this correction is pending; do not create dummy Owner/Auth/request data.
-- Active feature plan: docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md.
+- Owner asked to raise both daily request limits to at least 50 after the previous 20/IP and 3/email thresholds remained restrictive.
+- `submit-owner-business-claim` now enforces **50 requests per 24 hours per source IP** and **50 per 24 hours per normalized email**.
+- Independent photo issuance limits remain 12 per source IP per hour and 5 per business per 24 hours; do not confuse these with the two submission quotas.
+- Existing origin checks, idempotency, published/unowned business validation, private compressed WebP photo checks, inactive Auth account, Admin review and atomic ownership finalizer remain unchanged.
+- No DB migration/schema, RLS/Auth policy, rate-limit counter reset, existing data mutation or frontend change.
+- Regression test asserts both 50/day caps and retained photo upload guards.
+- Function commit `aadeb7fc79a97d2b7b1a8ce7ebe9421356d69c1d`; test commit `03d700ea56af2e1c761088f33c9a9a9d377484d3`.
+- Supabase `submit-owner-business-claim` is ACTIVE v13 (`verify_jwt=false` unchanged); production source read-back confirms both 50/day limits. Photo-upload endpoint remains v5.
+- GitHub CI for exact test commit `03d700ea56af2e1c761088f33c9a9a9d377484d3` was still running when this note was written; verify before reporting.
+- Owner manual verification of a genuine claim request after this change is pending. Do not create dummy Owner/Auth/request data.
+- Active feature plan: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
 
 ---
 
