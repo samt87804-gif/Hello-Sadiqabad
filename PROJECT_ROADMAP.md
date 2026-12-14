@@ -7,7 +7,8 @@
 - [x] No database/RLS/Auth change, counter reset, existing-record mutation or frontend change.
 - [x] Regression assertions updated for both 50/day limits and retained photo limits.
 - [x] Supabase `submit-owner-business-claim` deployed ACTIVE v13; production source read-back confirms both 50/day thresholds.
-- [ ] GitHub CI for the final documentation commit and Owner manual acceptance pending verification.
+- [x] GitHub CI #3119 (`49300389039`) passed both build and Edge Function jobs for exact final main commit `fb4b4e2d6dd66461ef4701223a6e766a8dcaf32d`; Cloudflare Pages production deployment `9f8a8881-ccad-4c37-b649-afd11bfabc52` succeeded for the same commit and canonical alias is assigned.
+- [x] Owner confirmed on 15 December 2026 that manual testing of the genuine Owner registration/claim journey after the 50/50 daily-limit change passed.
 
 Plan: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
 
