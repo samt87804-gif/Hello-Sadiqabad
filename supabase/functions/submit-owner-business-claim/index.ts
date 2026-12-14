@@ -27,7 +27,8 @@ async function hash(value: string) {
 }
 async function limited(key: string, count: number, seconds: number) {
   const { data, error } = await db.rpc("check_rate_limit", { p_key: key, p_limit: count, p_window_seconds: seconds });
-  return !error && data === true;
+  if (error) throw new Error("The registration rate limit could not be checked. Please retry shortly.");
+  return data === true;
 }
 async function cleanupPrivate(path: string, businessId: string) {
   const capability = await issueR2MediaCapability(db, {
@@ -86,6 +87,7 @@ Deno.serve(async (req: Request) => {
   let createdUserId: string | null = null;
   let photoPath: string | null = null;
   let businessId = "";
+  let stage = "request_start";
   const cleanupUploadedPhoto = async () => {
     if (!photoPath || !UUID.test(businessId) ||
         !new RegExp("^owner-registration-photos/" + businessId + "/[0-9a-f-]{36}\\.webp$", "i").test(photoPath)) return;
@@ -94,6 +96,7 @@ Deno.serve(async (req: Request) => {
     await cleanupPrivate(path, businessId).catch(() => false);
   };
   try {
+    stage = "request_validation";
     const body = await readBody(req);
     if (!body) return reply(req, { ok: false, error: "Invalid or oversized request." }, 400);
     businessId = typeof body.business_id === "string" ? body.business_id : "";
@@ -124,6 +127,7 @@ Deno.serve(async (req: Request) => {
       return reply(req, { ok: false, error: "Please provide valid registration details and a compressed profile photo." }, 400);
     }
     
+    stage = "cleanup_capability_revoke";
     await revokeClientCleanupCapability(photoPath);
 
     if (submissionKey) {
@@ -162,6 +166,7 @@ Deno.serve(async (req: Request) => {
       return reply(req, { ok: false, error: "An active Owner request already exists for this email. Please contact Admin before submitting another business claim." }, 409);
     }
 
+    stage = "rate_limit_check";
     const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
     if (!await limited("owner-business-claim:ip:" + await hash(ip), 5, 86400)) {
       await cleanupUploadedPhoto();
@@ -172,6 +177,7 @@ Deno.serve(async (req: Request) => {
       return reply(req, { ok: false, error: "This email has reached the daily registration limit." }, 429);
     }
 
+    stage = "existing_photo_check";
     const { data: byPhoto, error: byPhotoError } = await db.from("owner_registration_requests")
       .select("id,email,business_id,status").eq("profile_photo_path", photoPath).maybeSingle();
     if (byPhotoError) throw new Error("The ownership request could not be checked.");
@@ -181,13 +187,16 @@ Deno.serve(async (req: Request) => {
       return reply(req, { ok: true, data: { request_id: byPhoto.id }, replayed: true }, 201);
     }
 
+    stage = "business_validation";
     const { data: business, error: businessError } = await db.from("businesses")
       .select("id,name_en,status,owner_id").eq("id", businessId).maybeSingle();
-    if (businessError || !business || business.status !== "published" || business.owner_id) {
+    if (businessError) throw new Error("Business availability could not be verified. Please retry shortly.");
+    if (!business || business.status !== "published" || business.owner_id) {
       await cleanupUploadedPhoto();
       return reply(req, { ok: false, error: "This business is no longer available for an ownership claim." }, 409);
     }
     // Do not block another applicant for this business. Ownership is decided atomically at Admin approval.
+    stage = "private_photo_validation";
     const previewCapability = await issueR2MediaCapability(db, {
       operation: "read_private", bucketScope: "private", objectKey: photoPath, createdBy: null,
       metadata: { workflow: "public_owner_business_claim_photo_validation", business_id: businessId },
@@ -207,6 +216,7 @@ Deno.serve(async (req: Request) => {
       return reply(req, { ok: false, error: "The profile photo must be a valid compressed WebP image up to 8 MB." }, 422);
     }
 
+    stage = "auth_user_create";
     const { data: created, error: createError } = await db.auth.admin.createUser({
       email, password, email_confirm: true, user_metadata: { full_name: fullName },
     });
@@ -230,18 +240,24 @@ Deno.serve(async (req: Request) => {
       await cleanupUploadedPhoto();
       const duplicate = createError?.message?.toLowerCase().includes("already") ||
         createError?.message?.toLowerCase().includes("registered");
-      return reply(req, { ok: false, error: duplicate
-        ? "This email is already registered. If you already submitted an ownership request, Admin can find it under Owner Registration Requests."
-        : "The Owner account could not be created. Check the email and try again." }, 409);
+      return reply(req, {
+        ok: false,
+        error: duplicate
+          ? "This email is already registered. If you already submitted an ownership request, Admin can find it under Owner Registration Requests."
+          : "The Owner account could not be created. Please retry the request.",
+        retryable: !duplicate,
+      }, duplicate ? 409 : 503);
     }
     createdUserId = created.user.id;
 
+    stage = "auth_account_lock";
     const { error: lockError } = await db.auth.admin.updateUserById(createdUserId, {
       app_metadata: { ...(created.user.app_metadata ?? {}), owner_registration_status: "pending_admin_approval" },
       ban_duration: "876000h",
     });
     if (lockError) throw new Error("The new Owner account could not be safely locked pending Admin approval.");
 
+    stage = "owner_profile_lock";
     const { data: inactiveProfile, error: profileError } = await db.from("profiles")
       .update({ is_active: false, full_name: fullName, phone, updated_at: new Date().toISOString() })
       .eq("id", createdUserId).eq("role", "owner")
@@ -250,6 +266,7 @@ Deno.serve(async (req: Request) => {
       throw new Error("The new Owner account could not be safely locked pending Admin approval.");
     }
 
+    stage = "registration_request_insert";
     const { data: inserted, error: insertError } = await db.from("owner_registration_requests").insert({
       full_name: fullName, email, phone, business_name: business.name_en,
       business_id: businessId, submission_id: null, direct_auth_user_id: createdUserId,
@@ -273,14 +290,31 @@ Deno.serve(async (req: Request) => {
     photoPath = null;
     return reply(req, { ok: true, data: { request_id: inserted.id } }, 201);
   } catch (error) {
+    let accountCleanupFailed = false;
     if (createdUserId) {
       const { error: deleteError } = await db.auth.admin.deleteUser(createdUserId);
       if (deleteError) {
-        await db.auth.admin.updateUserById(createdUserId, { ban_duration: "876000h" }).catch(() => undefined);
-        await db.from("profiles").update({ is_active: false }).eq("id", createdUserId);
+        accountCleanupFailed = true;
+        const [{ error: banError }, { error: profileError }] = await Promise.all([
+          db.auth.admin.updateUserById(createdUserId, { ban_duration: "876000h" }),
+          db.from("profiles").update({ is_active: false }).eq("id", createdUserId),
+        ]);
+        console.error("submit-owner-business-claim could not remove the provisional Auth user", {
+          business_id: businessId || null, stage, ban_failed: Boolean(banError), profile_deactivation_failed: Boolean(profileError),
+        });
       }
     }
-    if (photoPath) await cleanupPrivate(photoPath, businessId).catch(() => false);
-    return reply(req, { ok: false, error: error instanceof Error ? error.message : "The ownership request could not be submitted." }, 400);
+    const photoCleanupFailed = photoPath
+      ? !(await cleanupPrivate(photoPath, businessId).catch(() => false))
+      : false;
+    const message = error instanceof Error ? error.message : "The ownership request could not be submitted. Please retry.";
+    console.error("submit-owner-business-claim failed", {
+      business_id: businessId || null, stage, account_cleanup_failed: accountCleanupFailed,
+      photo_cleanup_failed: photoCleanupFailed, error_name: error instanceof Error ? error.name : "UnknownError",
+    });
+    return reply(req, {
+      ok: false, error: message, retryable: !accountCleanupFailed,
+      recovery_required: accountCleanupFailed,
+    }, accountCleanupFailed ? 500 : 503);
   }
 });
