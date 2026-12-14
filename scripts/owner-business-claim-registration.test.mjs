@@ -117,6 +117,15 @@ test('public claim endpoints keep the photo private and the Auth account inactiv
   assert.doesNotMatch(submit.slice(insertAt, insertEnd), /password/);
 });
 
+test('owner claim rate limits allow shared-IP households while retaining strict per-email and photo abuse guards', () => {
+  const submit = read('../supabase/functions/submit-owner-business-claim/index.ts');
+  const upload = read('../supabase/functions/create-owner-registration-photo-upload/index.ts');
+  assert.match(submit, /limited\("owner-business-claim:ip:" \+ await hash\(ip\), 20, 86400\)/);
+  assert.match(submit, /limited\("owner-business-claim:email:" \+ await hash\(email\), 3, 86400\)/);
+  assert.match(upload, /limited\("owner-claim-photo:ip:" \+ await hash\(ip\), 12, 3600\)/);
+  assert.match(upload, /limited\("owner-claim-photo:business:" \+ businessId, 5, 86400\)/);
+});
+
 test('Admin review verifies identity, previews private photos and activates the same account after approval', () => {
   const manage = read('../supabase/functions/manage-owner-registration/index.ts');
   const admin = read('../src/components/admin/OwnerRegistrationRequests.tsx');
