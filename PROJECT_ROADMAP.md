@@ -1,15 +1,15 @@
 ## Admin, Owner Claim and Public UI Reliability Fixes — 14 December 2026
 
 - [x] Public business profile H1 moved beside the logo; desktop Portal Login/Translate header layout is deployed.
-- [x] Direct Owner claim Admin card provides one-screen photo/name/phone/email review; all public visibility flags default OFF and are persisted by JWT-protected `manage-owner-registration` v18.
+- [x] Direct Owner claim Admin card provides one-screen photo/name/phone/email review; all public visibility flags default OFF and are persisted by JWT-protected `manage-owner-registration` v19.
 - [x] Production generated public-profile columns redact every unselected field; no public profile data was changed during verification.
-- [x] Owner claim/photo upload functions deployed ACTIVE: photo authorization v5, claim submit v9; retryable 503 responses, same-key idempotency and fresh private-photo re-upload retry are implemented.
+- [x] Owner claim/photo upload functions deployed ACTIVE: photo authorization v5, claim submit v11; retryable 503 responses, same-key idempotency and fresh private-photo re-upload retry are implemented.
 - [x] Admin approval v18 retries only server-declared retryable failures and reconciles saved state before success.
 - [x] Sidebar badges use distinct Business Field Approval/Moderation Queue aggregate counts, permitted realtime events, focus/visibility refresh and 30-second aggregate polling; sensitive submissions remain outside Postgres Changes.
 - [x] Production aggregate count read-back: Business Field Approval 18 (15 business requests + 3 standalone media), Moderation Queue 3.
-- [x] Cloudflare Pages deployment `0e1e0246-3815-4451-8d7a-7d05a5a6ff1a` succeeded for exact main commit `91bf06db46a353b78ac18f6a3fe43a67fd2838c1`; canonical `https://hellosadiqabad.com` assigned.
-- [x] Supabase Edge Functions ACTIVE: `create-owner-registration-photo-upload` v5, `submit-owner-business-claim` v9, `manage-owner-registration` v18.
-- [ ] Latest GitHub CI/automated regression tests: no workflow run associated with latest commits. Previous CI #3047 passed on base commit `61f30a4e651a8c53199930702f24c983b34edad6` only.
+- [x] Cloudflare Pages deployment `b5c5fe7f-7f3b-4ab4-849c-2499fbe4eef0` succeeded for exact code commit `62f24f2bac9605df3de520b52f97771c5f2b2c2a`; canonical `https://hellosadiqabad.com` assigned.
+- [x] Supabase Edge Functions ACTIVE: `create-owner-registration-photo-upload` v5, `submit-owner-business-claim` v9, `manage-owner-registration` v19.
+- [ ] Latest GitHub CI/automated regression tests: CI #3066 (`49262412805`) is pending for code commit `62f24f2bac9605df3de520b52f97771c5f2b2c2a`; no jobs have reported yet. Previous CI #3047 passed on base commit `61f30a4e651a8c53199930702f24c983b34edad6` only.
 - [ ] Owner manual acceptance for all five issues, including desktop 100% zoom and selected/unselected public profile fields.
 
 Plan: `docs/ADMIN_PUBLIC_UI_RELIABILITY_FIXES_PLAN.md`.
