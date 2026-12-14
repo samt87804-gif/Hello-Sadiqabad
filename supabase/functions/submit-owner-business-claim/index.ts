@@ -171,12 +171,12 @@ Deno.serve(async (req: Request) => {
 
     stage = "rate_limit_check";
     const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-    // A shared public IP can represent many genuine owners; keep the IP guard generous while the per-email limit stays strict.
-    if (!await limited("owner-business-claim:ip:" + await hash(ip), 20, 86400)) {
+    // A shared public IP can represent many genuine owners; allow normal shared-network traffic while retaining independent IP and email abuse guards.
+    if (!await limited("owner-business-claim:ip:" + await hash(ip), 50, 86400)) {
       await cleanupUploadedPhoto();
       return reply(req, { ok: false, error: "Too many ownership requests. Please try again tomorrow." }, 429);
     }
-    if (!await limited("owner-business-claim:email:" + await hash(email), 3, 86400)) {
+    if (!await limited("owner-business-claim:email:" + await hash(email), 50, 86400)) {
       await cleanupUploadedPhoto();
       return reply(req, { ok: false, error: "This email has reached the daily registration limit." }, 429);
     }
