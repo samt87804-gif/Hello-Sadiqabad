@@ -156,6 +156,8 @@ export function AdminPortal() {
         pending_businesses: 0,
         pending_reviews: 0,
         new_submissions: 0,
+        business_field_approvals: 0,
+        moderation_queue: 0,
         open_leads: 0,
         expiring_plans: 0,
         published_businesses: 0,
