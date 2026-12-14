@@ -25,6 +25,27 @@ test('background business-profile refresh keeps the claim form mounted and prese
   assert.match(profile, /background refresh temporarily fails/);
 });
 
+
+test('Owner Portal registration searches and selects an eligible business before reusing the secure claim form', () => {
+  const page = read('../src/pages/OwnerRegistration.tsx');
+  const modal = read('../src/components/directory/ActionModals.tsx');
+  assert.match(page, /Select Business/);
+  assert.match(page, /\.eq\('status', 'published'\)/);
+  assert.match(page, /\.is\('owner_id', null\)/);
+  assert.match(page, /ilike\(column/);
+  assert.match(page, /searchColumn\('name_en'\)/);
+  assert.match(page, /searchColumn\('name_ur'\)/);
+  assert.match(page, /AbortController/);
+  assert.match(page, /setTimeout\(async/);
+  assert.match(page, /ClaimBusinessModal/);
+  assert.match(page, /Add a new business/);
+  assert.doesNotMatch(page, /from\(['"]owner_registration_requests['"]\)\.insert/);
+  assert.match(modal, /create-owner-registration-photo-upload/);
+  assert.match(modal, /submit-owner-business-claim/);
+  assert.match(modal, /compressImageFile\(file/);
+  assert.match(modal, /business: Pick<BusinessPublicView, 'id' \| 'name_en' \| 'name_ur'>/);
+});
+
 test('claim form collects identity and credentials and compresses profile photos before private upload', () => {
   const source = read('../src/components/directory/ActionModals.tsx');
   const start = source.indexOf('export function ClaimBusinessModal(');
