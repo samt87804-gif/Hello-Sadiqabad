@@ -1,14 +1,19 @@
 ## Admin, Owner Claim and Public UI Reliability Fixes — 14 December 2026
 
-- [x] Public business profile H1 moved beside the logo; duplicate established-year line removed.
-- [x] Direct Owner claim Admin card now allows one-screen public visibility approval for profile photo, name, phone and email; all remain private by default.
-- [x] Claim form now presents a dedicated success confirmation after server confirmation and safely retries transient transport failures with the same idempotency key.
-- [x] Admin approval retry verifies already-committed ownership and safely reactivates the account; browser-side response-loss recovery checks persisted request/business/account state before showing an error.
-- [x] Added additive migrations `20261214091332_admin_review_sidebar_badges` and `20261214091859_admin_review_sidebar_pending_media_counts`; Business Field Approval counts actionable new-business requests, standalone media and pending Owner password changes, while Moderation Queue counts pending reviews, non-business submissions and pending offer posters.
-- [x] Desktop header now keeps Portal Login and language controls visible while grouping secondary navigation under More.
-- [ ] CI, production Edge Function deployment, Pages deployment and production/manual verification pending.
+- [x] Public business profile H1 moved beside the logo; desktop Portal Login/Translate header layout is deployed.
+- [x] Direct Owner claim Admin card provides one-screen photo/name/phone/email review; all public visibility flags default OFF and are persisted by JWT-protected `manage-owner-registration` v18.
+- [x] Production generated public-profile columns redact every unselected field; no public profile data was changed during verification.
+- [x] Owner claim/photo upload functions deployed ACTIVE: photo authorization v5, claim submit v9; retryable 503 responses, same-key idempotency and fresh private-photo re-upload retry are implemented.
+- [x] Admin approval v18 retries only server-declared retryable failures and reconciles saved state before success.
+- [x] Sidebar badges use distinct Business Field Approval/Moderation Queue aggregate counts, permitted realtime events, focus/visibility refresh and 30-second aggregate polling; sensitive submissions remain outside Postgres Changes.
+- [x] Production aggregate count read-back: Business Field Approval 18 (15 business requests + 3 standalone media), Moderation Queue 3.
+- [x] Cloudflare Pages deployment `0e1e0246-3815-4451-8d7a-7d05a5a6ff1a` succeeded for exact main commit `91bf06db46a353b78ac18f6a3fe43a67fd2838c1`; canonical `https://hellosadiqabad.com` assigned.
+- [x] Supabase Edge Functions ACTIVE: `create-owner-registration-photo-upload` v5, `submit-owner-business-claim` v9, `manage-owner-registration` v18.
+- [ ] Latest GitHub CI/automated regression tests: no workflow run associated with latest commits. Previous CI #3047 passed on base commit `61f30a4e651a8c53199930702f24c983b34edad6` only.
+- [ ] Owner manual acceptance for all five issues, including desktop 100% zoom and selected/unselected public profile fields.
 
 Plan: `docs/ADMIN_PUBLIC_UI_RELIABILITY_FIXES_PLAN.md`.
+
 
 ## Owner claim reliability, photo recovery and responsive Admin review — 11 December 2026
 
