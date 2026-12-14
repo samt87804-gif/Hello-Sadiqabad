@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Building2, MapPin, Search, ShieldCheck, Store } from 'lucide-react';
 import { AppShell } from '../components/layout/AppShell';
-import { Button } from '../components/ui/Button';
 import { Card, Container } from '../components/ui/Surface';
 import { ClaimBusinessModal } from '../components/directory/ActionModals';
 import { getSupabaseClient } from '../lib/supabase';
@@ -33,8 +32,11 @@ export function OwnerRegistration() {
       return;
     }
 
+    setResults([]);
+    setSearchError('');
     const client = getSupabaseClient();
     if (!client) {
+      setSearching(false);
       setResults([]);
       setSearchError(lang === 'ur'
         ? 'کاروبار تلاش کرنے کے لیے انٹرنیٹ سے منسلک ہوں۔'
@@ -117,10 +119,6 @@ export function OwnerRegistration() {
       controller.abort();
     };
   }, [search, lang]);
-
-  const selectedTitle = selectedBusiness
-    ? bilingualText(lang, selectedBusiness.name_en, selectedBusiness.name_ur)
-    : '';
 
   return (
     <AppShell hideBottomNav>
