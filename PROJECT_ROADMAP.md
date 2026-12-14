@@ -7,7 +7,7 @@
 - [x] No database/RLS/Auth change, counter reset, existing-record mutation or frontend change.
 - [x] Regression assertions updated for both 50/day limits and retained photo limits.
 - [x] Supabase `submit-owner-business-claim` deployed ACTIVE v13; production source read-back confirms both 50/day thresholds.
-- [ ] GitHub CI and Owner manual acceptance pending verification.
+- [ ] GitHub CI for the final documentation commit and Owner manual acceptance pending verification.
 
 Plan: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
 
