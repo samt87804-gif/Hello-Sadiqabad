@@ -61,6 +61,9 @@ test('public claim endpoints keep the photo private and the Auth account inactiv
   assert.match(submit, /replayed: true/);
   assert.match(submit, /retryable: !accountCleanupFailed/);
   assert.match(submit, /account_cleanup_failed/);
+  assert.match(submit, /commitCheckError/);
+  assert.match(submit, /request_photo_preserved: preservePhoto/);
+  assert.match(submit, /committedMatches/);
   assert.match(submit, /}, accountCleanupFailed \? 500 : 503\)/);
   assert.match(upload, /retryable: true/);
   assert.match(submit, /claim_submission_key: submissionKey/);
