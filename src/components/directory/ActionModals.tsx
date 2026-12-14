@@ -601,6 +601,8 @@ export function ClaimBusinessModal({
   const photoInputRef = useRef<HTMLInputElement | null>(null);
   const [hp, setHp] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [submissionConfirmed, setSubmissionConfirmed] = useState(false);
+  const [alreadySubmitted, setAlreadySubmitted] = useState(false);
 
   useEffect(() => () => {
     if (previewRef.current) URL.revokeObjectURL(previewRef.current);
@@ -614,6 +616,8 @@ export function ClaimBusinessModal({
     setConfirmPassword('');
     setShowPassword(false);
     setShowConfirmPassword(false);
+    setSubmissionConfirmed(false);
+    setAlreadySubmitted(false);
     setClaimSubmissionKey(crypto.randomUUID());
     setProfilePhoto(null);
     setHp('');
@@ -717,36 +721,40 @@ export function ClaimBusinessModal({
 
       submissionStarted = true;
       cleanupCapability = null; // Once submission starts, only the server may decide whether the uploaded photo is orphaned.
-      const { data, error } = await client.functions.invoke('submit-owner-business-claim', {
-        body: {
-          claim_submission_key: claimSubmissionKey,
-          business_id: business.id,
-          full_name: cleanOwner,
-          phone: normalizedPhone,
-          email: cleanEmail,
-          password,
-          profile_photo_path: r2.path,
-          website_hp: hp,
-        },
-      });
+      const claimBody = {
+        claim_submission_key: claimSubmissionKey,
+        business_id: business.id,
+        full_name: cleanOwner,
+        phone: normalizedPhone,
+        email: cleanEmail,
+        password,
+        profile_photo_path: r2.path,
+        website_hp: hp,
+      };
+      const submitClaim = () => client.functions.invoke('submit-owner-business-claim', { body: claimBody });
+      let claimResult = await submitClaim();
+      const isTransientFunctionError = (value: unknown) => Boolean(value && typeof value === 'object' &&
+        'name' in value && /FunctionsFetchError|FunctionsRelayError|AbortError|TypeError/.test(String((value as { name?: unknown }).name)));
+      if (claimResult.error && isTransientFunctionError(claimResult.error)) {
+        // Reuse the same server idempotency key; a committed first attempt is returned instead of duplicated.
+        await new Promise((resolve) => window.setTimeout(resolve, 700));
+        claimResult = await submitClaim();
+      }
+      const { data, error } = claimResult;
       if (error || data?.ok !== true) {
         throw new Error(data?.error || (error
-          ? await edgeFunctionErrorMessage(error, 'Ownership request could not be submitted.')
+          ? await edgeFunctionErrorMessage(error, 'Ownership request could not be submitted. Retry safely using this same form.')
           : 'Ownership request could not be submitted.'));
       }
       cleanupCapability = null;
-      showToast(
-        data?.already_submitted
-          ? (lang === 'ur'
-            ? 'اس ای میل سے اس کاروبار کی درخواست پہلے ہی ایڈمن کے پاس موجود ہے؛ نئی ڈپلیکیٹ درخواست نہیں بنائی گئی۔ اگر تصویر غائب ہو تو ایڈمن سے پرانی درخواست Reject کروا کر دوبارہ جمع کروائیں۔'
-            : 'A request for this email and business is already in the Admin queue; no duplicate was created. If its photo is missing, ask Admin to reject the old request before submitting again.')
-          : (lang === 'ur'
-            ? 'آپ کی درخواست ایڈمن کو بھیج دی گئی ہے۔ منظوری کے بعد اسی ای میل اور پاس ورڈ سے لاگ اِن کر سکیں گے۔'
-            : 'Ownership request sent to Admin. After approval, sign in with the same email and password.'),
-        'success'
-      );
-      resetForm();
-      onClose();
+      setAlreadySubmitted(Boolean(data?.already_submitted));
+      setSubmissionConfirmed(true);
+      setPassword('');
+      setConfirmPassword('');
+      setProfilePhoto(null);
+      if (previewRef.current) URL.revokeObjectURL(previewRef.current);
+      previewRef.current = null;
+      setPhotoPreview('');
     } catch (error) {
       let cleanupFailed = false;
       if (cleanupCapability && !submissionStarted) {
@@ -783,6 +791,31 @@ export function ClaimBusinessModal({
       maxWidthClass="max-w-2xl"
       mobileSheet
     >
+      {submissionConfirmed ? (
+        <div role="status" className="space-y-4 py-6 text-center">
+          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <Check className="h-9 w-9" aria-hidden="true" />
+          </span>
+          <h3 className="text-xl font-extrabold text-on-surface">
+            {lang === 'ur' ? 'درخواست کامیابی سے جمع ہو گئی' : 'Request submitted successfully'}
+          </h3>
+          <p className="text-sm leading-relaxed text-on-surface-variant">
+            {alreadySubmitted
+              ? (lang === 'ur'
+                ? 'اس ای میل سے درخواست پہلے ہی ایڈمن کے پاس موجود تھی۔ کوئی ڈپلیکیٹ درخواست نہیں بنائی گئی۔'
+                : 'A matching request was already in the Admin queue. No duplicate request was created.')
+              : (lang === 'ur'
+                ? 'آپ کی درخواست اور پروفائل تصویر ایڈمن کو موصول ہو گئی ہے۔ منظوری کے بعد اسی ای میل اور پاس ورڈ سے لاگ اِن کریں۔'
+                : 'Your request and profile photo have been received by Admin. After approval, sign in with the same email and password.')}
+          </p>
+          <div className="rounded-xl bg-surface-container-low p-3 text-xs text-on-surface-variant">
+            {lang === 'ur' ? 'آپ اس صفحے کو بند کر سکتے ہیں۔' : 'You can safely close this confirmation page.'}
+          </div>
+          <Button className="w-full sm:w-auto" onClick={closeModal}>
+            {lang === 'ur' ? 'مکمل' : 'Done'}
+          </Button>
+        </div>
+      ) : (
       <div className="space-y-4">
         <div className="p-3 rounded-xl bg-primary-fixed/40 text-on-primary-fixed text-xs flex items-start gap-2">
           <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
@@ -888,6 +921,7 @@ export function ClaimBusinessModal({
           </div>
         </form>
       </div>
+      )}
     </Modal>
   );
 }
