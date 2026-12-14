@@ -3045,6 +3045,11 @@ export async function fetchAdminDashboardCounts(): Promise<AdminDashboardCounts>
     new_submissions: db.submissions.filter(
       (s) => s.status === 'new' || s.status === 'in_review'
     ).length,
+    business_field_approvals: db.submissions.filter(
+      (s) => s.type === 'new_business' && (s.status === 'new' || s.status === 'in_review')
+    ).length,
+    moderation_queue: db.reviews.filter((r) => r.status === 'pending').length +
+      db.submissions.filter((s) => s.type !== 'new_business' && (s.status === 'new' || s.status === 'in_review')).length,
     open_leads: db.leads.filter((l) => !['converted', 'dropped', 'not_interested'].includes(l.status)).length,
     expiring_plans: db.businesses.filter((b) => {
       if (b.plan_code === 'free' || !b.plan_expires_at) return false;
