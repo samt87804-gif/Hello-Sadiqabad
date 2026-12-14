@@ -1,3 +1,16 @@
+## Active task — Public Business Profile Owner and Contact Card Placement — 14 December 2026
+
+- Owner requested that the validated business phone and Call/WhatsApp actions appear in At a glance; the former side contact card becomes the Owner Profile card, with map below Owner details and Claim Business below the map only for unowned businesses.
+- Implemented on GitHub main: At a glance now includes validated primary/secondary phone display, Call Now, plan-gated WhatsApp and existing Premium inquiry action. The side card reads only the redacted `owner_public_profile_directory` public view; it never reads private Owner account data. The map follows Owner details and Claim Business is conditional on `business.owner_id` being empty.
+- Existing address/landmark, map directions, website, social links, Suggest Edit and claim modal remain available. No database, RLS, Auth, Owner visibility flags, business records or media were changed.
+- Exact application commit: `f93726a89e6327ad2d9bd2fe3ddc97a2172bd1a4`.
+- GitHub CI #3081 (`49269575643`) passed: TypeScript, automated tests, dependency advisory gate, SDK syntax checks, Deno Edge Function checks and production build.
+- Cloudflare Pages deployment `357abe37-0fbe-45f3-9d7e-e468ba458c2c` succeeded for the exact application commit and assigned canonical `https://hellosadiqabad.com`.
+- [ ] Owner manual acceptance pending: desktop/mobile, English/Urdu, Call/WhatsApp visibility and actions, public Owner photo/name visibility settings, map placement, Claim Business shown only for unowned businesses, and preservation of inquiry/address/social links.
+- Feature plan: `docs/PUBLIC_BUSINESS_PROFILE_UX_PLAN.md`.
+
+---
+
 ## Active task — Admin, Owner Claim and Public UI Reliability Fixes — 14 December 2026
 
 - Owner confirmed all manual tests for the previous Owner Claim reliability release passed on 14 December 2026.
