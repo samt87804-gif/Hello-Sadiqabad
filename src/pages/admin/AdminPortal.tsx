@@ -105,6 +105,12 @@ export function AdminPortal() {
     'import_batches', 'chatbot_knowledge_sync_runs', 'government_scheme_reports',
     'government_scheme_revisions',
   ], ['overview', 'analytics', 'audit'].includes(tab));
+  // Keep sidebar queue badges fresh on every Admin tab. Sensitive submissions are
+  // deliberately excluded from Postgres Changes, so the count RPC is also polled.
+  const badgeRealtimeRefreshKey = useRealtimeRefreshKey([
+    'business_field_reviews', 'business_media_assets', 'owner_password_change_requests',
+    'owner_registration_requests', 'reviews',
+  ]);
   const lastRealtimeRefreshKeyRef = React.useRef(0);
 
   const [analyticsDays, setAnalyticsDays] = useState<7 | 30 | 90>(30);
@@ -131,6 +137,8 @@ export function AdminPortal() {
   const [announcements, setAnnouncements] = useState<AnnouncementRow[]>([]);
   const [analytics, setAnalytics] = useState<AdminAnalyticsData | null>(null);
   const canViewAnalytics = isSuperAdmin || permissions.includes('analytics.view');
+  const canViewDashboardCounts = isSuperAdmin || hasPermission('business.create') ||
+    hasPermission('moderation.review') || hasPermission('support.read');
   const [settings, setSettings] = useState<SiteSettingRow[]>([]);
   const [pages, setPages] = useState<PageRow[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogRow[]>([]);
@@ -315,6 +323,34 @@ export function AdminPortal() {
   useEffect(() => {
     void reload(false);
   }, [reload]);
+
+  const refreshSidebarCounts = useCallback(async () => {
+    if (!canViewDashboardCounts) return;
+    try {
+      setCounts(await fetchAdminDashboardCounts());
+    } catch (error) {
+      console.warn('Admin sidebar notification counts could not be refreshed.', error);
+    }
+  }, [canViewDashboardCounts]);
+
+  useEffect(() => {
+    if (badgeRealtimeRefreshKey > 0) void refreshSidebarCounts();
+  }, [badgeRealtimeRefreshKey, refreshSidebarCounts]);
+
+  useEffect(() => {
+    if (!canViewDashboardCounts) return;
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') void refreshSidebarCounts();
+    };
+    const intervalId = window.setInterval(refreshWhenVisible, 30_000);
+    window.addEventListener('focus', refreshWhenVisible);
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', refreshWhenVisible);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+    };
+  }, [canViewDashboardCounts, refreshSidebarCounts]);
 
   useEffect(() => {
     if (realtimeRefreshKey === 0 || realtimeRefreshKey <= lastRealtimeRefreshKeyRef.current || loading) return;
