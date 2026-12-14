@@ -48,12 +48,12 @@
 
 ## Verification and release status
 
-- [x] Cloudflare Pages production deployment `b5c5fe7f-7f3b-4ab4-849c-2499fbe4eef0` succeeded for exact code commit `62f24f2bac9605df3de520b52f97771c5f2b2c2a`; `npm run build` passed and canonical alias `https://hellosadiqabad.com` is assigned.
+- [x] Cloudflare Pages production deployment `1e90fae7-047f-40a1-89e9-a57b58758488` succeeded for exact main commit `8eb2b81a83b86776e3a97a26a40c476941eee052`; `npm run build` passed and canonical alias `https://hellosadiqabad.com` is assigned.
 - [x] Supabase Edge Functions are ACTIVE: `create-owner-registration-photo-upload` v5 (JWT false), `submit-owner-business-claim` v11 (JWT false), and `manage-owner-registration` v19 (JWT true). Live source read-back confirms public-field selections and retryable response contracts.
 - [x] Existing additive badge migrations `20261214091332_admin_review_sidebar_badges` and `20261214091859_admin_review_sidebar_pending_media_counts` are applied; production aggregate read-back returned 18 and 3.
 - [x] Production owner public-profile generated columns enforce field-level redaction at database level; no owner profile row was modified during verification.
 - [x] Latest claim endpoint reconciles a possible committed request before deleting the provisional Auth user; when the database commit cannot be confirmed, it preserves the private photo and keeps the account blocked/inactive for manual recovery.
 - [x] R2 private-photo verification now distinguishes transient 5xx/429 service failures from missing/invalid photos; transient failures use the safe retry path rather than a permanent photo-validation response.
-- [ ] GitHub CI for latest code commit: CI #3066 (`49262412805`) is pending for exact code commit `62f24f2bac9605df3de520b52f97771c5f2b2c2a`; no jobs have reported yet. Previous CI #3047 passed on base commit `61f30a4e651a8c53199930702f24c983b34edad6`; it does not certify the new retry/badge changes. Cloudflare production build/deploy and Supabase function deployments succeeded, but automated regression tests remain pending.
+- [ ] GitHub CI for latest code commit: GitHub CI #3071 (`49262867951`) passed for exact main commit `8eb2b81a83b86776e3a97a26a40c476941eee052`: TypeScript, Deno Edge Function type-check, automated tests, dependency advisory gates and production build all passed. Cloudflare Pages deployment also succeeded for this exact commit.
 - [ ] Owner manual acceptance of all five changes.
 - No business, owner, Auth, request, review, payment or media records were intentionally modified by this UI/code work. Existing public visibility defaults remain private unless Admin explicitly selects fields during approval.
