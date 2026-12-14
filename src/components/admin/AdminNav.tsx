@@ -43,14 +43,14 @@ export interface AdminNavItem {
   icon: React.ComponentType<{ className?: string }>;
   requiredPerm?: PermissionKey;
   superAdminOnly?: boolean;
-  badgeKey?: keyof AdminDashboardCounts | 'moderation_total';
+  badgeKey?: keyof AdminDashboardCounts;
 }
 
 export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { tab: 'overview', label: 'Overview', icon: LayoutDashboard },
   // Review & Approvals
-  { tab: 'business-review', label: 'Business Field Approval', icon: ClipboardCheck, requiredPerm: 'moderation.review', badgeKey: 'new_submissions' },
-  { tab: 'moderation', label: 'Moderation Queue', icon: ClipboardCheck, requiredPerm: 'moderation.review', badgeKey: 'moderation_total' },
+  { tab: 'business-review', label: 'Business Field Approval', icon: ClipboardCheck, requiredPerm: 'moderation.review', badgeKey: 'business_field_approvals' },
+  { tab: 'moderation', label: 'Moderation Queue', icon: ClipboardCheck, requiredPerm: 'moderation.review', badgeKey: 'moderation_queue' },
   { tab: 'owner-requests', label: 'Owner Registration Requests', icon: UserRoundPlus, requiredPerm: 'owners.create' },
   // Directory Management
   { tab: 'businesses', label: 'Businesses', icon: Building2, requiredPerm: 'business.create', badgeKey: 'pending_businesses' },
@@ -94,9 +94,6 @@ const ADMIN_NAV_GROUPS = [
 
 function resolveBadgeValue(counts: AdminDashboardCounts | null | undefined, badgeKey?: AdminNavItem['badgeKey']): number {
   if (!counts || !badgeKey) return 0;
-  if (badgeKey === 'moderation_total') {
-    return (counts.pending_reviews ?? 0) + (counts.new_submissions ?? 0);
-  }
   return counts[badgeKey] ?? 0;
 }
 
