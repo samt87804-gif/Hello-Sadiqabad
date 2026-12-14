@@ -3256,7 +3256,8 @@ Detailed feature-by-feature checklist and architecture: `docs/OWNER_BUSINESS_MAN
 - [x] Selecting a business opens the same secure claim form used on public business profiles, including compressed private photo upload and Admin-reviewed inactive account creation.
 - [x] Search results include category/area labels, debounce and abort stale requests; no schema/RLS/Auth changes or existing record mutations.
 - [x] Businesses not yet listed are directed to the existing Add Business workflow.
-- [ ] Automated CI and exact production deployment verification.
+- [x] GitHub CI #3102 passed TypeScript, automated tests, dependency gates, SDK syntax checks, Edge Function checks and production build for exact application commit `341d8694b20db1e2c0339890c74c1589690247c1`.
+- [x] Cloudflare Pages deployment `7b812c2f-4429-4f1c-98ba-a7ed5ee0cfc5` succeeded for that exact commit; canonical alias assigned.
 - [ ] Owner manual acceptance pending.
 
 Plan: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
