@@ -571,14 +571,6 @@ export function BusinessProfile() {
             {/* Left / Main Info Column */}
             <div className="lg:col-span-8 space-y-5">
               <div>
-                {business.established_year && (
-                  <p className="mt-2 text-xs font-semibold text-on-surface-variant">
-                    {lang === 'ur'
-                      ? `قائم شدہ ${business.established_year}`
-                      : `Established ${business.established_year}`}
-                  </p>
-                )}
-
                 <section
                   aria-label={lang === 'ur' ? 'کاروبار کا مختصر تعارف' : 'Business quick facts'}
                   className="mt-4 rounded-2xl border border-outline-variant/40 bg-gradient-to-br from-primary/5 via-surface-container-lowest to-secondary/5 p-4 sm:p-5 space-y-3"
