@@ -585,7 +585,7 @@ export function BusinessProfile() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {business.area && (
                       <div className="flex min-w-0 items-start gap-2 rounded-xl bg-surface-container-low p-3">
-                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
+                        <MapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
                         <div className="min-w-0">
                           <span className="block text-[10px] font-bold text-on-surface-variant">
                             {lang === 'ur' ? 'علاقہ' : 'Area'}
