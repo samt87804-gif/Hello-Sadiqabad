@@ -1,13 +1,17 @@
-## Owner claim submission — shared-IP rate-limit correction — 14 December 2026
+## Owner claim submission — 50-per-day rate limits — 14 December 2026
 
-- [x] Diagnosed production rejection: source-IP daily cap of 5 was too restrictive for genuine applicants sharing a household/workplace/mobile-carrier IP.
-- [x] Raised only the claim submission IP cap to 20 per 24 hours; per-email cap remains 3 per 24 hours; private photo upload limits remain 12 per IP per hour and 5 per business per 24 hours.
-- [x] Added automated regression assertions for all four limits. No database/RLS/Auth change, counter reset, existing-record mutation or unrelated frontend change.
-- [x] GitHub CI #49298505381 passed build and Edge Function checks for exact commit 6f109378b1bcc6f23fffd6e6b3e0343feac4ee48.
-- [x] Supabase submit-owner-business-claim deployed ACTIVE v12; production source read-back confirms the updated threshold.
-- [ ] Owner manual acceptance of a genuine ownership request after the fix pending.
+- [x] Raised the source-IP submission allowance to 50 requests per 24 hours.
+- [x] Raised the normalized-email submission allowance to 50 requests per 24 hours.
+- [x] Preserved independent private photo issuance limits: 12 per source IP per hour and 5 per business per 24 hours.
+- [x] Kept origin checks, idempotency, business eligibility, compressed private-photo validation, inactive Auth, Admin approval and atomic ownership finalization unchanged.
+- [x] No database/RLS/Auth change, counter reset, existing-record mutation or frontend change.
+- [x] Regression assertions updated for both 50/day limits and retained photo limits.
+- [x] Supabase `submit-owner-business-claim` deployed ACTIVE v13; production source read-back confirms both 50/day thresholds.
+- [ ] GitHub CI and Owner manual acceptance pending verification.
 
-Plan: docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md.
+Plan: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
+
+---
 
 ---
 
