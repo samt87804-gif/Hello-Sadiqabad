@@ -8,6 +8,14 @@ import { Textarea } from '../ui/FormFields';
 import { Modal } from '../ui/Modal';
 import { useToast } from '../ui/Toast';
 
+async function isRetryableEdgeFunctionFailure(error: unknown): Promise<boolean> {
+  if (!error || typeof error !== 'object' || !('context' in error)) return false;
+  const context = (error as { context?: unknown }).context;
+  if (!(context instanceof Response) || context.status < 500) return false;
+  const body = await context.clone().json().catch(() => null) as { retryable?: unknown } | null;
+  return body?.retryable === true;
+}
+
 async function edgeFunctionErrorMessage(error: unknown, fallback: string): Promise<string> {
   if (error && typeof error === 'object' && 'context' in error) {
     const context = (error as { context?: unknown }).context;
@@ -193,7 +201,7 @@ export function OwnerRegistrationRequests() {
     }
     setBusyId(request.id);
     try {
-      const { data, error } = await client.functions.invoke('manage-owner-registration', {
+      const invokeReview = () => client.functions.invoke('manage-owner-registration', {
         body: {
           request_id: request.id,
           action,
@@ -204,6 +212,11 @@ export function OwnerRegistrationRequests() {
           admin_note: notes[request.id]?.trim() || null,
         },
       });
+      let { data, error } = await invokeReview();
+      if (error && await isRetryableEdgeFunctionFailure(error)) {
+        await new Promise((resolve) => window.setTimeout(resolve, 700));
+        ({ data, error } = await invokeReview());
+      }
       if (error || !data?.ok) {
         const isNetworkFailure = error && typeof error === 'object' && 'name' in error &&
           /FunctionsFetchError|FunctionsRelayError/.test(String((error as { name?: unknown }).name));
