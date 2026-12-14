@@ -207,6 +207,9 @@ Deno.serve(async (req: Request) => {
     const photoResponse = await fetch(MEDIA_API_BASE + "/private", {
       method: "POST", headers: { "X-Media-Capability": previewCapability.token },
     });
+    if (photoResponse.status >= 500 || photoResponse.status === 429) {
+      throw new Error("Private profile photo verification is temporarily unavailable. Please retry.");
+    }
     if (!photoResponse.ok) {
       await cleanupUploadedPhoto();
       return reply(req, { ok: false, error: "The uploaded profile photo could not be verified. Please upload it again." }, 422);
