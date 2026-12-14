@@ -157,7 +157,7 @@ test('public business identity and desktop header keep primary details and actio
 test('Admin sidebar badges use separate review queue counts from the additive migration', () => {
   const nav = read('../src/components/admin/AdminNav.tsx');
   const types = read('../src/types/directory.ts');
-  const migration = read('../supabase/migrations/20261214100000_admin_review_sidebar_badges.sql');
+  const migration = read('../supabase/migrations/20261214091332_admin_review_sidebar_badges.sql');
   assert.match(nav, /badgeKey: 'business_field_approvals'/);
   assert.match(nav, /badgeKey: 'moderation_queue'/);
   assert.match(types, /business_field_approvals: number/);
