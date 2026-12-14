@@ -20,6 +20,7 @@ test('background business-profile refresh keeps the claim form mounted and prese
   assert.match(profile, /if \(!hasLoadedProfileRef\.current\) setLoading\(true\)/);
   assert.match(profile, /else if \(!hasLoadedProfileRef\.current\) \{/);
   assert.match(profile, /!cachedBusinessFound && !hasLoadedProfileRef\.current/);
+  assert.match(profile, /cachedBusinessFound \|\| hasLoadedProfileRef\.current/);
   assert.match(profile, /hasLoadedProfileRef\.current = true;\s*setLoading\(false\)/);
   assert.match(profile, /background refresh temporarily fails/);
 });
