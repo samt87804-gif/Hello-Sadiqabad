@@ -26,7 +26,8 @@ async function hash(value: string) {
 }
 async function limited(key: string, count: number, seconds: number) {
   const { data, error } = await db.rpc("check_rate_limit", { p_key: key, p_limit: count, p_window_seconds: seconds });
-  return !error && data === true;
+  if (error) throw new Error("The photo upload rate limit could not be checked. Please retry shortly.");
+  return data === true;
 }
 
 Deno.serve(async (req: Request) => {
@@ -51,7 +52,8 @@ Deno.serve(async (req: Request) => {
 
     const { data: business, error: businessError } = await db.from("businesses")
       .select("id,status,owner_id").eq("id", businessId).maybeSingle();
-    if (businessError || !business || business.status !== "published" || business.owner_id) {
+    if (businessError) throw new Error("Business availability could not be verified. Please retry shortly.");
+    if (!business || business.status !== "published" || business.owner_id) {
       return reply(req, { ok: false, error: "This business is not currently available for an ownership claim." }, 409);
     }
     // Multiple applicants may submit claims for the same business; Admin decides who is verified.
@@ -68,7 +70,13 @@ Deno.serve(async (req: Request) => {
     return reply(req, { ok: true, data: { r2: {
       path, capability: upload.token, cleanup_capability: cleanup.token, upload_url: "/api/media/upload",
     }}}, 201);
-  } catch {
-    return reply(req, { ok: false, error: "Secure profile photo upload could not be prepared." }, 500);
+  } catch (error) {
+    console.error("create-owner-registration-photo-upload failed", {
+      error_name: error instanceof Error ? error.name : "UnknownError",
+    });
+    return reply(req, {
+      ok: false, error: error instanceof Error ? error.message : "Secure profile photo upload could not be prepared.",
+      retryable: true,
+    }, 503);
   }
 });
