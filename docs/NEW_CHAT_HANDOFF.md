@@ -9,7 +9,7 @@
 - Function commit `aadeb7fc79a97d2b7b1a8ce7ebe9421356d69c1d`; final regression-test commit `622fa4bb4861a4e9e727420bb372c68e6e720d67` (asserts both 50/day caps).
 - Supabase `submit-owner-business-claim` is ACTIVE v13 (`verify_jwt=false` unchanged); production source read-back confirms both 50/day limits. Photo-upload endpoint remains v5.
 - GitHub CI run `49300242026` for the exact test commit was in progress during the implementation; verify CI for the final documentation commit before reporting.
-- Owner manual verification of a genuine claim request after this change is pending. Do not create dummy Owner/Auth/request data.
+- Owner confirmed on 15 December 2026 that manual testing of the genuine Owner registration/claim journey after this change passed. Do not create dummy Owner/Auth/request data.
 - Active feature plan: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
 
 ---
