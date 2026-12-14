@@ -802,8 +802,8 @@ export function ClaimBusinessModal({
           <p className="text-sm leading-relaxed text-on-surface-variant">
             {alreadySubmitted
               ? (lang === 'ur'
-                ? 'اس ای میل سے درخواست پہلے ہی ایڈمن کے پاس موجود تھی۔ کوئی ڈپلیکیٹ درخواست نہیں بنائی گئی۔'
-                : 'A matching request was already in the Admin queue. No duplicate request was created.')
+                ? 'اس ای میل سے درخواست پہلے ہی ایڈمن کے پاس موجود تھی۔ کوئی ڈپلیکیٹ درخواست نہیں بنائی گئی۔ اگر پرانی درخواست کی تصویر غائب ہو تو ایڈمن سے اسے Reject کروا کر دوبارہ جمع کروائیں۔'
+                : 'A matching request was already in the Admin queue. No duplicate request was created. If its photo is missing, ask Admin to reject the old request before submitting again.')
               : (lang === 'ur'
                 ? 'آپ کی درخواست اور پروفائل تصویر ایڈمن کو موصول ہو گئی ہے۔ منظوری کے بعد اسی ای میل اور پاس ورڈ سے لاگ اِن کریں۔'
                 : 'Your request and profile photo have been received by Admin. After approval, sign in with the same email and password.')}
