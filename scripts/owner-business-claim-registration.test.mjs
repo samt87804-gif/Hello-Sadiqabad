@@ -14,6 +14,16 @@ test('public business profile exposes Claim Business directly below the owner ma
   assert.doesNotMatch(profile, /Claim Ownership|Claim Listing/);
 });
 
+test('background business-profile refresh keeps the claim form mounted and preserves its draft', () => {
+  const profile = read('../src/pages/BusinessProfile.tsx');
+  assert.match(profile, /const hasLoadedProfileRef = useRef\(false\)/);
+  assert.match(profile, /if \(!hasLoadedProfileRef\.current\) setLoading\(true\)/);
+  assert.match(profile, /else if \(!hasLoadedProfileRef\.current\) \{/);
+  assert.match(profile, /!cachedBusinessFound && !hasLoadedProfileRef\.current/);
+  assert.match(profile, /hasLoadedProfileRef\.current = true;\s*setLoading\(false\)/);
+  assert.match(profile, /background refresh temporarily fails/);
+});
+
 test('claim form collects identity and credentials and compresses profile photos before private upload', () => {
   const source = read('../src/components/directory/ActionModals.tsx');
   const start = source.indexOf('export function ClaimBusinessModal(');
