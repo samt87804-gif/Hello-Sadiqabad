@@ -54,6 +54,9 @@ async function issueMediaOperation(
     method: "POST", headers: { "X-Media-Capability": capability.token },
   });
   if (!result.ok) {
+    if (result.status >= 500 || result.status === 429) {
+      throw new Error("Private Owner profile photo service is temporarily unavailable. Please retry.");
+    }
     const payload = await result.clone().json().catch(() => null) as { error?: unknown } | null;
     throw new Error(typeof payload?.error === "string" ? payload.error : `Private Owner profile photo operation failed (${result.status}).`);
   }
@@ -277,6 +280,9 @@ Deno.serve(async (req: Request) => {
       });
       copiedPublicPath = publicPath;
       const copyResponse = await fetch(MEDIA_API_BASE + "/ops", { method: "POST", headers: { "X-Media-Capability": copyCapability.token } });
+      if (copyResponse.status >= 500 || copyResponse.status === 429) {
+        throw new Error("Private Owner profile photo service is temporarily unavailable. Please retry.");
+      }
       const copyResult = await copyResponse.json().catch(() => null);
       if (!copyResponse.ok || copyResult?.ok !== true || copyResult?.data?.object_key !== publicPath || copyResult?.data?.public_url !== publicUrl) {
         throw new Error(copyResult?.error || "The approved Owner profile photo could not be saved.");
