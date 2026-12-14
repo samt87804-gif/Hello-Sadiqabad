@@ -595,7 +595,7 @@ export function ClaimBusinessModal({
 }: {
   open: boolean;
   onClose: () => void;
-  business: BusinessPublicView;
+  business: Pick<BusinessPublicView, 'id' | 'name_en' | 'name_ur'>;
 }) {
   const { showToast } = useToast();
   const { lang } = useI18n();
