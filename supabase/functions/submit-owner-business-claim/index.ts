@@ -87,6 +87,8 @@ Deno.serve(async (req: Request) => {
   let createdUserId: string | null = null;
   let photoPath: string | null = null;
   let businessId = "";
+  let submissionKey: string | null = null;
+  let claimEmail: string | null = null;
   let stage = "request_start";
   const cleanupUploadedPhoto = async () => {
     if (!photoPath || !UUID.test(businessId) ||
@@ -108,13 +110,14 @@ Deno.serve(async (req: Request) => {
       }
       return reply(req, { ok: true });
     }
-    const submissionKey = typeof body.claim_submission_key === "string" ? body.claim_submission_key : null;
+    submissionKey = typeof body.claim_submission_key === "string" ? body.claim_submission_key : null;
     if (submissionKey && !UUID.test(submissionKey)) {
       await cleanupUploadedPhoto();
       return reply(req, { ok: false, error: "Invalid claim submission reference. Please retry the form." }, 400);
     }
     const fullName = typeof body.full_name === "string" ? body.full_name.trim() : "";
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    claimEmail = email;
     const phone = typeof body.phone === "string" ? body.phone.trim() : "";
     const password = typeof body.password === "string" ? body.password : "";
 
@@ -291,26 +294,51 @@ Deno.serve(async (req: Request) => {
     return reply(req, { ok: true, data: { request_id: inserted.id } }, 201);
   } catch (error) {
     let accountCleanupFailed = false;
+    let preservePhoto = false;
     if (createdUserId) {
-      const { error: deleteError } = await db.auth.admin.deleteUser(createdUserId);
-      if (deleteError) {
+      // Reconcile the insert before deleting the provisional Auth user. A database
+      // response can be lost after commit; deleting that user would orphan a real request.
+      const { data: committedRequest, error: commitCheckError } = await db.from("owner_registration_requests")
+        .select("id,email,business_id,status")
+        .eq("direct_auth_user_id", createdUserId).maybeSingle();
+      if (commitCheckError) {
         accountCleanupFailed = true;
+        preservePhoto = true;
+      } else if (committedRequest) {
+        const committedMatches = Boolean(claimEmail) &&
+          committedRequest.email.toLowerCase() === claimEmail &&
+          committedRequest.business_id === businessId &&
+          ["pending", "processing", "approved"].includes(committedRequest.status);
+        if (committedMatches) {
+          createdUserId = null;
+          photoPath = null;
+          return reply(req, { ok: true, data: { request_id: committedRequest.id }, replayed: true }, 201);
+        }
+        accountCleanupFailed = true;
+        preservePhoto = true;
+      } else {
+        const { error: deleteError } = await db.auth.admin.deleteUser(createdUserId);
+        if (deleteError) accountCleanupFailed = true;
+      }
+      if (accountCleanupFailed) {
         const [{ error: banError }, { error: profileError }] = await Promise.all([
           db.auth.admin.updateUserById(createdUserId, { ban_duration: "876000h" }),
           db.from("profiles").update({ is_active: false }).eq("id", createdUserId),
         ]);
-        console.error("submit-owner-business-claim could not remove the provisional Auth user", {
-          business_id: businessId || null, stage, ban_failed: Boolean(banError), profile_deactivation_failed: Boolean(profileError),
+        console.error("submit-owner-business-claim requires Auth/request reconciliation", {
+          business_id: businessId || null, stage, commit_check_failed: Boolean(commitCheckError),
+          ban_failed: Boolean(banError), profile_deactivation_failed: Boolean(profileError),
         });
       }
     }
-    const photoCleanupFailed = photoPath
+    const photoCleanupFailed = !preservePhoto && photoPath
       ? !(await cleanupPrivate(photoPath, businessId).catch(() => false))
       : false;
     const message = error instanceof Error ? error.message : "The ownership request could not be submitted. Please retry.";
     console.error("submit-owner-business-claim failed", {
       business_id: businessId || null, stage, account_cleanup_failed: accountCleanupFailed,
-      photo_cleanup_failed: photoCleanupFailed, error_name: error instanceof Error ? error.name : "UnknownError",
+      request_photo_preserved: preservePhoto, photo_cleanup_failed: photoCleanupFailed,
+      error_name: error instanceof Error ? error.name : "UnknownError",
     });
     return reply(req, {
       ok: false, error: message, retryable: !accountCleanupFailed,
