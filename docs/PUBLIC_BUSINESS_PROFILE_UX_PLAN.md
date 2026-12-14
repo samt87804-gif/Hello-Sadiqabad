@@ -6,6 +6,19 @@
 - Source review did not establish a critical issue requiring a wholesale profile redesign. Review any remaining clutter against real mobile/desktop user journeys and the pending Phase 5 manual acceptance; make targeted, evidence-based improvements only.
 - No profile code, URLs, SEO metadata, business facts or production behavior changed in Phase 0.
 
+## Owner-requested Owner profile and contact card placement — 14 December 2026
+
+- [x] Move the validated business phone number(s), Call Now action, and plan/number-gated WhatsApp action into the bilingual At a glance card.
+- [x] Move the former side contact card to an Owner Profile card showing only fields returned by the public `owner_public_profile_directory` view; private Owner account/profile fields are never queried or exposed.
+- [x] Place the existing deferred map preview directly below the Owner profile details, followed immediately by Claim Business.
+- [x] Render Claim Business only while `business.owner_id` is empty; linked businesses never show the claim action.
+- [x] Preserve inquiry, directions, address/landmark, website, social links, suggest-edit, analytics events, WhatsApp entitlement validation, public/offline data contracts and existing claim modal flow.
+- [x] Add source-contract regression tests for At a glance contact actions, public-only Owner fields, Owner → Map → conditional Claim Business ordering and accessibility.
+- [x] GitHub CI #3081 (`49269575643`) passed for exact application commit `f93726a89e6327ad2d9bd2fe3ddc97a2172bd1a4`: TypeScript, automated tests, dependency advisory gate, SDK syntax checks, Deno Edge Function checks and production build.
+- [x] Cloudflare Pages deployment `357abe37-0fbe-45f3-9d7e-e468ba458c2c` succeeded for exact application commit `f93726a89e6327ad2d9bd2fe3ddc97a2172bd1a4`; canonical alias `https://hellosadiqabad.com` assigned.
+- [ ] Owner manually verifies English/Urdu layout, phone/Call/WhatsApp visibility, public Owner profile visibility settings, map placement and Claim Business visibility for both linked and unlinked businesses.
+- No database migration, RLS, Auth, owner visibility setting, business record or media object was changed.
+
 # Public Business Profile — UI/UX Improvement Plan
 
 **Owner approval:** 8 December 2026 — Public Business Profile is Phase 1 of the approved Hello Sadiqabad roadmap.  
