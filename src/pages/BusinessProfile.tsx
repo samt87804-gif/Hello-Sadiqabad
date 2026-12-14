@@ -281,7 +281,7 @@ export function BusinessProfile() {
         setBusiness(null);
         setRelated([]);
         setLoadError(true);
-      } else if (cachedBusinessFound || business) {
+      } else if (cachedBusinessFound || hasLoadedProfileRef.current) {
         // Keep the already-rendered public profile and any open form mounted
         // when a background refresh temporarily fails.
         setUsingCachedSnapshot(true);
