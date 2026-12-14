@@ -103,7 +103,18 @@
 - [x] No database migration, RLS change, Auth policy change, Edge Function change, or existing request/business record mutation was required. Live RLS was read-only verified: anonymous business reads are limited to published rows; public request INSERT continues to prohibit setting `business_id`, `direct_auth_user_id`, photo path or idempotency key. The trusted existing Edge Functions attach the selected business and validate current unowned/published status.
 - [x] GitHub CI #3102 (`49281547403`) passed for exact application commit `341d8694b20db1e2c0339890c74c1589690247c1`: TypeScript, automated tests, dependency advisory gates, SDK syntax checks, Supabase Edge Function checks and production build.
 - [x] Cloudflare Pages deployment `7b812c2f-4429-4f1c-98ba-a7ed5ee0cfc5` succeeded for the exact application commit and assigned canonical `https://hellosadiqabad.com`.
-- [ ] Owner manual acceptance: English/Urdu search, changing keywords quickly, selecting the correct business, form validation/photo compression, Admin request shows the selected business, duplicate-email behavior, and the Add Business fallback.
+- [x] Owner manual acceptance confirmed on 14 December 2026: English/Urdu search, changing keywords quickly, selecting the correct business, form validation/photo compression, Admin request shows the selected business, duplicate-email behavior, and the Add Business fallback.
 - Final application source commit: `341d8694b20db1e2c0339890c74c1589690247c1`.
 - Historical standalone registration requests remain unchanged and reviewable in Admin; new submissions from `/owner-register` now use the selected-business direct claim workflow.
 
+
+
+## Shared-IP ownership request throttling correction — 14 December 2026
+
+- Root cause confirmed from the production Edge Function and read-only rate-limit aggregates: the claim submission endpoint allowed only **5 requests per source IP per 24 hours**. Multiple genuine applicants behind the same household, workplace or mobile-carrier NAT could exhaust that shared bucket. Production had two IP buckets above the old threshold (maximum observed counter: 9); email buckets remained at their separate cap of 3. No raw IP addresses or hashed identifiers were exposed in the report.
+- Raised only the claim-submission IP allowance from **5 to 20 per 24 hours**. The per-email limit remains **3 per 24 hours**; photo-upload protections remain **12 per IP per hour** and **5 per business per 24 hours**. Idempotency, published/unowned business validation, private WebP photo checks, inactive Auth account creation, Admin approval and atomic ownership finalization remain unchanged.
+- No database schema, rate-limit function, RLS, Auth policy, existing request, business, user or media record was changed. Existing rate-limit counters were not reset or deleted; the new threshold safely accommodates the observed current counters while retaining abuse controls.
+- Regression coverage added to scripts/owner-business-claim-registration.test.mjs to assert the four independent limits.
+- GitHub CI run 49298505381 passed both build and edge-functions jobs for exact main commit 6f109378b1bcc6f23fffd6e6b3e0343feac4ee48.
+- Supabase Edge Function submit-owner-business-claim deployed ACTIVE as version 12 (verify_jwt=false, unchanged); production source read-back confirms the 20/day IP threshold and retained 3/day email threshold.
+- [ ] Owner manual acceptance of a genuine ownership request under the corrected shared-IP allowance remains pending.
