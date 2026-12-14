@@ -59,6 +59,10 @@ test('public claim endpoints keep the photo private and the Auth account inactiv
   assert.match(submit, /profile_photo_path: photoPath/);
   assert.match(submit, /read_private/);
   assert.match(submit, /replayed: true/);
+  assert.match(submit, /retryable: !accountCleanupFailed/);
+  assert.match(submit, /account_cleanup_failed/);
+  assert.match(submit, /}, accountCleanupFailed \? 500 : 503\)/);
+  assert.match(upload, /retryable: true/);
   assert.match(submit, /claim_submission_key: submissionKey/);
   assert.match(submit, /eq\("claim_submission_key", submissionKey\)/);
   assert.match(submit, /already_submitted: true/);
@@ -112,6 +116,8 @@ test('Admin review verifies identity, previews private photos and activates the 
   assert.match(manage, /private_photo_read/);
   assert.match(manage, /console\.error\("manage-owner-registration failed"/);
   assert.match(manage, /photoUnavailable/);
+  assert.match(manage, /retryable: !rollbackFailed && !ownershipConflict && !photoUnavailable/);
+  assert.match(admin, /isRetryableEdgeFunctionFailure/);
 });
 
 test('database allows multiple active claims per business and blocks public writes to direct-auth claim rows', () => {
@@ -138,7 +144,9 @@ test('owner claim confirms submission and retries only with the same idempotency
   assert.match(modal, /submissionConfirmed/);
   assert.match(modal, /alreadySubmitted/);
   assert.match(modal, /const submitClaim = \(\) => client\.functions\.invoke\('submit-owner-business-claim'/);
-  assert.match(modal, /Reuse the same server idempotency key/);
+  assert.match(modal, /Reuse the same uploaded object and idempotency key/);
+  assert.match(modal, /retryR2\.path/);
+  assert.match(modal, /isRetryableEdgeFunctionFailure/);
 });
 
 test('public business identity and desktop header keep primary details and actions visible', () => {
@@ -170,4 +178,10 @@ test('Admin sidebar badges use separate review queue counts from the additive mi
   assert.match(detailedCounts, /business_media_assets/);
   assert.match(detailedCounts, /media_field = 'offer'/);
   assert.match(detailedCounts, /invitation_status is distinct from 'sent'/);
+  const adminPortal = read('../src/pages/admin/AdminPortal.tsx');
+  assert.match(adminPortal, /badgeRealtimeRefreshKey = useRealtimeRefreshKey/);
+  assert.match(adminPortal, /business_media_assets/);
+  assert.match(adminPortal, /window\.setInterval\(refreshWhenVisible, 30_000\)/);
+  assert.match(adminPortal, /document\.addEventListener\('visibilitychange'/);
+  assert.match(adminPortal, /fetchAdminDashboardCounts\(\)/);
 });
