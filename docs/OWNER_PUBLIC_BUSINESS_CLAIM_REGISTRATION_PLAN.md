@@ -101,7 +101,9 @@
 - [x] Selecting a result opens the exact existing `ClaimBusinessModal`, reusing its validation, password confirmation, WebP compression, private photo upload, idempotency key, inactive Auth account creation, and `submit-owner-business-claim` flow.
 - [x] If a business is not listed, the page directs the applicant to the existing `/add-business` workflow. The Login page's separate Add Business link remains intact.
 - [x] No database migration, RLS change, Auth policy change, Edge Function change, or existing request/business record mutation was required. Live RLS was read-only verified: anonymous business reads are limited to published rows; public request INSERT continues to prohibit setting `business_id`, `direct_auth_user_id`, photo path or idempotency key. The trusted existing Edge Functions attach the selected business and validate current unowned/published status.
-- [ ] TypeScript, automated tests, CI and exact-commit Pages deployment verification.
+- [x] GitHub CI #3102 (`49281547403`) passed for exact application commit `341d8694b20db1e2c0339890c74c1589690247c1`: TypeScript, automated tests, dependency advisory gates, SDK syntax checks, Supabase Edge Function checks and production build.
+- [x] Cloudflare Pages deployment `7b812c2f-4429-4f1c-98ba-a7ed5ee0cfc5` succeeded for the exact application commit and assigned canonical `https://hellosadiqabad.com`.
 - [ ] Owner manual acceptance: English/Urdu search, changing keywords quickly, selecting the correct business, form validation/photo compression, Admin request shows the selected business, duplicate-email behavior, and the Add Business fallback.
+- Final application source commit: `341d8694b20db1e2c0339890c74c1589690247c1`.
 - Historical standalone registration requests remain unchanged and reviewable in Admin; new submissions from `/owner-register` now use the selected-business direct claim workflow.
 
