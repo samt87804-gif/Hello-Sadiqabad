@@ -78,7 +78,7 @@ test('Free keeps WhatsApp and cover while Premium owns paid catalogue, offers an
 test('Premium dashboard data is not fetched or displayed for Free businesses', () => {
   assert.match(ownerPages, /effCode === 'premium' \? biz\?\.id \?\? null : null/);
   assert.match(dashboard, /Business finances are part of Premium/);
-  assert.match(dashboard, /Store orders and customer insights are part of Premium/);
+  assert.doesNotMatch(dashboard, /recentOrders|Store activity|Payment snapshot|Customer insights/);
   assert.match(dashboard, /isPremium \|\| \['Edit Listing', 'Analytics', 'Reviews', 'Plan & Benefits'\]/);
 });
 

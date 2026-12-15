@@ -20,8 +20,8 @@ test('Owner navigation groups existing destinations without dropping routes', ()
 });
 
 test('Order history is labelled read-only and store settings are no longer exposed', () => {
-  assert.match(source, /Order History \\(Read-only\\)/);
-  assert.doesNotMatch(source, /owner\\/store-settings/);
+  assert.ok(source.includes('Order History (Read-only)'));
+  assert.doesNotMatch(source, /owner-store-settings/);
 });
 
 test('Owner navigation retains mobile and desktop navigation landmarks', () => {
