@@ -28,8 +28,8 @@ test('Owner dashboard no longer loads or presents order operations', () => {
 
 test('Owner order history is read-only and database migration revokes mutation RPCs', () => {
   const history = read('../src/pages/owner/OwnerOrderHistory.tsx');
-  const migration = read('../supabase/migrations/20261215120000_disable_owner_store_order_mutations.sql');
-  const reminders = read('../supabase/migrations/20261215140000_disable_owner_store_order_notification_reminders.sql');
+  const migration = read('../supabase/migrations/20261215135313_disable_owner_store_order_mutations.sql');
+  const reminders = read('../supabase/migrations/20261215135650_disable_owner_store_order_notification_reminders.sql');
   assert.match(history, /Past order history/);
   assert.match(reminders, /cron\.unschedule\('owner-store-order-notification-reminders'\)/);
   assert.doesNotMatch(history, /owner_create|owner_update|owner_archive|owner_review/);
