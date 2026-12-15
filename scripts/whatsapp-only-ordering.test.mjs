@@ -29,7 +29,9 @@ test('Owner dashboard no longer loads or presents order operations', () => {
 test('Owner order history is read-only and database migration revokes mutation RPCs', () => {
   const history = read('../src/pages/owner/OwnerOrderHistory.tsx');
   const migration = read('../supabase/migrations/20261215120000_disable_owner_store_order_mutations.sql');
+  const reminders = read('../supabase/migrations/20261215140000_disable_owner_store_order_notification_reminders.sql');
   assert.match(history, /Past order history/);
+  assert.match(reminders, /cron\.unschedule\('owner-store-order-notification-reminders'\)/);
   assert.doesNotMatch(history, /owner_create|owner_update|owner_archive|owner_review/);
   for (const fn of ['owner_create_manual_store_order','owner_create_store_order','owner_duplicate_store_order','owner_update_store_order','owner_update_store_order_fulfillment','owner_bulk_update_store_order_fulfillment','owner_mark_store_order_cash_received','owner_review_store_payment_proof','owner_record_store_order_dispatch','owner_add_store_order_internal_note','owner_archive_store_order']) {
     assert.ok(migration.includes('revoke execute on function public.' + fn), 'missing mutation revoke: ' + fn);

@@ -3287,3 +3287,8 @@ Plan: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
 - [ ] Remove dashboard order snapshots and Store Payment Setup navigation; keep Customer Book and independent Finance/Expenses.
 - [ ] Apply reversible authenticated RPC permission revocation; verify read-only history still works.
 - [ ] CI, deployment and Owner manual acceptance pending.
+
+
+## 15 December 2026 — Disable Owner store-order reminder cron
+- [ ] Retire the one-minute Owner store-order reminder job without deleting existing notification or order history.
+- [ ] Verify cron job absent and historical records unchanged.

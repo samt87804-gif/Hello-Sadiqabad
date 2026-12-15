@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 const source = readFileSync(new URL('../src/components/owner/OwnerNav.tsx', import.meta.url), 'utf8');
 
 test('Owner navigation groups existing destinations without dropping routes', () => {
-  for (const section of ['Business Management', 'Business Profile', 'Products & Offers', 'Engagement', 'Account']) {
+  for (const section of ['Business Management', 'Business Profile', 'Product Catalogue', 'Engagement', 'Account']) {
     assert.ok(source.includes(`label: '${section}'`), `missing navigation section: ${section}`);
   }
   for (const route of [

@@ -39,7 +39,7 @@ export function OwnerNav({ unreadCount = 0 }: { unreadCount?: number }) {
       ],
     },
     {
-      label: 'Products & Offers',
+      label: 'Product Catalogue',
       items: [
         { to: '/owner/products', label: 'Products', icon: Package },
         { to: '/owner/offers', label: 'Offers', icon: Tag },

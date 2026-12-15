@@ -313,3 +313,9 @@ Phase 2 All Requests inbox, Phase 3 Buy Now/WhatsApp, Phase 4 Owner Portal redes
 - [ ] Automated checks, CI and exact Pages deployment.
 - [ ] Live migration applied and authenticated function grants verified.
 - [ ] Production browser behavior and Owner manual acceptance.
+
+
+## Additional order-reminder retirement — 15 December 2026
+
+- Live cron audit found the active job owner-store-order-notification-reminders running every minute. It is now scheduled for retirement because no new store orders or Owner order operations are supported.
+- Migration removes only this scheduled job. It does not delete notification history or order rows. Rollback recreates the same named job with its original one-minute schedule and command.
