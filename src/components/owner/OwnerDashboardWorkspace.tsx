@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowUpRight, BarChart3, CalendarDays, CheckCircle2, Circle,
+  Activity, ArrowUpRight, BarChart3, CalendarDays, CheckCircle2, Circle,
   Clock3, Crown, Download, Eye, FileBarChart2, Headphones, Inbox,
   MessageCircle, MessageSquare, Navigation, Package, Phone, RefreshCw,
   Star, Tag, WalletCards, Users, Edit3,
@@ -18,6 +18,7 @@ import { Button } from '../ui/Button';
 type RangeDays = 1 | 7 | 30 | 90;
 type ChecklistItem = { label: string; ur: string; done: boolean; step: string };
 function money(value: number): string { return 'Rs. ' + Number(value || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 }); }
+function statusLabel(value: string): string { return value.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()); }
 function downloadCsv(fileName: string, content: string) {
   const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
