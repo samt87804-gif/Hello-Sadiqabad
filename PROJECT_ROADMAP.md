@@ -3282,13 +3282,15 @@ Plan: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
 
 
 ## 15 December 2026 — WhatsApp-only product enquiry decision
-- [ ] Remove public product cart/checkout actions and replace them with a prefilled WhatsApp enquiry CTA.
-- [ ] Retire Owner order creation and management; preserve historical records in a read-only archive.
-- [ ] Remove dashboard order snapshots and Store Payment Setup navigation; keep Customer Book and independent Finance/Expenses.
-- [ ] Apply reversible authenticated RPC permission revocation; verify read-only history still works.
-- [ ] CI, deployment and Owner manual acceptance pending.
+- [x] Public product cart/provider/route removed; Product Detail now has the prefilled WhatsApp enquiry CTA and no call CTA.
+- [x] Owner order creation and management retired; existing history preserved in a read-only archive.
+- [x] Dashboard order snapshots removed; Store Payment Setup navigation/routing removed; Customer Book and independent Finance/Expenses retained.
+- [x] Authenticated Owner order mutation RPCs revoked; read-only history query remains available.
+- [x] Order reminder cron unscheduled; historical data counts verified unchanged (1 order, 1 item, 1 Customer Book record).
+- [x] GitHub CI #3127 passed and exact-commit Cloudflare Pages deployment succeeded.
+- [ ] Owner manual browser acceptance pending.
 
 
 ## 15 December 2026 — Disable Owner store-order reminder cron
-- [ ] Retire the one-minute Owner store-order reminder job without deleting existing notification or order history.
-- [ ] Verify cron job absent and historical records unchanged.
+- [x] Retire the one-minute Owner store-order reminder job without deleting existing notification or order history (migration 20261215135650).
+- [x] Verify cron job absent and historical records unchanged.

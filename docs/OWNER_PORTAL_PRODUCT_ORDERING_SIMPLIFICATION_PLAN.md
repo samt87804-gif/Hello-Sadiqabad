@@ -299,7 +299,7 @@ Phases may be split into narrow increments. Before each implementation phase, re
 - [x] Cloudflare Pages deployment `7de2083b-e782-42b8-909c-2f75f977ab65` succeeded for exact commit `05d0df875c40182adeea625d915cb9dc92ff59b7`; canonical alias `https://hellosadiqabad.com` assigned.
 
 ### Scope boundary
-Phase 2 All Requests inbox, Phase 3 Buy Now/WhatsApp, Phase 4 Owner Portal redesign and Phase 5 Public Business Profile changes remain unapproved and out of scope. Do not start them without separate approval.
+Phase 3 Buy Now/checkout is superseded by the Owner's 15 December 2026 WhatsApp-only decision; do not reintroduce cart, checkout or order forms. Phase 2 All Requests inbox, Phase 4 Owner Portal redesign and Phase 5 Public Business Profile redesign remain unapproved and out of scope.
 
 
 ## Owner decision — WhatsApp-only product enquiries and order-system retirement — 15 December 2026
@@ -309,13 +309,15 @@ Phase 2 All Requests inbox, Phase 3 Buy Now/WhatsApp, Phase 4 Owner Portal redes
 - Owner order creation and order-management workflows are retired. Existing order/customer/payment/history data must remain intact. The Owner can view historical order summaries in a read-only archive; Owner order write RPC access is revoked while read-only queries remain available. No historical row, Customer Book row, payment evidence, notification or audit entry is deleted or rewritten.
 - Guest checkout was already launch-locked; this change does not unlock it. Public cart route/provider are removed. Owner dashboard no longer fetches or displays recent-order, payment-snapshot and buyer-insight panels. Store payment setup is removed from Owner navigation/routing; Customer Book, Expenses, subscription Finance and product catalogue remain separate.
 - Rollback is reversible: restore the Owner RPC grants, restore the prior application commit/route and re-enable cart/provider only through a separately reviewed release. Database records remain untouched.
-- [ ] Application changes and migration committed to main.
-- [ ] Automated checks, CI and exact Pages deployment.
-- [ ] Live migration applied and authenticated function grants verified.
+- [x] Application changes and both migrations committed to main; live ledger versions are 20261215135313 and 20261215135650.
+- [x] GitHub CI #3127 (run 49556731173) passed TypeScript, automated tests, Edge Function checks, dependency gate and production build for implementation commit f9885c018f26121dacad80e222c98b6fc1bf574e.
+- [x] Cloudflare Pages production deployment b10a0f1a-f5bf-43b0-afa5-31bd4d685722 succeeded for exact implementation commit f9885c018f26121dacad80e222c98b6fc1bf574e.
+- [x] Live RPC grants verified: Owner mutation RPCs are denied to authenticated; read-only order query remains allowed. Order rows/items/Customer Book counts remain 1/1/1. The one-minute order-reminder cron job is absent.
 - [ ] Production browser behavior and Owner manual acceptance.
 
 
 ## Additional order-reminder retirement — 15 December 2026
 
-- Live cron audit found the active job owner-store-order-notification-reminders running every minute. It is now scheduled for retirement because no new store orders or Owner order operations are supported.
-- Migration removes only this scheduled job. It does not delete notification history or order rows. Rollback recreates the same named job with its original one-minute schedule and command.
+- [x] Live cron audit found owner-store-order-notification-reminders running every minute; migration 20261215135650 unscheduled it.
+- [x] Verified the named cron job is absent and the existing order, order-item and Customer Book records remain 1/1/1.
+- [x] Rollback is documented: recreate the same named job with its original one-minute schedule and command. No notification history or order rows were deleted.

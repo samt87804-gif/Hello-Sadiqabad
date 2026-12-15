@@ -282,3 +282,24 @@
 
 - Live cron audit found the active job owner-store-order-notification-reminders running every minute. It is now scheduled for retirement because no new store orders or Owner order operations are supported.
 - Migration removes only this scheduled job. It does not delete notification history or order rows. Rollback recreates the same named job with its original one-minute schedule and command.
+
+
+## Current handoff — WhatsApp-only product enquiry and Owner order retirement (15 December 2026)
+
+- Owner explicitly confirmed: **WhatsApp enquiry only**. Public product details retain approved product information, photos, price/variants and canonical URL. The main CTA opens WhatsApp with “Mujhe is product ke baare mein mazeed info chahiye”, product title, short details and canonical product URL prefilled. Customer must press Send. Product Detail no longer shows a phone-call CTA.
+- Cart provider, cart route and cart page source removed. Owner Store Payment Setup route/navigation removed. Owner dashboard no longer fetches recent order/payment/customer insight panels. Owner can open **Order History (Read-only)**; Customer Book, Expenses, historical Finance and catalogue remain.
+- Owner order create/update/duplicate/fulfilment/payment/dispatch/note/archive RPC execute grants revoked for authenticated. Read-only order query remains granted. Guest checkout was already launch-locked and remains locked.
+- Scheduled cron job owner-store-order-notification-reminders (every minute) unscheduled. Existing notification/history rows were not deleted.
+- Live data verification after migrations: 1 store order, 1 order item, 1 Customer Book record remain. Authenticated Owner order mutation function check=false; read-only query check=true; reminder cron count=0.
+- Supabase migration ledger versions: 20261215135313 (disable_owner_store_order_mutations), 20261215135650 (disable_owner_store_order_notification_reminders). Repository filenames are aligned with these exact versions.
+- Implementation commit f9885c018f26121dacad80e222c98b6fc1bf574e; GitHub CI #3127 / run 49556731173 passed; exact-commit Cloudflare Pages production deployment b10a0f1a-f5bf-43b0-afa5-31bd4d685722 succeeded. Follow-up migration-filename alignment commit: fd998b769ac9355fab15ccc4f8d34bb32e4ad34d.
+- **Manual acceptance is still pending.** Do not mark the task complete until the Owner verifies the public product detail/WhatsApp flow and read-only Owner history in production.
+- Important caveat: existing WhatsApp checks validate Pakistani mobile format and business settings/plan entitlement; they do not prove WhatsApp account ownership by OTP. Do not describe the account as OTP-verified.
+- Rollback preserves all rows: restore the exact authenticated grants in the first migration and recreate the named one-minute cron schedule in the second; reintroduce cart only through a separately approved release.
+
+### Manual tests awaiting Owner confirmation
+1. Open a published business product detail page on https://hellosadiqabad.com/product/<slug>: confirm images, title, details, price and variants remain visible; no Add to Cart, View Cart, Buy Now, checkout or phone Call button appears.
+2. Confirm the WhatsApp button displays the business WhatsApp number and opens the correct chat with the predefined Roman Urdu message, product title, short details and product URL prefilled. Confirm the message is not auto-sent.
+3. Owner login → Order History (Read-only): confirm the old record is visible and no create/edit/status/payment/dispatch/archive controls exist.
+4. Owner dashboard: confirm Store Activity, payment snapshot, buyer insights and Add Order shortcuts are absent; Products, Customer Book, Expenses and historical Finance remain available.
+5. Try opening the old /cart and /owner/store-settings paths directly: cart must not expose a checkout page and Store Settings must no longer be accessible.
