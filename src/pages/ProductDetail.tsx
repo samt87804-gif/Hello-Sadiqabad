@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ExternalLink, MessageCircle, Minus, Phone, Plus, Share2, ShoppingCart, Store } from 'lucide-react';
+import { ArrowLeft, ExternalLink, MessageCircle, Share2, Store } from 'lucide-react';
 import { AppShell } from '../components/layout/AppShell';
 import { Badge, Card } from '../components/ui/Surface';
 import { Button } from '../components/ui/Button';
@@ -12,9 +12,8 @@ import { fetchPublicProductBySlug, type PublicProductDetail } from '../lib/api';
 import { useRealtimeRefreshKey } from '../hooks/useRealtimeRefreshKey';
 import { buildProductJsonLd, buildProductSeoMetadata, safeProductImageUrl } from '../lib/productSeo';
 import { updatePageSeo } from '../lib/seo';
-import { buildTelUrl, buildWhatsAppUrl, formatPkPhoneDisplay, isValidPkMobile, isValidPkPhone } from '../lib/phone';
+import { buildWhatsAppUrl, formatPkPhoneDisplay, isValidPkMobile } from '../lib/phone';
 import { isPlanFeatureEnabled } from '../lib/searchFilter';
-import { useStoreCart } from '../lib/storeCart';
 
 function formatPrice(value: number): string {
   return new Intl.NumberFormat('en-PK', {
@@ -28,12 +27,10 @@ export function ProductDetailPage() {
   const { slug = '' } = useParams<{ slug: string }>();
   const { lang } = useI18n();
   const { showToast } = useToast();
-  const { addItem, itemCount } = useStoreCart();
   const [detail, setDetail] = useState<PublicProductDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [selectedVariantId, setSelectedVariantId] = useState('');
-  const [quantity, setQuantity] = useState(1);
   const refreshKey = useRealtimeRefreshKey(['business_products', 'business_product_variants', 'businesses', 'plans']);
 
   const loadProduct = useCallback(async () => {
@@ -93,7 +90,7 @@ export function ProductDetailPage() {
     () => (product?.variants ?? []).filter((variant) => variant.is_active !== false),
     [product],
   );
-  useEffect(() => { setSelectedVariantId(''); setQuantity(1); }, [product?.id]);
+  useEffect(() => { setSelectedVariantId(''); }, [product?.id]);
   const prices = useMemo(() => {
     if (!product) return [];
     const values = activeVariants.length
@@ -104,20 +101,15 @@ export function ProductDetailPage() {
   const minPrice = prices.length ? Math.min(...prices) : null;
   const maxPrice = prices.length ? Math.max(...prices) : null;
   const selectedVariant = activeVariants.find((variant) => variant.id === selectedVariantId) ?? null;
-  const selectedUnitPrice = activeVariants.length
-    ? (selectedVariant ? selectedVariant.price_override ?? product?.price ?? null : null)
-    : product?.price ?? null;
-  const canAddToCart = Boolean(product && business && product.slug && typeof selectedUnitPrice === 'number' && Number.isFinite(selectedUnitPrice) && selectedUnitPrice >= 0);
-
   const canWhatsApp = Boolean(business
     && business.whatsapp_enabled !== false
     && isValidPkMobile(business.whatsapp)
     && isPlanFeatureEnabled(business.effective_features, 'whatsapp'));
-  const whatsappUrl = canWhatsApp && product && business && metadata
-    ? buildWhatsAppUrl(
-        business.whatsapp,
-        `Assalam-o-Alaikum, I am interested in ${product.name_en}. Product details: ${metadata.canonicalUrl}`,
-      )
+  const whatsappMessage = product && metadata
+    ? `Mujhe is product ke baare mein mazeed info chahiye\n\nProduct: ${product.name_en}${selectedVariant ? `\nOption: ${selectedVariant.name_en}` : ''}\nDetails: ${(product.description_en || product.description_ur || metadata.description).slice(0, 400)}\nProduct URL: ${metadata.canonicalUrl}`
+    : '';
+  const whatsappUrl = canWhatsApp && business && whatsappMessage
+    ? buildWhatsAppUrl(business.whatsapp, whatsappMessage)
     : null;
 
   const shareProduct = async () => {
@@ -147,25 +139,6 @@ export function ProductDetailPage() {
   const productDescription = product
     ? (lang === 'ur' ? product.description_ur || product.description_en : product.description_en || product.description_ur)
     : '';
-
-  const handleAddToCart = () => {
-    if (!product || !business || !product.slug || !canAddToCart) return;
-    if (activeVariants.length > 0 && (!selectedVariant || !selectedVariant.id)) {
-      showToast(lang === 'ur' ? 'Pehle product ki aik option select karein.' : 'Select a product option first.', 'error');
-      return;
-    }
-    const added = addItem(business.id, business.slug, {
-      productId: product.id,
-      productSlug: product.slug,
-      variantId: selectedVariant?.id ?? null,
-      quantity,
-    });
-    if (!added) {
-      showToast(lang === 'ur' ? 'Cart mein sirf aik business aur maximum 30 products ho sakte hain. Cart clear karein ya item remove karein.' : 'A cart supports one business and up to 30 different products. Clear the cart or remove an item first.', 'error');
-      return;
-    }
-    showToast(lang === 'ur' ? 'Cart mein add ho gaya.' : 'Added to cart.', 'success');
-  };
 
   return (
     <AppShell>
@@ -269,47 +242,13 @@ export function ProductDetailPage() {
                   </Card>
                 )}
 
-                <Card className="p-4 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <p className="font-bold text-on-surface">{lang === 'ur' ? 'Cart mein add karein' : 'Add to cart'}</p>
-                      <p className="text-xs text-on-surface-variant">{lang === 'ur' ? 'Checkout par price dobara server se verify hogi.' : 'The server re-checks current prices at checkout.'}</p>
-                    </div>
-                    <p className="text-lg font-bold text-primary">{typeof selectedUnitPrice === 'number' ? formatPrice(selectedUnitPrice) : (lang === 'ur' ? 'Option select karein' : 'Select an option')}</p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <div className="inline-flex items-center rounded-xl border border-outline-variant">
-                      <button type="button" aria-label="Decrease quantity" disabled={quantity <= 1}
-                        onClick={() => setQuantity((value) => Math.max(1, value - 1))}
-                        className="min-h-11 min-w-11 flex items-center justify-center disabled:opacity-40"><Minus className="h-4 w-4" /></button>
-                      <span className="min-w-10 text-center font-semibold tabular-nums">{quantity}</span>
-                      <button type="button" aria-label="Increase quantity" disabled={quantity >= 99}
-                        onClick={() => setQuantity((value) => Math.min(99, value + 1))}
-                        className="min-h-11 min-w-11 flex items-center justify-center disabled:opacity-40"><Plus className="h-4 w-4" /></button>
-                    </div>
-                    <button type="button" disabled={!canAddToCart} onClick={handleAddToCart}
-                      className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">
-                      <ShoppingCart className="h-4 w-4" />{lang === 'ur' ? 'Cart mein add karein' : 'Add to cart'}
-                    </button>
-                    <Link to="/cart" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-outline-variant px-4 py-2 text-sm font-bold text-on-surface hover:bg-surface-container-low">
-                      <ShoppingCart className="h-4 w-4" />{lang === 'ur' ? 'Cart dekhein' : 'View cart'}{itemCount > 0 ? ' (' + itemCount + ')' : ''}
-                    </Link>
-                  </div>
-                </Card>
-
                 <div className="flex flex-wrap gap-2">
                   {whatsappUrl && (
                     <a href={whatsappUrl} target="_blank" rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#128C7E] px-4 py-2 text-sm font-bold text-white hover:opacity-90">
-                      <MessageCircle className="w-4 h-4" />
-                      {lang === 'ur' ? 'WhatsApp پر پوچھیں' : 'Ask on WhatsApp'}
-                    </a>
-                  )}
-                  {business.phone_primary && isValidPkPhone(business.phone_primary) && (
-                    <a href={buildTelUrl(business.phone_primary)}
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-outline-variant px-4 py-2 text-sm font-bold text-on-surface hover:bg-surface-container-low">
-                      <Phone className="w-4 h-4" />
-                      {lang === 'ur' ? 'کال کریں' : 'Call business'}
+                      aria-label={`WhatsApp ${formatPkPhoneDisplay(business.whatsapp)}`}
+                      className="inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-[#128C7E] px-5 py-3 text-base font-extrabold text-white shadow-sm hover:opacity-90">
+                      <MessageCircle className="w-6 h-6" />
+                      <span className="text-start"><span className="block">{lang === 'ur' ? 'WhatsApp پر رابطہ کریں' : 'Chat on WhatsApp'}</span><span className="mt-0.5 block text-sm font-semibold opacity-95">{formatPkPhoneDisplay(business.whatsapp)}</span></span>
                     </a>
                   )}
                   <Button variant="outline" onClick={() => void shareProduct()} leftIcon={<Share2 className="w-4 h-4" />}>
@@ -333,7 +272,7 @@ export function ProductDetailPage() {
                   </div>
                   {business.address_en && <p className="text-sm text-on-surface-variant">{business.address_en}</p>}
                   {business.area?.name_en && <p className="text-xs text-on-surface-variant">{business.area.name_en}</p>}
-                  {business.phone_primary && <p className="text-sm text-on-surface-variant">{formatPkPhoneDisplay(business.phone_primary)}</p>}
+                  {canWhatsApp && <p className="text-sm font-semibold text-on-surface-variant">WhatsApp: {formatPkPhoneDisplay(business.whatsapp)}</p>}
                 </Card>
               </section>
             </div>

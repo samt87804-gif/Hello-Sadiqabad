@@ -98,7 +98,6 @@ import { OwnerDashboardWorkspace } from '../../components/owner/OwnerDashboardWo
 import { OwnerBusinessContext } from '../../components/owner/OwnerBusinessContext';
 import { OwnerGlobalSearch } from '../../components/owner/OwnerGlobalSearch';
 import { ownerBusinessSelectionStorageKey, resolveOwnerBusinessSelection } from '../../lib/ownerBusinessSelection';
-import { fetchOwnerStoreOrders, type StoreOrderSummary } from '../../lib/storeOrders';
 import { DemoModeNotice } from '../../components/ui/DemoModeNotice';
 import { buildOwnerFinancialCsv } from '../../lib/ownerDashboardExport';
 import { fetchOwnerBusinessSummary, type OwnerBusinessSummary, archiveOwnerBusinessCustomer, archiveOwnerBusinessExpense, fetchOwnerBusinessCustomers, fetchOwnerBusinessExpenses, saveOwnerBusinessCustomer, saveOwnerBusinessExpense, type OwnerBusinessCustomer, type OwnerBusinessExpense } from '../../lib/ownerBusinessManagement';
@@ -560,24 +559,6 @@ export function OwnerDashboard() {
   const realtimeRefreshKey = useRealtimeRefreshKey(['businesses', 'offers', 'reviews', 'inquiries', 'daily_business_stats', 'notifications', 'site_settings']);
   const biz = data.activeBusiness;
   const effCode = biz ? effectivePlanCode(biz.plan_code, biz.plan_expires_at) : 'free';
-  const [recentOrders, setRecentOrders] = useState<StoreOrderSummary[]>([]);
-  const [recentOrdersLoading, setRecentOrdersLoading] = useState(false);
-  const [recentOrdersError, setRecentOrdersError] = useState<string | null>(null);
-  const orderRequestSequence = useRef(0);
-  const loadRecentOrders = useCallback(async (businessId: string | null) => {
-    const requestId = ++orderRequestSequence.current;
-    setRecentOrders([]);
-    if (!businessId) { setRecentOrdersError(null); setRecentOrdersLoading(false); return; }
-    setRecentOrdersLoading(true); setRecentOrdersError(null);
-    try {
-      const rows = await fetchOwnerStoreOrders(businessId, {}, 5, 0);
-      if (requestId === orderRequestSequence.current) setRecentOrders(rows);
-    } catch (error) {
-      if (requestId === orderRequestSequence.current) setRecentOrdersError(error instanceof Error ? error.message : 'Recent store orders could not be loaded.');
-    } finally {
-      if (requestId === orderRequestSequence.current) setRecentOrdersLoading(false);
-    }
-  }, []);
   const [siteSettings, setSiteSettings] = useState<SiteSettingsMap>(DEFAULT_SITE_SETTINGS);
   const [financialSummary, setFinancialSummary] = useState<OwnerBusinessSummary | null>(null);
   const [financialSummaryLoading, setFinancialSummaryLoading] = useState(false);
@@ -590,11 +571,6 @@ export function OwnerDashboard() {
   useEffect(() => {
     if (realtimeRefreshKey > 0) void data.reload();
   }, [realtimeRefreshKey, data.reload]);
-
-  useEffect(() => {
-    void loadRecentOrders(effCode === 'premium' ? biz?.id ?? null : null);
-    return () => { orderRequestSequence.current += 1; };
-  }, [biz?.id, effCode, realtimeRefreshKey, loadRecentOrders]);
 
   const loadFinancialSummary = useCallback(async (businessId: string | null, range: 1 | 7 | 30 | 90) => {
     const requestId = ++financialRequestSequence.current;
@@ -630,7 +606,6 @@ export function OwnerDashboard() {
 
   const refreshDashboard = () => {
     void data.reload();
-    void loadRecentOrders(effCode === 'premium' ? biz?.id ?? null : null);
     void loadFinancialSummary(effCode === 'premium' ? biz?.id ?? null : null, days);
   };
 
@@ -760,8 +735,7 @@ export function OwnerDashboard() {
         <OwnerDashboardWorkspace business={biz} ownerName={profile?.full_name} stats={data.stats}
           planCode={effCode} days={days} onDaysChange={setDays} onRefresh={refreshDashboard}
           newInquiriesCount={newInquiriesCount} unansweredReviewsCount={unansweredReviewsCount}
-          activeOffersCount={activeOffersCount} recentOrders={recentOrders}
-          recentOrdersLoading={recentOrdersLoading} recentOrdersError={recentOrdersError}
+          activeOffersCount={activeOffersCount}
           financialSummary={financialSummary} financialSummaryLoading={financialSummaryLoading} onExportFinancial={exportFinancial}
           checklist={checklist} completenessPct={completenessPct} waDigits={waDigits} />
       )}

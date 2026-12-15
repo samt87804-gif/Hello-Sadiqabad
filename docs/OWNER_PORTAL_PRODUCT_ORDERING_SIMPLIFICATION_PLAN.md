@@ -300,3 +300,16 @@ Phases may be split into narrow increments. Before each implementation phase, re
 
 ### Scope boundary
 Phase 2 All Requests inbox, Phase 3 Buy Now/WhatsApp, Phase 4 Owner Portal redesign and Phase 5 Public Business Profile changes remain unapproved and out of scope. Do not start them without separate approval.
+
+
+## Owner decision — WhatsApp-only product enquiries and order-system retirement — 15 December 2026
+
+- Owner explicitly chose a WhatsApp-only product enquiry workflow: remove Add to Cart, cart, checkout, Buy Now and customer order forms. Product detail retains approved images, bilingual product information, price/variants, canonical URL and sharing; the primary action opens the business WhatsApp chat with the exact prefilled text “Mujhe is product ke baare mein mazeed info chahiye”, product title, short details and canonical URL. The customer still presses Send.
+- Product Detail no longer offers a phone-call CTA; it shows the business WhatsApp contact when the existing number validation, whatsapp_enabled setting and plan entitlement permit it. Existing checks validate Pakistani mobile format and business configuration; they do not prove WhatsApp account ownership by OTP.
+- Owner order creation and order-management workflows are retired. Existing order/customer/payment/history data must remain intact. The Owner can view historical order summaries in a read-only archive; Owner order write RPC access is revoked while read-only queries remain available. No historical row, Customer Book row, payment evidence, notification or audit entry is deleted or rewritten.
+- Guest checkout was already launch-locked; this change does not unlock it. Public cart route/provider are removed. Owner dashboard no longer fetches or displays recent-order, payment-snapshot and buyer-insight panels. Store payment setup is removed from Owner navigation/routing; Customer Book, Expenses, subscription Finance and product catalogue remain separate.
+- Rollback is reversible: restore the Owner RPC grants, restore the prior application commit/route and re-enable cart/provider only through a separately reviewed release. Database records remain untouched.
+- [ ] Application changes and migration committed to main.
+- [ ] Automated checks, CI and exact Pages deployment.
+- [ ] Live migration applied and authenticated function grants verified.
+- [ ] Production browser behavior and Owner manual acceptance.

@@ -22,7 +22,7 @@ export function OwnerNav({ unreadCount = 0 }: { unreadCount?: number }) {
       label: 'Business Management',
       items: [
         { to: '/owner', label: 'Overview', icon: LayoutDashboard, end: true },
-        { to: '/owner/orders', label: 'Store Orders', icon: ShoppingBag },
+        { to: '/owner/orders', label: 'Order History (Read-only)', icon: ShoppingBag },
         { to: '/owner/customers', label: 'Customers', icon: Users },
         { to: '/owner/expenses', label: 'Expenses', icon: WalletCards },
         { to: '/owner/analytics', label: 'Analytics', icon: BarChart3 },
@@ -39,10 +39,9 @@ export function OwnerNav({ unreadCount = 0 }: { unreadCount?: number }) {
       ],
     },
     {
-      label: 'Store Setup',
+      label: 'Products & Offers',
       items: [
         { to: '/owner/products', label: 'Products', icon: Package },
-        { to: '/owner/store-settings', label: 'Store Settings', icon: ShoppingBag },
         { to: '/owner/offers', label: 'Offers', icon: Tag },
       ],
     },

@@ -3279,3 +3279,11 @@ Detailed feature-by-feature checklist and architecture: `docs/OWNER_BUSINESS_MAN
 - [ ] Owner manual acceptance pending.
 
 Plan: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
+
+
+## 15 December 2026 — WhatsApp-only product enquiry decision
+- [ ] Remove public product cart/checkout actions and replace them with a prefilled WhatsApp enquiry CTA.
+- [ ] Retire Owner order creation and management; preserve historical records in a read-only archive.
+- [ ] Remove dashboard order snapshots and Store Payment Setup navigation; keep Customer Book and independent Finance/Expenses.
+- [ ] Apply reversible authenticated RPC permission revocation; verify read-only history still works.
+- [ ] CI, deployment and Owner manual acceptance pending.

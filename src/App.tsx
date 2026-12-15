@@ -5,7 +5,6 @@ import { I18nProvider } from './lib/i18n';
 import { AuthProvider } from './lib/auth';
 import { RequireAuth, RequireRole } from './lib/permissions';
 import { ToastProvider } from './components/ui/Toast';
-import { StoreCartProvider } from './lib/storeCart';
 import { ErrorBoundary, Skeleton } from './components/ui/Feedback';
 import { restoreAdminRecoverySnapshot, saveAdminRecoverySnapshot } from './lib/adminRecovery';
 import { startPortalRealtimeDataSync, startPublicRealtimeDataSync } from './lib/realtimeDataSync';
@@ -25,7 +24,6 @@ const BusinessProfile = lazy(() =>
 const ProductDetailPage = lazy(() =>
   import('./pages/ProductDetail').then((m) => ({ default: m.ProductDetailPage }))
 );
-const StoreCartPage = lazy(() => import('./pages/StoreCart').then((m) => ({ default: m.StoreCartPage })));
 const OfferDetailPage = lazy(() =>
   import('./pages/OfferDetail').then((m) => ({ default: m.OfferDetailPage }))
 );
@@ -78,10 +76,7 @@ const OwnerListing = lazy(() =>
 const OwnerPhotoGallery = lazy(() =>
   import('./pages/owner/OwnerPortalPages').then((m) => ({ default: m.OwnerPhotoGallery }))
 );
-const OwnerStoreSettings = lazy(() =>
-  import('./pages/owner/OwnerPortalPages').then((m) => ({ default: m.OwnerStoreSettings }))
-);
-const OwnerOrders = lazy(() => import('./pages/owner/OwnerOrders').then((m) => ({ default: m.OwnerOrders })));
+const OwnerOrders = lazy(() => import('./pages/owner/OwnerOrderHistory').then((m) => ({ default: m.OwnerOrderHistory })));
 const OwnerCustomers = lazy(() => import('./pages/owner/OwnerPortalPages').then((m) => ({ default: m.OwnerCustomers })));
 const OwnerExpenses = lazy(() => import('./pages/owner/OwnerPortalPages').then((m) => ({ default: m.OwnerExpenses })));
 const OwnerProducts = lazy(() =>
@@ -426,7 +421,6 @@ export default function App() {
         <I18nProvider>
           <AuthProvider>
             <ToastProvider>
-              <StoreCartProvider>
               <BrowserRouter>
                 <RealtimeDataSync />
                 <AdminScrollPersistence />
@@ -444,7 +438,6 @@ export default function App() {
                     <Route path="/area/:slug" element={<AreaDetail />} />
                     <Route path="/business/:slug" element={<BusinessProfile />} />
                     <Route path="/product/:slug" element={<ProductDetailPage />} />
-                    <Route path="/cart" element={<StoreCartPage />} />
                     <Route path="/offer/:slug" element={<OfferDetailPage />} />
                     <Route path="/owner-profile/:ownerId" element={<OwnerPublicProfile />} />
                     <Route path="/offers" element={<Offers />} />
@@ -556,10 +549,6 @@ export default function App() {
                         </RequireAuth>
                       }
                     />
-                    <Route
-                      path="/owner/store-settings"
-                      element={<RequireAuth><RequireRole roles={['owner']}><OwnerStoreSettings /></RequireRole></RequireAuth>}
-                    />
                     <Route path="/owner/orders" element={<RequireAuth><RequireRole roles={['owner']}><OwnerOrders /></RequireRole></RequireAuth>} />
                     <Route path="/owner/customers" element={<RequireAuth><RequireRole roles={['owner']}><OwnerCustomers /></RequireRole></RequireAuth>} />
                     <Route path="/owner/expenses" element={<RequireAuth><RequireRole roles={['owner']}><OwnerExpenses /></RequireRole></RequireAuth>} />
@@ -662,7 +651,6 @@ export default function App() {
                   </Routes>
                 </Suspense>
               </BrowserRouter>
-              </StoreCartProvider>
             </ToastProvider>
           </AuthProvider>
         </I18nProvider>
