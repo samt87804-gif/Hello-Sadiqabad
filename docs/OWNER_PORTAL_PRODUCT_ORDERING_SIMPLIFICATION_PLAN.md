@@ -6,7 +6,7 @@
 - The separate Offer Posters tab remains only for standalone poster uploads on already-approved Offers; posters attached to a pending Offer are reviewed on their parent request card and are excluded from the standalone queue.
 - Moderation cards now show server-created date and time (seconds included) in PKT across Submissions & Claims, Pending Reviews, standalone Offer Posters, and Business Field Approval submissions/media.
 - Applied live migrations: `20261216085118`, `20261216085135`, `20261216085516`. Supabase `review-business-media` is ACTIVE v18. Live grants confirm only service_role can execute the combined RPC; authenticated/anon cannot.
-- Regression tests added. CI `49758611549` is pending for source commit `7fc68a4fff3ddc5e1254615e48cb5b0fa4655e40`; Cloudflare Pages deployment `b61637b1-0de1-4b62-bb17-e128717ac724` succeeded for that exact commit and assigned `https://hellosadiqabad.com`. Owner manual acceptance for this increment is pending.
+- Regression tests added. GitHub CI #3169 (`49759333550`) passed TypeScript, automated tests, dependency gate, production build and Edge Function checks for exact source commit `b83a6ae36685eabbffdd11b4bd959d779be4521a`. Cloudflare Pages deployment `da4bb48b-e3b7-4574-90be-02ad58655fb7` succeeded for that exact commit and assigned `https://hellosadiqabad.com`. Owner manual acceptance for this increment is pending.
 
 ## Owner-confirmed implementation — Orders hidden and Product WhatsApp CTA fix — 16 December 2026
 
