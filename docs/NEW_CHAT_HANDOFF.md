@@ -5,7 +5,7 @@
 - Product WhatsApp CTA root cause: public business hydration loaded `plan` but did not populate `effective_features`; ProductDetail checks `effective_features.whatsapp`, causing eligible product pages to hide the CTA. Fix supplies the effective plan row/features/limits and uses `effectivePlanCode()` so expired Premium falls back to Free.
 - Existing Pakistani mobile validation and plan entitlement check remain unchanged. No database/RLS/Auth/plan/number setting was changed.
 - Added regression assertions in `scripts/owner-business-management-nav.test.mjs` and `scripts/whatsapp-only-ordering.test.mjs`.
-- Source/test/docs changes are prepared for direct `main` commit; verify CI and exact Cloudflare deployment before reporting release.
+- Exact implementation commit `dab07d544b14acc0d916a6f6c9145c6b040cd419` is on `main`. GitHub CI run `49750451532` passed TypeScript, automated tests, production build, dependency gate and Edge Function checks. Exact-commit Cloudflare Pages deployment `cd9e0c6d-ca2c-466d-bd61-128464a61a19` succeeded and assigned canonical `https://hellosadiqabad.com`. Production browser behavior and Owner manual acceptance remain pending.
 - Manual acceptance pending: verify Orders menu is absent and `/owner/orders` redirects; verify WhatsApp appears only for a published business with a valid Pakistani mobile and active entitlement, and remains absent for ineligible/invalid cases.
 - Next approved backlog: Offer request card poster preview with one combined Admin decision; exact server-created moderation timestamp in PKT. Existing combined Income & Expense and customer-wise Udhar Book remain pending.
 
@@ -16,7 +16,9 @@
 - [x] Historical order, order-item, Customer Book, payment, notification and audit records remain untouched in the database. No database migration or deletion was performed.
 - [x] Diagnosed why the public Product page hid WhatsApp: `hydratePublicBusinessRows()` loaded the business's `plan` row but failed to populate `effective_features`. ProductDetail correctly checks `effective_features.whatsapp`, so the CTA was suppressed even for eligible businesses.
 - [x] Corrected public business hydration to resolve the effective plan (including expired Premium fallback to Free) and expose its features/limits to the Product page. Pakistani mobile validation and the plan entitlement gate remain intact; no entitlement bypass.
-- [ ] Automated tests, CI, production deployment and live browser behavior for this increment must be verified after commit.
+- [x] Automated tests, TypeScript, production build, dependency gate and Edge Function checks passed in GitHub CI run `49750451532` for exact commit `dab07d544b14acc0d916a6f6c9145c6b040cd419`.
+- [x] Cloudflare Pages production deployment `cd9e0c6d-ca2c-466d-bd61-128464a61a19` succeeded for the exact commit; canonical alias `https://hellosadiqabad.com` is assigned.
+- [ ] Production browser behavior and Owner manual acceptance remain pending; automated checks/deployment do not replace the Owner's live UI test.
 - [ ] Owner manual acceptance for Orders removal and WhatsApp CTA visibility is pending.
 - Offer poster one-decision moderation and exact PKT moderation timestamps remain approved backlog items for the next increment. Combined Income & Expense register, customer-wise Udhar Book and the WhatsApp CTA manual retest remain pending.
 
@@ -34,7 +36,7 @@
 - Owner Public Profile self-service is removed from Owner navigation; legacy `/owner/public-profile` redirects to Owner dashboard. Public visitor `/owner-profile/:ownerId` and Admin-only visibility controls remain. No profile data or visibility rows are modified.
 - Requested future additions: combined Income & Expense register and customer-wise Udhar Book. Existing Expenses is expense-only/Premium-gated; Customer Book is contact/order-history CRM, not an Udhar ledger. A feature-specific data/workflow design is required before implementation.
 - Owner reports WhatsApp CTA is still absent from a published product page. Manual acceptance remains pending; do not bypass number validation, `whatsapp_enabled` or plan entitlements. Request the exact product URL for diagnosis.
-- Application/docs commit `3f21ea70a9e4d048fb3f6c4a0c88cc4bee8d8e9a`; GitHub CI run `49748241769` passed; exact Cloudflare Pages deployment `94907449-cb3a-45a2-a3b0-fb11c91b41f0` succeeded with canonical alias. The Owner Public Profile removal is UI-only; Admin controls, public profile route, profile data, RLS and database remain unchanged. Owner manual acceptance is pending.
+- Application/docs commit `3f21ea70a9e4d048fb3f6c4a0c88cc4bee8d8e9a`; GitHub CI run `49748241769` passed; exact Cloudflare Pages deployment `94907449-cb3a-45a2-a3b0-fb11c91b41f0` succeeded with canonical alias. The Owner Public Profile removal is UI-only; Admin controls, public profile route, profile data, RLS and database remain unchanged. Owner manual acceptance passed: Owner confirmed all Public Profile removal tests on 16 December 2026.
 
 ## Active task — Owner claim daily rate-limit increase — 14 December 2026
 
