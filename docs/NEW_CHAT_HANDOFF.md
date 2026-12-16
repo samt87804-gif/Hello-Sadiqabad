@@ -1,3 +1,11 @@
+## Current handoff — owner acceptance and new backlog — 16 December 2026
+
+- Owner confirmed all manual tests for Owner Public Profile self-service removal passed. Mark owner acceptance as passed; public `/owner-profile/:ownerId` and Admin-only visibility controls remain.
+- New approved backlog: remove the Owner Orders navigation/section and read-only archive/page while preserving every other useful Owner module. Owner clarified saved orders are test records, not real customer orders. Do not delete database rows until the exact records/dependencies are inspected and the Owner explicitly confirms the destructive cleanup scope. Preserve unrelated Customer Book, payment evidence and audit history.
+- New approved backlog: show the private Offer poster preview inside the same pending Offer request card and make Offer + poster approval/rejection one Admin decision. Poster must remain private before approval; retain all image compression, private R2 capability, byte/MIME/signature validation, entitlement and authorization checks. Remove the separate poster decision only after atomic finalization and failure cleanup are proven.
+- New approved backlog: show exact server-created moderation submission date/time in Pakistan Standard Time (UTC+05:00), not date-only; never trust client timestamps.
+- Previously requested combined Income & Expense register, customer-wise Udhar Book and missing product WhatsApp CTA diagnosis remain pending. Existing Expenses/Customer Book/Finance must not be repurposed; request exact product URL for WhatsApp diagnosis.
+
 ## Current handoff — Owner Portal scope clarification — 16 December 2026
 
 - Owner confirmed: preserve all useful Owner Portal modules; only order creation/management is retired. Existing order/history records remain read-only and must not be deleted.
