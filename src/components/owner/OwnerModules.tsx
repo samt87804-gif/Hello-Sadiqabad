@@ -614,7 +614,7 @@ export function OffersManager({
         if (savedOffer && typeof savedOffer.id === 'string' && savedOffer.id !== 'pending') {
           try {
             await uploadOwnerOfferPoster(business.id, savedOffer.id, posterFile);
-            showToast('Offer request aur compressed poster dono Admin review ke liye bhej diye gaye hain. Dono approvals ke baad public honge.', 'success');
+            showToast('Offer request aur compressed poster ek saath Admin review ke liye bhej diye gaye hain. Ek hi decision ke baad dono public honge.', 'success');
           } catch (posterError) {
             showToast('Offer request submit ho gayi, lekin poster upload nahi ho saka: ' + (posterError instanceof Error ? posterError.message : 'Upload error'), 'error');
           }
