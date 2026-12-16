@@ -57,8 +57,8 @@ test('Database finalizes Offer fields and poster in one transaction and keeps pr
 });
 test('All moderation request cards show server timestamps in Pakistan timezone',()=>{
  for(const source of [moderation,fieldReview,admin]){
-  assert.match(source,/timeZone: 'Asia\/Karachi'/);
-  assert.match(source,/timeStyle: 'medium'/);
+  assert.match(source,/timeZone:\s*'Asia\/Karachi'/);
+  assert.match(source,/timeStyle:\s*'medium'/);
   assert.match(source,/formatModerationTimestamp|formatPosterTimestamp/);
  }
 });
