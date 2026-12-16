@@ -1,3 +1,13 @@
+## Active moderation increment — Offer poster one-decision review and PKT timestamps — 16 December 2026
+
+- Pending `owner_offer` submissions now load the associated private poster asset and show its preview beside the Offer details on the same Admin card.
+- Approve/Reject on the pending Offer card processes Offer fields and the attached poster in one action. A service-role-only database RPC applies the submission decision and media status in one transaction; it independently rechecks the actor's moderation permission, business ownership, published status, active plan entitlement, media linkage and exact public URL.
+- The Edge Function checks private R2 object bytes, size, MIME and WebP signature before promotion. If the database transaction fails, the public copy is rolled back or queued for cleanup. Rejection keeps the poster private and queues the existing cleanup job. The poster is never publicly linked before the combined approval succeeds.
+- The separate Offer Posters tab remains only for standalone poster uploads on already-approved Offers; posters attached to a pending Offer are reviewed on their parent request card and are excluded from the standalone queue.
+- Moderation cards now show server-created date and time (seconds included) in PKT across Submissions & Claims, Pending Reviews, standalone Offer Posters, and Business Field Approval submissions/media.
+- Applied live migrations: `20261216085118`, `20261216085135`, `20261216085516`. Supabase `review-business-media` is ACTIVE v18. Live grants confirm only service_role can execute the combined RPC; authenticated/anon cannot.
+- Regression tests added. CI `49758301639` and Pages deployment for the current main commit remain pending verification. Owner manual acceptance for this increment is pending.
+
 ## Owner-confirmed implementation — Orders hidden and Product WhatsApp CTA fix — 16 December 2026
 
 - [x] Owner confirmed all manual tests for Owner Public Profile self-service removal passed.
@@ -7,17 +17,16 @@
 - [x] Corrected public business hydration to resolve the effective plan (including expired Premium fallback to Free) and expose its features/limits to the Product page. Pakistani mobile validation and the plan entitlement gate remain intact; no entitlement bypass.
 - [x] Automated tests, TypeScript, production build, dependency gate and Edge Function checks passed in GitHub CI run `49750451532` for exact commit `dab07d544b14acc0d916a6f6c9145c6b040cd419`.
 - [x] Cloudflare Pages production deployment `cd9e0c6d-ca2c-466d-bd61-128464a61a19` succeeded for the exact commit; canonical alias `https://hellosadiqabad.com` is assigned.
-- [ ] Production browser behavior and Owner manual acceptance remain pending; automated checks/deployment do not replace the Owner's live UI test.
-- [ ] Owner manual acceptance for Orders removal and WhatsApp CTA visibility is pending.
-- Offer poster one-decision moderation and exact PKT moderation timestamps remain approved backlog items for the next increment. Combined Income & Expense register, customer-wise Udhar Book and the WhatsApp CTA manual retest remain pending.
+- [x] Owner manually confirmed all Orders removal and Product WhatsApp CTA tests passed on 16 December 2026.
+- Offer poster one-decision moderation and exact PKT timestamps are now the active increment above. Combined Income & Expense register and customer-wise Udhar Book remain pending.
 
 ## Owner-confirmed backlog additions and manual acceptance — 16 December 2026
 
 - [x] Owner confirmed that the manual tests for removing Owner Public Profile self-service passed. Record this UI change as owner-accepted; Admin controls and public visitor profile remain.
-- [ ] Remove the Owner-facing Orders section, navigation entry, read-only order archive/page and any remaining Owner-only order links. Preserve all other useful Owner modules (Products, Offers, Customer Book, Expenses, Analytics, Reviews, Inquiries, Notifications, subscription Finance, plans and account features). Do not change public WhatsApp-only product enquiry behavior.
-- [ ] Owner clarified that the currently saved order records were test orders, not genuine customer orders. Before any database deletion, inspect and report the exact scoped records and dependencies; keep them untouched until the Owner explicitly confirms deletion. No bulk deletion, Customer Book cleanup, payment-evidence deletion or audit-history deletion is authorized by this backlog note.
-- [ ] Update Offer moderation so the pending `owner_offer` request card itself displays the associated private poster preview and relevant offer details. Admin must be able to approve or reject the offer and its poster together in one decision; remove the separate second poster-approval step only after a secure atomic finalization/cleanup path is verified. Keep the poster private until approval and preserve existing WebP compression, R2 capability, byte/MIME/signature validation, entitlement and same-business checks.
-- [ ] Show each moderation request's exact submission date and time (not date-only), consistently formatted in Pakistan Standard Time (UTC+05:00). Use the authoritative server-created timestamp; do not trust a client timestamp.
+- [x] Removed the Owner-facing Orders section, navigation entry and page route; `/owner/orders` redirects to `/owner`. All other useful Owner modules remain.
+- [x] Owner explicitly instructed that saved order records remain in the database. No order or related history records were deleted or changed.
+- [x] Pending Offer request card shows its private poster and offer details; a single Admin decision approves/rejects the Offer and poster through a transactionally finalized service-role RPC. Standalone uploads to already-approved Offers remain in the separate legacy poster queue.
+- [x] Moderation submission/media cards show exact server-created date/time in PKT; no client timestamps are used.
 - [ ] Existing combined Income & Expense register, customer-wise Udhar Book and missing product WhatsApp CTA diagnosis remain in the backlog as previously recorded.
 - Manual acceptance for the Owner Public Profile navigation change is confirmed passed by the Owner on 16 December 2026.
 
