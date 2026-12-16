@@ -11,6 +11,10 @@ interface PosterItem{
  id:string;business_id:string;offer_id:string;bucket_id:string|null;storage_path:string|null;
  file_size_bytes:number;status:string;created_at:string;offer_title:string;business_name:string;preview_url?:string;
 }
+function formatPosterTimestamp(value:string):string{
+ const date=new Date(value);if(Number.isNaN(date.getTime()))return 'Unknown';
+ return new Intl.DateTimeFormat('en-PK',{timeZone:'Asia/Karachi',dateStyle:'medium',timeStyle:'medium'}).format(date)+' PKT';
+}
 export function OfferPosterReviewQueue(){
  const{showToast}=useToast();const[items,setItems]=useState<PosterItem[]>([]);const[notes,setNotes]=useState<Record<string,string>>({});
  const[loading,setLoading]=useState(true);const[busyId,setBusyId]=useState('');const[loadError,setLoadError]=useState('');
@@ -67,7 +71,7 @@ export function OfferPosterReviewQueue(){
   }catch(e){showToast(e instanceof Error?e.message:'Poster review failed.','error');}finally{setBusyId('');}
  };
  return <div className="space-y-3">
-  <div className="flex items-center justify-between gap-3"><div><h3 className="text-base font-bold text-on-surface">Offer Poster Review</h3><p className="text-xs text-on-surface-variant mt-1">Owner-uploaded posters remain private until an authorized Admin approves them. Only posters whose parent offer has already been approved appear here.</p></div><Button size="sm" variant="outline" disabled={loading||Boolean(busyId)} onClick={()=>void reload()}>Refresh</Button></div>
+  <div className="flex items-center justify-between gap-3"><div><h3 className="text-base font-bold text-on-surface">Existing Offer Poster Review</h3><p className="text-xs text-on-surface-variant mt-1">This queue is only for standalone poster uploads attached to already-approved Offers. Posters submitted with a pending Offer are reviewed on that Offer request card in the same decision.</p></div><Button size="sm" variant="outline" disabled={loading||Boolean(busyId)} onClick={()=>void reload()}>Refresh</Button></div>
   {loadError&&<Card className="p-3 text-xs text-error">{loadError}</Card>}
   {loading?<Card className="p-5 text-sm text-on-surface-variant">Loading pending offer posters…</Card>:items.length===0?<Card className="p-6 text-center text-sm text-on-surface-variant">No offer posters are waiting for review.</Card>:
    items.map((i)=><Card key={i.id} className="p-4 grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4">
@@ -76,7 +80,7 @@ export function OfferPosterReviewQueue(){
     </div>
     <div className="space-y-3 min-w-0">
      <div className="flex items-center justify-between gap-2 flex-wrap"><div><p className="text-sm font-bold text-on-surface">{i.offer_title}</p><p className="text-xs text-on-surface-variant">{i.business_name}</p></div><Badge variant={i.status==='pending_review'?'warning':'neutral'}>{i.status.replaceAll('_',' ')}</Badge></div>
-     <p className="text-[11px] text-on-surface-variant">Uploaded {new Date(i.created_at).toLocaleString('en-PK',{timeZone:'Asia/Karachi'})} · {(i.file_size_bytes/1024).toFixed(0)} KB · Private until approval</p>
+     <p className="text-[11px] text-on-surface-variant">Uploaded {formatPosterTimestamp(i.created_at)} · {(i.file_size_bytes/1024).toFixed(0)} KB · Private until approval</p>
      {i.status==='pending_review'?<><Input label="Optional Admin note" value={notes[i.id]??''} onChange={(e)=>setNotes((c)=>({...c,[i.id]:e.target.value}))}/><div className="flex flex-wrap gap-2">
       <Button size="sm" disabled={!i.preview_url||Boolean(busyId)} loading={busyId===i.id} onClick={()=>void review(i.id,'approved_published')}>Approve &amp; Publish</Button>
       <Button size="sm" variant="danger" disabled={Boolean(busyId)} onClick={()=>void review(i.id,'rejected')}>Reject poster</Button>
