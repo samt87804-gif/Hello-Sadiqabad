@@ -7,17 +7,22 @@
 - [x] Corrected public business hydration to resolve the effective plan (including expired Premium fallback to Free) and expose its features/limits to the Product page. Pakistani mobile validation and the plan entitlement gate remain intact; no entitlement bypass.
 - [x] Automated tests, TypeScript, production build, dependency gate and Edge Function checks passed in GitHub CI run `49750451532` for exact commit `dab07d544b14acc0d916a6f6c9145c6b040cd419`.
 - [x] Cloudflare Pages production deployment `cd9e0c6d-ca2c-466d-bd61-128464a61a19` succeeded for the exact commit; canonical alias `https://hellosadiqabad.com` is assigned.
-- [ ] Production browser behavior and Owner manual acceptance remain pending; automated checks/deployment do not replace the Owner's live UI test.
-- [ ] Owner manual acceptance for Orders removal and WhatsApp CTA visibility is pending.
-- Offer poster one-decision moderation and exact PKT moderation timestamps remain approved backlog items for the next increment. Combined Income & Expense register, customer-wise Udhar Book and the WhatsApp CTA manual retest remain pending.
+- [x] Owner manually verified the Orders menu is absent on desktop/mobile, `/owner/orders` redirects to Owner Dashboard, eligible published Product pages show WhatsApp after hard refresh, and WhatsApp opens with a prefilled message without auto-sending. Manual acceptance confirmed 16 December 2026.
+- Offer moderation and exact PKT moderation timestamps are the active increment below. Combined Income & Expense register and customer-wise Udhar Book remain pending.
 
 ## Owner-confirmed backlog additions and manual acceptance — 16 December 2026
 
 - [x] Owner confirmed that the manual tests for removing Owner Public Profile self-service passed. Record this UI change as owner-accepted; Admin controls and public visitor profile remain.
 - [x] Removed the Owner-facing Orders section, navigation entry and page route; `/owner/orders` redirects to `/owner`. Preserved every other useful Owner module and all WhatsApp-only product enquiry behavior.
 - [x] Owner explicitly instructed that saved order records remain in the database. No order, item, customer, payment, notification or audit rows were deleted or changed.
-- [ ] Update Offer moderation so the pending `owner_offer` request card itself displays the associated private poster preview and relevant offer details. Admin must be able to approve or reject the offer and its poster together in one decision; remove the separate second poster-approval step only after a secure atomic finalization/cleanup path is verified. Keep the poster private until approval and preserve existing WebP compression, R2 capability, byte/MIME/signature validation, entitlement and same-business checks.
-- [ ] Show each moderation request's exact submission date and time (not date-only), consistently formatted in Pakistan Standard Time (UTC+05:00). Use the authoritative server-created timestamp; do not trust a client timestamp.
+- [x] Pending `owner_offer` cards now load the linked private poster asset and preview it beside Offer details. Approve/Reject on that card reviews the Offer fields and poster in one action; the pending-submission poster no longer appears in the separate poster queue. The separate queue remains only for standalone posters uploaded after an Offer was already approved.
+- [x] Added an atomic database finalizer for Offer + poster, called only by the authenticated Edge Function using the service-role client. It rechecks Admin/staff permission, Owner/business linkage, active plan entitlement, private R2 path, WebP metadata and expected public URL; the existing submission trigger links the asset in the same DB transaction. Failed DB finalization triggers public-object rollback; rejection keeps the poster private and queues cleanup.
+- [x] Exact server-created submission/media timestamps now display date and time (including seconds) in `Asia/Karachi` on Moderation Queue submissions, pending reviews, standalone Offer Poster cards, and Business Field Approval submission/media cards. No client timestamp is used.
+- [x] Added regression coverage for private Offer poster preview, combined decision, Edge Function validation/rollback, service-role-only RPC grants and PKT timestamps.
+- [x] Live Supabase migration versions: `20261216085118`, `20261216085135`, `20261216085516`. Live RPC privilege check: service_role can execute; authenticated and anon cannot. Private implementation is not executable by authenticated.
+- [x] Supabase `review-business-media` Edge Function deployed ACTIVE v18.
+- [ ] GitHub CI run `49758301639` and exact-commit Cloudflare Pages deployment for current `main` commit `146e4643799b17f1c30807bbd83b2f14e43a6ab6` are pending verification.
+- [ ] Owner manual acceptance for Offer poster combined approval/rejection and PKT timestamps is pending.
 - [ ] Existing combined Income & Expense register, customer-wise Udhar Book and missing product WhatsApp CTA diagnosis remain in the backlog as previously recorded.
 - Manual acceptance for the Owner Public Profile navigation change is confirmed passed by the Owner on 16 December 2026.
 
