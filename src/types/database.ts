@@ -522,6 +522,20 @@ export interface SubmissionRow {
     status: string;
     created_at: string;
   } | null;
+  offer_poster_asset?: {
+    id: string;
+    submission_id: string | null;
+    business_id: string | null;
+    offer_id: string | null;
+    media_field: string;
+    bucket_id: string | null;
+    storage_path: string | null;
+    mime_type: string | null;
+    file_size_bytes: number;
+    uploader_id: string | null;
+    status: string;
+    created_at: string;
+  } | null;
 }
 
 export interface BusinessEventRow {
