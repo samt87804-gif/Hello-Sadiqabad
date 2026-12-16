@@ -7,7 +7,7 @@
 - Moderation timestamps now show the server-created `created_at` date/time, including seconds, in `Asia/Karachi` for Submissions & Claims, Pending Reviews, standalone Offer Poster cards, and Business Field Approval submissions/media.
 - Regression tests added for poster preview, combined decision, byte/path/entitlement checks, rollback/cleanup, RPC grants and PKT formatting.
 - Supabase migrations applied: `20261216085118_owner_offer_submission_atomic_poster_review`, `20261216085135_fix_owner_offer_submission_poster_atomic_link`, `20261216085516_restrict_atomic_offer_poster_review_to_edge_service`.
-- Supabase `review-business-media` is ACTIVE v18. GitHub CI run `49758611549` is pending for source commit `7fc68a4fff3ddc5e1254615e48cb5b0fa4655e40`. Cloudflare Pages production deployment `b61637b1-0de1-4b62-bb17-e128717ac724` succeeded for that exact commit and assigned `https://hellosadiqabad.com`. Owner manual tests for this increment remain pending.
+- Supabase `review-business-media` is ACTIVE v18. GitHub CI #3169 (`49759333550`) passed TypeScript, automated tests, dependency gate, production build and Edge Function checks for exact source commit `b83a6ae36685eabbffdd11b4bd959d779be4521a`. Cloudflare Pages deployment `da4bb48b-e3b7-4574-90be-02ad58655fb7` succeeded for that exact commit and assigned `https://hellosadiqabad.com`. Owner manual tests for this increment remain pending.
 - Do not mark complete until CI, exact-commit Pages deployment and Owner's manual tests pass.
 
 ## Completed increment — Owner Orders hidden and Product WhatsApp CTA restored — 16 December 2026
