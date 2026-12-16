@@ -32,7 +32,7 @@ test('Pending Offer card previews its private poster and sends one combined Admi
  assert.match(moderation,/offer_poster_asset/);
  assert.match(moderation,/offerPosterPreviewUrls/);
  assert.match(moderation,/reviewOwnerOfferSubmissionWithPoster\(asset\.id, action, note\)/);
- assert.match(moderation,/Posters submitted with a pending Offer are reviewed on that Offer request card/);
+ assert.match(admin,/Posters submitted with a pending Offer are reviewed on that Offer request card/);
 });
 test('Combined Offer poster reviewer validates private WebP and rolls back failed publication',()=>{
  assert.match(reviewer,/owner_offer_approve/);
@@ -45,7 +45,7 @@ test('Combined Offer poster reviewer validates private WebP and rolls back faile
 test('Database finalizes Offer fields and poster in one transaction and keeps private RPC inaccessible',()=>{
  assert.match(atomicMigration,/private\.approve_submission\(s\.id,'approve'\)/);
  assert.match(atomicMigration,/status='approved_published'/);
- assert.match(atomicMigration,/link_owner_offer_submission_poster/);
+ assert.match(migration,/link_owner_offer_submission_poster/);
  assert.match(fixMigration,/where id=a\.id and submission_id is null and offer_id=v_offer_id and status='pending_review'/);
  assert.match(fixMigration,/grant execute on function public\.approve_owner_offer_submission_with_poster/);
  assert.match(fixMigration,/revoke all on function private\.approve_owner_offer_submission_with_poster[\s\S]*authenticated/);
