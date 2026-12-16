@@ -1,4 +1,22 @@
-## Active increment — Remove Owner Orders page and restore eligible Product WhatsApp CTA — 16 December 2026
+## Active increment — Offer poster combined moderation and exact PKT timestamps — 16 December 2026
+
+- Pending `owner_offer` submissions now include their attached private poster asset in the Admin Submissions & Claims query. The same card previews the private WebP poster beside Offer details and offers one Approve/Reject action for both.
+- A new service-role-only RPC performs the Offer submission approval/rejection and poster asset state transition in one Postgres transaction. The Edge Function authenticates the Admin/staff JWT, verifies the same Owner/business, active Offers entitlement, private R2 path, file size, WebP MIME/signature and exact destination URL, copies the public object only after the Admin decision, then calls the RPC. If the DB transaction fails, public-object rollback/cleanup is attempted. Rejection leaves the poster private and uses the existing cleanup-job lifecycle.
+- The RPC cannot be executed by anon/authenticated clients; live privilege check confirms service_role=true, authenticated=false, anon=false, and no authenticated EXECUTE on the private implementation. The Edge Function invokes it using the service-role client only after its own Admin permission check and passes the verified actor ID; the SQL function independently rechecks active Admin/staff permission.
+- Existing Offer Posters tab is now explicitly the legacy/standalone queue for posters uploaded after an Offer was already approved. Posters attached to pending Offer submissions are not listed there and do not require a second decision.
+- Moderation timestamps now show the server-created `created_at` date/time, including seconds, in `Asia/Karachi` for Submissions & Claims, Pending Reviews, standalone Offer Poster cards, and Business Field Approval submissions/media.
+- Regression tests added for poster preview, combined decision, byte/path/entitlement checks, rollback/cleanup, RPC grants and PKT formatting.
+- Supabase migrations applied: `20261216085118_owner_offer_submission_atomic_poster_review`, `20261216085135_fix_owner_offer_submission_poster_atomic_link`, `20261216085516_restrict_atomic_offer_poster_review_to_edge_service`.
+- Supabase `review-business-media` is ACTIVE v18. GitHub CI run `49758301639` and Cloudflare Pages production deployment for current code are pending verification. Owner manual tests for this increment remain pending.
+- Do not mark complete until CI, exact-commit Pages deployment and Owner's manual tests pass.
+
+## Completed increment — Owner Orders hidden and Product WhatsApp CTA restored — 16 December 2026
+
+- Owner manually confirmed all tests passed: Orders menu absent on desktop/mobile; `/owner/orders` redirects to Owner Dashboard; eligible published Product shows WhatsApp after hard refresh; CTA opens WhatsApp with a prefilled message and does not auto-send.
+- All historical order, order-item, Customer Book, payment, notification and audit records remain untouched.
+- Exact implementation commit `dab07d544b14acc0d916a6f6c9145c6b040cd419`; CI `49750451532` passed; Cloudflare Pages deployment `cd9e0c6d-ca2c-466d-bd61-128464a61a19` succeeded for that commit.
+
+## Completed increment — Remove Owner Orders page and restore eligible Product WhatsApp CTA — 16 December 2026
 
 - Owner explicitly confirmed: keep all order records in the database; remove only the Owner Portal Orders section/page. No data cleanup is authorized or required.
 - Owner navigation no longer includes Orders; `/owner/orders` is an authenticated Owner redirect to `/owner`. The page component source is retained but is not imported or routed. All other Owner modules remain.
@@ -6,8 +24,8 @@
 - Existing Pakistani mobile validation and plan entitlement check remain unchanged. No database/RLS/Auth/plan/number setting was changed.
 - Added regression assertions in `scripts/owner-business-management-nav.test.mjs` and `scripts/whatsapp-only-ordering.test.mjs`.
 - Exact implementation commit `dab07d544b14acc0d916a6f6c9145c6b040cd419` is on `main`. GitHub CI run `49750451532` passed TypeScript, automated tests, production build, dependency gate and Edge Function checks. Exact-commit Cloudflare Pages deployment `cd9e0c6d-ca2c-466d-bd61-128464a61a19` succeeded and assigned canonical `https://hellosadiqabad.com`. Production browser behavior and Owner manual acceptance remain pending.
-- Manual acceptance pending: verify Orders menu is absent and `/owner/orders` redirects; verify WhatsApp appears only for a published business with a valid Pakistani mobile and active entitlement, and remains absent for ineligible/invalid cases.
-- Next approved backlog: Offer request card poster preview with one combined Admin decision; exact server-created moderation timestamp in PKT. Existing combined Income & Expense and customer-wise Udhar Book remain pending.
+- Owner manual acceptance passed on 16 December 2026 for Orders removal and eligible Product WhatsApp CTA behavior.
+- Next approved backlog after current moderation increment: combined Income & Expense register and customer-wise Udhar Book. Existing Expenses, Customer Book and subscription Finance must not be repurposed.
 
 ## Owner-confirmed implementation — Orders hidden and Product WhatsApp CTA fix — 16 December 2026
 
