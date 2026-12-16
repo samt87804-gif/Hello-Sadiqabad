@@ -5,6 +5,7 @@ const helper=readFileSync(new URL('./ownerOfferPosterUpload.ts',import.meta.url)
 const upload=readFileSync(new URL('../../supabase/functions/create-business-media-upload/index.ts',import.meta.url),'utf8');
 const admin=readFileSync(new URL('../components/admin/OfferPosterReviewQueue.tsx',import.meta.url),'utf8');
 const moderation=readFileSync(new URL('../components/admin/BusinessAndModeration.tsx',import.meta.url),'utf8');
+const ownerModules=readFileSync(new URL('../components/owner/OwnerModules.tsx',import.meta.url),'utf8');
 const fieldReview=readFileSync(new URL('../components/admin/BusinessFieldReviewQueue.tsx',import.meta.url),'utf8');
 const reviewer=readFileSync(new URL('../../supabase/functions/review-business-media/index.ts',import.meta.url),'utf8');
 const migration=readFileSync(new URL('../../supabase/migrations/20261207213924_owner_offer_preapproval_poster_upload.sql',import.meta.url),'utf8');
@@ -61,4 +62,9 @@ test('All moderation request cards show server timestamps in Pakistan timezone',
   assert.match(source,/timeStyle:\s*'medium'/);
   assert.match(source,/formatModerationTimestamp|formatPosterTimestamp/);
  }
+});
+
+test('Owner copy explains that Offer fields and attached poster share one Admin decision',()=>{
+ assert.match(ownerModules,/ek hi decision ke baad dono public honge/);
+ assert.doesNotMatch(ownerModules,/Dono approvals ke baad public honge/);
 });
