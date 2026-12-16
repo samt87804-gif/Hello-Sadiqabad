@@ -47,6 +47,7 @@ import {
   moderateReview,
   reviewSubmission,
   reviewOwnerProductSubmissionWithImage,
+  reviewOwnerOfferSubmissionWithPoster,
   reviewPlanUpgradeRequest,
   reviewPremiumTrialRequest,
   updateInquiryStatus,
@@ -68,6 +69,17 @@ import { AdminImageUpload } from './AdminImageUpload';
 import { PlanAssignmentModal } from './PlanAssignmentModal';
 import { DEFAULT_PLAN_PAYMENT_SETTINGS, type PlanPaymentSettings } from '../../lib/siteSettings';
 import { OfferPosterReviewQueue } from './OfferPosterReviewQueue';
+
+function formatModerationTimestamp(value: string | null | undefined): string {
+  if (!value) return 'Unknown';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Unknown';
+  return new Intl.DateTimeFormat('en-PK', {
+    timeZone: 'Asia/Karachi',
+    dateStyle: 'medium',
+    timeStyle: 'medium',
+  }).format(date) + ' PKT';
+}
 
 export function AdminDashboard({ counts }: { counts: AdminDashboardCounts }) {
   const cards = [
@@ -1600,11 +1612,18 @@ export function ModerationManager({
   const paymentSettings = paymentSetting?.value && typeof paymentSetting.value === 'object' ? paymentSetting.value as PlanPaymentSettings : DEFAULT_PLAN_PAYMENT_SETTINGS;
   const paymentMethods = { ...DEFAULT_PLAN_PAYMENT_SETTINGS.methods, ...(paymentSettings.methods ?? {}) };
   const [primaryImagePreviewUrls, setPrimaryImagePreviewUrls] = useState<Record<string, string>>({});
+  const [offerPosterPreviewUrls, setOfferPosterPreviewUrls] = useState<Record<string, string>>({});
   const previewableProductSubmissions = useMemo(() => submissions.filter((submission) =>
     submission.type === 'owner_product' && submission.payload.primary_image_required === true &&
     submission.primary_image_asset?.status === 'pending_review' &&
     submission.primary_image_asset.bucket_id === 'sadiqabad-media-private' &&
     Boolean(submission.primary_image_asset.storage_path)
+  ), [submissions]);
+  const previewableOfferSubmissions = useMemo(() => submissions.filter((submission) =>
+    submission.type === 'owner_offer' &&
+    submission.offer_poster_asset?.status === 'pending_review' &&
+    submission.offer_poster_asset.bucket_id === 'sadiqabad-media-private' &&
+    Boolean(submission.offer_poster_asset.storage_path)
   ), [submissions]);
   useEffect(() => {
     let cancelled = false;
@@ -1623,6 +1642,23 @@ export function ModerationManager({
     });
     return () => { cancelled = true; createdUrls.forEach((url) => URL.revokeObjectURL(url)); };
   }, [previewableProductSubmissions]);
+  useEffect(() => {
+    let cancelled = false;
+    const createdUrls: string[] = [];
+    void Promise.all(previewableOfferSubmissions.map(async (submission) => {
+      try {
+        const url = await fetchPrivateBusinessMediaPreview(submission.offer_poster_asset!.id);
+        createdUrls.push(url);
+        return [submission.id, url] as const;
+      } catch {
+        return [submission.id, null] as const;
+      }
+    })).then((entries) => {
+      if (cancelled) { createdUrls.forEach((url) => URL.revokeObjectURL(url)); return; }
+      setOfferPosterPreviewUrls(Object.fromEntries(entries.filter((entry): entry is readonly [string, string] => Boolean(entry[1]))));
+    });
+    return () => { cancelled = true; createdUrls.forEach((url) => URL.revokeObjectURL(url)); };
+  }, [previewableOfferSubmissions]);
 
   const pendingReviews = reviews.filter((r) => r.status === 'pending');
   const newBusinessSubs = submissions.filter((s) => (s.status === 'new' || s.status === 'in_review') && s.type === 'new_business');
@@ -1649,7 +1685,13 @@ export function ModerationManager({
     const submission = submissions.find((item) => item.id === id);
     const note = noteDrafts[id] ?? '';
     try {
-      if (submission?.type === 'owner_product' && submission.payload.primary_image_required === true) {
+      if (submission?.type === 'owner_offer' && submission.offer_poster_asset?.status === 'pending_review') {
+        const asset = submission.offer_poster_asset;
+        if (action === 'approve' && !offerPosterPreviewUrls[id]) {
+          throw new Error('Private Offer poster preview is not ready. Refresh the queue before approving.');
+        }
+        await reviewOwnerOfferSubmissionWithPoster(asset.id, action, note);
+      } else if (submission?.type === 'owner_product' && submission.payload.primary_image_required === true) {
         const asset = submission.primary_image_asset;
         if (action === 'approve' && (!asset || asset.status !== 'pending_review' || !primaryImagePreviewUrls[id])) {
           throw new Error('Primary product image is not ready for review. Refresh the queue after the Owner upload completes.');
@@ -1715,7 +1757,7 @@ export function ModerationManager({
         tabs={[
           { id: 'submissions', label: 'Submissions & Claims', count: openSubs.length },
           { id: 'reviews', label: 'Pending Reviews', count: pendingReviews.length },
-          { id: 'offer_posters', label: 'Offer Posters' },
+          { id: 'offer_posters', label: 'Existing Offer Posters' },
         ]}
       />
 
@@ -1802,7 +1844,7 @@ export function ModerationManager({
                           View / Edit Listing
                         </Button>
                       )}
-                      <span className="text-xs text-outline">{formatDateShort(sub.created_at)}</span>
+                      <span className="text-xs text-outline">{formatModerationTimestamp(sub.created_at)}</span>
                     </div>
                   </div>
 
@@ -1845,6 +1887,36 @@ export function ModerationManager({
                       )}
                       {payload.primary_image_required === true && sub.primary_image_asset && !primaryImagePreviewUrls[sub.id] && (
                         <p className="font-semibold text-warning">Private image preview is unavailable. Refresh the queue before approving.</p>
+                      )}
+                    </div>
+                  ) : sub.type === 'owner_offer' ? (
+                    <div className="p-3 rounded-xl bg-surface-container-low text-xs space-y-3">
+                      <div className="flex flex-col sm:flex-row gap-3">
+                        {sub.offer_poster_asset && (
+                          <div className="w-full sm:w-44 shrink-0 space-y-1">
+                            {offerPosterPreviewUrls[sub.id]
+                              ? <ImageWithFallback src={offerPosterPreviewUrls[sub.id]} alt={String(payload.title ?? 'Offer poster')} className="w-full h-36 rounded-lg object-contain border border-outline-variant/30 bg-surface-container"/>
+                              : <div className="w-full h-36 rounded-lg border border-outline-variant/40 bg-surface-container flex items-center justify-center text-center p-2 text-[11px] text-on-surface-variant">
+                                  Private poster preview loading or unavailable
+                                </div>}
+                            <p className="text-[10px] text-on-surface-variant">Private poster · reviewed with this Offer</p>
+                          </div>
+                        )}
+                        <div className="min-w-0 flex-1 space-y-1.5">
+                          <p><strong>Business:</strong> {targetBiz?.name_en ?? 'Business record unavailable'}</p>
+                          <p><strong>Offer:</strong> {String(payload.title ?? '—')}</p>
+                          {typeof payload.description === 'string' && payload.description && <p><strong>Description:</strong> {payload.description}</p>}
+                          <p><strong>Validity:</strong> {String(payload.valid_from ?? '—')} to {String(payload.valid_to ?? '—')}</p>
+                          <p><strong>Discount:</strong> {payload.discount_type === 'percentage' ? String(payload.discount_value ?? '—') + '%' : payload.discount_type === 'fixed' ? 'Rs. ' + Number(payload.discount_value ?? 0).toLocaleString('en-PK') : 'No discount specified'}</p>
+                          {typeof payload.terms_and_conditions === 'string' && payload.terms_and_conditions && <p><strong>Terms:</strong> {payload.terms_and_conditions}</p>}
+                          {Array.isArray(payload.product_ids) && payload.product_ids.length > 0 && <p><strong>Linked products:</strong> {payload.product_ids.length} selected</p>}
+                          {sub.offer_poster_asset
+                            ? <p><strong>Poster uploaded:</strong> {formatModerationTimestamp(sub.offer_poster_asset.created_at)}</p>
+                            : <p><strong>Poster:</strong> No poster attached (optional)</p>}
+                        </div>
+                      </div>
+                      {sub.offer_poster_asset && !offerPosterPreviewUrls[sub.id] && (
+                        <p className="font-semibold text-warning">Private poster preview is unavailable. Refresh the queue before approving this Offer.</p>
                       )}
                     </div>
                   ) : sub.type === 'premium_trial_request' ? (
@@ -1938,7 +2010,7 @@ export function ModerationManager({
                         <Button size="sm" disabled={payload.owner_confirmed_paid !== true || !String(payload.transaction_reference ?? '').trim()} onClick={() => handlePlanPaymentDecision(sub.id, 'approve')} leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}>Verify Payment &amp; Activate {payload.billing_cycle === 'yearly' ? '1 Year' : '1 Month'}</Button>
                         <Button size="sm" variant="danger" onClick={() => handlePlanPaymentDecision(sub.id, 'reject')} leftIcon={<XCircle className="w-3.5 h-3.5" />}>Reject Payment</Button>
                       </> : <>
-                        <Button size="sm" disabled={sub.type === 'owner_product' && payload.primary_image_required === true && (!sub.primary_image_asset || sub.primary_image_asset.status !== 'pending_review' || !primaryImagePreviewUrls[sub.id])} onClick={() => handleSubDecision(sub.id, 'approve')} leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}>Approve</Button>
+                        <Button size="sm" disabled={(sub.type === 'owner_product' && payload.primary_image_required === true && (!sub.primary_image_asset || sub.primary_image_asset.status !== 'pending_review' || !primaryImagePreviewUrls[sub.id])) || (sub.type === 'owner_offer' && sub.offer_poster_asset?.status === 'pending_review' && !offerPosterPreviewUrls[sub.id])} onClick={() => handleSubDecision(sub.id, 'approve')} leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}>Approve</Button>
                         <Button size="sm" variant="danger" onClick={() => handleSubDecision(sub.id, 'reject')} leftIcon={<XCircle className="w-3.5 h-3.5" />}>Reject</Button>
                       </>}
                     </div>
@@ -1972,6 +2044,7 @@ export function ModerationManager({
                       {biz && <span className="text-xs text-primary font-semibold">→ {biz.name_en}</span>}
                     </div>
                     <p className="text-sm text-on-surface-variant">{rev.comment}</p>
+                    <p className="text-[11px] text-on-surface-variant">Submitted {formatModerationTimestamp(rev.created_at)}</p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <Button size="sm" onClick={() => handleReviewDecision(rev.id, 'approved')}>
