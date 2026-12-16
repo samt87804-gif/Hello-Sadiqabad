@@ -127,6 +127,37 @@ Deno.serve(async (req: Request) => {
       return response(req, { ok: true, preview_url: MEDIA_API_BASE + "/private", capability: capability.token });
     }
 
+    if (action === "owner_offer_approve" && asset.media_field === "offer" &&
+        asset.status === "approved_published" && asset.offer_id && asset.bucket_id === "sadiqabad-media-private") {
+      const publicPath = "businesses/" + asset.business_id + "/offers/" + asset.offer_id + "/" + asset.id + ".webp";
+      const publicUrl = "https://media.hellosadiqabad.com/" + publicPath;
+      const { data: approvedOffer, error: approvedOfferError } = await db.from("offers")
+        .select("image_url").eq("id", asset.offer_id).eq("business_id", asset.business_id).maybeSingle();
+      if (approvedOfferError || approvedOffer?.image_url !== publicUrl) {
+        return response(req, { ok: false, error: "Previously approved Offer poster state could not be confirmed. Refresh the queue." }, 503);
+      }
+      let privateCleanupPending = false;
+      try {
+        await deleteR2("delete_private", "private", asset.storage_path, auth.user.id, {
+          workflow: "owner_offer_submission_private_cleanup_retry", asset_id: asset.id,
+        });
+      } catch (cleanupError) {
+        privateCleanupPending = true;
+        try {
+          const { error } = await db.from("business_media_cleanup_jobs").upsert({
+            asset_id: asset.id, business_id: asset.business_id, media_field: "offer",
+            private_bucket_id: asset.bucket_id, private_storage_path: asset.storage_path,
+            public_storage_backend: null, public_object_key: null, status: "pending",
+            attempt_count: 0, next_attempt_at: new Date().toISOString(),
+            last_error: cleanupError instanceof Error ? cleanupError.message.slice(0, 1000) : "Private Offer poster cleanup failed",
+            updated_at: new Date().toISOString(),
+          }, { onConflict: "asset_id" });
+          if (error) throw error;
+        } catch { /* cleanup retry remains best effort */ }
+      }
+      return response(req, { ok: true, status: "approved_published", changed: false, private_cleanup_pending: privateCleanupPending });
+    }
+
     if (isSubmissionOfferPoster && ["owner_offer_approve", "owner_offer_reject"].includes(String(action))) {
       const { data: submission, error: submissionError } = await db.from("submissions")
         .select("id,business_id,submitted_by,type,status,payload")
