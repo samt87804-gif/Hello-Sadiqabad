@@ -65,6 +65,6 @@ test('All moderation request cards show server timestamps in Pakistan timezone',
 });
 
 test('Owner copy explains that Offer fields and attached poster share one Admin decision',()=>{
- assert.match(ownerModules,/ek hi decision ke baad dono public honge/);
+ assert.match(ownerModules,/Admin ek hi decision se dono approve ya reject karega/);
  assert.doesNotMatch(ownerModules,/Dono approvals ke baad public honge/);
 });
