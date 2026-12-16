@@ -10,7 +10,7 @@ test('Owner navigation groups existing destinations without dropping routes', ()
   }
   for (const route of [
     '/owner', '/owner/businesses', '/owner/listing', '/owner/gallery', '/owner/sdk-jobs',
-    '/add-business', '/owner/products', '/owner/orders',
+    '/add-business', '/owner/products',
     '/owner/customers', '/owner/expenses', '/owner/offers', '/owner/reviews',
     '/owner/inquiries', '/owner/analytics', '/owner/plan', '/owner/payments',
     '/owner/notifications', '/owner/profile',
@@ -19,9 +19,16 @@ test('Owner navigation groups existing destinations without dropping routes', ()
   }
 });
 
-test('Order history is labelled read-only and store settings are no longer exposed', () => {
-  assert.ok(source.includes('Order History (Read-only)'));
+test('Owner Orders section is removed and store settings remain unavailable', () => {
+  assert.doesNotMatch(source, /\/owner\/orders|Order History|ShoppingBag/);
   assert.doesNotMatch(source, /owner-store-settings/);
+});
+
+test('legacy Owner Orders URL redirects to dashboard without exposing the archive', () => {
+  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(app, /OwnerOrders|OwnerOrderHistory/);
+  assert.ok(app.includes('path="/owner/orders"'));
+  assert.ok(app.includes('<Navigate to="/owner" replace />'));
 });
 
 test('Owner navigation retains mobile and desktop navigation landmarks', () => {

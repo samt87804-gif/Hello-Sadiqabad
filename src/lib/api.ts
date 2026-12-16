@@ -632,7 +632,9 @@ async function loadGitHubBusinesses(generation = githubBusinessCacheGeneration):
     claimed_at: null,
     category: categoryById.get(row.category_id) ?? null,
     area: row.area_id ? areaById.get(row.area_id) ?? null : null,
-    plan: planByCode.get(row.plan_code) ?? null,
+    plan: planByCode.get(effectivePlanCode(row.plan_code, row.plan_expires_at)) ?? null,
+    effective_features: planByCode.get(effectivePlanCode(row.plan_code, row.plan_expires_at))?.features,
+    effective_limits: planByCode.get(effectivePlanCode(row.plan_code, row.plan_expires_at))?.limits,
     active_offers: offersByBusiness.get(row.id) ?? [],
     approved_reviews: reviewsByBusiness.get(row.id) ?? [],
   } as BusinessPublicView));
@@ -819,12 +821,14 @@ async function hydratePublicBusinessRows(rows: BusinessRow[]): Promise<BusinessP
   const businessIds = rows.map((row) => row.id);
   const categoryIds = [...new Set(rows.map((row) => row.category_id).filter(Boolean))];
   const areaIds = [...new Set(rows.map((row) => row.area_id).filter(Boolean))];
-  const planCodes = [...new Set(rows.map((row) => row.plan_code).filter(Boolean))];
+  // Product-detail WhatsApp visibility depends on effective plan features. Resolve
+  // expired paid plans to Free before loading the plan rows, matching directory ranking.
+  const effectivePlanCodes = [...new Set(rows.map((row) => effectivePlanCode(row.plan_code, row.plan_expires_at)))];
 
   const [categoryResult, areaResult, planResult, offerResult, reviewResult] = await Promise.all([
     client.from('categories').select('*').in('id', categoryIds),
     client.from('areas').select('*').in('id', areaIds),
-    client.from('plans').select('*').in('code', planCodes),
+    client.from('plans').select('*').in('code', effectivePlanCodes),
     client.from('offers').select('*')
       .in('business_id', businessIds)
       .eq('status', 'active')
@@ -855,18 +859,23 @@ async function hydratePublicBusinessRows(rows: BusinessRow[]): Promise<BusinessP
     reviewsByBusiness.set(review.business_id, current);
   }
 
-  return rows.map((row) => ({
-    ...row,
-    rejection_reason: null,
-    created_by: null,
-    assigned_to: null,
-    claimed_at: null,
-    category: categoryById.get(row.category_id) ?? null,
-    area: row.area_id ? areaById.get(row.area_id) ?? null : null,
-    plan: planByCode.get(row.plan_code) ?? null,
-    active_offers: offersByBusiness.get(row.id) ?? [],
-    approved_reviews: reviewsByBusiness.get(row.id) ?? [],
-  } as BusinessPublicView));
+  return rows.map((row) => {
+    const effectivePlan = planByCode.get(effectivePlanCode(row.plan_code, row.plan_expires_at)) ?? null;
+    return {
+      ...row,
+      rejection_reason: null,
+      created_by: null,
+      assigned_to: null,
+      claimed_at: null,
+      category: categoryById.get(row.category_id) ?? null,
+      area: row.area_id ? areaById.get(row.area_id) ?? null : null,
+      plan: effectivePlan,
+      effective_features: effectivePlan?.features,
+      effective_limits: effectivePlan?.limits,
+      active_offers: offersByBusiness.get(row.id) ?? [],
+      approved_reviews: reviewsByBusiness.get(row.id) ?? [],
+    } as BusinessPublicView;
+  });
 }
 
 export async function fetchCachedBusinessProfileBySlug(

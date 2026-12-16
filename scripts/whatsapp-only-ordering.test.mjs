@@ -10,13 +10,19 @@ test('public product details use WhatsApp enquiry instead of cart, checkout or p
   assert.match(source, /metadata\.canonicalUrl/);
   assert.match(source, /buildWhatsAppUrl\(business\.whatsapp, whatsappMessage\)/);
   assert.match(source, /formatPkPhoneDisplay\(business\.whatsapp\)/);
+  const api = read('../src/lib/api.ts');
+  assert.match(api, /effectivePlanCode\(row\.plan_code, row\.plan_expires_at\)/);
+  assert.match(api, /effective_features: effectivePlan\?\.features/);
+  assert.match(api, /effective_limits: effectivePlan\?\.limits/);
   assert.doesNotMatch(source, /Add to cart|View cart|useStoreCart|buildTelUrl|Call business/);
 });
 
 test('cart route and provider are removed from the application entry', () => {
   const source = read('../src/App.tsx');
   assert.doesNotMatch(source, /StoreCartProvider|StoreCartPage|path="\/cart"/);
-  assert.match(source, /OwnerOrderHistory/);
+  assert.doesNotMatch(source, /OwnerOrderHistory|OwnerOrders/);
+  assert.ok(source.includes('path="/owner/orders"'));
+  assert.ok(source.includes('<Navigate to="/owner" replace />'));
 });
 
 test('Owner dashboard no longer loads or presents order operations', () => {
@@ -26,7 +32,7 @@ test('Owner dashboard no longer loads or presents order operations', () => {
   assert.doesNotMatch(portal, /fetchOwnerStoreOrders|recentOrders|loadRecentOrders/);
 });
 
-test('Owner order history is read-only and database migration revokes mutation RPCs', () => {
+test('Owner order archive is no longer routed; database history and mutation safeguards remain intact', () => {
   const history = read('../src/pages/owner/OwnerOrderHistory.tsx');
   const migration = read('../supabase/migrations/20261215135313_disable_owner_store_order_mutations.sql');
   const reminders = read('../supabase/migrations/20261215135650_disable_owner_store_order_notification_reminders.sql');

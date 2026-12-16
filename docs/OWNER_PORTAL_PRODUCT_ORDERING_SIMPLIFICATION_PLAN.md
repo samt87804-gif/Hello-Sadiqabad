@@ -1,3 +1,14 @@
+## Owner-confirmed implementation — Orders hidden and Product WhatsApp CTA fix — 16 December 2026
+
+- [x] Owner confirmed all manual tests for Owner Public Profile self-service removal passed.
+- [x] Removed the Owner-facing Orders navigation item and page route. Legacy `/owner/orders` now redirects authenticated Owners to `/owner`; the Owner Portal no longer exposes the read-only archive.
+- [x] Historical order, order-item, Customer Book, payment, notification and audit records remain untouched in the database. No database migration or deletion was performed.
+- [x] Diagnosed why the public Product page hid WhatsApp: `hydratePublicBusinessRows()` loaded the business's `plan` row but failed to populate `effective_features`. ProductDetail correctly checks `effective_features.whatsapp`, so the CTA was suppressed even for eligible businesses.
+- [x] Corrected public business hydration to resolve the effective plan (including expired Premium fallback to Free) and expose its features/limits to the Product page. Pakistani mobile validation and the plan entitlement gate remain intact; no entitlement bypass.
+- [ ] Automated tests, CI, production deployment and live browser behavior for this increment must be verified after commit.
+- [ ] Owner manual acceptance for Orders removal and WhatsApp CTA visibility is pending.
+- Offer poster one-decision moderation and exact PKT moderation timestamps remain approved backlog items for the next increment. Combined Income & Expense register, customer-wise Udhar Book and the WhatsApp CTA manual retest remain pending.
+
 ## Owner-confirmed backlog additions and manual acceptance — 16 December 2026
 
 - [x] Owner confirmed that the manual tests for removing Owner Public Profile self-service passed. Record this UI change as owner-accepted; Admin controls and public visitor profile remain.
@@ -339,7 +350,7 @@ Phase 3 Buy Now/checkout is superseded by the Owner's 15 December 2026 WhatsApp-
 - Owner requested removal of the Owner-facing **Public Profile** settings destination. The Owner navigation no longer exposes it, and the legacy `/owner/public-profile` URL redirects to the Owner dashboard. This is a UI-only retirement: no Owner profile, business, photo, public profile row, visibility flag, or history is deleted or changed.
 - Keep the public `/owner-profile/:ownerId` visitor route. Admin-only visibility and profile management remain in Admin → Owners / Growth & Ops and Admin Owner Registration review; Admin controls are not removed.
 - Requested future finance capabilities: a combined Income & Expense register and a separate customer-wise Udhar Book. The existing Expenses page is Premium-gated and does not currently constitute an income ledger; Customer Book is contact/order-history CRM, not an Udhar ledger. These additions need a feature-specific workflow/data design before implementation. Do not repurpose or overwrite Customer Book or existing Finance/payment history.
-- Public product WhatsApp CTA manual acceptance is still pending: Owner reports it is not visible on the product page. No entitlement or WhatsApp validation has been bypassed. Diagnose against the actual product URL and business's verified number, `whatsapp_enabled` setting and effective plan feature before changing behavior.
+- Public product WhatsApp CTA issue was traced to missing `effective_features` in `hydratePublicBusinessRows()`: ProductDetail's existing entitlement check therefore evaluated false. Hydration now supplies the effective plan and features (including expired Premium fallback to Free). Pakistani mobile validation and entitlement gating remain enforced. Owner must retest a published eligible product page after deployment.
 
 
 ### Owner Public Profile self-service retirement — implementation status (16 December 2026)
@@ -351,4 +362,4 @@ Phase 3 Buy Now/checkout is superseded by the Owner's 15 December 2026 WhatsApp-
 - [x] Added regression coverage for retired Owner self-service, retained public route and retained Admin controls.
 - [x] GitHub CI run `49748241769` passed TypeScript, automated tests, production build, dependency gate and Edge Function checks for exact commit `3f21ea70a9e4d048fb3f6c4a0c88cc4bee8d8e9a`.
 - [x] Cloudflare Pages production deployment `94907449-cb3a-45a2-a3b0-fb11c91b41f0` succeeded for the exact commit and assigned canonical `https://hellosadiqabad.com`.
-- [ ] Owner manual acceptance pending. No database, RLS, Auth, profile rows, photos or visibility flags were changed.
+- [x] Owner manual acceptance passed: Owner confirmed all Public Profile removal tests on 16 December 2026. No database, RLS, Auth, profile rows, photos or visibility flags were changed.

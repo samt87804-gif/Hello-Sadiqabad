@@ -1,7 +1,29 @@
+## Active increment — Remove Owner Orders page and restore eligible Product WhatsApp CTA — 16 December 2026
+
+- Owner explicitly confirmed: keep all order records in the database; remove only the Owner Portal Orders section/page. No data cleanup is authorized or required.
+- Owner navigation no longer includes Orders; `/owner/orders` is an authenticated Owner redirect to `/owner`. The page component source is retained but is not imported or routed. All other Owner modules remain.
+- Product WhatsApp CTA root cause: public business hydration loaded `plan` but did not populate `effective_features`; ProductDetail checks `effective_features.whatsapp`, causing eligible product pages to hide the CTA. Fix supplies the effective plan row/features/limits and uses `effectivePlanCode()` so expired Premium falls back to Free.
+- Existing Pakistani mobile validation and plan entitlement check remain unchanged. No database/RLS/Auth/plan/number setting was changed.
+- Added regression assertions in `scripts/owner-business-management-nav.test.mjs` and `scripts/whatsapp-only-ordering.test.mjs`.
+- Source/test/docs changes are prepared for direct `main` commit; verify CI and exact Cloudflare deployment before reporting release.
+- Manual acceptance pending: verify Orders menu is absent and `/owner/orders` redirects; verify WhatsApp appears only for a published business with a valid Pakistani mobile and active entitlement, and remains absent for ineligible/invalid cases.
+- Next approved backlog: Offer request card poster preview with one combined Admin decision; exact server-created moderation timestamp in PKT. Existing combined Income & Expense and customer-wise Udhar Book remain pending.
+
+## Owner-confirmed implementation — Orders hidden and Product WhatsApp CTA fix — 16 December 2026
+
+- [x] Owner confirmed all manual tests for Owner Public Profile self-service removal passed.
+- [x] Removed the Owner-facing Orders navigation item and page route. Legacy `/owner/orders` now redirects authenticated Owners to `/owner`; the Owner Portal no longer exposes the read-only archive.
+- [x] Historical order, order-item, Customer Book, payment, notification and audit records remain untouched in the database. No database migration or deletion was performed.
+- [x] Diagnosed why the public Product page hid WhatsApp: `hydratePublicBusinessRows()` loaded the business's `plan` row but failed to populate `effective_features`. ProductDetail correctly checks `effective_features.whatsapp`, so the CTA was suppressed even for eligible businesses.
+- [x] Corrected public business hydration to resolve the effective plan (including expired Premium fallback to Free) and expose its features/limits to the Product page. Pakistani mobile validation and the plan entitlement gate remain intact; no entitlement bypass.
+- [ ] Automated tests, CI, production deployment and live browser behavior for this increment must be verified after commit.
+- [ ] Owner manual acceptance for Orders removal and WhatsApp CTA visibility is pending.
+- Offer poster one-decision moderation and exact PKT moderation timestamps remain approved backlog items for the next increment. Combined Income & Expense register, customer-wise Udhar Book and the WhatsApp CTA manual retest remain pending.
+
 ## Current handoff — owner acceptance and new backlog — 16 December 2026
 
 - Owner confirmed all manual tests for Owner Public Profile self-service removal passed. Mark owner acceptance as passed; public `/owner-profile/:ownerId` and Admin-only visibility controls remain.
-- New approved backlog: remove the Owner Orders navigation/section and read-only archive/page while preserving every other useful Owner module. Owner clarified saved orders are test records, not real customer orders. Do not delete database rows until the exact records/dependencies are inspected and the Owner explicitly confirms the destructive cleanup scope. Preserve unrelated Customer Book, payment evidence and audit history.
+- Implemented on main in the current increment: removed the Owner Orders navigation/page route; `/owner/orders` redirects to `/owner`. User clarified database order records should remain, so no order rows or related history were deleted. All other useful Owner modules remain.
 - New approved backlog: show the private Offer poster preview inside the same pending Offer request card and make Offer + poster approval/rejection one Admin decision. Poster must remain private before approval; retain all image compression, private R2 capability, byte/MIME/signature validation, entitlement and authorization checks. Remove the separate poster decision only after atomic finalization and failure cleanup are proven.
 - New approved backlog: show exact server-created moderation submission date/time in Pakistan Standard Time (UTC+05:00), not date-only; never trust client timestamps.
 - Previously requested combined Income & Expense register, customer-wise Udhar Book and missing product WhatsApp CTA diagnosis remain pending. Existing Expenses/Customer Book/Finance must not be repurposed; request exact product URL for WhatsApp diagnosis.

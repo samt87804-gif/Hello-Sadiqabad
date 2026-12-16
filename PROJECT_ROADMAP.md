@@ -1,3 +1,14 @@
+## Owner-confirmed implementation — Orders hidden and Product WhatsApp CTA fix — 16 December 2026
+
+- [x] Owner confirmed all manual tests for Owner Public Profile self-service removal passed.
+- [x] Removed the Owner-facing Orders navigation item and page route. Legacy `/owner/orders` now redirects authenticated Owners to `/owner`; the Owner Portal no longer exposes the read-only archive.
+- [x] Historical order, order-item, Customer Book, payment, notification and audit records remain untouched in the database. No database migration or deletion was performed.
+- [x] Diagnosed why the public Product page hid WhatsApp: `hydratePublicBusinessRows()` loaded the business's `plan` row but failed to populate `effective_features`. ProductDetail correctly checks `effective_features.whatsapp`, so the CTA was suppressed even for eligible businesses.
+- [x] Corrected public business hydration to resolve the effective plan (including expired Premium fallback to Free) and expose its features/limits to the Product page. Pakistani mobile validation and the plan entitlement gate remain intact; no entitlement bypass.
+- [ ] Automated tests, CI, production deployment and live browser behavior for this increment must be verified after commit.
+- [ ] Owner manual acceptance for Orders removal and WhatsApp CTA visibility is pending.
+- Offer poster one-decision moderation and exact PKT moderation timestamps remain approved backlog items for the next increment. Combined Income & Expense register, customer-wise Udhar Book and the WhatsApp CTA manual retest remain pending.
+
 ## Owner-confirmed backlog additions and manual acceptance — 16 December 2026
 
 - [x] Owner confirmed that the manual tests for removing Owner Public Profile self-service passed. Record this UI change as owner-accepted; Admin controls and public visitor profile remain.

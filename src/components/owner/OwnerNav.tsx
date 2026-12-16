@@ -3,7 +3,7 @@ import { NavLink, Link, useLocation } from 'react-router-dom';
 import {
   ArrowLeft, BarChart3, BriefcaseBusiness, Bell, Crown, Edit3, LayoutDashboard,
   Images, LogOut, Menu, X, MessageSquare, PlusCircle, Receipt, Package, Star,
-  Store, ShoppingBag, Users, WalletCards, Tag, UserCircle,
+  Store, Users, WalletCards, Tag, UserCircle,
 } from 'lucide-react';
 import { useAuth } from '../../lib/auth';
 import type { LucideIcon } from 'lucide-react';
@@ -22,7 +22,6 @@ export function OwnerNav({ unreadCount = 0 }: { unreadCount?: number }) {
       label: 'Business Management',
       items: [
         { to: '/owner', label: 'Overview', icon: LayoutDashboard, end: true },
-        { to: '/owner/orders', label: 'Order History (Read-only)', icon: ShoppingBag },
         { to: '/owner/customers', label: 'Customers', icon: Users },
         { to: '/owner/expenses', label: 'Expenses', icon: WalletCards },
         { to: '/owner/analytics', label: 'Analytics', icon: BarChart3 },
