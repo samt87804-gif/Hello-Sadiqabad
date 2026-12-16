@@ -4,7 +4,7 @@
 - Owner Public Profile self-service is removed from Owner navigation; legacy `/owner/public-profile` redirects to Owner dashboard. Public visitor `/owner-profile/:ownerId` and Admin-only visibility controls remain. No profile data or visibility rows are modified.
 - Requested future additions: combined Income & Expense register and customer-wise Udhar Book. Existing Expenses is expense-only/Premium-gated; Customer Book is contact/order-history CRM, not an Udhar ledger. A feature-specific data/workflow design is required before implementation.
 - Owner reports WhatsApp CTA is still absent from a published product page. Manual acceptance remains pending; do not bypass number validation, `whatsapp_enabled` or plan entitlements. Request the exact product URL for diagnosis.
-- Current source baseline before this change: `079d59199eb03fd94ce2b84db8e29c800dad0e10`. The Owner Public Profile removal is UI-only; Admin controls, public profile route, profile data, RLS and database remain unchanged.
+- Application/docs commit `3f21ea70a9e4d048fb3f6c4a0c88cc4bee8d8e9a`; GitHub CI run `49748241769` passed; exact Cloudflare Pages deployment `94907449-cb3a-45a2-a3b0-fb11c91b41f0` succeeded with canonical alias. The Owner Public Profile removal is UI-only; Admin controls, public profile route, profile data, RLS and database remain unchanged. Owner manual acceptance is pending.
 
 ## Active task — Owner claim daily rate-limit increase — 14 December 2026
 

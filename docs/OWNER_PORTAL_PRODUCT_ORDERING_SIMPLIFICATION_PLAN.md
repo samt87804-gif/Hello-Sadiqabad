@@ -330,3 +330,15 @@ Phase 3 Buy Now/checkout is superseded by the Owner's 15 December 2026 WhatsApp-
 - Keep the public `/owner-profile/:ownerId` visitor route. Admin-only visibility and profile management remain in Admin → Owners / Growth & Ops and Admin Owner Registration review; Admin controls are not removed.
 - Requested future finance capabilities: a combined Income & Expense register and a separate customer-wise Udhar Book. The existing Expenses page is Premium-gated and does not currently constitute an income ledger; Customer Book is contact/order-history CRM, not an Udhar ledger. These additions need a feature-specific workflow/data design before implementation. Do not repurpose or overwrite Customer Book or existing Finance/payment history.
 - Public product WhatsApp CTA manual acceptance is still pending: Owner reports it is not visible on the product page. No entitlement or WhatsApp validation has been bypassed. Diagnose against the actual product URL and business's verified number, `whatsapp_enabled` setting and effective plan feature before changing behavior.
+
+
+### Owner Public Profile self-service retirement — implementation status (16 December 2026)
+
+- [x] Removed the Owner Public Profile destination from desktop/mobile Owner navigation.
+- [x] Legacy `/owner/public-profile` redirects to `/owner`; no Owner settings component is loaded.
+- [x] Preserved public visitor route `/owner-profile/:ownerId`.
+- [x] Verified Admin profile management remains in Growth & Ops (enable profile, choose field visibility, save privacy settings) and Admin Owner Registration review.
+- [x] Added regression coverage for retired Owner self-service, retained public route and retained Admin controls.
+- [x] GitHub CI run `49748241769` passed TypeScript, automated tests, production build, dependency gate and Edge Function checks for exact commit `3f21ea70a9e4d048fb3f6c4a0c88cc4bee8d8e9a`.
+- [x] Cloudflare Pages production deployment `94907449-cb3a-45a2-a3b0-fb11c91b41f0` succeeded for the exact commit and assigned canonical `https://hellosadiqabad.com`.
+- [ ] Owner manual acceptance pending. No database, RLS, Auth, profile rows, photos or visibility flags were changed.

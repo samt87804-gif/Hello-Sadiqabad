@@ -1,4 +1,16 @@
 
+### Owner Public Profile self-service retirement — implementation status (16 December 2026)
+
+- [x] Removed the Owner Public Profile destination from desktop/mobile Owner navigation.
+- [x] Legacy `/owner/public-profile` redirects to `/owner`; no Owner settings component is loaded.
+- [x] Preserved public visitor route `/owner-profile/:ownerId`.
+- [x] Verified Admin profile management remains in Growth & Ops (enable profile, choose field visibility, save privacy settings) and Admin Owner Registration review.
+- [x] Added regression coverage for retired Owner self-service, retained public route and retained Admin controls.
+- [x] GitHub CI run `49748241769` passed TypeScript, automated tests, production build, dependency gate and Edge Function checks for exact commit `3f21ea70a9e4d048fb3f6c4a0c88cc4bee8d8e9a`.
+- [x] Cloudflare Pages production deployment `94907449-cb3a-45a2-a3b0-fb11c91b41f0` succeeded for the exact commit and assigned canonical `https://hellosadiqabad.com`.
+- [ ] Owner manual acceptance pending. No database, RLS, Auth, profile rows, photos or visibility flags were changed.
+
+
 ## Owner clarification — preserve useful modules; Admin-only public profile control — 16 December 2026
 
 - Owner confirmed that the WhatsApp-only order retirement must not remove other useful Owner Portal capabilities. Keep existing business/profile, catalogue, Offers, Customer Book, Expenses, analytics, reviews, inquiries, notifications, plan/payment and account features. Historical orders remain read-only; no historical records are deleted.
