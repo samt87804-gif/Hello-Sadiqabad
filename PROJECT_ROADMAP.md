@@ -1,3 +1,13 @@
+## Owner-confirmed backlog additions and manual acceptance — 16 December 2026
+
+- [x] Owner confirmed that the manual tests for removing Owner Public Profile self-service passed. Record this UI change as owner-accepted; Admin controls and public visitor profile remain.
+- [ ] Remove the Owner-facing Orders section, navigation entry, read-only order archive/page and any remaining Owner-only order links. Preserve all other useful Owner modules (Products, Offers, Customer Book, Expenses, Analytics, Reviews, Inquiries, Notifications, subscription Finance, plans and account features). Do not change public WhatsApp-only product enquiry behavior.
+- [ ] Owner clarified that the currently saved order records were test orders, not genuine customer orders. Before any database deletion, inspect and report the exact scoped records and dependencies; keep them untouched until the Owner explicitly confirms deletion. No bulk deletion, Customer Book cleanup, payment-evidence deletion or audit-history deletion is authorized by this backlog note.
+- [ ] Update Offer moderation so the pending `owner_offer` request card itself displays the associated private poster preview and relevant offer details. Admin must be able to approve or reject the offer and its poster together in one decision; remove the separate second poster-approval step only after a secure atomic finalization/cleanup path is verified. Keep the poster private until approval and preserve existing WebP compression, R2 capability, byte/MIME/signature validation, entitlement and same-business checks.
+- [ ] Show each moderation request's exact submission date and time (not date-only), consistently formatted in Pakistan Standard Time (UTC+05:00). Use the authoritative server-created timestamp; do not trust a client timestamp.
+- [ ] Existing combined Income & Expense register, customer-wise Udhar Book and missing product WhatsApp CTA diagnosis remain in the backlog as previously recorded.
+- Manual acceptance for the Owner Public Profile navigation change is confirmed passed by the Owner on 16 December 2026.
+
 ## Owner Portal clarification — retained modules and Admin-only public profile control — 16 December 2026
 
 - [x] Retire Owner-facing Public Profile settings from navigation; legacy `/owner/public-profile` redirects to Owner dashboard.
@@ -6,7 +16,11 @@
 - [ ] Design and implement the requested combined Income & Expense register.
 - [ ] Design and implement a separate customer-wise Udhar Book without repurposing Customer Book or subscription Finance.
 - [ ] Resolve Owner-reported missing WhatsApp CTA after checking a real published product URL and the business's number, setting and plan entitlement.
-- [ ] Owner manual acceptance for the Public Profile navigation change and previously pending WhatsApp-only product test.
+- [x] Owner manual acceptance for the Public Profile navigation change (Owner confirmed all tests passed on 16 December 2026).
+- [ ] WhatsApp-only product CTA manual acceptance remains pending until the exact published product URL is diagnosed and retested.
+- [ ] Remove the Owner Orders section/archive; test-record deletion requires a separately confirmed exact scope.
+- [ ] Combine Offer request + private poster preview + one Admin decision; remove separate poster approval after atomic finalization is verified.
+- [ ] Show exact server-created moderation date/time in Pakistan Standard Time (UTC+05:00).
 
 ## Owner claim submission — 50-per-day rate limits — 14 December 2026
 
