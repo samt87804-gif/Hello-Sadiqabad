@@ -76,6 +76,16 @@ interface LinkedOwnerRequest {
   invitation_sent_at: string | null;
 }
 
+function formatModerationTimestamp(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Unknown';
+  return new Intl.DateTimeFormat('en-PK', {
+    timeZone: 'Asia/Karachi',
+    dateStyle: 'medium',
+    timeStyle: 'medium',
+  }).format(date) + ' PKT';
+}
+
 const FIELD_LABELS: Record<string, string> = {
   name_en: 'Business Name (English)',
   name_ur: 'Business Name (Urdu)',
@@ -965,7 +975,7 @@ export function BusinessFieldReviewQueue({
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-on-surface-variant mt-1">
                       <span>Request ID: {submission.id.slice(0, 8)}</span>
                       <span>Submitted by {submission.contact_name || 'Public visitor'}</span>
-                      <span>{new Date(submission.created_at).toLocaleString()}</span>
+                      <span>{formatModerationTimestamp(submission.created_at)}</span>
                     </div>
                     <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs text-on-surface-variant">
                       <span>{category?.name_en ?? 'Category pending'}</span>
@@ -1044,7 +1054,7 @@ export function BusinessFieldReviewQueue({
                   <p className="text-xs font-bold capitalize">{asset.media_field === 'product' ? 'Product photo' : asset.media_field === 'offer' ? 'Offer poster' : asset.media_field} · {statusLabel(asset.status)}</p>
                   {asset.media_field === 'product' && asset.product_id && <p className="text-[10px] text-on-surface-variant">Product ID: {asset.product_id.slice(0, 8)}</p>}
                   {asset.media_field === 'offer' && asset.offer_id && <p className="text-[10px] text-on-surface-variant">Offer ID: {asset.offer_id.slice(0, 8)}</p>}
-                  <span className="text-[10px] text-on-surface-variant">{new Date(asset.created_at).toLocaleDateString()}</span>
+                  <span className="text-[10px] text-on-surface-variant">{formatModerationTimestamp(asset.created_at)}</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {['pending_review', 'approved_pending_promotion'].includes(asset.status) && (
