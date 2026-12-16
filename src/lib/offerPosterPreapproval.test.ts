@@ -48,8 +48,12 @@ test('Database finalizes Offer fields and poster in one transaction and keeps pr
  assert.match(atomicMigration,/status='approved_published'/);
  assert.match(migration,/link_owner_offer_submission_poster/);
  assert.match(fixMigration,/where id=a\.id and submission_id is null and offer_id=v_offer_id and status='pending_review'/);
- assert.match(fixMigration,/grant execute on function public\.approve_owner_offer_submission_with_poster/);
- assert.match(fixMigration,/revoke all on function private\.approve_owner_offer_submission_with_poster[\s\S]*authenticated/);
+ assert.match(serviceMigration,/grant execute on function public\.approve_owner_offer_submission_with_poster[\s\S]*to service_role/);
+ assert.match(serviceMigration,/revoke all on function public\.approve_owner_offer_submission_with_poster[\s\S]*authenticated/);
+ assert.match(serviceMigration,/auth\.role\(\) is distinct from 'service_role'/);
+ assert.match(reviewer,/p_actor_id: auth\.user\.id/);
+ assert.match(reviewer,/await db\.rpc\("approve_owner_offer_submission_with_poster"/);
+ assert.doesNotMatch(reviewer,/await userDb\.rpc\("approve_owner_offer_submission_with_poster"/);
 });
 test('All moderation request cards show server timestamps in Pakistan timezone',()=>{
  for(const source of [moderation,fieldReview,admin]){
