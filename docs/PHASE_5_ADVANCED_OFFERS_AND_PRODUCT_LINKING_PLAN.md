@@ -6,7 +6,7 @@
 - The combined RPC is callable only by `service_role`; authenticated and anon EXECUTE are revoked. The Edge Function independently authenticates the acting Admin and passes the actor ID for a second server-side permission check.
 - Pending-submission posters are excluded from the separate poster queue. The existing queue remains for standalone uploads made after an Offer was already approved.
 - Moderation request/media cards now display the server-created `created_at` date and time, including seconds, in `Asia/Karachi`.
-- Live migrations: `20261216085118`, `20261216085135`, `20261216085516`. Edge Function `review-business-media` ACTIVE v18. Regression tests cover the combined decision, preview, validation, rollback/cleanup, grants and timestamps. GitHub CI #3169 (`49759333550`) passed for exact source commit `b83a6ae36685eabbffdd11b4bd959d779be4521a`; Cloudflare Pages deployment `da4bb48b-e3b7-4574-90be-02ad58655fb7` succeeded for the same commit. Owner manual acceptance remains pending.
+- Live migrations: `20261216085118`, `20261216085135`, `20261216085516`. Edge Function `review-business-media` ACTIVE v18. Regression tests cover the combined decision, preview, validation, rollback/cleanup, grants, PKT timestamps and Owner-facing one-decision confirmation. GitHub CI #3178 (`49759863493`) passed for exact source commit `820e6d8261aff8700604c2a2a8157be6ee37b5d0`; Cloudflare Pages deployment `f364ec2f-338d-4142-bcec-24ed2699e796` succeeded for the same commit and assigned `https://hellosadiqabad.com`. Owner manual acceptance remains pending.
 
 ## Owner-confirmed backlog additions and manual acceptance — 16 December 2026
 
