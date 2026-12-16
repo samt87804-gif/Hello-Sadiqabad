@@ -4,7 +4,12 @@ import test from 'node:test';
 const helper=readFileSync(new URL('./ownerOfferPosterUpload.ts',import.meta.url),'utf8');
 const upload=readFileSync(new URL('../../supabase/functions/create-business-media-upload/index.ts',import.meta.url),'utf8');
 const admin=readFileSync(new URL('../components/admin/OfferPosterReviewQueue.tsx',import.meta.url),'utf8');
+const moderation=readFileSync(new URL('../components/admin/BusinessAndModeration.tsx',import.meta.url),'utf8');
+const fieldReview=readFileSync(new URL('../components/admin/BusinessFieldReviewQueue.tsx',import.meta.url),'utf8');
+const reviewer=readFileSync(new URL('../../supabase/functions/review-business-media/index.ts',import.meta.url),'utf8');
 const migration=readFileSync(new URL('../../supabase/migrations/20261207213924_owner_offer_preapproval_poster_upload.sql',import.meta.url),'utf8');
+const atomicMigration=readFileSync(new URL('../../supabase/migrations/20261216085118_owner_offer_submission_atomic_poster_review.sql',import.meta.url),'utf8');
+const fixMigration=readFileSync(new URL('../../supabase/migrations/20261216085135_fix_owner_offer_submission_poster_atomic_link.sql',import.meta.url),'utf8');
 test('Owner poster upload compresses to smaller WebP and records a private review asset',()=>{
  assert.match(helper,/compressImageFile\(source/);assert.match(helper,/compressed\.compressedBytes >= compressed\.originalBytes/);
  assert.match(helper,/request_business_offer_poster/);assert.match(helper,/X-Media-Capability/);
@@ -20,4 +25,35 @@ test('Admin poster queue previews private media and explicitly approves or rejec
 test('Database links pending poster after parent approval and queues private cleanup after rejection',()=>{
  assert.match(migration,/link_owner_offer_submission_poster/);assert.match(migration,/set offer_id=v_offer_id,submission_id=null/);
  assert.match(migration,/business_media_cleanup_jobs/);assert.match(migration,/submission_id is not null/);
+});
+
+test('Pending Offer card previews its private poster and sends one combined Admin decision',()=>{
+ assert.match(moderation,/sub\.type === 'owner_offer'/);
+ assert.match(moderation,/offer_poster_asset/);
+ assert.match(moderation,/offerPosterPreviewUrls/);
+ assert.match(moderation,/reviewOwnerOfferSubmissionWithPoster\(asset\.id, action, note\)/);
+ assert.match(moderation,/Posters submitted with a pending Offer are reviewed on that Offer request card/);
+});
+test('Combined Offer poster reviewer validates private WebP and rolls back failed publication',()=>{
+ assert.match(reviewer,/owner_offer_approve/);
+ assert.match(reviewer,/owner_offer_reject/);
+ assert.match(reviewer,/approve_owner_offer_submission_with_poster/);
+ assert.match(reviewer,/imageSignatureMatches\(bytes, "image\/webp"\)/);
+ assert.match(reviewer,/offer_poster_approval_rollback|owner_offer_submission_public_rollback/);
+ assert.match(reviewer,/private_cleanup_pending/);
+});
+test('Database finalizes Offer fields and poster in one transaction and keeps private RPC inaccessible',()=>{
+ assert.match(atomicMigration,/private\.approve_submission\(s\.id,'approve'\)/);
+ assert.match(atomicMigration,/status='approved_published'/);
+ assert.match(atomicMigration,/link_owner_offer_submission_poster/);
+ assert.match(fixMigration,/where id=a\.id and submission_id is null and offer_id=v_offer_id and status='pending_review'/);
+ assert.match(fixMigration,/grant execute on function public\.approve_owner_offer_submission_with_poster/);
+ assert.match(fixMigration,/revoke all on function private\.approve_owner_offer_submission_with_poster[\s\S]*authenticated/);
+});
+test('All moderation request cards show server timestamps in Pakistan timezone',()=>{
+ for(const source of [moderation,fieldReview,admin]){
+  assert.match(source,/timeZone: 'Asia\/Karachi'/);
+  assert.match(source,/timeStyle: 'medium'/);
+  assert.match(source,/formatModerationTimestamp|formatPosterTimestamp/);
+ }
 });
