@@ -3386,26 +3386,37 @@ export async function fetchAllSubmissionsAdmin(): Promise<SubmissionRow[]> {
     const { data, error } = await client.rpc('admin_moderation_submissions');
     if (error) throw error;
     const rows = (data ?? []) as SubmissionRow[];
-    const imageSubmissionIds = rows
-      .filter((row) => row.type === 'owner_product' && row.payload.primary_image_required === true)
+    const mediaSubmissionIds = rows
+      .filter((row) =>
+        (row.type === 'owner_product' && row.payload.primary_image_required === true) ||
+        row.type === 'owner_offer'
+      )
       .map((row) => row.id);
-    if (!imageSubmissionIds.length) return rows;
+    if (!mediaSubmissionIds.length) return rows;
     const { data: assets, error: assetsError } = await client.from('business_media_assets')
-      .select('id,submission_id,business_id,product_id,media_field,bucket_id,storage_path,mime_type,status,created_at')
-      .eq('media_field', 'product')
-      .in('submission_id', imageSubmissionIds)
+      .select('id,submission_id,business_id,product_id,offer_id,media_field,bucket_id,storage_path,mime_type,file_size_bytes,uploader_id,status,created_at')
+      .in('media_field', ['product', 'offer'])
+      .in('submission_id', mediaSubmissionIds)
       .order('created_at', { ascending: false });
     if (assetsError) throw assetsError;
-    const assetBySubmission = new Map<string, NonNullable<SubmissionRow['primary_image_asset']>>();
+    const primaryBySubmission = new Map<string, NonNullable<SubmissionRow['primary_image_asset']>>();
+    const posterBySubmission = new Map<string, NonNullable<SubmissionRow['offer_poster_asset']>>();
     for (const asset of assets ?? []) {
-      if (asset.submission_id && !assetBySubmission.has(asset.submission_id)) {
-        assetBySubmission.set(asset.submission_id, asset as NonNullable<SubmissionRow['primary_image_asset']>);
+      if (!asset.submission_id) continue;
+      if (asset.media_field === 'product' && !primaryBySubmission.has(asset.submission_id)) {
+        primaryBySubmission.set(asset.submission_id, asset as NonNullable<SubmissionRow['primary_image_asset']>);
+      }
+      if (asset.media_field === 'offer' && !posterBySubmission.has(asset.submission_id)) {
+        posterBySubmission.set(asset.submission_id, asset as NonNullable<SubmissionRow['offer_poster_asset']>);
       }
     }
     return rows.map((row) => ({
       ...row,
       ...(row.type === 'owner_product' && row.payload.primary_image_required === true
-        ? { primary_image_asset: assetBySubmission.get(row.id) ?? null }
+        ? { primary_image_asset: primaryBySubmission.get(row.id) ?? null }
+        : {}),
+      ...(row.type === 'owner_offer'
+        ? { offer_poster_asset: posterBySubmission.get(row.id) ?? null }
         : {}),
     }));
   }
@@ -3445,6 +3456,25 @@ export async function reviewOwnerProductSubmissionWithImage(
   });
   if (error || !data?.ok) {
     throw new Error(data?.error || error?.message || 'Product and primary image review failed.');
+  }
+}
+
+export async function reviewOwnerOfferSubmissionWithPoster(
+  assetId: string,
+  action: 'approve' | 'reject',
+  adminNote: string,
+): Promise<void> {
+  const client = getSupabaseClient();
+  if (!client) throw new Error('Admin moderation is unavailable while offline.');
+  const { data, error } = await client.functions.invoke('review-business-media', {
+    body: {
+      asset_id: assetId,
+      action: action === 'approve' ? 'owner_offer_approve' : 'owner_offer_reject',
+      admin_note: adminNote || null,
+    },
+  });
+  if (error || !data?.ok) {
+    throw new Error(data?.error || error?.message || 'Offer and poster review failed.');
   }
 }
 
