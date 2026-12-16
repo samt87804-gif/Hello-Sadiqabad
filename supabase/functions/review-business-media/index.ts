@@ -80,7 +80,7 @@ Deno.serve(async (req: Request) => {
     const assetId = typeof body?.asset_id === "string" ? body.asset_id : "";
     const action = body?.action;
     const note = typeof body?.admin_note === "string" ? body.admin_note.trim().slice(0, 1000) : null;
-    if (!/^[0-9a-f-]{36}$/i.test(assetId) || !["approved_published", "rejected", "unpublished", "preview"].includes(String(action))) {
+    if (!/^[0-9a-f-]{36}$/i.test(assetId) || !["approved_published", "rejected", "unpublished", "preview", "owner_offer_approve", "owner_offer_reject"].includes(String(action))) {
       return response(req, { ok: false, error: "Invalid media review request" }, 400);
     }
 
@@ -94,18 +94,169 @@ Deno.serve(async (req: Request) => {
     const isR2 = asset.bucket_id === "sadiqabad-media-private";
     const isSubmissionPrimaryProduct = asset.media_field === "product" && Boolean(asset.submission_id) &&
       typeof asset.storage_path === "string" && asset.storage_path.includes("/product-submissions/");
+    const isSubmissionOfferPoster = asset.media_field === "offer" && Boolean(asset.submission_id) && !asset.offer_id;
     if ((!isR2 && asset.bucket_id !== pendingBucket) || !["logo", "cover", "gallery", "product", "offer"].includes(asset.media_field) ||
         (asset.media_field === "product" && !asset.product_id && !isSubmissionPrimaryProduct && asset.status !== "unpublished") ||
-        (asset.media_field === "offer" && !asset.offer_id && !["unpublished", "rejected"].includes(asset.status))) {
+        (asset.media_field === "offer" && !asset.offer_id && !isSubmissionOfferPoster && !["unpublished", "rejected"].includes(asset.status))) {
       return response(req, { ok: false, error: "Invalid private media asset" }, 400);
     }
     if (action === "preview") {
       if (!isR2) return response(req, { ok: false, error: "Legacy private preview is served by the existing signed Storage URL" }, 409);
+      if (isSubmissionOfferPoster) {
+        const { data: submission, error: submissionError } = await db.from("submissions")
+          .select("id,business_id,submitted_by,type,status,payload")
+          .eq("id", asset.submission_id).maybeSingle();
+        const offerId = String(submission?.payload?.id ?? "");
+        const prefix = submission
+          ? "r2-business/owners/" + submission.submitted_by + "/" + submission.business_id + "/offers/" + offerId + "/"
+          : "";
+        const filename = String(asset.storage_path).startsWith(prefix) ? String(asset.storage_path).slice(prefix.length) : "";
+        if (submissionError || !submission || submission.type !== "owner_offer" ||
+            submission.business_id !== asset.business_id || !submission.submitted_by ||
+            !["new", "in_review"].includes(submission.status) || !/^[0-9a-f-]{36}$/i.test(offerId) ||
+            asset.uploader_id !== submission.submitted_by || asset.status !== "pending_review" ||
+            asset.mime_type !== "image/webp" || Number(asset.file_size_bytes) <= 0 ||
+            Number(asset.file_size_bytes) > 5 * 1024 * 1024 || !/^[0-9a-f-]{36}[.]webp$/i.test(filename)) {
+          return response(req, { ok: false, error: "The private Offer poster is not linked to a valid pending request" }, 409);
+        }
+      }
       const capability = await issueR2MediaCapability(db, {
         operation: "read_private", bucketScope: "private", objectKey: asset.storage_path,
         createdBy: auth.user.id, metadata: { workflow: "business_media_admin_preview", asset_id: asset.id },
       });
       return response(req, { ok: true, preview_url: MEDIA_API_BASE + "/private", capability: capability.token });
+    }
+
+    if (isSubmissionOfferPoster && ["owner_offer_approve", "owner_offer_reject"].includes(String(action))) {
+      const { data: submission, error: submissionError } = await db.from("submissions")
+        .select("id,business_id,submitted_by,type,status,payload")
+        .eq("id", asset.submission_id).maybeSingle();
+      if (submissionError || !submission || submission.type !== "owner_offer" ||
+          submission.business_id !== asset.business_id || !submission.submitted_by) {
+        return response(req, { ok: false, error: "The linked Offer request is invalid or unavailable" }, 409);
+      }
+      const offerId = String(submission.payload?.id ?? "");
+      const businessId = String(submission.business_id);
+      const privatePrefix = "r2-business/owners/" + submission.submitted_by + "/" + businessId + "/offers/" + offerId + "/";
+      const privateFilename = String(asset.storage_path).startsWith(privatePrefix)
+        ? String(asset.storage_path).slice(privatePrefix.length) : "";
+      if (!/^[0-9a-f-]{36}$/i.test(offerId) || !/^[0-9a-f-]{36}[.]webp$/i.test(privateFilename) ||
+          asset.uploader_id !== submission.submitted_by || asset.business_id !== businessId ||
+          asset.bucket_id !== "sadiqabad-media-private" || asset.mime_type !== "image/webp" ||
+          Number(asset.file_size_bytes) <= 0 || Number(asset.file_size_bytes) > 5 * 1024 * 1024) {
+        return response(req, { ok: false, error: "Private Offer poster metadata is invalid" }, 409);
+      }
+      const userDb = createClient(url, serviceRoleKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+        global: { headers: { Authorization: "Bearer " + token } },
+      });
+      const isReject = action === "owner_offer_reject";
+      if (isReject) {
+        const { error: decisionError } = await userDb.rpc("approve_owner_offer_submission_with_poster", {
+          p_submission_id: submission.id, p_asset_id: asset.id, p_action: "reject",
+          p_public_url: null, p_admin_note: note,
+        });
+        const [{ data: finalSubmission, error: finalSubmissionError }, { data: finalAsset, error: finalAssetError }] = await Promise.all([
+          db.from("submissions").select("status").eq("id", submission.id).maybeSingle(),
+          db.from("business_media_assets").select("status").eq("id", asset.id).maybeSingle(),
+        ]);
+        if (finalSubmissionError || finalAssetError) {
+          return response(req, { ok: false, error: "Rejection result is uncertain. Refresh the moderation queue before retrying." }, 503);
+        }
+        if (finalSubmission?.status !== "rejected" || finalAsset?.status !== "unpublished") {
+          return response(req, { ok: false, error: decisionError?.message || "Offer and poster rejection could not be confirmed." }, 409);
+        }
+        return response(req, { ok: true, status: "rejected", changed: true, private_cleanup_queued: true });
+      }
+      if (!["new", "in_review"].includes(submission.status) || asset.status !== "pending_review") {
+        return response(req, { ok: false, error: "This Offer request or poster is no longer awaiting review" }, 409);
+      }
+      const { data: business, error: businessError } = await db.from("businesses")
+        .select("id,owner_id,status,plan_code,plan_expires_at")
+        .eq("id", businessId).maybeSingle();
+      if (businessError || !business || business.owner_id !== submission.submitted_by || business.status !== "published") {
+        return response(req, { ok: false, error: "The business must remain published and linked to this Owner before Offer approval" }, 409);
+      }
+      const effectivePlan = business.plan_expires_at && new Date(business.plan_expires_at).getTime() < Date.now()
+        ? "free" : business.plan_code;
+      const { data: plan, error: planError } = await db.from("plans")
+        .select("limits,features").eq("code", effectivePlan).eq("is_active", true).maybeSingle();
+      if (planError || !plan || Number(plan.limits?.offers ?? 0) <= 0 || plan.features?.offers !== true) {
+        return response(req, { ok: false, error: "The current business plan does not include Offer publication and posters" }, 409);
+      }
+      const privateResponse = await r2Operation("read_private", "private", asset.storage_path, auth.user.id, {
+        workflow: "owner_offer_submission_poster_approval_validation",
+        asset_id: asset.id, submission_id: submission.id, business_id: businessId,
+      });
+      const bytes = new Uint8Array(await privateResponse.arrayBuffer());
+      const actualMime = (privateResponse.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+      if (bytes.length !== Number(asset.file_size_bytes) || bytes.length > 5 * 1024 * 1024 ||
+          actualMime !== "image/webp" || !imageSignatureMatches(bytes, "image/webp")) {
+        return response(req, { ok: false, error: "Private Offer poster bytes or WebP signature failed verification" }, 422);
+      }
+      const publicPath = "businesses/" + businessId + "/offers/" + offerId + "/" + asset.id + ".webp";
+      const publicUrl = "https://media.hellosadiqabad.com/" + publicPath;
+      const queueCleanup = async (privatePath: boolean, publicObjectPath: string | null, message: string) => {
+        const { error } = await db.from("business_media_cleanup_jobs").upsert({
+          asset_id: asset.id, business_id: businessId, media_field: "offer",
+          private_bucket_id: privatePath ? asset.bucket_id : null,
+          private_storage_path: privatePath ? asset.storage_path : null,
+          public_storage_backend: publicObjectPath ? "r2" : null,
+          public_object_key: publicObjectPath, status: "pending", attempt_count: 0,
+          next_attempt_at: new Date().toISOString(), last_error: message.slice(0, 1000),
+          updated_at: new Date().toISOString(),
+        }, { onConflict: "asset_id" });
+        if (error) throw error;
+      };
+      let copiedPublic = false;
+      try {
+        const copyResponse = await r2Operation("copy_private_public", "private", asset.storage_path, auth.user.id, {
+          workflow: "owner_offer_submission_poster_publish",
+          asset_id: asset.id, submission_id: submission.id, business_id: businessId,
+          destination_key: publicPath,
+        });
+        const copyResult = await copyResponse.json().catch(() => null);
+        if (!copyResponse.ok || copyResult?.ok !== true || copyResult?.data?.object_key !== publicPath ||
+            copyResult?.data?.public_url !== publicUrl) {
+          throw new Error(copyResult?.error || "Offer poster could not be promoted to public media");
+        }
+        copiedPublic = true;
+      } catch (copyError) {
+        try { await deleteR2("delete_public", "public", publicPath, auth.user.id, { workflow: "owner_offer_submission_public_rollback", asset_id: asset.id }); }
+        catch (cleanupError) { try { await queueCleanup(false, publicPath, cleanupError instanceof Error ? cleanupError.message : "Public rollback cleanup failed"); } catch { /* retry queue unavailable */ } }
+        return response(req, { ok: false, error: copyError instanceof Error ? copyError.message : "Offer poster publication failed" }, 503);
+      }
+      const { error: decisionError } = await userDb.rpc("approve_owner_offer_submission_with_poster", {
+        p_submission_id: submission.id, p_asset_id: asset.id, p_action: "approve",
+        p_public_url: publicUrl, p_admin_note: note,
+      });
+      const [{ data: finalSubmission, error: finalSubmissionError }, { data: finalAsset, error: finalAssetError }, { data: finalOffer, error: finalOfferError }] = await Promise.all([
+        db.from("submissions").select("status").eq("id", submission.id).maybeSingle(),
+        db.from("business_media_assets").select("status,offer_id,submission_id").eq("id", asset.id).maybeSingle(),
+        db.from("offers").select("image_url").eq("id", offerId).eq("business_id", businessId).maybeSingle(),
+      ]);
+      if (finalSubmissionError || finalAssetError || finalOfferError) {
+        return response(req, { ok: false, error: "Approval result is uncertain. Refresh the moderation queue before retrying." }, 503);
+      }
+      const approved = finalSubmission?.status === "done" && finalAsset?.status === "approved_published" &&
+        finalAsset?.offer_id === offerId && finalAsset?.submission_id === null && finalOffer?.image_url === publicUrl;
+      if (!approved) {
+        if (copiedPublic) {
+          try { await deleteR2("delete_public", "public", publicPath, auth.user.id, { workflow: "owner_offer_submission_public_rollback", asset_id: asset.id }); }
+          catch (cleanupError) { try { await queueCleanup(false, publicPath, cleanupError instanceof Error ? cleanupError.message : "Public rollback cleanup failed"); } catch { /* retry queue unavailable */ } }
+        }
+        return response(req, { ok: false, error: decisionError?.message || "Offer and poster could not be approved together; the public image was rolled back." }, 409);
+      }
+      let privateCleanupPending = false;
+      try {
+        await deleteR2("delete_private", "private", asset.storage_path, auth.user.id, {
+          workflow: "owner_offer_submission_private_cleanup", asset_id: asset.id, submission_id: submission.id,
+        });
+      } catch (cleanupError) {
+        privateCleanupPending = true;
+        try { await queueCleanup(true, null, cleanupError instanceof Error ? cleanupError.message : "Private Offer poster cleanup failed"); } catch { /* retry queue unavailable */ }
+      }
+      return response(req, { ok: true, status: "approved_published", changed: true, private_cleanup_pending: privateCleanupPending });
     }
 
     if (isSubmissionPrimaryProduct) {
