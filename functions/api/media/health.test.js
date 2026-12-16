@@ -1,0 +1,4 @@
+import test from'node:test';import assert from'node:assert/strict';import{onRequestGet}from'./health.js';
+const b={get:async()=>null,put:async()=>undefined,head:async()=>null,delete:async()=>undefined},auth={VITE_SUPABASE_URL:'https://example.supabase.co',VITE_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_test'};
+test('health unavailable if a required binding is missing',async()=>{const r=await onRequestGet({env:{MEDIA_PUBLIC:b,...auth}});assert.equal(r.status,503);assert.deepEqual(await r.json(),{ok:false,error:'Media storage or authorization is not configured.'});assert.equal(r.headers.get('cache-control'),'no-store');});
+test('health ready with both buckets and public Supabase config',async()=>{const r=await onRequestGet({env:{MEDIA_PUBLIC:b,MEDIA_PRIVATE:b,...auth}});assert.equal(r.status,200);assert.deepEqual(await r.json(),{ok:true,service:'media-api',storage:'ready',authorization:'ready'});});

@@ -1,11 +1,3 @@
-## Current handoff — Owner Portal scope clarification — 16 December 2026
-
-- Owner confirmed: preserve all useful Owner Portal modules; only order creation/management is retired. Existing order/history records remain read-only and must not be deleted.
-- Owner Public Profile self-service is removed from Owner navigation; legacy `/owner/public-profile` redirects to Owner dashboard. Public visitor `/owner-profile/:ownerId` and Admin-only visibility controls remain. No profile data or visibility rows are modified.
-- Requested future additions: combined Income & Expense register and customer-wise Udhar Book. Existing Expenses is expense-only/Premium-gated; Customer Book is contact/order-history CRM, not an Udhar ledger. A feature-specific data/workflow design is required before implementation.
-- Owner reports WhatsApp CTA is still absent from a published product page. Manual acceptance remains pending; do not bypass number validation, `whatsapp_enabled` or plan entitlements. Request the exact product URL for diagnosis.
-- Current source baseline before this change: `079d59199eb03fd94ce2b84db8e29c800dad0e10`. The Owner Public Profile removal is UI-only; Admin controls, public profile route, profile data, RLS and database remain unchanged.
-
 ## Active task — Owner claim daily rate-limit increase — 14 December 2026
 
 - Owner asked to raise both daily request limits to at least 50 after the previous 20/IP and 3/email thresholds remained restrictive.
