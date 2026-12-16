@@ -10,6 +10,7 @@ const reviewer=readFileSync(new URL('../../supabase/functions/review-business-me
 const migration=readFileSync(new URL('../../supabase/migrations/20261207213924_owner_offer_preapproval_poster_upload.sql',import.meta.url),'utf8');
 const atomicMigration=readFileSync(new URL('../../supabase/migrations/20261216085118_owner_offer_submission_atomic_poster_review.sql',import.meta.url),'utf8');
 const fixMigration=readFileSync(new URL('../../supabase/migrations/20261216085135_fix_owner_offer_submission_poster_atomic_link.sql',import.meta.url),'utf8');
+const serviceMigration=readFileSync(new URL('../../supabase/migrations/20261216085516_restrict_atomic_offer_poster_review_to_edge_service.sql',import.meta.url),'utf8');
 test('Owner poster upload compresses to smaller WebP and records a private review asset',()=>{
  assert.match(helper,/compressImageFile\(source/);assert.match(helper,/compressed\.compressedBytes >= compressed\.originalBytes/);
  assert.match(helper,/request_business_offer_poster/);assert.match(helper,/X-Media-Capability/);
