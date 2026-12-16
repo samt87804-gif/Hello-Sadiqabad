@@ -177,15 +177,11 @@ Deno.serve(async (req: Request) => {
           Number(asset.file_size_bytes) <= 0 || Number(asset.file_size_bytes) > 5 * 1024 * 1024) {
         return response(req, { ok: false, error: "Private Offer poster metadata is invalid" }, 409);
       }
-      const userDb = createClient(url, serviceRoleKey, {
-        auth: { persistSession: false, autoRefreshToken: false },
-        global: { headers: { Authorization: "Bearer " + token } },
-      });
       const isReject = action === "owner_offer_reject";
       if (isReject) {
-        const { error: decisionError } = await userDb.rpc("approve_owner_offer_submission_with_poster", {
-          p_submission_id: submission.id, p_asset_id: asset.id, p_action: "reject",
-          p_public_url: null, p_admin_note: note,
+        const { error: decisionError } = await db.rpc("approve_owner_offer_submission_with_poster", {
+          p_actor_id: auth.user.id, p_submission_id: submission.id, p_asset_id: asset.id,
+          p_action: "reject", p_public_url: null, p_admin_note: note,
         });
         const [{ data: finalSubmission, error: finalSubmissionError }, { data: finalAsset, error: finalAssetError }] = await Promise.all([
           db.from("submissions").select("status").eq("id", submission.id).maybeSingle(),
@@ -257,9 +253,9 @@ Deno.serve(async (req: Request) => {
         catch (cleanupError) { try { await queueCleanup(false, publicPath, cleanupError instanceof Error ? cleanupError.message : "Public rollback cleanup failed"); } catch { /* retry queue unavailable */ } }
         return response(req, { ok: false, error: copyError instanceof Error ? copyError.message : "Offer poster publication failed" }, 503);
       }
-      const { error: decisionError } = await userDb.rpc("approve_owner_offer_submission_with_poster", {
-        p_submission_id: submission.id, p_asset_id: asset.id, p_action: "approve",
-        p_public_url: publicUrl, p_admin_note: note,
+      const { error: decisionError } = await db.rpc("approve_owner_offer_submission_with_poster", {
+        p_actor_id: auth.user.id, p_submission_id: submission.id, p_asset_id: asset.id,
+        p_action: "approve", p_public_url: publicUrl, p_admin_note: note,
       });
       const [{ data: finalSubmission, error: finalSubmissionError }, { data: finalAsset, error: finalAssetError }, { data: finalOffer, error: finalOfferError }] = await Promise.all([
         db.from("submissions").select("status").eq("id", submission.id).maybeSingle(),
