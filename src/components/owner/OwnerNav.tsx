@@ -3,7 +3,7 @@ import { NavLink, Link, useLocation } from 'react-router-dom';
 import {
   ArrowLeft, BarChart3, BriefcaseBusiness, Bell, Crown, Edit3, LayoutDashboard,
   Images, LogOut, Menu, X, MessageSquare, PlusCircle, Receipt, Package, Star,
-  Store, ShoppingBag, Users, WalletCards, Tag, UserCircle, UserCheck,
+  Store, ShoppingBag, Users, WalletCards, Tag, UserCircle,
 } from 'lucide-react';
 import { useAuth } from '../../lib/auth';
 import type { LucideIcon } from 'lucide-react';
@@ -59,7 +59,6 @@ export function OwnerNav({ unreadCount = 0 }: { unreadCount?: number }) {
         { to: '/owner/payments', label: 'My Payments', icon: Receipt },
         { to: '/owner/notifications', label: 'Alerts & Notifications', icon: Bell, badge: unreadCount },
         { to: '/owner/profile', label: 'Profile', icon: UserCircle },
-        { to: '/owner/public-profile', label: 'Public Profile', icon: UserCheck },
       ],
     },
   ];

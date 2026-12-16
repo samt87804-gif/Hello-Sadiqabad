@@ -39,3 +39,9 @@
 - Verified production deployment: Cloudflare Pages deployment `10935743-ce76-412a-912f-18500ab02c7b` succeeded for exact commit `ddfeacbc1110b1f3622f530e298c4297b2220c4d` and assigned `https://hellosadiqabad.com`.
 - Supabase media Edge Functions were deployed from current main source and read back: `create-business-media-upload` v13 and `review-business-media` v15, both ACTIVE with JWT verification enabled. Initial CI run `48337219726` exposed two stale source-contract assertions, both corrected in test-only commits. Final CI run #2985 (`48388470564`) passed TypeScript, all automated tests, dependency advisory gate, SDK Jobs syntax, Edge Function type-check and production build for exact commit `ddfeacbc1110b1f3622f530e298c4297b2220c4d`. Production browser behavior and Owner/Admin manual acceptance remain pending.
 
+
+## Owner Portal scope clarification — 16 December 2026
+
+- The Owner-approved WhatsApp-only order retirement does not authorize removal of other useful Owner capabilities. Preserve Products, Offers, Customer Book, Expenses, analytics, reviews, inquiries, notifications, plan/payment, business/profile and account tools. Existing order history is read-only and retained.
+- Owner Public Profile self-service is removed from Owner Portal navigation; public visitor profiles and Admin-managed visibility controls remain. No owner profile data, business associations, photos, visibility flags, customer records or Finance history are deleted.
+- New requested work (Income & Expense register and Udhar Book) must be designed as separate, private, business-scoped ledgers. Do not repurpose Customer Book or subscription Finance/payment history. Feature-specific approval and migration safeguards apply.

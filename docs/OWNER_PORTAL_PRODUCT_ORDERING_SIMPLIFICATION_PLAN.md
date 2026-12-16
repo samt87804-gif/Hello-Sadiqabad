@@ -321,3 +321,12 @@ Phase 3 Buy Now/checkout is superseded by the Owner's 15 December 2026 WhatsApp-
 - [x] Live cron audit found owner-store-order-notification-reminders running every minute; migration 20261215135650 unscheduled it.
 - [x] Verified the named cron job is absent and the existing order, order-item and Customer Book records remain 1/1/1.
 - [x] Rollback is documented: recreate the same named job with its original one-minute schedule and command. No notification history or order rows were deleted.
+
+
+## Owner clarification — preserve useful modules; Admin-only public profile control — 16 December 2026
+
+- Owner confirmed that the WhatsApp-only order retirement must not remove other useful Owner Portal capabilities. Keep existing business/profile, catalogue, Offers, Customer Book, Expenses, analytics, reviews, inquiries, notifications, plan/payment and account features. Historical orders remain read-only; no historical records are deleted.
+- Owner requested removal of the Owner-facing **Public Profile** settings destination. The Owner navigation no longer exposes it, and the legacy `/owner/public-profile` URL redirects to the Owner dashboard. This is a UI-only retirement: no Owner profile, business, photo, public profile row, visibility flag, or history is deleted or changed.
+- Keep the public `/owner-profile/:ownerId` visitor route. Admin-only visibility and profile management remain in Admin → Owners / Growth & Ops and Admin Owner Registration review; Admin controls are not removed.
+- Requested future finance capabilities: a combined Income & Expense register and a separate customer-wise Udhar Book. The existing Expenses page is Premium-gated and does not currently constitute an income ledger; Customer Book is contact/order-history CRM, not an Udhar ledger. These additions need a feature-specific workflow/data design before implementation. Do not repurpose or overwrite Customer Book or existing Finance/payment history.
+- Public product WhatsApp CTA manual acceptance is still pending: Owner reports it is not visible on the product page. No entitlement or WhatsApp validation has been bypassed. Diagnose against the actual product URL and business's verified number, `whatsapp_enabled` setting and effective plan feature before changing behavior.
