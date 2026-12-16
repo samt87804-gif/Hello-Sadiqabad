@@ -21,7 +21,7 @@
 - [x] Added regression coverage for private Offer poster preview, combined decision, Edge Function validation/rollback, service-role-only RPC grants and PKT timestamps.
 - [x] Live Supabase migration versions: `20261216085118`, `20261216085135`, `20261216085516`. Live RPC privilege check: service_role can execute; authenticated and anon cannot. Private implementation is not executable by authenticated.
 - [x] Supabase `review-business-media` Edge Function deployed ACTIVE v18.
-- [ ] GitHub CI run `49758301639` and exact-commit Cloudflare Pages deployment for current `main` commit `146e4643799b17f1c30807bbd83b2f14e43a6ab6` are pending verification.
+- [ ] GitHub CI run `49758611549` is pending for exact source commit `7fc68a4fff3ddc5e1254615e48cb5b0fa4655e40`. Cloudflare Pages production deployment `b61637b1-0de1-4b62-bb17-e128717ac724` succeeded for that exact commit and assigned `https://hellosadiqabad.com`.
 - [ ] Owner manual acceptance for Offer poster combined approval/rejection and PKT timestamps is pending.
 - [ ] Existing combined Income & Expense register, customer-wise Udhar Book and missing product WhatsApp CTA diagnosis remain in the backlog as previously recorded.
 - Manual acceptance for the Owner Public Profile navigation change is confirmed passed by the Owner on 16 December 2026.
