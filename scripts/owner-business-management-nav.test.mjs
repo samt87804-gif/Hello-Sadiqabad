@@ -13,7 +13,7 @@ test('Owner navigation groups existing destinations without dropping routes', ()
     '/add-business', '/owner/products', '/owner/orders',
     '/owner/customers', '/owner/expenses', '/owner/offers', '/owner/reviews',
     '/owner/inquiries', '/owner/analytics', '/owner/plan', '/owner/payments',
-    '/owner/notifications', '/owner/profile', '/owner/public-profile',
+    '/owner/notifications', '/owner/profile',
   ]) {
     assert.ok(source.includes(`to: '${route}'`), `existing Owner destination was removed: ${route}`);
   }
@@ -43,4 +43,15 @@ test('Owner Edit Listing remains mounted while background data refreshes', () =>
   assert.match(listing, /keepChildrenMountedWhileRefreshing/);
   assert.match(listing, /data\.loading && !biz \? <Skeleton/);
   assert.match(editor, /useEffect\(\(\) => \{\s*setForm\(buildInitialForm\(business\)\);[\s\S]*?\}, \[business\.id\]\)/);
+});
+
+test('Owner public-profile self-service is retired while public and Admin profile controls remain', () => {
+  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+  const adminGrowth = readFileSync(new URL('../src/components/admin/GrowthAndOps.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /to: '\/owner\/public-profile'/);
+  assert.doesNotMatch(app, /OwnerPublicProfileSettings/);
+  assert.match(app, /<Route path="\/owner\/public-profile" element={<Navigate to="\/owner" replace \/>} \/>/);
+  assert.match(app, /<Route path="\/owner-profile\/:ownerId" element={<OwnerPublicProfile \/>} \/>/);
+  assert.match(adminGrowth, /Enable public owner profile/);
+  assert.match(adminGrowth, /Save Privacy Settings/);
 });

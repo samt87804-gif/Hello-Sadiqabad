@@ -1,3 +1,11 @@
+
+## Owner clarification — preserve useful Owner modules and remove Owner Public Profile self-service — 16 December 2026
+
+- The Owner-approved WhatsApp-only order retirement is limited to order creation/management, cart and checkout. Existing useful Owner modules remain: Business Profile, Products, Offers, Customer Book, Expenses, analytics, reviews, inquiries, notifications, plan/payment and account tools. Historical order records remain read-only and retained.
+- Owner Public Profile self-service is removed from Owner navigation; legacy `/owner/public-profile` redirects to Owner dashboard. Public visitor route `/owner-profile/:ownerId` and Admin profile/field-visibility management in Growth & Ops and Owner Registration review remain intact. No profile rows, photos or visibility data are deleted.
+- New requested capabilities to plan: a unified Income & Expense register and customer-wise Udhar Book. Existing Expenses is Premium-gated and expense-only; Customer Book is not a credit ledger. Design must preserve existing Customer Book and subscription Finance/payment history and enforce business-scoped private access.
+- Product WhatsApp CTA remains under manual acceptance because the Owner reports the button is not appearing. Diagnose the actual published product URL and current number/setting/plan entitlement; do not bypass existing validation or entitlements without a separately approved decision.
+
 ## Public Business Ownership Claim — approved scope — 11 December 2026
 
 - A separate feature plan is maintained at `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.

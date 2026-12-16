@@ -1,3 +1,13 @@
+## Owner Portal clarification — retained modules and Admin-only public profile control — 16 December 2026
+
+- [x] Retire Owner-facing Public Profile settings from navigation; legacy `/owner/public-profile` redirects to Owner dashboard.
+- [x] Preserve public `/owner-profile/:ownerId` route and Admin-only profile visibility management in Growth & Ops / Owner Registration review.
+- [x] Keep all other useful Owner modules. Order creation/management is retired; historical order history remains read-only and records are retained.
+- [ ] Design and implement the requested combined Income & Expense register.
+- [ ] Design and implement a separate customer-wise Udhar Book without repurposing Customer Book or subscription Finance.
+- [ ] Resolve Owner-reported missing WhatsApp CTA after checking a real published product URL and the business's number, setting and plan entitlement.
+- [ ] Owner manual acceptance for the Public Profile navigation change and previously pending WhatsApp-only product test.
+
 ## Owner claim submission — 50-per-day rate limits — 14 December 2026
 
 - [x] Raised the source-IP submission allowance to 50 requests per 24 hours.
