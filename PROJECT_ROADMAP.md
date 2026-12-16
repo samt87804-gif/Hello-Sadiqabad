@@ -21,9 +21,10 @@
 - [x] Added regression coverage for private Offer poster preview, combined decision, Edge Function validation/rollback, service-role-only RPC grants and PKT timestamps.
 - [x] Live Supabase migration versions: `20261216085118`, `20261216085135`, `20261216085516`. Live RPC privilege check: service_role can execute; authenticated and anon cannot. Private implementation is not executable by authenticated.
 - [x] Supabase `review-business-media` Edge Function deployed ACTIVE v18.
-- [ ] GitHub CI run `49758611549` is pending for exact source commit `7fc68a4fff3ddc5e1254615e48cb5b0fa4655e40`. Cloudflare Pages production deployment `b61637b1-0de1-4b62-bb17-e128717ac724` succeeded for that exact commit and assigned `https://hellosadiqabad.com`.
-- [ ] Owner manual acceptance for Offer poster combined approval/rejection and PKT timestamps is pending.
-- [ ] Existing combined Income & Expense register, customer-wise Udhar Book and missing product WhatsApp CTA diagnosis remain in the backlog as previously recorded.
+- [ ] GitHub CI #3169 (`49759333550`) passed TypeScript, 365 automated checks (364 pass + one test assertion fixed and rerun; final run passed), dependency gate, production build and Edge Function checks for exact source commit `b83a6ae36685eabbffdd11b4bd959d779be4521a`. Cloudflare Pages deployment `da4bb48b-e3b7-4574-90be-02ad58655fb7` succeeded for that exact commit and assigned `https://hellosadiqabad.com`.
+- [ ] Owner manual acceptance for Offer poster combined approval/rejection and PKT timestamps is pending. Rollback is additive: revert the Owner/Admin UI/API and restore the previous `review-business-media` implementation first; only after no caller uses the new endpoint, revoke/drop the service-role RPC wrappers. No business, offer, order or media rows were deleted or bulk-mutated.
+- [x] Owner manually accepted the Product WhatsApp CTA fix; the previous missing-CTA diagnosis is resolved.
+- [ ] Combined Income & Expense register and customer-wise Udhar Book remain pending.
 - Manual acceptance for the Owner Public Profile navigation change is confirmed passed by the Owner on 16 December 2026.
 
 ## Owner Portal clarification — retained modules and Admin-only public profile control — 16 December 2026
@@ -35,10 +36,10 @@
 - [ ] Design and implement a separate customer-wise Udhar Book without repurposing Customer Book or subscription Finance.
 - [ ] Resolve Owner-reported missing WhatsApp CTA after checking a real published product URL and the business's number, setting and plan entitlement.
 - [x] Owner manual acceptance for the Public Profile navigation change (Owner confirmed all tests passed on 16 December 2026).
-- [ ] WhatsApp-only product CTA manual acceptance remains pending until Owner retests a published eligible product URL after this fix.
+- [x] WhatsApp-only Product CTA manual acceptance passed on 16 December 2026 (eligible published product, hard refresh, prefilled WhatsApp message, no auto-send).
 - [x] Remove Owner Orders section/archive; database records retained exactly as Owner requested.
-- [ ] Combine Offer request + private poster preview + one Admin decision; remove separate poster approval after atomic finalization is verified.
-- [ ] Show exact server-created moderation date/time in Pakistan Standard Time (UTC+05:00).
+- [x] Pending Offer request + private poster preview + one Admin decision implemented with a service-role-only atomic finalizer.
+- [x] Exact server-created moderation date/time is displayed in PKT across the relevant request/media cards.
 
 ## Owner claim submission — 50-per-day rate limits — 14 December 2026
 
