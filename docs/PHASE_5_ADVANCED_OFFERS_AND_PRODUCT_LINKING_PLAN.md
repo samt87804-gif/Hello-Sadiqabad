@@ -1,3 +1,13 @@
+## Moderation enhancement — pending Offer + poster in one Admin decision — 16 December 2026
+
+- If an Owner uploads a poster while an `owner_offer` submission is pending, Admin now sees the private poster preview and Offer details together on the same Submissions & Claims card.
+- Approve/Reject on that card is one decision for both Offer fields and poster. The database finalizer invokes the existing `private.approve_submission` path and poster-link trigger inside one transaction, then sets the linked asset to `approved_published`; rejection sets the asset to the cleanup lifecycle while keeping the file private.
+- The Edge Function checks the Admin/staff session and permission, same Owner/business linkage, published business, current plan entitlement, private R2 path, WebP MIME/signature and file size. Public promotion occurs only after the Admin action; database failure causes public-object rollback/cleanup.
+- The combined RPC is callable only by `service_role`; authenticated and anon EXECUTE are revoked. The Edge Function independently authenticates the acting Admin and passes the actor ID for a second server-side permission check.
+- Pending-submission posters are excluded from the separate poster queue. The existing queue remains for standalone uploads made after an Offer was already approved.
+- Moderation request/media cards now display the server-created `created_at` date and time, including seconds, in `Asia/Karachi`.
+- Live migrations: `20261216085118`, `20261216085135`, `20261216085516`. Edge Function `review-business-media` ACTIVE v18. Regression tests cover the combined decision, preview, validation, rollback/cleanup, grants and timestamps. CI and Pages verification/manual acceptance remain pending.
+
 ## Owner-confirmed backlog additions and manual acceptance — 16 December 2026
 
 - [x] Owner confirmed that the manual tests for removing Owner Public Profile self-service passed. Record this UI change as owner-accepted; Admin controls and public visitor profile remain.
@@ -60,9 +70,9 @@ The poster entitlement is separate from the active-offer count. An Owner can upl
 - Product links use composite foreign keys to both offer/business and product/business. Deleting a product or offer cascades only its link rows.
 - `offer_products` has RLS read policies for published/current public offer content and Owner/Admin access. Direct client INSERT/UPDATE/DELETE grants are revoked.
 - Owners cannot write `offers.image_url` directly or submit a poster URL through the offer editor.
-- After an offer is approved, its Owner may upload one compressed WebP poster on Basic or Premium; Free has no poster entitlement.
+- The Owner may upload one compressed WebP poster on Basic or Premium; Free has no poster entitlement. A poster linked to a pending `owner_offer` submission is reviewed on the parent request card in one decision; standalone post-approval poster uploads use the separate legacy queue.
 - Poster upload uses the existing single-use private R2 capability workflow, then an Owner-scoped media request RPC. Pending files remain private until Admin approval.
-- Admin approval validates the private object bytes/MIME/signature, promotes it to public R2, and atomically writes `offers.image_url` through a service-role-only finalizer. Rejection/unpublish clears/removes media through the same moderation lifecycle.
+- For a poster linked to a pending Offer submission, Admin approval validates private object bytes/MIME/signature, promotes to public R2, and uses the service-role-only `approve_owner_offer_submission_with_poster` RPC to apply Offer fields and poster status in one database transaction. A failed DB decision rolls back the public object; rejection keeps the poster private and queues cleanup. Standalone post-approval posters continue through `finalize_business_offer_poster_review`.
 - Direct deletion of an approved Offer now soft-hides the Offer immediately and preserves its row, linked products and history. This code is deployed in commit `27913a71cc847debf757f4720e74693f6d9c3ffb` (CI `47361272385`, Pages deployment `6cf33b27-e770-440f-811a-77e4f5bd6d7c`). Poster object cleanup and direct Owner removal of individual pending/published posters remain a separate next increment; the existing Admin moderation path remains available until that increment is deployed.
 - Multi-image offer galleries are not part of this increment.
 - Plan limits remain Free 0, Basic 2, Premium 10; database enforcement remains authoritative.
