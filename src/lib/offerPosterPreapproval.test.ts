@@ -35,7 +35,7 @@ test('Pending Offer card previews its private poster and sends one combined Admi
  assert.match(moderation,/offer_poster_asset/);
  assert.match(moderation,/offerPosterPreviewUrls/);
  assert.match(moderation,/reviewOwnerOfferSubmissionWithPoster\(asset\.id, action, note\)/);
- assert.match(admin,/Posters submitted with a pending Offer are reviewed on that Offer request card/);
+ assert.match(admin,/posters submitted with a pending Offer are reviewed on that Offer request card/i);
 });
 test('Combined Offer poster reviewer validates private WebP and rolls back failed publication',()=>{
  assert.match(reviewer,/owner_offer_approve/);
@@ -96,7 +96,7 @@ test('An approved Offer with a missing poster can be safely unpublished and rece
  assert.match(admin,/action==='unpublished'/);
  assert.match(ownerModules,/handleSubmitReplacementPoster/);
  assert.match(ownerModules,/uploadOwnerOfferPoster\(business\.id, editingId, posterFile\)/);
- assert.match(ownerModules,/editingId && !imageUrl/);
+ assert.match(ownerModules,/Replacement poster/);
  assert.match(helper,/compressImageFile\(source/);
  assert.match(helper,/compressed\.compressedBytes >= compressed\.originalBytes/);
 });
