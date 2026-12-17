@@ -1613,6 +1613,8 @@ export function ModerationManager({
   const paymentMethods = { ...DEFAULT_PLAN_PAYMENT_SETTINGS.methods, ...(paymentSettings.methods ?? {}) };
   const [primaryImagePreviewUrls, setPrimaryImagePreviewUrls] = useState<Record<string, string>>({});
   const [offerPosterPreviewUrls, setOfferPosterPreviewUrls] = useState<Record<string, string>>({});
+  const submissionDecisionInFlight = useRef(new Set<string>());
+  const [busySubDecisions, setBusySubDecisions] = useState<Record<string, 'approve' | 'reject'>>({});
   const previewableProductSubmissions = useMemo(() => submissions.filter((submission) =>
     submission.type === 'owner_product' && submission.payload.primary_image_required === true &&
     submission.primary_image_asset?.status === 'pending_review' &&
@@ -1682,6 +1684,9 @@ export function ModerationManager({
   };
 
   const handleSubDecision = async (id: string, action: 'approve' | 'reject') => {
+    if (submissionDecisionInFlight.current.has(id)) return;
+    submissionDecisionInFlight.current.add(id);
+    setBusySubDecisions((current) => ({ ...current, [id]: action }));
     const submission = submissions.find((item) => item.id === id);
     const note = noteDrafts[id] ?? '';
     try {
@@ -1705,6 +1710,13 @@ export function ModerationManager({
       await onReload();
     } catch (error) {
       showToast(error instanceof Error ? error.message : 'Submission review failed.', 'error');
+    } finally {
+      submissionDecisionInFlight.current.delete(id);
+      setBusySubDecisions((current) => {
+        const next = { ...current };
+        delete next[id];
+        return next;
+      });
     }
   };
 
@@ -2010,8 +2022,8 @@ export function ModerationManager({
                         <Button size="sm" disabled={payload.owner_confirmed_paid !== true || !String(payload.transaction_reference ?? '').trim()} onClick={() => handlePlanPaymentDecision(sub.id, 'approve')} leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}>Verify Payment &amp; Activate {payload.billing_cycle === 'yearly' ? '1 Year' : '1 Month'}</Button>
                         <Button size="sm" variant="danger" onClick={() => handlePlanPaymentDecision(sub.id, 'reject')} leftIcon={<XCircle className="w-3.5 h-3.5" />}>Reject Payment</Button>
                       </> : <>
-                        <Button size="sm" disabled={(sub.type === 'owner_product' && payload.primary_image_required === true && (!sub.primary_image_asset || sub.primary_image_asset.status !== 'pending_review' || !primaryImagePreviewUrls[sub.id])) || (sub.type === 'owner_offer' && sub.offer_poster_asset?.status === 'pending_review' && !offerPosterPreviewUrls[sub.id])} onClick={() => handleSubDecision(sub.id, 'approve')} leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}>Approve</Button>
-                        <Button size="sm" variant="danger" onClick={() => handleSubDecision(sub.id, 'reject')} leftIcon={<XCircle className="w-3.5 h-3.5" />}>Reject</Button>
+                        <Button size="sm" disabled={Boolean(busySubDecisions[sub.id]) || (sub.type === 'owner_product' && payload.primary_image_required === true && (!sub.primary_image_asset || sub.primary_image_asset.status !== 'pending_review' || !primaryImagePreviewUrls[sub.id])) || (sub.type === 'owner_offer' && sub.offer_poster_asset?.status === 'pending_review' && !offerPosterPreviewUrls[sub.id])} onClick={() => handleSubDecision(sub.id, 'approve')} leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}>{busySubDecisions[sub.id] === 'approve' ? 'Approving…' : 'Approve'}</Button>
+                        <Button size="sm" variant="danger" disabled={Boolean(busySubDecisions[sub.id])} onClick={() => handleSubDecision(sub.id, 'reject')} leftIcon={<XCircle className="w-3.5 h-3.5" />}>{busySubDecisions[sub.id] === 'reject' ? 'Rejecting…' : 'Reject'}</Button>
                       </>}
                     </div>
                   </div>

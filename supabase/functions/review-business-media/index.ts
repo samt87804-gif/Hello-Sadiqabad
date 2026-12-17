@@ -168,6 +168,8 @@ Deno.serve(async (req: Request) => {
       }
       const offerId = String(submission.payload?.id ?? "");
       const businessId = String(submission.business_id);
+      const publicPath = "businesses/" + businessId + "/offers/" + offerId + "/" + asset.id + ".webp";
+      const publicUrl = "https://media.hellosadiqabad.com/" + publicPath;
       const privatePrefix = "r2-business/owners/" + submission.submitted_by + "/" + businessId + "/offers/" + offerId + "/";
       const privateFilename = String(asset.storage_path).startsWith(privatePrefix)
         ? String(asset.storage_path).slice(privatePrefix.length) : "";
@@ -177,6 +179,28 @@ Deno.serve(async (req: Request) => {
           Number(asset.file_size_bytes) <= 0 || Number(asset.file_size_bytes) > 5 * 1024 * 1024) {
         return response(req, { ok: false, error: "Private Offer poster metadata is invalid" }, 409);
       }
+      const { data: reviewLockAcquired, error: reviewLockError } = await db.rpc("claim_owner_offer_poster_review", {
+        p_actor_id: auth.user.id, p_submission_id: submission.id, p_asset_id: asset.id,
+      });
+      if (reviewLockError || reviewLockAcquired !== true) {
+        const [{ data: latestAsset, error: latestAssetError }, { data: latestOffer, error: latestOfferError }, { data: latestSubmission, error: latestSubmissionError }] = await Promise.all([
+          db.from("business_media_assets").select("status,offer_id,submission_id").eq("id", asset.id).maybeSingle(),
+          db.from("offers").select("image_url").eq("id", offerId).eq("business_id", businessId).maybeSingle(),
+          db.from("submissions").select("status").eq("id", submission.id).maybeSingle(),
+        ]);
+        if (!latestAssetError && !latestOfferError && !latestSubmissionError &&
+            action === "owner_offer_approve" && latestSubmission?.status === "done" &&
+            latestAsset?.status === "approved_published" && latestAsset.offer_id === offerId &&
+            latestAsset.submission_id === null && latestOffer?.image_url === publicUrl) {
+          return response(req, { ok: true, status: "approved_published", changed: false, duplicate: true });
+        }
+        if (!latestAssetError && !latestSubmissionError && action === "owner_offer_reject" &&
+            latestSubmission?.status === "rejected" && latestAsset?.status === "unpublished") {
+          return response(req, { ok: true, status: "rejected", changed: false, duplicate: true });
+        }
+        return response(req, { ok: false, error: reviewLockError?.message || "Another Admin review is already in progress. Refresh the Moderation Queue before retrying." }, 409);
+      }
+      try {
       const isReject = action === "owner_offer_reject";
       if (isReject) {
         const { error: decisionError } = await db.rpc("approve_owner_offer_submission_with_poster", {
@@ -221,8 +245,6 @@ Deno.serve(async (req: Request) => {
           actualMime !== "image/webp" || !imageSignatureMatches(bytes, "image/webp")) {
         return response(req, { ok: false, error: "Private Offer poster bytes or WebP signature failed verification" }, 422);
       }
-      const publicPath = "businesses/" + businessId + "/offers/" + offerId + "/" + asset.id + ".webp";
-      const publicUrl = "https://media.hellosadiqabad.com/" + publicPath;
       const queueCleanup = async (privatePath: boolean, publicObjectPath: string | null, message: string) => {
         const { error } = await db.from("business_media_cleanup_jobs").upsert({
           asset_id: asset.id, business_id: businessId, media_field: "offer",
@@ -244,13 +266,24 @@ Deno.serve(async (req: Request) => {
         });
         const copyResult = await copyResponse.json().catch(() => null);
         if (!copyResponse.ok || copyResult?.ok !== true || copyResult?.data?.object_key !== publicPath ||
-            copyResult?.data?.public_url !== publicUrl) {
+            copyResult?.data?.public_url !== publicUrl || copyResult?.data?.already_exists === true) {
           throw new Error(copyResult?.error || "Offer poster could not be promoted to public media");
         }
         copiedPublic = true;
       } catch (copyError) {
-        try { await deleteR2("delete_public", "public", publicPath, auth.user.id, { workflow: "owner_offer_submission_public_rollback", asset_id: asset.id }); }
-        catch (cleanupError) { try { await queueCleanup(false, publicPath, cleanupError instanceof Error ? cleanupError.message : "Public rollback cleanup failed"); } catch { /* retry queue unavailable */ } }
+        const [{ data: latestAsset, error: latestAssetError }, { data: latestOffer, error: latestOfferError }, { data: latestSubmission, error: latestSubmissionError }] = await Promise.all([
+          db.from("business_media_assets").select("status,offer_id,submission_id").eq("id", asset.id).maybeSingle(),
+          db.from("offers").select("image_url").eq("id", offerId).eq("business_id", businessId).maybeSingle(),
+          db.from("submissions").select("status").eq("id", submission.id).maybeSingle(),
+        ]);
+        if (!latestAssetError && !latestOfferError && !latestSubmissionError &&
+            latestSubmission?.status === "done" && latestAsset?.status === "approved_published" &&
+            latestAsset.offer_id === offerId && latestAsset.submission_id === null &&
+            latestOffer?.image_url === publicUrl) {
+          return response(req, { ok: true, status: "approved_published", changed: false, duplicate: true });
+        }
+        // A failed or duplicate copy may refer to an object another successful request already published.
+        // Preserve the destination; never roll back a shared public key from this failure path.
         return response(req, { ok: false, error: copyError instanceof Error ? copyError.message : "Offer poster publication failed" }, 503);
       }
       const { error: decisionError } = await db.rpc("approve_owner_offer_submission_with_poster", {
@@ -284,6 +317,12 @@ Deno.serve(async (req: Request) => {
         try { await queueCleanup(true, null, cleanupError instanceof Error ? cleanupError.message : "Private Offer poster cleanup failed"); } catch { /* retry queue unavailable */ }
       }
       return response(req, { ok: true, status: "approved_published", changed: true, private_cleanup_pending: privateCleanupPending });
+      } finally {
+        const { error: releaseLockError } = await db.rpc("release_owner_offer_poster_review", {
+          p_actor_id: auth.user.id, p_asset_id: asset.id,
+        });
+        if (releaseLockError) console.error("Offer poster review lock release failed", releaseLockError);
+      }
     }
 
     if (isSubmissionPrimaryProduct) {

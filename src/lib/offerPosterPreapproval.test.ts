@@ -12,6 +12,7 @@ const migration=readFileSync(new URL('../../supabase/migrations/20261207213924_o
 const atomicMigration=readFileSync(new URL('../../supabase/migrations/20261216085118_owner_offer_submission_atomic_poster_review.sql',import.meta.url),'utf8');
 const fixMigration=readFileSync(new URL('../../supabase/migrations/20261216085135_fix_owner_offer_submission_poster_atomic_link.sql',import.meta.url),'utf8');
 const serviceMigration=readFileSync(new URL('../../supabase/migrations/20261216085516_restrict_atomic_offer_poster_review_to_edge_service.sql',import.meta.url),'utf8');
+const lockMigration=readFileSync(new URL('../../supabase/migrations/20261217081600_offer_poster_review_lock.sql',import.meta.url),'utf8');
 test('Owner poster upload compresses to smaller WebP and records a private review asset',()=>{
  assert.match(helper,/compressImageFile\(source/);assert.match(helper,/compressed\.compressedBytes >= compressed\.originalBytes/);
  assert.match(helper,/request_business_offer_poster/);assert.match(helper,/X-Media-Capability/);
@@ -67,4 +68,21 @@ test('All moderation request cards show server timestamps in Pakistan timezone',
 test('Owner copy explains that Offer fields and attached poster share one Admin decision',()=>{
  assert.match(ownerModules,/Admin ek hi decision se dono approve ya reject karega/);
  assert.doesNotMatch(ownerModules,/Dono approvals ke baad public honge/);
+});
+
+
+test('Offer poster approval is serialized and duplicate copy failures cannot delete a published poster',()=>{
+ assert.match(reviewer,/claim_owner_offer_poster_review/);
+ assert.match(reviewer,/release_owner_offer_poster_review/);
+ assert.match(reviewer,/already_exists === true/);
+ const copyFailure=reviewer.slice(reviewer.indexOf('} catch (copyError)'),reviewer.indexOf('const { error: decisionError }'));
+ assert.doesNotMatch(copyFailure,/deleteR2\("delete_public"/);
+ assert.match(moderation,/submissionDecisionInFlight\.current\.has\(id\)/);
+ assert.match(moderation,/busySubDecisions\[sub\.id\]/);
+ assert.match(lockMigration,/offer_poster_review_locks/);
+ assert.match(lockMigration,/expires_at/);
+ assert.match(lockMigration,/enable row level security/);
+ assert.match(lockMigration,/revoke all on function public\.claim_owner_offer_poster_review[\s\S]*authenticated/);
+ assert.match(lockMigration,/grant execute on function public\.claim_owner_offer_poster_review[\s\S]*service_role/);
+ assert.match(lockMigration,/expires_at>now\(\)/);
 });
