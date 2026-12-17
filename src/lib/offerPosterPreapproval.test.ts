@@ -75,7 +75,9 @@ test('Offer poster approval is serialized and duplicate copy failures cannot del
  assert.match(reviewer,/claim_owner_offer_poster_review/);
  assert.match(reviewer,/release_owner_offer_poster_review/);
  assert.match(reviewer,/already_exists === true/);
- const copyFailure=reviewer.slice(reviewer.indexOf('} catch (copyError)'),reviewer.indexOf('const { error: decisionError }'));
+ const copyFailureStart=reviewer.indexOf('} catch (copyError)');
+ const copyFailureEnd=reviewer.indexOf('const { error: decisionError }',copyFailureStart);
+ const copyFailure=reviewer.slice(copyFailureStart,copyFailureEnd);
  assert.doesNotMatch(copyFailure,/deleteR2\("delete_public"/);
  assert.match(moderation,/submissionDecisionInFlight\.current\.has\(id\)/);
  assert.match(moderation,/busySubDecisions\[sub\.id\]/);
@@ -85,4 +87,16 @@ test('Offer poster approval is serialized and duplicate copy failures cannot del
  assert.match(lockMigration,/revoke all on function public\.claim_owner_offer_poster_review[\s\S]*authenticated/);
  assert.match(lockMigration,/grant execute on function public\.claim_owner_offer_poster_review[\s\S]*service_role/);
  assert.match(lockMigration,/expires_at>now\(\)/);
+});
+
+
+test('An approved Offer with a missing poster can be safely unpublished and receive a compressed replacement',()=>{
+ assert.match(admin,/approved_published/);
+ assert.match(admin,/Unpublish &amp; allow replacement/);
+ assert.match(admin,/action==='unpublished'/);
+ assert.match(ownerModules,/handleSubmitReplacementPoster/);
+ assert.match(ownerModules,/uploadOwnerOfferPoster\(business\.id, editingId, posterFile\)/);
+ assert.match(ownerModules,/editingId && !imageUrl/);
+ assert.match(helper,/compressImageFile\(source/);
+ assert.match(helper,/compressed\.compressedBytes >= compressed\.originalBytes/);
 });

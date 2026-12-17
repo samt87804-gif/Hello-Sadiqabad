@@ -628,6 +628,25 @@ export function OffersManager({
     }
   };
 
+  const handleSubmitReplacementPoster = async () => {
+    if (!editingId || !posterFile) return;
+    if (!['image/jpeg','image/png','image/webp','image/avif'].includes(posterFile.type) || posterFile.size <= 0 || posterFile.size > 15 * 1024 * 1024) {
+      showToast('Choose a JPG, PNG, WebP or AVIF poster no larger than 15 MB.', 'error');
+      return;
+    }
+    setSaving(true);
+    try {
+      await uploadOwnerOfferPoster(business.id, editingId, posterFile);
+      setPosterFile(null);
+      setModalOpen(false);
+      showToast('Replacement poster compressed WebP mein Admin review ke liye submit ho gaya hai.', 'success');
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Replacement poster upload failed.', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handlePauseOffer = async (offer: OfferRow) => {
     setActionInProgressId(offer.id);
     try {
@@ -940,7 +959,7 @@ export function OffersManager({
             <Input label="SEO Title (optional)" value={metaTitleEn} onChange={(event) => setMetaTitleEn(event.target.value)} placeholder="Offer page title" />
             <Input label="SEO Description (optional)" value={metaDescriptionEn} onChange={(event) => setMetaDescriptionEn(event.target.value)} placeholder="Short search description" />
           </div>
-          {!editingId && <div className="rounded-xl bg-surface-container-low p-3 space-y-2"><p className="text-xs font-semibold text-on-surface">Offer banner image (optional)</p><Input label="Choose poster · JPG, PNG, WebP or AVIF · max 15 MB" type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={saving} onChange={(event) => setPosterFile(event.target.files?.[0] ?? null)} />{posterFile && <p className="text-[11px] text-on-surface-variant truncate">{posterFile.name}</p>}<p className="text-[11px] text-on-surface-variant">Image automatically WebP mein compress hogi, private storage mein upload hogi aur Admin poster review queue mein jayegi. Offer aur poster dono approvals ke baad hi public honge.</p></div>}{editingId && <div className="rounded-xl bg-surface-container-low p-3 space-y-2"><p className="text-xs font-semibold text-on-surface">Offer banner image</p>{imageUrl ? <ImageWithFallback src={imageUrl} alt={title || 'Offer banner'} className="w-full max-h-36 rounded-lg object-cover" fallbackLabel="Image unavailable"/> : <p className="text-xs text-on-surface-variant">Existing offer ka poster us ke Offer Poster manager se upload ya manage karein.</p>}</div>}
+          {!editingId && <div className="rounded-xl bg-surface-container-low p-3 space-y-2"><p className="text-xs font-semibold text-on-surface">Offer banner image (optional)</p><Input label="Choose poster · JPG, PNG, WebP or AVIF · max 15 MB" type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={saving} onChange={(event) => setPosterFile(event.target.files?.[0] ?? null)} />{posterFile && <p className="text-[11px] text-on-surface-variant truncate">{posterFile.name}</p>}<p className="text-[11px] text-on-surface-variant">Image automatically WebP mein compress hogi, private storage mein upload hogi aur Admin poster review queue mein jayegi. Offer aur poster dono approvals ke baad hi public honge.</p></div>}{editingId && <div className="rounded-xl bg-surface-container-low p-3 space-y-2"><p className="text-xs font-semibold text-on-surface">Offer banner image</p>{imageUrl ? <ImageWithFallback src={imageUrl} alt={title || 'Offer banner'} className="w-full max-h-36 rounded-lg object-cover" fallbackLabel="Image unavailable"/> : <><p className="text-xs text-on-surface-variant">Is Offer ka abhi public poster nahi hai. Replacement poster JPG, PNG, WebP ya AVIF se upload karein; system usay compressed WebP mein convert karke Admin review ke liye bhejega.</p><Input label="Replacement poster · max 15 MB" type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={saving} onChange={(event) => setPosterFile(event.target.files?.[0] ?? null)} />{posterFile && <p className="text-[11px] text-on-surface-variant truncate">{posterFile.name}</p>}<Button type="button" size="sm" disabled={!posterFile || saving} loading={saving} onClick={() => void handleSubmitReplacementPoster()}>Submit replacement poster for Admin review</Button></>}</div>}
           <div className="grid grid-cols-2 gap-3">
             <Input
               label="Valid From"
