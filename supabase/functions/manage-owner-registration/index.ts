@@ -185,17 +185,22 @@ Deno.serve(async (req: Request) => {
 
     if (action === "replace_photo") {
       stage = "photo_replacement_validation";
-      if (request.status !== "pending" || !request.direct_auth_user_id || !request.business_id) {
-        return response(req, { ok: false, error: "Only a pending direct Owner request linked to a business can receive a replacement photo." }, 409);
-      }
       const replacementPath = typeof body?.profile_photo_path === "string" ? body.profile_photo_path : "";
-      if (!new RegExp("^owner-registration-photos/" + request.business_id + "/[0-9a-f-]{36}\\.webp$", "i").test(replacementPath)) {
+      if (!request.business_id ||
+          !new RegExp("^owner-registration-photos/" + request.business_id + "/[0-9a-f-]{36}\\.webp$", "i").test(replacementPath)) {
         return response(req, { ok: false, error: "The replacement photo reference is invalid." }, 400);
       }
       replacementPhotoPath = replacementPath;
+      if (request.status !== "pending" || !request.direct_auth_user_id) {
+        await deletePrivatePhoto(replacementPath, actor.id, requestId).catch(() => undefined);
+        replacementPhotoPath = null;
+        return response(req, { ok: false, error: "Only a pending direct Owner request linked to a business can receive a replacement photo." }, 409);
+      }
       const { data: business, error: businessError } = await db.from("businesses")
         .select("id,status,owner_id").eq("id", request.business_id).maybeSingle();
       if (businessError || !business || business.status !== "published" || business.owner_id) {
+        await deletePrivatePhoto(replacementPath, actor.id, requestId).catch(() => undefined);
+        replacementPhotoPath = null;
         return response(req, { ok: false, error: "The business is no longer available for this pending Owner request." }, 409);
       }
 
