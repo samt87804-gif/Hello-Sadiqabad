@@ -1,3 +1,11 @@
+## Active increment — Owner registration photo recovery and Add Business password visibility — 31 December 2026
+
+- [x] Read-only production diagnosis confirmed the current pending direct-Owner request has a saved photo path but its original private R2 object is missing; the request and inactive Auth account were preserved.
+- [x] Implemented an Admin-only replacement photo workflow for the same pending request. It verifies Admin permission, business eligibility, compressed WebP bytes, actual absence of the old object, and compare-and-swap updates only the photo path.
+- [x] Added independent show/hide controls to Add Business Password and Confirm Password fields. Default remains masked; form reset hides both. No Auth or submission semantics changed.
+- [ ] GitHub CI and production deployment verification.
+- [ ] Owner manual acceptance: Admin replacement-photo upload and preview, approval remains gated by photo + identity verification, Reject remains available, valid existing photo cannot be overwritten; Add Business password visibility on desktop/mobile.
+
 ## Active increment — Offer poster duplicate-approval protection and replacement recovery — 17 December 2026
 
 - Production trace confirmed the cause of the missing public poster: the Admin Offer decision was submitted twice while the first request was still running. The first request published the object and committed the Offer; the second stale request retried the same object after private cleanup, then the old copy-failure handler consumed a `delete_public` capability against the already-published destination. The audit log and R2 capability records confirm the first DB approval and the later public rollback. The affected poster's private and public delete operations both completed; its original image bytes cannot be reconstructed from the database row alone.

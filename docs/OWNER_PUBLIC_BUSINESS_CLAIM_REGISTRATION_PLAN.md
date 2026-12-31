@@ -123,3 +123,15 @@
 - GitHub CI run `49300242026` for exact test commit `622fa4bb4861a4e9e727420bb372c68e6e720d67` was in progress when this documentation update began; verify the final documentation commit's CI before reporting.
 - [x] Owner confirmed on 15 December 2026 that the genuine Owner registration/claim manual tests after the 50/50 daily-limit change passed.
 - [x] Final documentation commit `fb4b4e2d6dd66461ef4701223a6e766a8dcaf32d` CI #3119 (`49300389039`) passed build and Edge Function jobs; exact Cloudflare Pages production deployment `9f8a8881-ccad-4c37-b649-afd11bfabc52` succeeded for the same commit and assigned `https://hellosadiqabad.com`.
+
+
+## Admin recovery for a missing private Owner registration photo — 31 December 2026
+
+- Live production diagnosis found one pending standalone direct-Owner request with a saved photo path, but the corresponding object was absent from the private R2 bucket. Historical capability records show the cleanup capability was consumed shortly after submission; the original photo bytes are not recoverable from the database record.
+- Admin can request a short-lived, single-use upload capability for a replacement photo only when the request is still pending, belongs to a direct Owner account, and its linked business remains published and unowned.
+- Admin replacement upload uses the existing image pipeline: resize, re-encode to WebP, compress, reject output that is not smaller than the original, and enforce the 8 MB private-photo limit.
+- The service verifies the new private object and WebP signature. It also checks that the old object is genuinely missing before replacing the path; if the old image still exists, replacement is refused and Admin must retry the preview instead.
+- A compare-and-swap update changes only `profile_photo_path` on the same pending request. No new Auth user, request, ownership assignment, public profile, or database migration is created. The request remains pending and Admin must still verify identity/authority and approve it.
+- Replacement uploads are Admin-permission-gated, idempotent for a confirmed committed path, and cleaned up when a request/business eligibility check or compare-and-swap fails. Ambiguous database outcomes preserve the uploaded object rather than risk deleting a committed photo.
+- Admin approval remains blocked until the replacement image is successfully loaded and independently verified. Reject remains available for a pending request.
+- Manual acceptance pending: Admin upload a replacement photo supplied/confirmed by the applicant, verify it renders, then complete the existing identity and approval checks. Also verify an existing valid photo cannot be overwritten through this recovery action.

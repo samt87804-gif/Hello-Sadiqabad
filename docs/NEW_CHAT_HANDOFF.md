@@ -1,3 +1,13 @@
+## Active increment — Owner registration photo recovery and Add Business password visibility — 31 December 2026
+
+- Diagnosed the pending standalone direct-Owner registration image failure: the database row retained its private R2 photo path, but the corresponding object no longer exists in `sadiqabad-media-private`. Historical capability records show the cleanup capability was consumed shortly after submission. No existing request, Auth user, business, profile or storage object was modified during diagnosis.
+- Admin now has a secure replacement-photo recovery path on the same pending request. It requires Admin `owners.create` permission, a pending direct-Owner request, an eligible published/unowned business, a compressed smaller WebP upload, a valid private R2 object and a server-side check that the old object is actually missing. A compare-and-swap updates only the pending request's photo path; no new request/account is created.
+- Admin approval remains blocked until the photo preview succeeds and identity/authority verification is checked. Reject remains available. A valid existing photo cannot be overwritten through the recovery path.
+- Public Add Business now has separate accessible show/hide eye controls for Password and Confirm Password. Both remain masked by default and reset to hidden on form reset. No Auth/password submission or approval semantics changed.
+- No database migration was required. Application commit `67eb6455cdff6a31ad5dac4f7fe55d82a5ddc7d2`, follow-up cleanup hardening `a8dab6e8375a600678ec04696296b0a48aef44a3`. CI/deployment verification pending.
+- Owner manual acceptance pending: replacement upload/preview/approval gating and desktop/mobile password visibility tests.
+- Active plans: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md` and `docs/ADD_BUSINESS_APPROVAL_ACTIVE_IMPLEMENTATION_PLAN.md`.
+
 ## Active increment — Offer poster duplicate-approval protection and replacement recovery — 17 December 2026
 
 - Production trace confirmed the cause of the missing public poster: the Admin Offer decision was submitted twice while the first request was still running. The first request published the object and committed the Offer; the second stale request retried the same object after private cleanup, then the old copy-failure handler consumed a `delete_public` capability against the already-published destination. The audit log and R2 capability records confirm the first DB approval and the later public rollback. The affected poster's private and public delete operations both completed; its original image bytes cannot be reconstructed from the database row alone.

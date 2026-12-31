@@ -260,3 +260,12 @@ Owner-approved enhancement to the existing public Add Business form; it does not
 - [ ] GitHub Actions CI status for the app commit is not exposed by the connected GitHub status lookup; Pages build/deploy success is verified, but full TypeScript/test/Edge Function CI is not claimed.
 - [ ] Owner production manual acceptance: confirm the cards appear before previews finish, previews fill in afterwards, unread/read filters and counts work, opening a card marks it Read, Mark unread reverses it, and the state survives Refresh and sign-out/sign-in.
 - [ ] Authenticated production browser timing and mobile viewport measurements remain unverified. No numeric speed improvement is claimed.
+
+
+## Owner credential visibility controls — 31 December 2026
+
+- The currently deployed public Add Business implementation uses the owner-approved direct Auth registration flow: a new applicant chooses a password and confirmation; the password is sent only to the server-side Auth creation operation, stripped from the submission payload before persistence, and the created Owner account remains banned/inactive pending Admin approval. Existing Owners adding another business do not create another Auth identity.
+- Both Password and Confirm Password fields now have independent, accessible eye controls. Visibility is masked by default, can be toggled temporarily, and resets to hidden when the form is reset.
+- This presentation-only change does not change Auth creation, password validation, rate limits, inactive-account safeguards, database fields, or Admin approval workflow.
+- This current direct-Auth implementation supersedes the earlier Phase 7 invitation-only wording for new public Add Business submissions; retain the invitation flow only for the legacy standalone Owner registration workflow where it applies.
+- Manual acceptance pending: verify both fields independently show/hide on desktop and mobile, confirm password matching/validation remains unchanged, and use only a clearly labelled test request for end-to-end account creation.
