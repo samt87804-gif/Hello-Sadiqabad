@@ -269,3 +269,14 @@ Owner-approved enhancement to the existing public Add Business form; it does not
 - This presentation-only change does not change Auth creation, password validation, rate limits, inactive-account safeguards, database fields, or Admin approval workflow.
 - This current direct-Auth implementation supersedes the earlier Phase 7 invitation-only wording for new public Add Business submissions; retain the invitation flow only for the legacy standalone Owner registration workflow where it applies.
 - Manual acceptance pending: verify both fields independently show/hide on desktop and mobile, confirm password matching/validation remains unchanged, and use only a clearly labelled test request for end-to-end account creation.
+
+
+### Verification and deployment — 31 December 2026
+
+- GitHub main final application/test commit: `d22ab1ddd7db4b99d0e4859c10ab5613d7443401`; documentation release evidence is being recorded in this follow-up.
+- GitHub CI #3191 passed: Edge Function type checks, TypeScript, 368 TSX tests, 134 Node tests, production build, dependency security gate and npm audit. The transitive `ws` dependency was patched from 8.23.0 to 8.23.4; `npm ci` and the high/critical audit gate now pass.
+- Cloudflare Pages production deployment `39447f28-60ea-4c98-8365-d988e17cda4a` succeeded for exact commit `d22ab1ddd7db4b99d0e4859c10ab5613d7443401`; `hellosadiqabad.com` remains assigned to the project.
+- Supabase `manage-owner-registration` Edge Function v20 is ACTIVE with `verify_jwt=true`. Existing `submit-owner-business-claim` v13 remains ACTIVE and retains the server-side cleanup-capability revocation safeguard for new claim submissions.
+- Public Add Business Browser Smoke #81 ran against production: mobile and desktop both passed taxonomy, responsive layout, preview privacy, consent, image retry **and the new independent Password/Confirm Password visibility checks**. The overall smoke workflow then failed in its separate pre-existing Government Jobs share test: it expected one WhatsApp link but found two on `/government-jobs/network-support-consultant-cga-2026`. No Government Jobs feature or smoke assertion was changed because it is outside this requested scope.
+- No database migration, Auth account, profile, business, RLS policy or existing request row was changed during implementation or diagnosis.
+- Admin replacement-photo end-to-end manual acceptance remains pending. The original missing R2 object is unrecoverable; the applicant must supply/confirm the replacement image. Admin approval remains gated by successful preview plus identity/authority verification.
