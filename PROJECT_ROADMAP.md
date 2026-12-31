@@ -1,5 +1,9 @@
 ## Active increment — Owner registration photo recovery and Add Business password visibility — 31 December 2026
-- [x] Fixed Admin private-photo preview to use the same-origin `/api/media/private` route; removed Admin replacement-photo controls/actions. Original-photo and identity verification gates remain. Automated verification and deployment are pending.
+- [x] Fixed Admin private-photo preview to use the same-origin `/api/media/private` route; removed Admin replacement-photo controls/actions. Original-photo and identity verification gates remain.
+- [x] GitHub CI #3199 passed TypeScript, automated tests, dependency gate, production build and Edge Function checks for exact app commit `25d3b8492e773943e09ad7ee998d1e227188126c`.
+- [x] Cloudflare Pages production deployment `79d268d0-52d4-468d-9e27-3f46047833b9` succeeded for the exact app commit; canonical `https://hellosadiqabad.com` remains assigned.
+- [x] Supabase `manage-owner-registration` v21 ACTIVE with `verify_jwt=true`; live source read-back confirms same-origin private preview and no Admin replacement actions.
+- [ ] Production browser photo rendering and Owner manual acceptance remain pending.
 
 - [x] Read-only production diagnosis confirmed the current pending direct-Owner request has a saved photo path but its original private R2 object is missing; the request and inactive Auth account were preserved.
 - [x] Implemented an Admin-only replacement photo workflow for the same pending request. It verifies Admin permission, business eligibility, compressed WebP bytes, actual absence of the old object, and compare-and-swap updates only the photo path.

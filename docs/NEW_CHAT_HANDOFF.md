@@ -5,7 +5,7 @@
 - Fix: Admin preview now uses same-origin relative `/api/media/private`, so the current production/Pages host handles the private capability request. Existing Admin authorization, single-use capability, private storage and approval identity checks remain.
 - Removed the Admin replacement-photo button/workflow and disabled its Edge Function actions. Admin cannot upload or substitute applicant photos. Requests with truly missing original photos remain blocked rather than bypassing photo/identity verification.
 - No DB migration or existing Owner request/Auth/business/media data was changed.
-- Regression tests added for same-origin private preview and no Admin replacement capability. CI/deployment/manual verification for this correction is pending.
+- Regression tests added for same-origin private preview and no Admin replacement capability. GitHub CI #3199 (`52934555133`) passed TypeScript, automated tests, dependency gate, production build and Edge Function checks. Exact Cloudflare Pages production deployment `79d268d0-52d4-468d-9e27-3f46047833b9` succeeded for application commit `25d3b8492e773943e09ad7ee998d1e227188126c`; `hellosadiqabad.com` remains assigned. Supabase `manage-owner-registration` v21 is ACTIVE with `verify_jwt=true`; live source read-back confirms the relative preview URL and no replacement actions. Production browser photo rendering and Owner manual acceptance remain pending.
 - Public Add Business password and Confirm Password eye controls remain as previously implemented; no credential/Auth behavior changed.
 - Active plan: `docs/OWNER_PUBLIC_BUSINESS_CLAIM_REGISTRATION_PLAN.md`.
 

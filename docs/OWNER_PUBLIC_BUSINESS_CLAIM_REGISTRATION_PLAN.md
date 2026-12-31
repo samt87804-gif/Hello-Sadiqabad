@@ -28,6 +28,7 @@
 - Admin preview now uses the relative same-origin `/api/media/private` route. The existing single-use private capability, Admin permission check, private R2 storage, image validation and identity/authority approval gate remain unchanged.
 - Removed the Admin replacement-photo upload UI and its `prepare_photo_replacement` / `replace_photo` Edge Function actions. Admin cannot upload or substitute an applicant's photo. If a historical request truly has no saved photo or its original object is genuinely missing, it remains blocked; do not bypass verification or mutate its identity data.
 - Added regression coverage for same-origin preview routing and the absence of Admin replacement controls/actions. No database migration or existing request/account/business/media data change is required.
+- Application commit `25d3b8492e773943e09ad7ee998d1e227188126c` is on `main`. GitHub CI #3199 (`52934555133`) passed: TypeScript, automated tests, dependency gate, production build and Edge Function checks. Cloudflare Pages production deployment `79d268d0-52d4-468d-9e27-3f46047833b9` succeeded for the exact commit; canonical `https://hellosadiqabad.com` is assigned. Supabase `manage-owner-registration` v21 is ACTIVE with `verify_jwt=true`; live source read-back confirms same-origin preview and no Admin replacement actions. Production browser preview and Owner manual acceptance remain pending.
 
 ## Production incident diagnosis and reliability design — 11 December 2026
 
