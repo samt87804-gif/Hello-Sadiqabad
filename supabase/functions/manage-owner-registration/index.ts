@@ -67,15 +67,6 @@ async function deletePrivatePhoto(path: string, actorId: string, requestId: stri
     workflow: "owner_registration_photo_cleanup", request_id: requestId,
   });
 }
-async function readPrivatePhoto(path: string, actorId: string, workflow: string, requestId: string) {
-  const capability = await issueR2MediaCapability(db, {
-    operation: "read_private", bucketScope: "private", objectKey: path,
-    createdBy: actorId, metadata: { workflow, request_id: requestId },
-  });
-  return await fetch(MEDIA_API_BASE + "/private", {
-    method: "POST", headers: { "X-Media-Capability": capability.token },
-  });
-}
 async function deletePublicPhoto(path: string, actorId: string, requestId: string) {
   return await issueMediaOperation("delete_public", "public", path, actorId, {
     workflow: "owner_registration_public_photo_rollback", request_id: requestId,
@@ -125,7 +116,6 @@ Deno.serve(async (req: Request) => {
   let lockedId: string | null = null;
   let invitedUserId: string | null = null;
   let copiedPublicPath: string | null = null;
-  let replacementPhotoPath: string | null = null;
   let insertedPublicProfile = false;
   let preparedOwnerId: string | null = null;
   let note: string | null = null;
@@ -143,7 +133,7 @@ Deno.serve(async (req: Request) => {
     const action = body?.action;
     actionName = String(action ?? "unknown");
     note = typeof body?.admin_note === "string" ? body.admin_note.trim().slice(0, 1000) : null;
-    if (!UUID.test(requestId) || !["approve", "reject", "preview_photo", "activate", "prepare_photo_replacement", "replace_photo"].includes(String(action))) {
+    if (!UUID.test(requestId) || !["approve", "reject", "preview_photo", "activate"].includes(String(action))) {
       return response(req, { ok: false, error: "Invalid request details" }, 400);
     }
     stage = "request_lookup";
@@ -152,122 +142,6 @@ Deno.serve(async (req: Request) => {
       .eq("id", requestId).maybeSingle();
     if (readError || !request) return response(req, { ok: false, error: "Registration request not found" }, 404);
     if (request.submission_id) return response(req, { ok: false, error: "Add Business-linked Owner registrations are managed inside Business Field Approval." }, 409);
-
-    if (action === "prepare_photo_replacement") {
-      stage = "photo_replacement_prepare";
-      if (request.status !== "pending" || !request.direct_auth_user_id || !request.business_id) {
-        return response(req, { ok: false, error: "Only a pending direct Owner request linked to a business can receive a replacement photo." }, 409);
-      }
-      const fileSize = Number(body?.file_size_bytes);
-      if (!Number.isInteger(fileSize) || fileSize <= 0 || fileSize > 8 * 1024 * 1024) {
-        return response(req, { ok: false, error: "A compressed WebP photo up to 8 MB is required." }, 400);
-      }
-      const { data: business, error: businessError } = await db.from("businesses")
-        .select("id,status,owner_id").eq("id", request.business_id).maybeSingle();
-      if (businessError || !business || business.status !== "published" || business.owner_id) {
-        return response(req, { ok: false, error: "The business is no longer available for this pending Owner request." }, 409);
-      }
-      const replacementPath = "owner-registration-photos/" + request.business_id + "/" + crypto.randomUUID() + ".webp";
-      const upload = await issueR2MediaCapability(db, {
-        operation: "upload", bucketScope: "private", objectKey: replacementPath,
-        contentType: "image/webp", expectedSizeBytes: fileSize, createdBy: actor.id,
-        metadata: { workflow: "admin_owner_registration_photo_replacement", request_id: requestId },
-      });
-      const cleanup = await issueR2MediaCapability(db, {
-        operation: "delete_private", bucketScope: "private", objectKey: replacementPath,
-        createdBy: actor.id, metadata: { workflow: "admin_owner_registration_photo_replacement_cleanup", request_id: requestId },
-      });
-      return response(req, { ok: true, data: { r2: {
-        path: replacementPath, capability: upload.token, cleanup_capability: cleanup.token,
-        upload_url: MEDIA_API_BASE + "/upload",
-      }}}, 201);
-    }
-
-    if (action === "replace_photo") {
-      stage = "photo_replacement_validation";
-      const replacementPath = typeof body?.profile_photo_path === "string" ? body.profile_photo_path : "";
-      if (!request.business_id ||
-          !new RegExp("^owner-registration-photos/" + request.business_id + "/[0-9a-f-]{36}\\.webp$", "i").test(replacementPath)) {
-        return response(req, { ok: false, error: "The replacement photo reference is invalid." }, 400);
-      }
-      replacementPhotoPath = replacementPath;
-      if (request.status !== "pending" || !request.direct_auth_user_id) {
-        await deletePrivatePhoto(replacementPath, actor.id, requestId).catch(() => undefined);
-        replacementPhotoPath = null;
-        return response(req, { ok: false, error: "Only a pending direct Owner request linked to a business can receive a replacement photo." }, 409);
-      }
-      const { data: business, error: businessError } = await db.from("businesses")
-        .select("id,status,owner_id").eq("id", request.business_id).maybeSingle();
-      if (businessError || !business || business.status !== "published" || business.owner_id) {
-        await deletePrivatePhoto(replacementPath, actor.id, requestId).catch(() => undefined);
-        replacementPhotoPath = null;
-        return response(req, { ok: false, error: "The business is no longer available for this pending Owner request." }, 409);
-      }
-
-      const newPhotoResponse = await issueMediaOperation("read_private", "private", replacementPath, actor.id, {
-        workflow: "admin_owner_registration_photo_replacement_validation", request_id: requestId,
-      });
-      const newPhotoBytes = new Uint8Array(await newPhotoResponse.arrayBuffer());
-      if (newPhotoBytes.length <= 0 || newPhotoBytes.length > 8 * 1024 * 1024 || !isWebp(newPhotoBytes)) {
-        throw new Error("The replacement photo failed private WebP image validation.");
-      }
-
-      if (request.profile_photo_path === replacementPath) {
-        replacementPhotoPath = null;
-        return response(req, { ok: true, profile_photo_path: replacementPath, replayed: true });
-      }
-
-      if (request.profile_photo_path) {
-        if (!/^owner-registration-photos\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/i.test(request.profile_photo_path)) {
-          throw new Error("The existing profile photo reference is invalid; manual Admin review is required.");
-        }
-        stage = "photo_replacement_confirm_missing_old";
-        const oldPhotoResponse = await readPrivatePhoto(
-          request.profile_photo_path, actor.id, "admin_owner_registration_photo_replacement_old_check", requestId,
-        );
-        if (oldPhotoResponse.ok) {
-          await oldPhotoResponse.body?.cancel().catch(() => undefined);
-          await deletePrivatePhoto(replacementPath, actor.id, requestId).catch(() => undefined);
-          replacementPhotoPath = null;
-          return response(req, { ok: false, error: "The existing private photo is still available. Retry its preview instead of replacing it." }, 409);
-        }
-        const oldPhotoError = await oldPhotoResponse.clone().json().catch(() => null) as { error?: unknown } | null;
-        if (oldPhotoResponse.status >= 500 || oldPhotoResponse.status === 429) {
-          throw new Error("Private photo storage is temporarily unavailable. Please retry.");
-        }
-        if (oldPhotoResponse.status !== 404 || oldPhotoError?.error !== "Private image was not found") {
-          throw new Error("The existing photo could not be safely checked. Replacement was not applied.");
-        }
-      }
-
-      stage = "photo_replacement_commit";
-      const values = { profile_photo_path: replacementPath, updated_at: new Date().toISOString() };
-      const updateResult = request.profile_photo_path
-        ? await db.from("owner_registration_requests").update(values)
-          .eq("id", requestId).eq("status", "pending")
-          .eq("direct_auth_user_id", request.direct_auth_user_id)
-          .eq("profile_photo_path", request.profile_photo_path)
-          .select("id,profile_photo_path").maybeSingle()
-        : await db.from("owner_registration_requests").update(values)
-          .eq("id", requestId).eq("status", "pending")
-          .eq("direct_auth_user_id", request.direct_auth_user_id)
-          .is("profile_photo_path", null)
-          .select("id,profile_photo_path").maybeSingle();
-      if (updateResult.error || !updateResult.data) {
-        const { data: latest, error: latestError } = await db.from("owner_registration_requests")
-          .select("profile_photo_path,status").eq("id", requestId).maybeSingle();
-        if (!latestError && latest?.profile_photo_path === replacementPath) {
-          replacementPhotoPath = null;
-          return response(req, { ok: true, profile_photo_path: replacementPath, replayed: true });
-        }
-        if (latestError) replacementPhotoPath = null;
-        throw new Error(latestError
-          ? "The replacement photo was uploaded, but the saved request status could not be confirmed. Refresh before retrying."
-          : updateResult.error?.message || "The request changed while the replacement photo was being saved. Please refresh and retry.");
-      }
-      replacementPhotoPath = null;
-      return response(req, { ok: true, profile_photo_path: replacementPath });
-    }
 
     if (action === "preview_photo") {
       stage = "photo_preview_capability";
@@ -278,7 +152,7 @@ Deno.serve(async (req: Request) => {
         operation: "read_private", bucketScope: "private", objectKey: request.profile_photo_path,
         createdBy: actor.id, metadata: { workflow: "admin_owner_registration_photo_preview", request_id: requestId },
       });
-      return response(req, { ok: true, preview_url: MEDIA_API_BASE + "/private", capability: capability.token });
+      return response(req, { ok: true, preview_url: "/api/media/private", capability: capability.token });
     }
 
     if (action === "reject") {
@@ -495,13 +369,6 @@ Deno.serve(async (req: Request) => {
     return response(req, { ok: true, status: "approved", invitation_sent: true });
   } catch (error) {
     let rollbackFailed = false;
-    if (replacementPhotoPath) {
-      const { data: latest, error: latestError } = await db.from("owner_registration_requests")
-        .select("profile_photo_path").eq("id", requestId).maybeSingle();
-      if (!latestError && latest?.profile_photo_path !== replacementPhotoPath) {
-        await deletePrivatePhoto(replacementPhotoPath, actorId, requestId).catch(() => undefined);
-      }
-    }
     if (invitedUserId) {
       const { error: deleteError } = await db.auth.admin.deleteUser(invitedUserId);
       rollbackFailed = Boolean(deleteError);

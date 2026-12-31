@@ -7,7 +7,6 @@ import { Button } from '../ui/Button';
 import { Textarea } from '../ui/FormFields';
 import { Modal } from '../ui/Modal';
 import { useToast } from '../ui/Toast';
-import { compressImageFile } from '../../lib/imageCompression';
 
 async function isRetryableEdgeFunctionFailure(error: unknown): Promise<boolean> {
   if (!error || typeof error !== 'object' || !('context' in error)) return false;
@@ -59,7 +58,6 @@ export function OwnerRegistrationRequests() {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState('');
   const [previewLoadingId, setPreviewLoadingId] = useState('');
-  const [replacementPhotoLoadingId, setReplacementPhotoLoadingId] = useState('');
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [identityVerified, setIdentityVerified] = useState<Record<string, boolean>>({});
   const [publicProfileVisibility, setPublicProfileVisibility] = useState<Record<string, PublicProfileVisibility>>({});
@@ -185,67 +183,6 @@ export function OwnerRegistrationRequests() {
     void loadPendingPhotos();
     return () => { cancelled = true; };
   }, [requests, previewPhoto]);
-
-  const replaceMissingPhoto = async (requestId: string, sourceFile: File) => {
-    const client = getSupabaseClient();
-    if (!client || replacementPhotoLoadingId) return;
-    let cleanupCapability: string | null = null;
-    let replacementStarted = false;
-    setReplacementPhotoLoadingId(requestId);
-    try {
-      const compressed = await compressImageFile(sourceFile, {
-        maxDimension: 900, quality: 0.86, maxInputBytes: 15 * 1024 * 1024, maxOutputBytes: 8 * 1024 * 1024,
-      });
-      if (compressed.file.type !== 'image/webp' || compressed.compressedBytes >= compressed.originalBytes) {
-        throw new Error('Photo compress nahi ho saki. Doosri image select karein.');
-      }
-      const { data: prepared, error: prepareError } = await client.functions.invoke('manage-owner-registration', {
-        body: { request_id: requestId, action: 'prepare_photo_replacement', file_size_bytes: compressed.compressedBytes },
-      });
-      const r2 = prepared?.data?.r2;
-      if (prepareError || prepared?.ok !== true || typeof r2?.path !== 'string' ||
-          typeof r2?.capability !== 'string' || typeof r2?.cleanup_capability !== 'string' ||
-          typeof r2?.upload_url !== 'string') {
-        throw new Error(prepared?.error || (prepareError
-          ? await edgeFunctionErrorMessage(prepareError, 'A secure replacement photo upload could not be prepared.')
-          : 'A secure replacement photo upload could not be prepared.'));
-      }
-      cleanupCapability = r2.cleanup_capability;
-      const uploadResponse = await fetch(r2.upload_url, {
-        method: 'POST',
-        headers: { 'Content-Type': compressed.file.type, 'X-Media-Capability': r2.capability },
-        body: compressed.file,
-        cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
-      });
-      const uploadResult = await uploadResponse.json().catch(() => null);
-      if (!uploadResponse.ok || uploadResult?.ok !== true || uploadResult?.data?.object_key !== r2.path ||
-          Number(uploadResult?.data?.size_bytes) !== compressed.compressedBytes) {
-        throw new Error(uploadResult?.error || 'Replacement photo could not be uploaded safely.');
-      }
-      replacementStarted = true;
-      const { data: replaced, error: replaceError } = await client.functions.invoke('manage-owner-registration', {
-        body: { request_id: requestId, action: 'replace_photo', profile_photo_path: r2.path },
-      });
-      if (replaceError || replaced?.ok !== true || replaced?.profile_photo_path !== r2.path) {
-        throw new Error(replaced?.error || (replaceError
-          ? await edgeFunctionErrorMessage(replaceError, 'The replacement photo could not be attached to the request.')
-          : 'The replacement photo could not be attached to the request.'));
-      }
-      cleanupCapability = null;
-      showToast('Replacement photo securely attached to the same pending Owner request. Admin review is still required.', 'success');
-      await reload();
-    } catch (error) {
-      showToast(error instanceof Error ? error.message : 'Replacement photo could not be saved.', 'error');
-    } finally {
-      if (cleanupCapability && !replacementStarted) {
-        await fetch('/api/media/ops', {
-          method: 'POST', headers: { 'X-Media-Capability': cleanupCapability },
-          cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
-        }).catch(() => undefined);
-      }
-      setReplacementPhotoLoadingId('');
-    }
-  };
 
   const review = async (request: OwnerRegistrationRequest, action: ReviewAction) => {
     const client = getSupabaseClient();
@@ -472,27 +409,9 @@ export function OwnerRegistrationRequests() {
                             <p className="mt-1 text-xs text-on-surface-variant">Loading the private photo for Admin review…</p>
                           )}
                           {request.profile_photo_path && !photoReady && (
-                            <Button className="mt-2 w-full sm:w-auto" size="sm" variant="outline" loading={previewLoadingId === request.id} disabled={Boolean(previewLoadingId) || Boolean(replacementPhotoLoadingId)} onClick={() => void previewPhoto(request.id)} leftIcon={<ImageIcon className="h-4 w-4" />}>
+                            <Button className="mt-2 w-full sm:w-auto" size="sm" variant="outline" loading={previewLoadingId === request.id} disabled={Boolean(previewLoadingId)} onClick={() => void previewPhoto(request.id)} leftIcon={<ImageIcon className="h-4 w-4" />}>
                               Retry photo preview
                             </Button>
-                          )}
-                          {directClaim && request.status === 'pending' && !photoReady && photoMissing && (
-                            <label className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary/5 px-3 py-2.5 text-xs font-bold text-primary hover:bg-primary/10 sm:w-auto">
-                              {replacementPhotoLoadingId === request.id ? 'Uploading replacement photo…' : 'Upload replacement photo'}
-                              <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only"
-                                disabled={Boolean(replacementPhotoLoadingId) || Boolean(previewLoadingId)}
-                                onChange={(event) => {
-                                  const file = event.target.files?.[0];
-                                  event.currentTarget.value = '';
-                                  if (file) void replaceMissingPhoto(request.id, file);
-                                }}
-                              />
-                            </label>
-                          )}
-                          {directClaim && request.status === 'pending' && !photoReady && photoMissing && (
-                            <p className="mt-1 text-[10px] leading-relaxed text-on-surface-variant">
-                              Use only a replacement photo supplied or confirmed by the applicant. The same request and inactive account are preserved.
-                            </p>
                           )}
                         </div>
                       </div>

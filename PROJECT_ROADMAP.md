@@ -1,4 +1,5 @@
 ## Active increment — Owner registration photo recovery and Add Business password visibility — 31 December 2026
+- [x] Fixed Admin private-photo preview to use the same-origin `/api/media/private` route; removed Admin replacement-photo controls/actions. Original-photo and identity verification gates remain. Automated verification and deployment are pending.
 
 - [x] Read-only production diagnosis confirmed the current pending direct-Owner request has a saved photo path but its original private R2 object is missing; the request and inactive Auth account were preserved.
 - [x] Implemented an Admin-only replacement photo workflow for the same pending request. It verifies Admin permission, business eligibility, compressed WebP bytes, actual absence of the old object, and compare-and-swap updates only the photo path.

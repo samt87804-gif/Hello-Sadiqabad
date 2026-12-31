@@ -236,25 +236,19 @@ test('Admin sidebar badges use separate review queue counts from the additive mi
 });
 
 
-test('Admin can safely replace only a missing private photo on the same pending direct Owner request', () => {
+test('Admin private Owner photo preview uses the current origin and Admin cannot replace applicant photos', () => {
   const manage = read('../supabase/functions/manage-owner-registration/index.ts');
   const admin = read('../src/components/admin/OwnerRegistrationRequests.tsx');
-  assert.match(manage, /prepare_photo_replacement/);
-  assert.match(manage, /replace_photo/);
-  assert.match(manage, /Private image was not found/);
-  assert.match(manage, /existing private photo is still available/);
-  assert.match(manage, /\.eq\("status", "pending"\)/);
-  assert.match(manage, /\.eq\("profile_photo_path", request\.profile_photo_path\)/);
-  assert.match(manage, /private WebP image validation/);
-  assert.match(admin, /replaceMissingPhoto/);
-  assert.match(admin, /compressImageFile\(sourceFile/);
-  assert.match(admin, /compressed\.compressedBytes >= compressed\.originalBytes/);
-  assert.match(admin, /prepare_photo_replacement/);
-  assert.match(admin, /replace_photo/);
-  assert.match(admin, /Upload replacement photo/);
-  assert.match(admin, /The same request and inactive account are preserved/);
+  assert.match(manage, /preview_url: "\/api\/media\/private"/);
+  assert.doesNotMatch(manage, /preview_url: MEDIA_API_BASE/);
+  assert.match(admin, /fetch\(data\.preview_url/);
+  assert.match(admin, /Applicant profile photo/);
+  assert.match(admin, /Retry photo preview/);
+  assert.doesNotMatch(admin, /Upload replacement photo|replaceMissingPhoto|prepare_photo_replacement|replace_photo/);
+  assert.doesNotMatch(manage, /prepare_photo_replacement|replace_photo/);
   assert.match(admin, /photoReady/);
   assert.match(admin, /identityVerified/);
+  assert.match(admin, /!canApprove \|\| photoMissing/);
 });
 
 test('Public Add Business password and confirmation fields have independent accessible visibility toggles', () => {

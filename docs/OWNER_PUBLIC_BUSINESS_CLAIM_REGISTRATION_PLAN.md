@@ -21,6 +21,14 @@
 - Existing business listing data, business IDs, submissions, published status, and owner assignments are not recreated or replaced.
 - The existing `finalize_owner_registration` service-role RPC remains the single ownership assignment path and only links a published business whose `owner_id` is still null.
 
+## Admin private-photo preview correction — 31 December 2026
+
+- A fresh Claim Business submission was confirmed in production with a valid private WebP path, a successful server-side private-photo validation capability, and a pending request row. Admin preview capabilities were issued, but remained unconsumed because the browser never reached the private-media route.
+- Root cause: `manage-owner-registration` returned the canonical absolute `https://hellosadiqabad.com/api/media/private` URL. When Admin was opened on the Cloudflare Pages preview hostname, the browser made a cross-origin fetch and failed before the single-use private R2 capability reached the media Worker. This presented as "Failed to fetch" and kept approval disabled.
+- Admin preview now uses the relative same-origin `/api/media/private` route. The existing single-use private capability, Admin permission check, private R2 storage, image validation and identity/authority approval gate remain unchanged.
+- Removed the Admin replacement-photo upload UI and its `prepare_photo_replacement` / `replace_photo` Edge Function actions. Admin cannot upload or substitute an applicant's photo. If a historical request truly has no saved photo or its original object is genuinely missing, it remains blocked; do not bypass verification or mutate its identity data.
+- Added regression coverage for same-origin preview routing and the absence of Admin replacement controls/actions. No database migration or existing request/account/business/media data change is required.
+
 ## Production incident diagnosis and reliability design — 11 December 2026
 
 - Live request logs, R2 capability records and private-bucket object inventory confirmed the failure chain: the browser's photo-cleanup capability was consumed while the claim submission was still finishing. The Edge Function subsequently committed the pending request, leaving its `profile_photo_path` pointing to an object that had already been deleted. The public form could therefore report a failure while Admin still received the request.
