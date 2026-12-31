@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, ChevronDown, ImagePlus, MapPin, PlusCircle, Search, Sparkles, Tag, UploadCloud } from 'lucide-react';
+import { CheckCircle2, ChevronDown, Eye, EyeOff, ImagePlus, MapPin, PlusCircle, Search, Sparkles, Tag, UploadCloud } from 'lucide-react';
 import { fetchAllAreas, fetchAllCategories, submitPublicSuggestion } from '../lib/api';
 import { useI18n } from '../lib/i18n';
 import { bilingualText, isSafeGoogleMapsUrl } from '../lib/format';
@@ -139,6 +139,8 @@ export function AddBusiness() {
   const [ownerEmail, setOwnerEmail] = useState('');
   const [ownerPassword, setOwnerPassword] = useState('');
   const [confirmOwnerPassword, setConfirmOwnerPassword] = useState('');
+  const [showOwnerPassword, setShowOwnerPassword] = useState(false);
+  const [showConfirmOwnerPassword, setShowConfirmOwnerPassword] = useState(false);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [openingHours, setOpeningHours] = useState<AddBusinessHoursState>(createAddBusinessHoursState);
@@ -220,6 +222,8 @@ export function AddBusiness() {
     setOwnerEmail('');
     setOwnerPassword('');
     setConfirmOwnerPassword('');
+    setShowOwnerPassword(false);
+    setShowConfirmOwnerPassword(false);
     setLogoFile(null);
     setCoverFile(null);
     setOpeningHours(createAddBusinessHoursState());
@@ -821,8 +825,26 @@ export function AddBusiness() {
                     </p>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <Input label={lang === 'ur' ? 'پاس ورڈ' : 'Password'} type="password" required minLength={8} maxLength={72} autoComplete="new-password" value={ownerPassword} onChange={(e) => setOwnerPassword(e.target.value)} />
-                    <Input label={lang === 'ur' ? 'پاس ورڈ دوبارہ درج کریں' : 'Confirm Password'} type="password" required minLength={8} maxLength={72} autoComplete="new-password" value={confirmOwnerPassword} onChange={(e) => setConfirmOwnerPassword(e.target.value)} />
+                    <Input label={lang === 'ur' ? 'پاس ورڈ' : 'Password'}
+                      type={showOwnerPassword ? 'text' : 'password'} required minLength={8} maxLength={72}
+                      autoComplete="new-password" value={ownerPassword} onChange={(e) => setOwnerPassword(e.target.value)}
+                      className="pe-11"
+                      rightAdornment={<button type="button" onClick={() => setShowOwnerPassword((value) => !value)}
+                        aria-label={showOwnerPassword ? 'Hide password' : 'Show password'} aria-pressed={showOwnerPassword}
+                        className="rounded-md p-1.5 text-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                        {showOwnerPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                      </button>}
+                    />
+                    <Input label={lang === 'ur' ? 'پاس ورڈ دوبارہ درج کریں' : 'Confirm Password'}
+                      type={showConfirmOwnerPassword ? 'text' : 'password'} required minLength={8} maxLength={72}
+                      autoComplete="new-password" value={confirmOwnerPassword} onChange={(e) => setConfirmOwnerPassword(e.target.value)}
+                      className="pe-11"
+                      rightAdornment={<button type="button" onClick={() => setShowConfirmOwnerPassword((value) => !value)}
+                        aria-label={showConfirmOwnerPassword ? 'Hide confirm password' : 'Show confirm password'} aria-pressed={showConfirmOwnerPassword}
+                        className="rounded-md p-1.5 text-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                        {showConfirmOwnerPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                      </button>}
+                    />
                   </div>
                 </div>
               )}

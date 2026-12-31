@@ -50,6 +50,7 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
   error?: string;
   hint?: string;
   leftAdornment?: React.ReactNode;
+  rightAdornment?: React.ReactNode;
 }
 
 export function Input({
@@ -60,6 +61,7 @@ export function Input({
   required,
   id,
   leftAdornment,
+  rightAdornment,
   className = '',
   ...rest
 }: InputProps) {
@@ -79,9 +81,10 @@ export function Input({
             error ? 'border-error' : 'border-outline-variant/70 focus:border-primary'
           } px-3.5 py-2.5 text-sm text-on-surface placeholder:text-outline transition-colors ${
             leftAdornment ? 'ps-10' : ''
-          } ${className}`}
+          } ${rightAdornment ? 'pe-11' : ''} ${className}`}
           {...rest}
         />
+        {rightAdornment && <span className="absolute end-2 flex items-center">{rightAdornment}</span>}
       </div>
     </FieldWrapper>
   );
