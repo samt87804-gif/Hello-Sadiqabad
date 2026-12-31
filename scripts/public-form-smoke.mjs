@@ -110,6 +110,26 @@ async function testViewport(browser, name, viewport, isMobile) {
   const ownerEmail = page.getByLabel(/Owner Gmail Address|مالک کا Gmail/);
   await ownerEmail.fill('qa-preview@example.com');
 
+  const passwordInputs = page.locator('input[autocomplete="new-password"]');
+  assert.equal(await passwordInputs.count(), 2, 'New Owner registration should show Password and Confirm Password fields');
+  await passwordInputs.nth(0).fill('SmokePass123!');
+  await passwordInputs.nth(1).fill('SmokePass123!');
+  const showPassword = page.getByRole('button', { name: 'Show password', exact: true });
+  const showConfirmPassword = page.getByRole('button', { name: 'Show confirm password', exact: true });
+  assert.equal(await showPassword.count(), 1, 'Password should have one accessible visibility toggle');
+  assert.equal(await showConfirmPassword.count(), 1, 'Confirm Password should have its own accessible visibility toggle');
+  assert.equal(await passwordInputs.nth(0).getAttribute('type'), 'password', 'Password must be masked by default');
+  assert.equal(await passwordInputs.nth(1).getAttribute('type'), 'password', 'Confirm Password must be masked by default');
+  await showPassword.click();
+  assert.equal(await passwordInputs.nth(0).getAttribute('type'), 'text', 'Password toggle should reveal only the Password field');
+  assert.equal(await passwordInputs.nth(1).getAttribute('type'), 'password', 'Password toggle must not reveal Confirm Password');
+  await page.getByRole('button', { name: 'Hide password', exact: true }).click();
+  assert.equal(await passwordInputs.nth(0).getAttribute('type'), 'password', 'Password toggle should mask the value again');
+  await showConfirmPassword.click();
+  assert.equal(await passwordInputs.nth(1).getAttribute('type'), 'text', 'Confirm Password toggle should reveal its own field');
+  await page.getByRole('button', { name: 'Hide confirm password', exact: true }).click();
+  assert.equal(await passwordInputs.nth(1).getAttribute('type'), 'password', 'Confirm Password toggle should mask the value again');
+
   const previewHeading = page.getByRole('heading', { name: /Listing Preview|لسٹنگ کا پیش نظارہ/ });
   const preview = previewHeading.locator('xpath=../..');
   const previewText = await preview.innerText();
@@ -133,7 +153,7 @@ async function testViewport(browser, name, viewport, isMobile) {
   );
   assert.ok(hasNoHorizontalOverflow, `${name} layout should not overflow horizontally`);
 
-  console.log(`PASS ${name}: taxonomy search, no auto-selection, preview privacy, consent, image retry and responsive width`);
+  console.log(`PASS ${name}: taxonomy search, password visibility, no auto-selection, preview privacy, consent, image retry and responsive width`);
   if (pageErrors.length) console.log(`INFO ${name}: browser page errors: ${pageErrors.join(' | ')}`);
   await page.close();
 }
